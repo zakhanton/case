@@ -16,6 +16,7 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 - `src/tokens/colors.tokens.json` is the Figma variables export and the source of truth for color.
 - `npm run tokens` regenerates `src/tokens/colors.css`, `colors.json` (homepage data) and `COLOR-NAMES.md` from it. Never edit those by hand.
 - To change a color: re-export from Figma, replace the JSON, run `npm run tokens`, commit the JSON and the generated files.
+- A semantic color needed before it exists in Figma goes in `src/tokens/colors.additions.json` (name → primitive). Once it is added in Figma and re-exported, delete it there; `npm run tokens` fails while a name is in both.
 
 ## Component structure
 

@@ -1,0 +1,11 @@
+{
+  "$comment": "Semantic colors added in code that are not in the Figma export yet. Each maps a Tailwind name to a primitive. Add them to Figma under the same name, re-export, then delete them here (npm run tokens fails while a name is in both).",
+  "surface-accent": "cs-blue-000",
+  "surface-warning": "cs-yellow-000",
+  "surface-danger": "cs-red-000",
+  "surface-success": "cs-green-000",
+  "on-surface-accent": "cs-blue-050",
+  "on-surface-warning": "cs-yellow-060",
+  "on-surface-danger": "cs-red-050",
+  "on-surface-success": "cs-green-050"
+}

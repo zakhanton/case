@@ -154,9 +154,17 @@
   --color-surface: var(--color-cs-neutral-000);
   --color-surface-muted: var(--color-cs-neutral-010);
   --color-surface-disabled: var(--color-cs-neutral-010);
+  --color-surface-accent: var(--color-cs-blue-000);
+  --color-surface-warning: var(--color-cs-yellow-000);
+  --color-surface-danger: var(--color-cs-red-000);
+  --color-surface-success: var(--color-cs-green-000);
   --color-on-surface: var(--color-cs-neutral-100);
   --color-on-surface-muted: var(--color-cs-neutral-070);
   --color-on-surface-disabled: var(--color-cs-neutral-050);
+  --color-on-surface-accent: var(--color-cs-blue-050);
+  --color-on-surface-warning: var(--color-cs-yellow-060);
+  --color-on-surface-danger: var(--color-cs-red-050);
+  --color-on-surface-success: var(--color-cs-green-050);
   --color-accent: var(--color-cs-blue-050);
   --color-accent-hover: var(--color-cs-blue-070);
   --color-accent-pressed: var(--color-cs-blue-080);

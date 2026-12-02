@@ -126,6 +126,29 @@ for (const group of ['primitives', 'semantic']) {
   }
 }
 
+// Semantic colors added in code before they exist in Figma. Each goes right
+// after the last token of its family (surface-*, on-surface-*, ...).
+const additions = JSON.parse(readFileSync(file('colors.additions.json'), 'utf8'));
+for (const [name, primitive] of Object.entries(additions)) {
+  if (name.startsWith('$')) continue;
+  if (seen.has(name)) {
+    throw new Error(`"${name}" is now in the Figma export; delete it from colors.additions.json`);
+  }
+  if (!data.primitives[primitive]) throw new Error(`Unknown primitive "${primitive}" for "${name}"`);
+  seen.set(name, null);
+  const family = name.split('-').slice(0, name.startsWith('on-') ? 2 : 1).join('-');
+  const isFamily = (t) => t.name === family || t.name.startsWith(`${family}-`);
+  const at = out.semantic.findLastIndex(isFamily) + 1 || out.semantic.length;
+  out.semantic.splice(at, 0, {
+    name,
+    figma: null,
+    css: `var(--color-${primitive})`,
+    ref: primitive,
+    hex: hexOf(`{primitives.${primitive}}`),
+    group: groupOf(name),
+  });
+}
+
 const block = (list) => list.map((t) => `  --color-${t.name}: ${t.css};`).join('\n');
 
 writeFileSync(
@@ -168,11 +191,13 @@ writeFileSync(
   ) + '\n',
 );
 
-const pending = out.semantic.filter((t) => t.name !== t.figma);
+const fromFigma = out.semantic.filter((t) => t.figma);
+const added = out.semantic.filter((t) => !t.figma);
+const pending = fromFigma.filter((t) => t.name !== t.figma);
 const rows = out.semantic
   .map((t) => {
     const prop = t.name.startsWith('on-') ? 'text' : t.group === 'base' && t.name.startsWith('line') ? 'border' : 'bg';
-    return `| \`${t.figma}\` | \`${t.name}\` | \`${prop}-${t.name}\` | \`${t.ref ?? t.hex}\` |`;
+    return `| ${t.figma ? `\`${t.figma}\`` : '_add in Figma_'} | \`${t.name}\` | \`${prop}-${t.name}\` | \`${t.ref ?? t.hex}\` |`;
   })
   .join('\n');
 
@@ -200,8 +225,8 @@ Semantic color tokens use short, Tailwind-friendly names. The rule:
 
 Rename each Figma variable in the first column to the name in the second column.
 The generator accepts both names, so exports before and after the rename produce the same CSS.
-${pending.length ? `\n**${pending.length} of ${out.semantic.length} semantic tokens still use the old Figma name.**\n` : `\nAll ${out.semantic.length} semantic tokens already use the new names in Figma.\n`}
-${removed.length ? `## Removed\n\nThese are still in the Figma export but no longer part of the design system. Delete them in Figma:\n\n${removed.map((f) => `- \`${f}\``).join('\n')}\n\n## Mapping\n\n` : ''}| Figma name (export) | Tailwind name | Class | Value |
+${pending.length ? `\n**${pending.length} of ${fromFigma.length} semantic tokens from Figma still use the old Figma name.**\n` : `\nAll ${fromFigma.length} semantic tokens from Figma already use the new names.\n`}
+${added.length ? `## Added in code\n\nThese are not in Figma yet (\`src/tokens/colors.additions.json\`). Create them in Figma with exactly these names and values:\n\n${added.map((t) => `- \`${t.name}\` = \`${t.ref}\``).join('\n')}\n\n` : ''}${removed.length ? `## Removed\n\nThese are still in the Figma export but no longer part of the design system. Delete them in Figma:\n\n${removed.map((f) => `- \`${f}\``).join('\n')}\n\n` : ''}## Mapping\n\n| Figma name (export) | Tailwind name | Class | Value |
 | --- | --- | --- | --- |
 ${rows}
 `,

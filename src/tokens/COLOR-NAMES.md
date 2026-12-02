@@ -21,7 +21,20 @@ Semantic color tokens use short, Tailwind-friendly names. The rule:
 Rename each Figma variable in the first column to the name in the second column.
 The generator accepts both names, so exports before and after the rename produce the same CSS.
 
-**87 of 87 semantic tokens still use the old Figma name.**
+**87 of 87 semantic tokens from Figma still use the old Figma name.**
+
+## Added in code
+
+These are not in Figma yet (`src/tokens/colors.additions.json`). Create them in Figma with exactly these names and values:
+
+- `surface-accent` = `cs-blue-000`
+- `surface-warning` = `cs-yellow-000`
+- `surface-danger` = `cs-red-000`
+- `surface-success` = `cs-green-000`
+- `on-surface-accent` = `cs-blue-050`
+- `on-surface-warning` = `cs-yellow-060`
+- `on-surface-danger` = `cs-red-050`
+- `on-surface-success` = `cs-green-050`
 
 ## Removed
 
@@ -41,9 +54,17 @@ These are still in the Figma export but no longer part of the design system. Del
 | `cs-background-default` | `surface` | `bg-surface` | `cs-neutral-000` |
 | `cs-background-muted` | `surface-muted` | `bg-surface-muted` | `cs-neutral-010` |
 | `cs-background-disabled` | `surface-disabled` | `bg-surface-disabled` | `cs-neutral-010` |
+| _add in Figma_ | `surface-accent` | `bg-surface-accent` | `cs-blue-000` |
+| _add in Figma_ | `surface-warning` | `bg-surface-warning` | `cs-yellow-000` |
+| _add in Figma_ | `surface-danger` | `bg-surface-danger` | `cs-red-000` |
+| _add in Figma_ | `surface-success` | `bg-surface-success` | `cs-green-000` |
 | `cs-foreground-default` | `on-surface` | `text-on-surface` | `cs-neutral-100` |
 | `cs-foreground-muted` | `on-surface-muted` | `text-on-surface-muted` | `cs-neutral-070` |
 | `cs-foreground-disabled` | `on-surface-disabled` | `text-on-surface-disabled` | `cs-neutral-050` |
+| _add in Figma_ | `on-surface-accent` | `text-on-surface-accent` | `cs-blue-050` |
+| _add in Figma_ | `on-surface-warning` | `text-on-surface-warning` | `cs-yellow-060` |
+| _add in Figma_ | `on-surface-danger` | `text-on-surface-danger` | `cs-red-050` |
+| _add in Figma_ | `on-surface-success` | `text-on-surface-success` | `cs-green-050` |
 | `cs-accent-background-default` | `accent` | `bg-accent` | `cs-blue-050` |
 | `cs-accent-background-hover` | `accent-hover` | `bg-accent-hover` | `cs-blue-070` |
 | `cs-accent-background-pressed` | `accent-pressed` | `bg-accent-pressed` | `cs-blue-080` |
