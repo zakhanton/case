@@ -19,6 +19,12 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 - A semantic color needed before it exists in Figma goes in `src/tokens/colors.additions.json` (name → primitive). Once it is added in Figma and re-exported, delete it there; `npm run tokens` fails while a name is in both.
 - A semantic color whose value changes before Figma is updated goes in `src/tokens/colors.changes.json` (name → new primitive). Once Figma matches, delete it there; `npm run tokens` fails when the export already has that value.
 
+## Icons pipeline
+
+- `src/icons/svg/` is the original icon export (Free Icon Pack, 1800+ icons, 24px grid) and the source of truth for icons.
+- `npm run icons` regenerates `src/components/Icon/icons.generated.ts` from it: kebab-case names, colors turned into `currentColor`, duplicates dropped. Never edit the generated file by hand.
+- Use icons only through `<Icon name="..." />` (16px by default). Color them with text tokens, never hex.
+
 ## Component structure
 
 Each component lives in its own folder:
@@ -40,7 +46,7 @@ import spec from './Button.spec.md?raw';
 parameters: { docs: { description: { component: specDescription(spec) } } },
 ```
 
-The Storybook homepage (`src/docs/Introduction.mdx`, the Introduction page) lists color, spacing and text tokens and searches components. It reads tokens from `src/tokens` and components from their `*.spec.md` files, so it updates itself; edit `src/docs/home/` only to change its layout or add a token category.
+The Storybook homepage (`src/docs/Introduction.mdx`, the Introduction page) has tabs for colors, sizes, text styles, components (search) and icons (search, click to copy a name). It reads tokens from `src/tokens` and components from their `*.spec.md` files, so it updates itself; edit `src/docs/home/` only to change its layout or add a token category.
 
 Export every component from `src/components/index.ts`.
 
@@ -52,6 +58,7 @@ Export every component from `src/components/index.ts`.
 ## Commands
 
 - `npm run tokens`: regenerate `colors.css`, `colors.json` and `COLOR-NAMES.md` from the Figma export
+- `npm run icons`: regenerate the icon set from `src/icons/svg`
 - `npm run storybook`: local Storybook at http://localhost:6006
 - `npm run build-storybook`: static Storybook in `storybook-static/`
 - `npm run dev`: portal app

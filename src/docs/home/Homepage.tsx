@@ -1,66 +1,54 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { iconNames } from '../../components';
 import { ColorTokens, colorCounts } from './ColorTokens';
 import { ComponentSearch } from './ComponentSearch';
+import { IconGallery } from './IconGallery';
 import { components } from './registry';
 import { Code, Section } from './Section';
 import { SizeTokens } from './SizeTokens';
 import { TextStyles } from './TextStyles';
 
-const NAV = [
-  { id: 'components', label: 'Components' },
+const TABS = [
   { id: 'colors', label: 'Colors' },
-  { id: 'sizes', label: 'Spacing & sizes' },
+  { id: 'sizes', label: 'Sizes' },
   { id: 'text', label: 'Text styles' },
-];
+  { id: 'components', label: 'Components' },
+  { id: 'icons', label: 'Icons' },
+] as const;
+type TabId = (typeof TABS)[number]['id'];
+
+const isTab = (id: string): id is TabId => TABS.some((t) => t.id === id);
+
+/** Active tab, kept in the URL hash (#icons) so a tab can be linked to. */
+function useTab() {
+  const fromHash = () => {
+    const h = typeof window === 'undefined' ? '' : window.location.hash.slice(1);
+    return isTab(h) ? h : 'colors';
+  };
+  const [tab, setTab] = useState<TabId>(fromHash);
+  useEffect(() => {
+    const onHash = () => setTab(fromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const select = (id: TabId) => {
+    setTab(id);
+    history.replaceState(null, '', `#${id}`);
+  };
+  return [tab, select] as const;
+}
 
 export function Homepage() {
+  const [tab, setTab] = useTab();
   const stats = [
     { value: components.length, label: components.length === 1 ? 'component' : 'components' },
     { value: colorCounts.semantic, label: 'semantic colors' },
     { value: colorCounts.primitives, label: 'primitive colors' },
+    { value: iconNames.length.toLocaleString('en'), label: 'icons' },
   ];
 
-  return (
-    <div className="space-y-12 font-sans text-on-surface">
-      <header>
-        <p className="text-sm font-semibold text-on-surface-muted">sRE Design System</p>
-        <h1 className="mt-2 text-4xl font-bold">Design system for real estate asset management</h1>
-        <p className="mt-4 max-w-2xl text-base text-on-surface-muted">
-          Tokens and components for the asset management and reporting portal. Every value here
-          comes from <Code>src/tokens</Code>, and every component page shows its spec, live
-          examples and props. Click a color to copy its token name.
-        </p>
-
-        <dl className="mt-6 flex flex-wrap gap-8">
-          {stats.map((s) => (
-            <div key={s.label}>
-              <dt className="sr-only">{s.label}</dt>
-              <dd className="text-3xl font-semibold">{s.value}</dd>
-              <dd className="text-xs text-on-surface-muted">{s.label}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <nav className="mt-6 flex flex-wrap gap-2" aria-label="On this page">
-          {NAV.map((n) => (
-            <a
-              key={n.id}
-              href={`#${n.id}`}
-              className="rounded-full border border-line px-3 py-1 text-sm text-on-surface no-underline hover:border-line-accent hover:bg-surface-muted"
-            >
-              {n.label}
-            </a>
-          ))}
-        </nav>
-      </header>
-
-      <Section
-        id="components"
-        title="Components"
-        intro="Search by name, or by anything in a component's spec: a variant, a prop, a state or a rule. Each result opens the component's own page, which you can link to directly."
-      >
-        <ComponentSearch />
-      </Section>
-
+  const panels: Record<TabId, ReactNode> = {
+    colors: (
       <Section
         id="colors"
         title="Colors"
@@ -75,15 +63,17 @@ export function Homepage() {
       >
         <ColorTokens />
       </Section>
-
+    ),
+    sizes: (
       <Section
         id="sizes"
-        title="Spacing & sizes"
+        title="Sizes"
         placeholder="Radius and shadow show Tailwind defaults until the real sRE values are added to src/tokens."
       >
         <SizeTokens />
       </Section>
-
+    ),
+    text: (
       <Section
         id="text"
         title="Text styles"
@@ -97,6 +87,84 @@ export function Homepage() {
       >
         <TextStyles />
       </Section>
+    ),
+    components: (
+      <Section
+        id="components"
+        title="Components"
+        intro="Search by name, or by anything in a component's spec: a variant, a prop, a state or a rule. Each result opens the component's own page, which you can link to directly."
+      >
+        <ComponentSearch />
+      </Section>
+    ),
+    icons: (
+      <Section
+        id="icons"
+        title="Icons"
+        intro={
+          <>
+            Use with <Code>{'<Icon name="search-light" />'}</Code>: 16px by default, colored by the
+            text token of its parent (<Code>text-on-surface-muted</Code>). Search, then click an
+            icon to copy its name.
+          </>
+        }
+      >
+        <IconGallery />
+      </Section>
+    ),
+  };
+
+  return (
+    <div className="font-sans text-on-surface">
+      <header>
+        <p className="text-sm font-semibold text-on-surface-muted">sRE Design System</p>
+        <h1 className="mt-2 text-4xl font-bold">Design system for real estate asset management</h1>
+        <p className="mt-4 max-w-2xl text-base text-on-surface-muted">
+          Tokens, components and icons for the asset management and reporting portal. Every value
+          here comes from <Code>src/tokens</Code>, and every component page shows its spec, live
+          examples and props. Click a token or an icon to copy its name.
+        </p>
+
+        <dl className="mt-6 flex flex-wrap gap-8">
+          {stats.map((s) => (
+            <div key={s.label}>
+              <dt className="sr-only">{s.label}</dt>
+              <dd className="text-3xl font-semibold">{s.value}</dd>
+              <dd className="text-xs text-on-surface-muted">{s.label}</dd>
+            </div>
+          ))}
+        </dl>
+      </header>
+
+      <div
+        role="tablist"
+        aria-label="Design system sections"
+        className="sticky top-0 z-10 mt-8 flex gap-1 overflow-x-auto border-b border-line bg-surface"
+      >
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            id={`tab-${t.id}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            aria-controls={`panel-${t.id}`}
+            onClick={() => setTab(t.id)}
+            className={
+              '-mb-px shrink-0 border-b-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ' +
+              (tab === t.id
+                ? 'border-line-accent text-on-surface'
+                : 'border-transparent text-on-surface-muted hover:text-on-surface')
+            }
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="pt-8">
+        {panels[tab]}
+      </div>
     </div>
   );
 }
