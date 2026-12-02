@@ -15,11 +15,11 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-6 border-t border-cs-border-default pt-10">
-      <h2 className="text-2xl font-semibold text-cs-foreground-default">{title}</h2>
-      {intro && <p className="mt-2 max-w-2xl text-sm text-cs-foreground-muted">{intro}</p>}
+    <section id={id} className="scroll-mt-6 border-t border-line pt-10">
+      <h2 className="text-2xl font-semibold text-on-surface">{title}</h2>
+      {intro && <p className="mt-2 max-w-2xl text-sm text-on-surface-muted">{intro}</p>}
       {placeholder && (
-        <p className="mt-4 rounded-md border border-cs-border-warning bg-cs-warning-background-default px-4 py-3 text-sm text-cs-foreground-default">
+        <p className="mt-4 rounded-md border border-line-warning bg-surface-warning px-4 py-3 text-sm text-on-surface">
           <span className="font-semibold">Placeholder.</span> {placeholder}
         </p>
       )}
@@ -30,7 +30,7 @@ export function Section({
 
 export function SubHeading({ children }: { children: ReactNode }) {
   return (
-    <h3 className="mt-8 mb-3 text-sm font-semibold tracking-wide text-cs-foreground-muted uppercase first:mt-0">
+    <h3 className="mt-8 mb-3 text-sm font-semibold tracking-wide text-on-surface-muted uppercase first:mt-0">
       {children}
     </h3>
   );
@@ -38,7 +38,7 @@ export function SubHeading({ children }: { children: ReactNode }) {
 
 export function Code({ children }: { children: ReactNode }) {
   return (
-    <code className="rounded-sm bg-cs-background-muted px-1.5 py-0.5 font-mono text-xs text-cs-foreground-default">
+    <code className="rounded-sm bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-on-surface">
       {children}
     </code>
   );

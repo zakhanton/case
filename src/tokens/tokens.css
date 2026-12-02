@@ -2,7 +2,7 @@
  * sRE design tokens: entry point.
  *
  * Components use only the Tailwind utilities these tokens generate
- * (e.g. bg-cs-primary-background-default, text-cs-foreground-muted, p-4).
+ * (e.g. bg-primary, text-on-surface-muted, border-line, p-4).
  * Never hardcode hex values or pixel sizes in components.
  */
 
@@ -17,7 +17,9 @@
   --spacing: 0.25rem;
 
   /* ------------------------------------------------------------------
-   * TYPOGRAPHY, RADIUS, SHADOW: placeholders until real values land.
+   * FONT: Noto Sans (loaded from Google Fonts in index.html,
+   * .storybook/preview-head.html and the artifact build).
+   * TYPE SCALE, RADIUS, SHADOW: placeholders until real values land.
    * ------------------------------------------------------------------ */
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
 }

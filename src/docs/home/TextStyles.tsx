@@ -22,17 +22,17 @@ const WEIGHTS = [
 export function TextStyles() {
   return (
     <>
-      <div className="divide-y divide-cs-border-default rounded-lg border border-cs-border-default">
+      <div className="divide-y divide-line rounded-lg border border-line">
         {SIZES.map(({ cls, size, line, use }) => (
           <div key={cls} className="flex flex-col gap-2 px-4 py-4 md:flex-row md:items-baseline md:gap-6">
             <div className="shrink-0 md:w-48">
-              <div className="font-mono text-xs text-cs-foreground-default">{cls}</div>
-              <div className="font-mono text-xs text-cs-foreground-muted">
+              <div className="font-mono text-xs text-on-surface">{cls}</div>
+              <div className="font-mono text-xs text-on-surface-muted">
                 {size} / {line}
               </div>
-              <div className="text-xs text-cs-foreground-muted">{use}</div>
+              <div className="text-xs text-on-surface-muted">{use}</div>
             </div>
-            <div className={`min-w-0 truncate text-cs-foreground-default ${cls}`}>
+            <div className={`min-w-0 truncate text-on-surface ${cls}`}>
               Net operating income, Q3 2026
             </div>
           </div>
@@ -41,10 +41,10 @@ export function TextStyles() {
 
       <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         {WEIGHTS.map(({ cls, weight }) => (
-          <div key={cls} className="rounded-lg border border-cs-border-default p-4">
-            <div className={`text-2xl text-cs-foreground-default ${cls}`}>Aa 123</div>
-            <div className="mt-2 font-mono text-xs text-cs-foreground-default">{cls}</div>
-            <div className="font-mono text-xs text-cs-foreground-muted">{weight}</div>
+          <div key={cls} className="rounded-lg border border-line p-4">
+            <div className={`text-2xl text-on-surface ${cls}`}>Aa 123</div>
+            <div className="mt-2 font-mono text-xs text-on-surface">{cls}</div>
+            <div className="font-mono text-xs text-on-surface-muted">{weight}</div>
           </div>
         ))}
       </div>

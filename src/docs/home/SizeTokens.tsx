@@ -34,9 +34,9 @@ const SHADOW = ['shadow-xs', 'shadow-sm', 'shadow-md', 'shadow-lg', 'shadow-xl']
 
 export function SpacingScale() {
   return (
-    <div className="overflow-hidden rounded-lg border border-cs-border-default">
+    <div className="overflow-hidden rounded-lg border border-line">
       <table className="w-full text-left text-sm">
-        <thead className="bg-cs-background-muted text-xs text-cs-foreground-muted">
+        <thead className="bg-surface-muted text-xs text-on-surface-muted">
           <tr>
             <th className="px-4 py-2 font-medium">Token</th>
             <th className="px-4 py-2 font-medium">Classes</th>
@@ -46,16 +46,16 @@ export function SpacingScale() {
         </thead>
         <tbody>
           {SPACING.map(({ step, px, bar }) => (
-            <tr key={step} className="border-t border-cs-border-default">
-              <td className="px-4 py-2 font-mono text-xs text-cs-foreground-default">space-{step}</td>
-              <td className="px-4 py-2 font-mono text-xs text-cs-foreground-muted">
+            <tr key={step} className="border-t border-line">
+              <td className="px-4 py-2 font-mono text-xs text-on-surface">space-{step}</td>
+              <td className="px-4 py-2 font-mono text-xs text-on-surface-muted">
                 p-{step} · gap-{step} · w-{step}
               </td>
-              <td className="px-4 py-2 font-mono text-xs text-cs-foreground-default">
+              <td className="px-4 py-2 font-mono text-xs text-on-surface">
                 {px}px · {px / 16}rem
               </td>
               <td className="px-4 py-2">
-                <span className={`block h-4 rounded-xs bg-cs-accent-background-default ${bar}`} />
+                <span className={`block h-4 rounded-xs bg-accent ${bar}`} />
               </td>
             </tr>
           ))}
@@ -69,7 +69,7 @@ export function SizeTokens() {
   return (
     <>
       <SubHeading>Spacing</SubHeading>
-      <p className="mb-4 text-sm text-cs-foreground-muted">
+      <p className="mb-4 text-sm text-on-surface-muted">
         Tailwind's default 4px scale (<Code>--spacing: 0.25rem</Code>). The token name is the class
         suffix: <Code>space-4</Code> = <Code>p-4</Code> = 16px. Use the same steps for padding,
         margin, gap, width and height. No arbitrary values like <Code>p-[13px]</Code>.
@@ -80,9 +80,9 @@ export function SizeTokens() {
       <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-7">
         {RADIUS.map(({ cls, px }) => (
           <div key={cls}>
-            <div className={`h-16 border border-cs-border-strong bg-cs-background-muted ${cls}`} />
-            <div className="mt-2 font-mono text-xs text-cs-foreground-default">{cls}</div>
-            <div className="font-mono text-xs text-cs-foreground-muted">{px}</div>
+            <div className={`h-16 border border-line-strong bg-surface-muted ${cls}`} />
+            <div className="mt-2 font-mono text-xs text-on-surface">{cls}</div>
+            <div className="font-mono text-xs text-on-surface-muted">{px}</div>
           </div>
         ))}
       </div>
@@ -91,8 +91,8 @@ export function SizeTokens() {
       <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
         {SHADOW.map((cls) => (
           <div key={cls}>
-            <div className={`h-16 rounded-lg bg-cs-background-default ${cls}`} />
-            <div className="mt-3 font-mono text-xs text-cs-foreground-default">{cls}</div>
+            <div className={`h-16 rounded-lg bg-surface ${cls}`} />
+            <div className="mt-3 font-mono text-xs text-on-surface">{cls}</div>
           </div>
         ))}
       </div>

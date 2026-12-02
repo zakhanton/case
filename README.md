@@ -16,7 +16,7 @@ npm run dev         # portal app
 
 ```
 src/
-  tokens/               # tokens.css entry; colors.tokens.json (Figma export) -> colors.css
+  tokens/               # tokens.css entry; colors.tokens.json (Figma export) -> colors.css, COLOR-NAMES.md
   styles/index.css      # global CSS entry
   components/<Name>/    # code, stories, spec per component
   docs/                 # Storybook docs pages
