@@ -66,12 +66,10 @@ export function Homepage() {
         title="Colors"
         intro={
           <>
-            From the Figma variables export, with short Tailwind names. <Code>X</Code> is a
-            background and <Code>on-X</Code> is the text on it; states add <Code>-hover</Code>,{' '}
-            <Code>-pressed</Code> or <Code>-disabled</Code>: <Code>bg-primary</Code>,{' '}
-            <Code>hover:bg-primary-hover</Code>, <Code>text-on-primary</Code>,{' '}
-            <Code>text-on-surface-muted</Code>, <Code>border-line</Code>. Under each token is its
-            current Figma name, until Figma is renamed to match.
+            <Code>X</Code> is a background and <Code>on-X</Code> is the text on it; states add{' '}
+            <Code>-hover</Code>, <Code>-pressed</Code> or <Code>-disabled</Code>:{' '}
+            <Code>bg-primary</Code>, <Code>hover:bg-primary-hover</Code>,{' '}
+            <Code>text-on-primary</Code>, <Code>border-line</Code>. Click a token to copy its name.
           </>
         }
       >

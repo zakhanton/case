@@ -26,7 +26,7 @@ function Swatch({ name, large }: { name: string; large?: boolean }) {
     // Docs-only exception to the no-inline-style rule: the swatch reads the token's own CSS variable.
     <span
       className={
-        (large ? 'h-14 w-full rounded-md ' : 'size-10 shrink-0 rounded-md ') +
+        (large ? 'h-10 w-full rounded-md ' : 'size-8 shrink-0 rounded-md ') +
         'block border border-line'
       }
       style={{ background: `var(--color-${name})` }}
@@ -71,20 +71,20 @@ function semanticGroups() {
 export function SemanticColors() {
   const { copied, copy } = useCopy();
   return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       {semanticGroups().map(([group, list]) => (
-        <div key={group} className="rounded-lg border border-line p-4">
-          <div className="text-base font-semibold text-on-surface capitalize">{group}</div>
-          <p className="mt-1 text-xs text-on-surface-muted">{GROUP_NOTES[group]}</p>
-          <ul className="mt-3 space-y-2">
-            {list.map(({ name, figma, ref, hex }) => {
+        <div key={group} className="rounded-lg border border-line p-3">
+          <div className="text-sm font-semibold text-on-surface capitalize">{group}</div>
+          <p className="text-xs text-on-surface-muted">{GROUP_NOTES[group]}</p>
+          <ul className="mt-2 space-y-1">
+            {list.map(({ name, ref, hex }) => {
               return (
                 <li key={name}>
                   <button
                     type="button"
                     onClick={() => copy(name)}
-                    title={figma === name ? 'Copy token name' : `Copy token name (Figma: ${figma ?? 'not added yet'})`}
-                    className="flex w-full items-center gap-3 rounded-md p-1 text-left hover:bg-surface-muted"
+                    title="Copy token name"
+                    className="flex w-full items-center gap-2 rounded-md p-1 text-left hover:bg-surface-muted"
                   >
                     <Swatch name={name} />
                     <span className="min-w-0">
@@ -94,11 +94,6 @@ export function SemanticColors() {
                       <span className="block truncate font-mono text-xs text-on-surface-muted">
                         {ref ? `${ref} · ${hex}` : hex}
                       </span>
-                      {figma !== name && (
-                        <span className="block truncate font-mono text-xs text-on-surface-muted">
-                          Figma: {figma ?? 'not added yet'}
-                        </span>
-                      )}
                     </span>
                   </button>
                 </li>
@@ -125,10 +120,10 @@ function primitiveRamps() {
 export function PrimitiveColors() {
   const { copied, copy } = useCopy();
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {primitiveRamps().map(([ramp, list]) => (
         <div key={ramp}>
-          <div className="mb-2 text-sm font-semibold text-on-surface capitalize">{ramp}</div>
+          <div className="mb-1 text-sm font-semibold text-on-surface capitalize">{ramp}</div>
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-11">
             {list.map(({ name, hex }) => (
               <button
@@ -159,8 +154,17 @@ export function ColorTokens() {
     <>
       <SubHeading>Semantic: use these in components</SubHeading>
       <SemanticColors />
-      <SubHeading>Primitives: semantic layer and charts only</SubHeading>
-      <PrimitiveColors />
+      <details className="group mt-8">
+        <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold tracking-wide text-on-surface-muted uppercase">
+          <span className="transition-transform group-open:rotate-90" aria-hidden>
+            ▸
+          </span>
+          Primitives: semantic layer and charts only ({primitives.length})
+        </summary>
+        <div className="mt-3">
+          <PrimitiveColors />
+        </div>
+      </details>
     </>
   );
 }
