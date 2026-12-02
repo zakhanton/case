@@ -47,9 +47,10 @@ function Swatch({ name, large }: { name: string; large?: boolean }) {
 // ---------------------------------------------------------------- semantic
 
 const BASE = ['background', 'foreground', 'border'];
+/** Groups left off the homepage. The tokens still exist in colors.css. */
+const HIDDEN = ['brand'];
 const GROUP_NOTES: Record<string, string> = {
   base: 'Page surfaces, body text and borders.',
-  brand: 'Green brand color.',
   accent: 'Blue accent for links, focus and selection.',
   primary: 'Navy. Main actions.',
   secondary: 'Secondary actions.',
@@ -70,7 +71,7 @@ function semanticGroups() {
     const key = BASE.includes(part) ? 'base' : part;
     groups.set(key, [...(groups.get(key) ?? []), name]);
   }
-  return [...groups];
+  return [...groups].filter(([key]) => !HIDDEN.includes(key));
 }
 
 export function SemanticColors() {
@@ -167,6 +168,6 @@ export function ColorTokens() {
 }
 
 export const colorCounts = {
-  semantic: Object.keys(semantic).length,
+  semantic: semanticGroups().reduce((n, [, names]) => n + names.length, 0),
   primitives: Object.keys(primitives).length,
 };
