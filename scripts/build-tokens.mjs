@@ -149,6 +149,21 @@ for (const [name, primitive] of Object.entries(additions)) {
   });
 }
 
+// Semantic colors whose value is changed in code before Figma catches up.
+const changes = JSON.parse(readFileSync(file('colors.changes.json'), 'utf8'));
+const changed = [];
+for (const [name, primitive] of Object.entries(changes)) {
+  if (name.startsWith('$')) continue;
+  const t = out.semantic.find((x) => x.name === name);
+  if (!t) throw new Error(`colors.changes.json: no semantic token "${name}"`);
+  if (!data.primitives[primitive]) throw new Error(`Unknown primitive "${primitive}" for "${name}"`);
+  if (t.ref === primitive) {
+    throw new Error(`"${name}" is already ${primitive} in the Figma export; delete it from colors.changes.json`);
+  }
+  changed.push({ name, figma: t.figma, from: t.ref ?? t.hex, to: primitive });
+  Object.assign(t, { css: `var(--color-${primitive})`, ref: primitive, hex: hexOf(`{primitives.${primitive}}`) });
+}
+
 const block = (list) => list.map((t) => `  --color-${t.name}: ${t.css};`).join('\n');
 
 writeFileSync(
@@ -226,7 +241,7 @@ Semantic color tokens use short, Tailwind-friendly names. The rule:
 Rename each Figma variable in the first column to the name in the second column.
 The generator accepts both names, so exports before and after the rename produce the same CSS.
 ${pending.length ? `\n**${pending.length} of ${fromFigma.length} semantic tokens from Figma still use the old Figma name.**\n` : `\nAll ${fromFigma.length} semantic tokens from Figma already use the new names.\n`}
-${added.length ? `## Added in code\n\nThese are not in Figma yet (\`src/tokens/colors.additions.json\`). Create them in Figma with exactly these names and values:\n\n${added.map((t) => `- \`${t.name}\` = \`${t.ref}\``).join('\n')}\n\n` : ''}${removed.length ? `## Removed\n\nThese are still in the Figma export but no longer part of the design system. Delete them in Figma:\n\n${removed.map((f) => `- \`${f}\``).join('\n')}\n\n` : ''}## Mapping\n\n| Figma name (export) | Tailwind name | Class | Value |
+${added.length ? `## Added in code\n\nThese are not in Figma yet (\`src/tokens/colors.additions.json\`). Create them in Figma with exactly these names and values:\n\n${added.map((t) => `- \`${t.name}\` = \`${t.ref}\``).join('\n')}\n\n` : ''}${changed.length ? `## Changed in code\n\nThese have a new value in code (\`src/tokens/colors.changes.json\`). Change them in Figma to match:\n\n| Figma name | Tailwind name | Figma value | New value |\n| --- | --- | --- | --- |\n${changed.map((c) => `| \`${c.figma}\` | \`${c.name}\` | \`${c.from}\` | \`${c.to}\` |`).join('\n')}\n\n` : ''}${removed.length ? `## Removed\n\nThese are still in the Figma export but no longer part of the design system. Delete them in Figma:\n\n${removed.map((f) => `- \`${f}\``).join('\n')}\n\n` : ''}## Mapping\n\n| Figma name (export) | Tailwind name | Class | Value |
 | --- | --- | --- | --- |
 ${rows}
 `,

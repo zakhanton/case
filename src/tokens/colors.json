@@ -368,253 +368,253 @@
     {
       "name": "success",
       "figma": "cs-success-background-default",
-      "ref": "cs-green-010",
-      "hex": "#bde7c8",
+      "ref": "cs-green-050",
+      "hex": "#2cae4c",
       "group": "success"
     },
     {
       "name": "success-hover",
       "figma": "cs-success-background-hover",
-      "ref": "cs-green-020",
-      "hex": "#92d6a5",
+      "ref": "cs-green-070",
+      "hex": "#21913c",
       "group": "success"
     },
     {
       "name": "success-pressed",
       "figma": "cs-success-background-pressed",
-      "ref": "cs-green-030",
-      "hex": "#6dc885",
+      "ref": "cs-green-080",
+      "hex": "#1c8336",
       "group": "success"
     },
     {
       "name": "on-success",
       "figma": "cs-success-foreground-default",
-      "ref": "cs-green-090",
-      "hex": "#0f6a35",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
       "group": "success"
     },
     {
       "name": "on-success-hover",
       "figma": "cs-success-foreground-hover",
-      "ref": "cs-green-100",
-      "hex": "#0c582d",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
       "group": "success"
     },
     {
       "name": "on-success-pressed",
       "figma": "cs-success-foreground-pressed",
-      "ref": "cs-green-100",
-      "hex": "#0c582d",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
       "group": "success"
     },
     {
       "name": "warning",
       "figma": "cs-warning-background-default",
-      "ref": "cs-yellow-010",
-      "hex": "#ffecc4",
+      "ref": "cs-yellow-050",
+      "hex": "#febe46",
       "group": "warning"
     },
     {
       "name": "warning-hover",
       "figma": "cs-warning-background-hover",
-      "ref": "cs-yellow-020",
-      "hex": "#fede9e",
+      "ref": "cs-yellow-070",
+      "hex": "#fdab32",
       "group": "warning"
     },
     {
       "name": "warning-pressed",
       "figma": "cs-warning-background-pressed",
-      "ref": "cs-yellow-030",
-      "hex": "#fed37e",
+      "ref": "cs-yellow-080",
+      "hex": "#f89f27",
       "group": "warning"
     },
     {
       "name": "on-warning",
       "figma": "cs-warning-foreground-default",
-      "ref": "cs-yellow-090",
-      "hex": "#e99023",
+      "ref": "cs-neutral-100",
+      "hex": "#1a2225",
       "group": "warning"
     },
     {
       "name": "on-warning-hover",
       "figma": "cs-warning-foreground-hover",
-      "ref": "cs-yellow-100",
-      "hex": "#ca7e1f",
+      "ref": "cs-neutral-100",
+      "hex": "#1a2225",
       "group": "warning"
     },
     {
       "name": "on-warning-pressed",
       "figma": "cs-warning-foreground-pressed",
-      "ref": "cs-yellow-100",
-      "hex": "#ca7e1f",
+      "ref": "cs-neutral-100",
+      "hex": "#1a2225",
       "group": "warning"
     },
     {
       "name": "danger",
       "figma": "cs-danger-background-default",
-      "ref": "cs-red-010",
-      "hex": "#fcc5c4",
+      "ref": "cs-red-050",
+      "hex": "#f6413e",
       "group": "danger"
     },
     {
       "name": "danger-hover",
       "figma": "cs-danger-background-hover",
-      "ref": "cs-red-020",
-      "hex": "#f9a09d",
+      "ref": "cs-red-070",
+      "hex": "#eb1c2c",
       "group": "danger"
     },
     {
       "name": "danger-pressed",
       "figma": "cs-danger-background-pressed",
-      "ref": "cs-red-030",
-      "hex": "#f87e7a",
+      "ref": "cs-red-080",
+      "hex": "#cd0a1b",
       "group": "danger"
     },
     {
       "name": "on-danger",
       "figma": "cs-danger-foreground-default",
-      "ref": "cs-red-090",
-      "hex": "#af0e1a",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
       "group": "danger"
     },
     {
       "name": "on-danger-hover",
       "figma": "cs-danger-foreground-hover",
-      "ref": "cs-red-100",
-      "hex": "#8a0f17",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
       "group": "danger"
     },
     {
       "name": "on-danger-pressed",
       "figma": "cs-danger-foreground-pressed",
-      "ref": "cs-red-100",
-      "hex": "#8a0f17",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
       "group": "danger"
     },
     {
       "name": "info",
       "figma": "cs-info-background-default",
-      "ref": "cs-blue-010",
-      "hex": "#b4dff9",
+      "ref": "cs-blue-050",
+      "hex": "#0395f1",
       "group": "info"
     },
     {
       "name": "info-hover",
       "figma": "cs-info-background-hover",
-      "ref": "cs-blue-020",
-      "hex": "#82c9f4",
+      "ref": "cs-blue-070",
+      "hex": "#1481cd",
       "group": "info"
     },
     {
       "name": "info-pressed",
       "figma": "cs-info-background-pressed",
-      "ref": "cs-blue-030",
-      "hex": "#57b6f1",
+      "ref": "cs-blue-080",
+      "hex": "#1369a3",
       "group": "info"
     },
     {
       "name": "on-info",
       "figma": "cs-info-foreground-default",
-      "ref": "cs-blue-090",
-      "hex": "#085080",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
       "group": "info"
     },
     {
       "name": "on-info-hover",
       "figma": "cs-info-foreground-hover",
-      "ref": "cs-blue-100",
-      "hex": "#094166",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
       "group": "info"
     },
     {
       "name": "on-info-pressed",
       "figma": "cs-info-foreground-pressed",
-      "ref": "cs-blue-100",
-      "hex": "#094166",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
       "group": "info"
     },
     {
       "name": "discovery",
       "figma": "cs-discovery-background-default",
-      "ref": "cs-violet-010",
-      "hex": "#d1c6e7",
+      "ref": "cs-violet-050",
+      "hex": "#6645b0",
       "group": "discovery"
     },
     {
       "name": "discovery-hover",
       "figma": "cs-discovery-background-hover",
-      "ref": "cs-violet-020",
-      "hex": "#b2a1d7",
+      "ref": "cs-violet-070",
+      "hex": "#593aa1",
       "group": "discovery"
     },
     {
       "name": "discovery-pressed",
       "figma": "cs-discovery-background-pressed",
-      "ref": "cs-violet-030",
-      "hex": "#977fc9",
+      "ref": "cs-violet-080",
+      "hex": "#48317c",
       "group": "discovery"
     },
     {
       "name": "on-discovery",
       "figma": "cs-discovery-foreground-default",
-      "ref": "cs-violet-090",
-      "hex": "#3a1d6a",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
       "group": "discovery"
     },
     {
       "name": "on-discovery-hover",
       "figma": "cs-discovery-foreground-hover",
-      "ref": "cs-violet-100",
-      "hex": "#2d1752",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
       "group": "discovery"
     },
     {
       "name": "on-discovery-pressed",
       "figma": "cs-discovery-foreground-pressed",
-      "ref": "cs-violet-100",
-      "hex": "#2d1752",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
       "group": "discovery"
     },
     {
       "name": "in-use",
       "figma": "cs-inuse-background-default",
-      "ref": "cs-teal-010",
-      "hex": "#b4e1da",
+      "ref": "cs-teal-050",
+      "hex": "#169b84",
       "group": "in-use"
     },
     {
       "name": "in-use-hover",
       "figma": "cs-inuse-background-hover",
-      "ref": "cs-teal-020",
-      "hex": "#82cdc1",
+      "ref": "cs-teal-070",
+      "hex": "#118068",
       "group": "in-use"
     },
     {
       "name": "in-use-pressed",
       "figma": "cs-inuse-background-pressed",
-      "ref": "cs-teal-030",
-      "hex": "#57bbac",
-      "group": "in-use"
-    },
-    {
-      "name": "on-in-use",
-      "figma": "cs-inuse-foreground-default",
-      "ref": "cs-teal-060",
-      "hex": "#138975",
-      "group": "in-use"
-    },
-    {
-      "name": "on-in-use-hover",
-      "figma": "cs-inuse-foreground-hover",
       "ref": "cs-teal-080",
       "hex": "#0e6f59",
       "group": "in-use"
     },
     {
+      "name": "on-in-use",
+      "figma": "cs-inuse-foreground-default",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
+      "group": "in-use"
+    },
+    {
+      "name": "on-in-use-hover",
+      "figma": "cs-inuse-foreground-hover",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
+      "group": "in-use"
+    },
+    {
       "name": "on-in-use-pressed",
       "figma": "cs-inuse-foreground-pressed",
-      "ref": "cs-teal-090",
-      "hex": "#0b624f",
+      "ref": "cs-neutral-000",
+      "hex": "#ffffff",
       "group": "in-use"
     },
     {

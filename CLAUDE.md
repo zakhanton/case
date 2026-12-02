@@ -17,6 +17,7 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 - `npm run tokens` regenerates `src/tokens/colors.css`, `colors.json` (homepage data) and `COLOR-NAMES.md` from it. Never edit those by hand.
 - To change a color: re-export from Figma, replace the JSON, run `npm run tokens`, commit the JSON and the generated files.
 - A semantic color needed before it exists in Figma goes in `src/tokens/colors.additions.json` (name → primitive). Once it is added in Figma and re-exported, delete it there; `npm run tokens` fails while a name is in both.
+- A semantic color whose value changes before Figma is updated goes in `src/tokens/colors.changes.json` (name → new primitive). Once Figma matches, delete it there; `npm run tokens` fails when the export already has that value.
 
 ## Component structure
 

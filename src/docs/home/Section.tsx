@@ -19,7 +19,7 @@ export function Section({
       <h2 className="text-2xl font-semibold text-on-surface">{title}</h2>
       {intro && <p className="mt-2 max-w-2xl text-sm text-on-surface-muted">{intro}</p>}
       {placeholder && (
-        <p className="mt-4 rounded-md border border-line-warning bg-warning px-4 py-3 text-sm text-on-surface">
+        <p className="mt-4 rounded-md border border-line-warning bg-surface-warning px-4 py-3 text-sm text-on-surface">
           <span className="font-semibold">Placeholder.</span> {placeholder}
         </p>
       )}

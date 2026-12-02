@@ -36,6 +36,49 @@ These are not in Figma yet (`src/tokens/colors.additions.json`). Create them in 
 - `on-surface-danger` = `cs-red-050`
 - `on-surface-success` = `cs-green-050`
 
+## Changed in code
+
+These have a new value in code (`src/tokens/colors.changes.json`). Change them in Figma to match:
+
+| Figma name | Tailwind name | Figma value | New value |
+| --- | --- | --- | --- |
+| `cs-success-background-default` | `success` | `cs-green-010` | `cs-green-050` |
+| `cs-success-background-hover` | `success-hover` | `cs-green-020` | `cs-green-070` |
+| `cs-success-background-pressed` | `success-pressed` | `cs-green-030` | `cs-green-080` |
+| `cs-success-foreground-default` | `on-success` | `cs-green-090` | `cs-neutral-000` |
+| `cs-success-foreground-hover` | `on-success-hover` | `cs-green-100` | `cs-neutral-000` |
+| `cs-success-foreground-pressed` | `on-success-pressed` | `cs-green-100` | `cs-neutral-000` |
+| `cs-danger-background-default` | `danger` | `cs-red-010` | `cs-red-050` |
+| `cs-danger-background-hover` | `danger-hover` | `cs-red-020` | `cs-red-070` |
+| `cs-danger-background-pressed` | `danger-pressed` | `cs-red-030` | `cs-red-080` |
+| `cs-danger-foreground-default` | `on-danger` | `cs-red-090` | `cs-neutral-000` |
+| `cs-danger-foreground-hover` | `on-danger-hover` | `cs-red-100` | `cs-neutral-000` |
+| `cs-danger-foreground-pressed` | `on-danger-pressed` | `cs-red-100` | `cs-neutral-000` |
+| `cs-info-background-default` | `info` | `cs-blue-010` | `cs-blue-050` |
+| `cs-info-background-hover` | `info-hover` | `cs-blue-020` | `cs-blue-070` |
+| `cs-info-background-pressed` | `info-pressed` | `cs-blue-030` | `cs-blue-080` |
+| `cs-info-foreground-default` | `on-info` | `cs-blue-090` | `cs-neutral-000` |
+| `cs-info-foreground-hover` | `on-info-hover` | `cs-blue-100` | `cs-neutral-000` |
+| `cs-info-foreground-pressed` | `on-info-pressed` | `cs-blue-100` | `cs-neutral-000` |
+| `cs-discovery-background-default` | `discovery` | `cs-violet-010` | `cs-violet-050` |
+| `cs-discovery-background-hover` | `discovery-hover` | `cs-violet-020` | `cs-violet-070` |
+| `cs-discovery-background-pressed` | `discovery-pressed` | `cs-violet-030` | `cs-violet-080` |
+| `cs-discovery-foreground-default` | `on-discovery` | `cs-violet-090` | `cs-neutral-000` |
+| `cs-discovery-foreground-hover` | `on-discovery-hover` | `cs-violet-100` | `cs-neutral-000` |
+| `cs-discovery-foreground-pressed` | `on-discovery-pressed` | `cs-violet-100` | `cs-neutral-000` |
+| `cs-inuse-background-default` | `in-use` | `cs-teal-010` | `cs-teal-050` |
+| `cs-inuse-background-hover` | `in-use-hover` | `cs-teal-020` | `cs-teal-070` |
+| `cs-inuse-background-pressed` | `in-use-pressed` | `cs-teal-030` | `cs-teal-080` |
+| `cs-inuse-foreground-default` | `on-in-use` | `cs-teal-060` | `cs-neutral-000` |
+| `cs-inuse-foreground-hover` | `on-in-use-hover` | `cs-teal-080` | `cs-neutral-000` |
+| `cs-inuse-foreground-pressed` | `on-in-use-pressed` | `cs-teal-090` | `cs-neutral-000` |
+| `cs-warning-background-default` | `warning` | `cs-yellow-010` | `cs-yellow-050` |
+| `cs-warning-background-hover` | `warning-hover` | `cs-yellow-020` | `cs-yellow-070` |
+| `cs-warning-background-pressed` | `warning-pressed` | `cs-yellow-030` | `cs-yellow-080` |
+| `cs-warning-foreground-default` | `on-warning` | `cs-yellow-090` | `cs-neutral-100` |
+| `cs-warning-foreground-hover` | `on-warning-hover` | `cs-yellow-100` | `cs-neutral-100` |
+| `cs-warning-foreground-pressed` | `on-warning-pressed` | `cs-yellow-100` | `cs-neutral-100` |
+
 ## Removed
 
 These are still in the Figma export but no longer part of the design system. Delete them in Figma:
@@ -103,42 +146,42 @@ These are still in the Figma export but no longer part of the design system. Del
 | `cs-outline-forground-hover` | `on-outline-hover` | `text-on-outline-hover` | `cs-neutral-100` |
 | `cs-outline-forground-pressed` | `on-outline-pressed` | `text-on-outline-pressed` | `cs-neutral-100` |
 | `cs-outline-forground-diabled` | `on-outline-disabled` | `text-on-outline-disabled` | `cs-neutral-050` |
-| `cs-success-background-default` | `success` | `bg-success` | `cs-green-010` |
-| `cs-success-background-hover` | `success-hover` | `bg-success-hover` | `cs-green-020` |
-| `cs-success-background-pressed` | `success-pressed` | `bg-success-pressed` | `cs-green-030` |
-| `cs-success-foreground-default` | `on-success` | `text-on-success` | `cs-green-090` |
-| `cs-success-foreground-hover` | `on-success-hover` | `text-on-success-hover` | `cs-green-100` |
-| `cs-success-foreground-pressed` | `on-success-pressed` | `text-on-success-pressed` | `cs-green-100` |
-| `cs-warning-background-default` | `warning` | `bg-warning` | `cs-yellow-010` |
-| `cs-warning-background-hover` | `warning-hover` | `bg-warning-hover` | `cs-yellow-020` |
-| `cs-warning-background-pressed` | `warning-pressed` | `bg-warning-pressed` | `cs-yellow-030` |
-| `cs-warning-foreground-default` | `on-warning` | `text-on-warning` | `cs-yellow-090` |
-| `cs-warning-foreground-hover` | `on-warning-hover` | `text-on-warning-hover` | `cs-yellow-100` |
-| `cs-warning-foreground-pressed` | `on-warning-pressed` | `text-on-warning-pressed` | `cs-yellow-100` |
-| `cs-danger-background-default` | `danger` | `bg-danger` | `cs-red-010` |
-| `cs-danger-background-hover` | `danger-hover` | `bg-danger-hover` | `cs-red-020` |
-| `cs-danger-background-pressed` | `danger-pressed` | `bg-danger-pressed` | `cs-red-030` |
-| `cs-danger-foreground-default` | `on-danger` | `text-on-danger` | `cs-red-090` |
-| `cs-danger-foreground-hover` | `on-danger-hover` | `text-on-danger-hover` | `cs-red-100` |
-| `cs-danger-foreground-pressed` | `on-danger-pressed` | `text-on-danger-pressed` | `cs-red-100` |
-| `cs-info-background-default` | `info` | `bg-info` | `cs-blue-010` |
-| `cs-info-background-hover` | `info-hover` | `bg-info-hover` | `cs-blue-020` |
-| `cs-info-background-pressed` | `info-pressed` | `bg-info-pressed` | `cs-blue-030` |
-| `cs-info-foreground-default` | `on-info` | `text-on-info` | `cs-blue-090` |
-| `cs-info-foreground-hover` | `on-info-hover` | `text-on-info-hover` | `cs-blue-100` |
-| `cs-info-foreground-pressed` | `on-info-pressed` | `text-on-info-pressed` | `cs-blue-100` |
-| `cs-discovery-background-default` | `discovery` | `bg-discovery` | `cs-violet-010` |
-| `cs-discovery-background-hover` | `discovery-hover` | `bg-discovery-hover` | `cs-violet-020` |
-| `cs-discovery-background-pressed` | `discovery-pressed` | `bg-discovery-pressed` | `cs-violet-030` |
-| `cs-discovery-foreground-default` | `on-discovery` | `text-on-discovery` | `cs-violet-090` |
-| `cs-discovery-foreground-hover` | `on-discovery-hover` | `text-on-discovery-hover` | `cs-violet-100` |
-| `cs-discovery-foreground-pressed` | `on-discovery-pressed` | `text-on-discovery-pressed` | `cs-violet-100` |
-| `cs-inuse-background-default` | `in-use` | `bg-in-use` | `cs-teal-010` |
-| `cs-inuse-background-hover` | `in-use-hover` | `bg-in-use-hover` | `cs-teal-020` |
-| `cs-inuse-background-pressed` | `in-use-pressed` | `bg-in-use-pressed` | `cs-teal-030` |
-| `cs-inuse-foreground-default` | `on-in-use` | `text-on-in-use` | `cs-teal-060` |
-| `cs-inuse-foreground-hover` | `on-in-use-hover` | `text-on-in-use-hover` | `cs-teal-080` |
-| `cs-inuse-foreground-pressed` | `on-in-use-pressed` | `text-on-in-use-pressed` | `cs-teal-090` |
+| `cs-success-background-default` | `success` | `bg-success` | `cs-green-050` |
+| `cs-success-background-hover` | `success-hover` | `bg-success-hover` | `cs-green-070` |
+| `cs-success-background-pressed` | `success-pressed` | `bg-success-pressed` | `cs-green-080` |
+| `cs-success-foreground-default` | `on-success` | `text-on-success` | `cs-neutral-000` |
+| `cs-success-foreground-hover` | `on-success-hover` | `text-on-success-hover` | `cs-neutral-000` |
+| `cs-success-foreground-pressed` | `on-success-pressed` | `text-on-success-pressed` | `cs-neutral-000` |
+| `cs-warning-background-default` | `warning` | `bg-warning` | `cs-yellow-050` |
+| `cs-warning-background-hover` | `warning-hover` | `bg-warning-hover` | `cs-yellow-070` |
+| `cs-warning-background-pressed` | `warning-pressed` | `bg-warning-pressed` | `cs-yellow-080` |
+| `cs-warning-foreground-default` | `on-warning` | `text-on-warning` | `cs-neutral-100` |
+| `cs-warning-foreground-hover` | `on-warning-hover` | `text-on-warning-hover` | `cs-neutral-100` |
+| `cs-warning-foreground-pressed` | `on-warning-pressed` | `text-on-warning-pressed` | `cs-neutral-100` |
+| `cs-danger-background-default` | `danger` | `bg-danger` | `cs-red-050` |
+| `cs-danger-background-hover` | `danger-hover` | `bg-danger-hover` | `cs-red-070` |
+| `cs-danger-background-pressed` | `danger-pressed` | `bg-danger-pressed` | `cs-red-080` |
+| `cs-danger-foreground-default` | `on-danger` | `text-on-danger` | `cs-neutral-000` |
+| `cs-danger-foreground-hover` | `on-danger-hover` | `text-on-danger-hover` | `cs-neutral-000` |
+| `cs-danger-foreground-pressed` | `on-danger-pressed` | `text-on-danger-pressed` | `cs-neutral-000` |
+| `cs-info-background-default` | `info` | `bg-info` | `cs-blue-050` |
+| `cs-info-background-hover` | `info-hover` | `bg-info-hover` | `cs-blue-070` |
+| `cs-info-background-pressed` | `info-pressed` | `bg-info-pressed` | `cs-blue-080` |
+| `cs-info-foreground-default` | `on-info` | `text-on-info` | `cs-neutral-000` |
+| `cs-info-foreground-hover` | `on-info-hover` | `text-on-info-hover` | `cs-neutral-000` |
+| `cs-info-foreground-pressed` | `on-info-pressed` | `text-on-info-pressed` | `cs-neutral-000` |
+| `cs-discovery-background-default` | `discovery` | `bg-discovery` | `cs-violet-050` |
+| `cs-discovery-background-hover` | `discovery-hover` | `bg-discovery-hover` | `cs-violet-070` |
+| `cs-discovery-background-pressed` | `discovery-pressed` | `bg-discovery-pressed` | `cs-violet-080` |
+| `cs-discovery-foreground-default` | `on-discovery` | `text-on-discovery` | `cs-neutral-000` |
+| `cs-discovery-foreground-hover` | `on-discovery-hover` | `text-on-discovery-hover` | `cs-neutral-000` |
+| `cs-discovery-foreground-pressed` | `on-discovery-pressed` | `text-on-discovery-pressed` | `cs-neutral-000` |
+| `cs-inuse-background-default` | `in-use` | `bg-in-use` | `cs-teal-050` |
+| `cs-inuse-background-hover` | `in-use-hover` | `bg-in-use-hover` | `cs-teal-070` |
+| `cs-inuse-background-pressed` | `in-use-pressed` | `bg-in-use-pressed` | `cs-teal-080` |
+| `cs-inuse-foreground-default` | `on-in-use` | `text-on-in-use` | `cs-neutral-000` |
+| `cs-inuse-foreground-hover` | `on-in-use-hover` | `text-on-in-use-hover` | `cs-neutral-000` |
+| `cs-inuse-foreground-pressed` | `on-in-use-pressed` | `text-on-in-use-pressed` | `cs-neutral-000` |
 | `cs-border-default` | `line` | `border-line` | `cs-neutral-030` |
 | `cs-border-strong` | `line-strong` | `border-line-strong` | `cs-neutral-050` |
 | `cs-border-disabled` | `line-disabled` | `border-line-disabled` | `cs-neutral-020` |
