@@ -1,44 +1,128 @@
-// Generates src/tokens/colors.css from the Figma export in
-// src/tokens/colors.tokens.json. Run with `npm run tokens` after
-// replacing the JSON with a new export. Do not edit colors.css by hand.
+// Generates the color tokens from the Figma export in
+// src/tokens/colors.tokens.json. Run with `npm run tokens` after replacing
+// the JSON with a new export. Never edit the generated files by hand.
+//
+// Outputs:
+//   src/tokens/colors.css        Tailwind @theme (bg-primary, text-on-primary, ...)
+//   src/tokens/colors.json       Token list for the Storybook homepage
+//   src/tokens/COLOR-NAMES.md    Figma name -> Tailwind name table
+//
+// Semantic tokens are renamed to short, Tailwind-friendly names by the rule in
+// tailwindName() below. Exports that already use the new names pass through
+// unchanged, so the rule keeps working once Figma is renamed to match.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const SRC = new URL('../src/tokens/colors.tokens.json', import.meta.url);
-const OUT = new URL('../src/tokens/colors.css', import.meta.url);
+const file = (p) => new URL(`../src/tokens/${p}`, import.meta.url);
+const data = JSON.parse(readFileSync(file('colors.tokens.json'), 'utf8'));
 
-const data = JSON.parse(readFileSync(SRC, 'utf8'));
-const groups = ['primitives', 'semantic'];
+// ------------------------------------------------------------------ naming
+
+/** Figma typos and spellings fixed on the way in. */
+const FIXES = { forground: 'foreground', diabled: 'disabled', inuse: 'in-use' };
+
+/** Page-level families get their own words instead of "background"/"border". */
+const BASE_FAMILY = { background: 'surface', border: 'line' };
+
+/**
+ * Semantic Figma name -> Tailwind color name.
+ *
+ *   cs-<family>-background-<state>  ->  <family>[-<state>]      bg-primary-hover
+ *   cs-<family>-foreground-<state>  ->  on-<family>[-<state>]   text-on-primary
+ *   cs-background-<state>           ->  surface[-<state>]       bg-surface-muted
+ *   cs-foreground-<state>           ->  on-surface[-<state>]    text-on-surface
+ *   cs-border-<state>               ->  line[-<state>]          border-line-strong
+ *
+ * "default" is dropped, so the plain name is the resting state.
+ */
+export function tailwindName(figma) {
+  if (!figma.startsWith('cs-')) return figma; // already renamed in Figma
+  let rest = figma.slice(3);
+  for (const [typo, fix] of Object.entries(FIXES)) {
+    rest = rest.replace(new RegExp(`(^|-)${typo}(?=-|$)`), `$1${fix}`);
+  }
+  const state = (s) => (s === 'default' ? '' : `-${s}`);
+
+  const base = rest.match(/^(background|foreground|border)-([\w-]+)$/);
+  if (base) {
+    const [, part, s] = base;
+    if (part === 'foreground') return `on-surface${state(s)}`;
+    return `${BASE_FAMILY[part]}${state(s)}`;
+  }
+  const fam = rest.match(/^([\w-]+?)-(background|foreground)-(\w+)$/);
+  if (fam) {
+    const [, family, part, s] = fam;
+    return `${part === 'foreground' ? 'on-' : ''}${family}${state(s)}`;
+  }
+  throw new Error(`No naming rule for semantic token "${figma}". Extend tailwindName().`);
+}
+
+/** Group shown on the homepage (the Figma family, base for page-level tokens). */
+function groupOf(name) {
+  const family = name.replace(/^on-/, '').match(/^(surface|line|in-use|[a-z]+)/)[1];
+  return family === 'surface' || family === 'line' ? 'base' : family;
+}
+
+// ------------------------------------------------------------------ values
 
 const round = (n) => Number(n.toFixed(4));
+const nameOf = { primitives: (n) => n, semantic: tailwindName };
 
-function toCss(value) {
-  if (typeof value === 'string') {
-    const ref = value.match(/^\{(\w+)\.([\w-]+)\}$/);
-    if (!ref) throw new Error(`Unsupported token value: ${value}`);
-    return `var(--color-${ref[2]})`;
-  }
+function refOf(value) {
+  const ref = value.match(/^\{(\w+)\.([\w-]+)\}$/);
+  if (!ref) throw new Error(`Unsupported token value: ${value}`);
+  return nameOf[ref[1]](ref[2]);
+}
+
+function literal(value) {
   const { components, alpha, hex } = value;
   if (alpha === 1 && hex) return hex.toLowerCase();
   const [r, g, b] = components.map((c) => Math.round(c * 255));
   return `rgb(${r} ${g} ${b} / ${round(alpha)})`;
 }
 
-const lines = [];
-for (const group of groups) {
-  lines.push('', `  /* ${group} */`);
-  for (const [name, token] of Object.entries(data[group])) {
+function hexOf(value) {
+  if (typeof value === 'string') {
+    const [, group, name] = value.match(/^\{(\w+)\.([\w-]+)\}$/);
+    return hexOf(data[group][name].$value);
+  }
+  const hex = value.hex.toLowerCase();
+  return value.alpha === 1 ? hex : `${hex} ${+(value.alpha * 100).toFixed(1)}%`;
+}
+
+// ------------------------------------------------------------------ build
+
+const out = { semantic: [], primitives: [] };
+const seen = new Map();
+for (const group of ['primitives', 'semantic']) {
+  for (const [figma, token] of Object.entries(data[group])) {
     if (token.$type !== 'color') continue;
-    lines.push(`  --color-${name}: ${toCss(token.$value)};`);
+    const name = nameOf[group](figma);
+    if (seen.has(name)) throw new Error(`"${figma}" and "${seen.get(name)}" both map to "${name}"`);
+    seen.set(name, figma);
+    const v = token.$value;
+    out[group].push({
+      name,
+      figma,
+      css: typeof v === 'string' ? `var(--color-${refOf(v)})` : literal(v),
+      ref: typeof v === 'string' ? refOf(v) : null,
+      hex: hexOf(v),
+      ...(group === 'semantic' && { group: groupOf(name) }),
+    });
   }
 }
 
-const css = `/*
+const block = (list) => list.map((t) => `  --color-${t.name}: ${t.css};`).join('\n');
+
+writeFileSync(
+  file('colors.css'),
+  `/*
  * GENERATED by scripts/build-tokens.mjs from colors.tokens.json (Figma export).
  * Do not edit by hand: update the JSON and run \`npm run tokens\`.
  *
- * Use semantic tokens (cs-background-*, cs-foreground-*, cs-primary-*, ...)
- * in components. Primitives (cs-blue-050, alpha-10, ...) exist for the
- * semantic layer and for data visualisation only.
+ * Use semantic tokens in components: bg-primary, hover:bg-primary-hover,
+ * text-on-primary, bg-surface, text-on-surface-muted, border-line.
+ * Primitives (cs-blue-050, alpha-10, ...) exist for the semantic layer and
+ * for data visualisation only.
  */
 
 @theme static {
@@ -46,9 +130,66 @@ const css = `/*
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
-${lines.join('\n')}
-}
-`;
 
-writeFileSync(OUT, css);
-console.log(`Wrote ${OUT.pathname}`);
+  /* primitives */
+${block(out.primitives)}
+
+  /* semantic */
+${block(out.semantic)}
+}
+`,
+);
+
+writeFileSync(
+  file('colors.json'),
+  JSON.stringify(
+    {
+      $comment: 'GENERATED by scripts/build-tokens.mjs. Do not edit by hand.',
+      semantic: out.semantic.map(({ css, ...t }) => t),
+      primitives: out.primitives.map(({ css, ref, figma, ...t }) => t),
+    },
+    null,
+    2,
+  ) + '\n',
+);
+
+const pending = out.semantic.filter((t) => t.name !== t.figma);
+const rows = out.semantic
+  .map((t) => {
+    const prop = t.name.startsWith('on-') ? 'text' : t.group === 'base' && t.name.startsWith('line') ? 'border' : 'bg';
+    return `| \`${t.figma}\` | \`${t.name}\` | \`${prop}-${t.name}\` | \`${t.ref ?? t.hex}\` |`;
+  })
+  .join('\n');
+
+writeFileSync(
+  file('COLOR-NAMES.md'),
+  `<!-- GENERATED by scripts/build-tokens.mjs. Do not edit by hand. -->
+# Color token names
+
+Semantic color tokens use short, Tailwind-friendly names. The rule:
+
+| Figma name | Tailwind name | Example |
+| --- | --- | --- |
+| \`cs-<family>-background-<state>\` | \`<family>-<state>\` | \`bg-primary\`, \`hover:bg-primary-hover\` |
+| \`cs-<family>-foreground-<state>\` | \`on-<family>-<state>\` | \`text-on-primary\`, \`disabled:text-on-primary-disabled\` |
+| \`cs-background-<state>\` | \`surface-<state>\` | \`bg-surface\`, \`bg-surface-muted\` |
+| \`cs-foreground-<state>\` | \`on-surface-<state>\` | \`text-on-surface\`, \`text-on-surface-muted\` |
+| \`cs-border-<state>\` | \`line-<state>\` | \`border-line\`, \`border-line-strong\`, \`outline-line-accent\` |
+
+- \`default\` is dropped: the plain name is the resting state. Other states are \`-hover\`, \`-pressed\`, \`-disabled\`.
+- \`on-X\` is the text and icon color to use on top of \`X\`.
+- The \`cs-\` prefix is dropped. Figma typos are fixed: \`forground\` → \`foreground\`, \`diabled\` → \`disabled\`, \`inuse\` → \`in-use\`.
+- Primitives are unchanged (\`cs-blue-050\`, \`alpha-10\`). They are for the semantic layer and charts only.
+
+## Keeping Figma in sync
+
+Rename each Figma variable in the first column to the name in the second column.
+The generator accepts both names, so exports before and after the rename produce the same CSS.
+${pending.length ? `\n**${pending.length} of ${out.semantic.length} semantic tokens still use the old Figma name.**\n` : `\nAll ${out.semantic.length} semantic tokens already use the new names in Figma.\n`}
+| Figma name (export) | Tailwind name | Class | Value |
+| --- | --- | --- | --- |
+${rows}
+`,
+);
+
+console.log(`Wrote colors.css, colors.json, COLOR-NAMES.md (${out.semantic.length} semantic, ${out.primitives.length} primitives)`);

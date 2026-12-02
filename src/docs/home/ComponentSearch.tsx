@@ -25,7 +25,7 @@ export function ComponentSearch() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`Search ${components.length} component${components.length === 1 ? '' : 's'} by name, variant, prop or rule`}
-          className="h-12 w-full rounded-lg border border-cs-border-default bg-cs-background-default px-4 text-base text-cs-foreground-default placeholder:text-cs-foreground-muted focus:border-cs-border-accent focus:outline-2 focus:outline-cs-border-accent"
+          className="h-12 w-full rounded-lg border border-line bg-surface px-4 text-base text-on-surface placeholder:text-on-surface-muted focus:border-line-accent focus:outline-2 focus:outline-line-accent"
         />
       </label>
 
@@ -36,16 +36,16 @@ export function ComponentSearch() {
               <a
                 href={docsHref(c.docsId)}
                 target="_top"
-                className="block h-full rounded-lg border border-cs-border-default bg-cs-background-default p-4 no-underline transition-colors hover:border-cs-border-accent hover:bg-cs-background-muted"
+                className="block h-full rounded-lg border border-line bg-surface p-4 no-underline transition-colors hover:border-line-accent hover:bg-surface-muted"
               >
-                <div className="text-base font-semibold text-cs-foreground-default">{c.name}</div>
-                <p className="mt-1 line-clamp-2 text-sm text-cs-foreground-muted">{c.summary}</p>
+                <div className="text-base font-semibold text-on-surface">{c.name}</div>
+                <p className="mt-1 line-clamp-2 text-sm text-on-surface-muted">{c.summary}</p>
               </a>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-4 text-sm text-cs-foreground-muted">
+        <p className="mt-4 text-sm text-on-surface-muted">
           No component matches “{query}”. New components appear here once their folder has a{' '}
           <code className="font-mono">*.spec.md</code>.
         </p>

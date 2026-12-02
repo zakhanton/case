@@ -18,36 +18,36 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const base =
   'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cs-border-accent ' +
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-accent ' +
   'disabled:cursor-not-allowed';
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    'bg-cs-primary-background-default text-cs-primary-foreground-default ' +
-    'hover:bg-cs-primary-background-hover hover:text-cs-primary-foreground-hover ' +
-    'active:bg-cs-primary-background-pressed active:text-cs-primary-foreground-pressed ' +
-    'disabled:bg-cs-primary-background-disabled disabled:text-cs-primary-foreground-disabled',
+    'bg-primary text-on-primary ' +
+    'hover:bg-primary-hover hover:text-on-primary-hover ' +
+    'active:bg-primary-pressed active:text-on-primary-pressed ' +
+    'disabled:bg-primary-disabled disabled:text-on-primary-disabled',
   secondary:
-    'bg-cs-secondary-background-default text-cs-secondary-foreground-default ' +
-    'hover:bg-cs-secondary-background-hover hover:text-cs-secondary-foreground-hover ' +
-    'active:bg-cs-secondary-background-pressed active:text-cs-secondary-foreground-pressed ' +
-    'disabled:bg-cs-secondary-background-disabled disabled:text-cs-secondary-foreground-disabled',
+    'bg-secondary text-on-secondary ' +
+    'hover:bg-secondary-hover hover:text-on-secondary-hover ' +
+    'active:bg-secondary-pressed active:text-on-secondary-pressed ' +
+    'disabled:bg-secondary-disabled disabled:text-on-secondary-disabled',
   outline:
-    'border border-cs-border-default ' +
-    'bg-cs-outline-background-default text-cs-outline-forground-default ' +
-    'hover:bg-cs-outline-background-hover hover:text-cs-outline-forground-hover ' +
-    'active:bg-cs-outline-background-pressed active:text-cs-outline-forground-pressed ' +
-    'disabled:border-cs-border-disabled disabled:bg-cs-outline-background-disabled disabled:text-cs-outline-forground-diabled',
+    'border border-line ' +
+    'bg-outline text-on-outline ' +
+    'hover:bg-outline-hover hover:text-on-outline-hover ' +
+    'active:bg-outline-pressed active:text-on-outline-pressed ' +
+    'disabled:border-line-disabled disabled:bg-outline-disabled disabled:text-on-outline-disabled',
   ghost:
-    'bg-cs-ghost-background-default text-cs-ghost-foreground-default ' +
-    'hover:bg-cs-ghost-background-hover hover:text-cs-ghost-foreground-hover ' +
-    'active:bg-cs-ghost-background-pressed active:text-cs-ghost-foreground-pressed ' +
-    'disabled:bg-cs-ghost-background-disabled disabled:text-cs-ghost-foreground-disabled',
+    'bg-ghost text-on-ghost ' +
+    'hover:bg-ghost-hover hover:text-on-ghost-hover ' +
+    'active:bg-ghost-pressed active:text-on-ghost-pressed ' +
+    'disabled:bg-ghost-disabled disabled:text-on-ghost-disabled',
   danger:
-    'bg-cs-danger-background-default text-cs-danger-foreground-default ' +
-    'hover:bg-cs-danger-background-hover hover:text-cs-danger-foreground-hover ' +
-    'active:bg-cs-danger-background-pressed active:text-cs-danger-foreground-pressed ' +
-    'disabled:bg-cs-background-disabled disabled:text-cs-foreground-disabled',
+    'bg-danger text-on-danger ' +
+    'hover:bg-danger-hover hover:text-on-danger-hover ' +
+    'active:bg-danger-pressed active:text-on-danger-pressed ' +
+    'disabled:bg-surface-disabled disabled:text-on-surface-disabled',
 };
 
 const sizes: Record<ButtonSize, string> = {

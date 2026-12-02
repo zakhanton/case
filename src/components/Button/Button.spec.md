@@ -4,13 +4,13 @@ Triggers an action. For navigation, use a link instead.
 
 ## Variants
 
-| Variant     | Use for                                            | Tokens                  |
-| ----------- | -------------------------------------------------- | ----------------------- |
-| `primary`   | The main action on a page or dialog. One per view. | `cs-primary-*`          |
-| `secondary` | Alternative actions next to a primary button.      | `cs-secondary-*`        |
-| `outline`   | Neutral actions that need a visible boundary.      | `cs-outline-*`, `cs-border-default` |
-| `ghost`     | Low-emphasis actions in toolbars, tables, cards.   | `cs-ghost-*`            |
-| `danger`    | Destructive actions (delete, remove, archive).     | `cs-danger-*`           |
+| Variant     | Use for                                            | Tokens                                   |
+| ----------- | -------------------------------------------------- | ---------------------------------------- |
+| `primary`   | The main action on a page or dialog. One per view. | `primary-*`, `on-primary-*`              |
+| `secondary` | Alternative actions next to a primary button.      | `secondary-*`, `on-secondary-*`          |
+| `outline`   | Neutral actions that need a visible boundary.      | `outline-*`, `on-outline-*`, `line`      |
+| `ghost`     | Low-emphasis actions in toolbars, tables, cards.   | `ghost-*`, `on-ghost-*`                  |
+| `danger`    | Destructive actions (delete, remove, archive).     | `danger-*`, `on-danger-*`                |
 
 ## Sizes
 
@@ -22,11 +22,11 @@ Triggers an action. For navigation, use a link instead.
 
 ## States
 
-Each variant uses its own `-default`, `-hover`, `-pressed` and `-disabled` background and foreground tokens.
+Each variant uses its own background token (`bg-primary`) and text token (`text-on-primary`), with `-hover`, `-pressed` and `-disabled` versions.
 
-- **Hover / pressed:** `*-background-hover` / `*-background-pressed` and matching foreground.
-- **Focus:** 2px `cs-border-accent` outline, offset 2px, keyboard only (`focus-visible`).
-- **Disabled:** `*-background-disabled` / `*-foreground-disabled`, `not-allowed` cursor. `danger` has no disabled tokens, so it uses `cs-background-disabled` / `cs-foreground-disabled`; outline uses `cs-border-disabled`.
+- **Hover / pressed:** `bg-*-hover` / `bg-*-pressed` with matching `text-on-*-hover` / `text-on-*-pressed`.
+- **Focus:** 2px `line-accent` outline, offset 2px, keyboard only (`focus-visible`).
+- **Disabled:** `bg-*-disabled` / `text-on-*-disabled`, `not-allowed` cursor. `danger` has no disabled tokens, so it uses `surface-disabled` / `on-surface-disabled`; outline uses `line-disabled`.
 
 ## Props
 

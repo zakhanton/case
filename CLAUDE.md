@@ -4,9 +4,9 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 
 ## Design rules
 
-1. **Only design tokens.** Every color, font, radius and shadow comes from `src/tokens/`, used through the Tailwind utilities it generates (`bg-cs-primary-background-default`, `text-cs-foreground-muted`, `border-cs-border-default`).
-   - **Use semantic color tokens in components** (`cs-background-*`, `cs-foreground-*`, `cs-border-*`, `cs-primary-*`, `cs-danger-*`, ...). Primitives (`cs-blue-050`, `alpha-10`) are for the semantic layer and for charts only.
-   - Color token names match the Figma variable names exactly, including the `cs-` prefix, so design and code never drift.
+1. **Only design tokens.** Every color, font, radius and shadow comes from `src/tokens/`, used through the Tailwind utilities it generates (`bg-primary`, `text-on-surface-muted`, `border-line`).
+   - **Use semantic color tokens in components**: `X` is a background (`bg-primary`, `bg-surface`), `on-X` is the text/icon color on it (`text-on-primary`, `text-on-surface`), `line-*` is for borders (`border-line`, `outline-line-accent`). States are suffixes: `-hover`, `-pressed`, `-disabled`. Primitives (`cs-blue-050`, `alpha-10`) are for the semantic layer and for charts only.
+   - Semantic names come from the Figma names by one rule in `scripts/build-tokens.mjs`; `src/tokens/COLOR-NAMES.md` (generated) lists every Figma name with its Tailwind name. Figma variables are renamed to the Tailwind names so design and code never drift; the generator accepts both while that happens.
 2. **Never hardcode colors or sizes.** No hex/rgb values, no arbitrary Tailwind values like `bg-[#123456]`, `p-[13px]` or `w-[250px]`, no inline `style` for visual values. If a value is missing, add a token first.
 3. **Spacing is Tailwind's default 4px scale** (`--spacing: 0.25rem`). Token names match class names: `space-4` = `p-4` = 16px. Do not invent a custom spacing scale.
 4. **Only library components in pages.** Pages under `src/pages` compose components from `src/components`. If a page needs something new, add it to the library (code, story, spec) first, then use it.
@@ -14,8 +14,8 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 ## Colors pipeline
 
 - `src/tokens/colors.tokens.json` is the Figma variables export and the source of truth for color.
-- `npm run tokens` regenerates `src/tokens/colors.css` from it. Never edit `colors.css` by hand.
-- To change a color: re-export from Figma, replace the JSON, run `npm run tokens`, commit both files.
+- `npm run tokens` regenerates `src/tokens/colors.css`, `colors.json` (homepage data) and `COLOR-NAMES.md` from it. Never edit those by hand.
+- To change a color: re-export from Figma, replace the JSON, run `npm run tokens`, commit the JSON and the generated files.
 
 ## Component structure
 
@@ -49,7 +49,7 @@ Export every component from `src/components/index.ts`.
 
 ## Commands
 
-- `npm run tokens`: regenerate `colors.css` from the Figma export
+- `npm run tokens`: regenerate `colors.css`, `colors.json` and `COLOR-NAMES.md` from the Figma export
 - `npm run storybook`: local Storybook at http://localhost:6006
 - `npm run build-storybook`: static Storybook in `storybook-static/`
 - `npm run dev`: portal app

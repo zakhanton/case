@@ -2,7 +2,7 @@
  * sRE design tokens: entry point.
  *
  * Components use only the Tailwind utilities these tokens generate
- * (e.g. bg-cs-primary-background-default, text-cs-foreground-muted, p-4).
+ * (e.g. bg-primary, text-on-surface-muted, border-line, p-4).
  * Never hardcode hex values or pixel sizes in components.
  */
 
