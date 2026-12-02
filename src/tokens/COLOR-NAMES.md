@@ -21,7 +21,7 @@ Semantic color tokens use short, Tailwind-friendly names. The rule:
 Rename each Figma variable in the first column to the name in the second column.
 The generator accepts both names, so exports before and after the rename produce the same CSS.
 
-**87 of 87 semantic tokens from Figma still use the old Figma name.**
+**81 of 81 semantic tokens from Figma still use the old Figma name.**
 
 ## Added in code
 
@@ -54,12 +54,6 @@ These have a new value in code (`src/tokens/colors.changes.json`). Change them i
 | `cs-danger-foreground-default` | `on-danger` | `cs-red-090` | `cs-neutral-000` |
 | `cs-danger-foreground-hover` | `on-danger-hover` | `cs-red-100` | `cs-neutral-000` |
 | `cs-danger-foreground-pressed` | `on-danger-pressed` | `cs-red-100` | `cs-neutral-000` |
-| `cs-info-background-default` | `info` | `cs-blue-010` | `cs-blue-050` |
-| `cs-info-background-hover` | `info-hover` | `cs-blue-020` | `cs-blue-070` |
-| `cs-info-background-pressed` | `info-pressed` | `cs-blue-030` | `cs-blue-080` |
-| `cs-info-foreground-default` | `on-info` | `cs-blue-090` | `cs-neutral-000` |
-| `cs-info-foreground-hover` | `on-info-hover` | `cs-blue-100` | `cs-neutral-000` |
-| `cs-info-foreground-pressed` | `on-info-pressed` | `cs-blue-100` | `cs-neutral-000` |
 | `cs-discovery-background-default` | `discovery` | `cs-violet-010` | `cs-violet-050` |
 | `cs-discovery-background-hover` | `discovery-hover` | `cs-violet-020` | `cs-violet-070` |
 | `cs-discovery-background-pressed` | `discovery-pressed` | `cs-violet-030` | `cs-violet-080` |
@@ -89,6 +83,12 @@ These are still in the Figma export but no longer part of the design system. Del
 - `cs-brand-foreground-default`
 - `cs-brand-foreground-hover`
 - `cs-brand-foreground-pressed`
+- `cs-info-background-default`
+- `cs-info-background-hover`
+- `cs-info-background-pressed`
+- `cs-info-foreground-default`
+- `cs-info-foreground-hover`
+- `cs-info-foreground-pressed`
 
 ## Mapping
 
@@ -164,12 +164,6 @@ These are still in the Figma export but no longer part of the design system. Del
 | `cs-danger-foreground-default` | `on-danger` | `text-on-danger` | `cs-neutral-000` |
 | `cs-danger-foreground-hover` | `on-danger-hover` | `text-on-danger-hover` | `cs-neutral-000` |
 | `cs-danger-foreground-pressed` | `on-danger-pressed` | `text-on-danger-pressed` | `cs-neutral-000` |
-| `cs-info-background-default` | `info` | `bg-info` | `cs-blue-050` |
-| `cs-info-background-hover` | `info-hover` | `bg-info-hover` | `cs-blue-070` |
-| `cs-info-background-pressed` | `info-pressed` | `bg-info-pressed` | `cs-blue-080` |
-| `cs-info-foreground-default` | `on-info` | `text-on-info` | `cs-neutral-000` |
-| `cs-info-foreground-hover` | `on-info-hover` | `text-on-info-hover` | `cs-neutral-000` |
-| `cs-info-foreground-pressed` | `on-info-pressed` | `text-on-info-pressed` | `cs-neutral-000` |
 | `cs-discovery-background-default` | `discovery` | `bg-discovery` | `cs-violet-050` |
 | `cs-discovery-background-hover` | `discovery-hover` | `bg-discovery-hover` | `cs-violet-070` |
 | `cs-discovery-background-pressed` | `discovery-pressed` | `bg-discovery-pressed` | `cs-violet-080` |

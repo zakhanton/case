@@ -47,7 +47,6 @@ const GROUP_NOTES: Record<string, string> = {
   success: 'Positive status.',
   warning: 'Needs attention.',
   danger: 'Errors and destructive actions.',
-  info: 'Neutral information.',
   discovery: 'New or highlighted features.',
   'in-use': 'Occupied or in-use state.',
 };

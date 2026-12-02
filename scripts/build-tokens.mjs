@@ -21,7 +21,7 @@ const data = JSON.parse(readFileSync(file('colors.tokens.json'), 'utf8'));
  * Semantic families removed from the design system but still in the Figma
  * export. They are skipped here; delete them in Figma too (see COLOR-NAMES.md).
  */
-const REMOVED_FAMILIES = ['brand'];
+const REMOVED_FAMILIES = ['brand', 'info'];
 const isRemoved = (figma) =>
   REMOVED_FAMILIES.some((f) => figma.startsWith(`cs-${f}-`) || figma.replace(/^on-/, '').match(new RegExp(`^${f}(-|$)`)));
 

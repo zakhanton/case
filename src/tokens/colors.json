@@ -492,48 +492,6 @@
       "group": "danger"
     },
     {
-      "name": "info",
-      "figma": "cs-info-background-default",
-      "ref": "cs-blue-050",
-      "hex": "#0395f1",
-      "group": "info"
-    },
-    {
-      "name": "info-hover",
-      "figma": "cs-info-background-hover",
-      "ref": "cs-blue-070",
-      "hex": "#1481cd",
-      "group": "info"
-    },
-    {
-      "name": "info-pressed",
-      "figma": "cs-info-background-pressed",
-      "ref": "cs-blue-080",
-      "hex": "#1369a3",
-      "group": "info"
-    },
-    {
-      "name": "on-info",
-      "figma": "cs-info-foreground-default",
-      "ref": "cs-neutral-000",
-      "hex": "#ffffff",
-      "group": "info"
-    },
-    {
-      "name": "on-info-hover",
-      "figma": "cs-info-foreground-hover",
-      "ref": "cs-neutral-000",
-      "hex": "#ffffff",
-      "group": "info"
-    },
-    {
-      "name": "on-info-pressed",
-      "figma": "cs-info-foreground-pressed",
-      "ref": "cs-neutral-000",
-      "hex": "#ffffff",
-      "group": "info"
-    },
-    {
       "name": "discovery",
       "figma": "cs-discovery-background-default",
       "ref": "cs-violet-050",
