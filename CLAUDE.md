@@ -29,6 +29,17 @@ src/components/Button/
   index.ts            # re-export
 ```
 
+Each component gets its own Storybook page (`Components/<Name>/Docs`) showing the playground, props, the spec and every story. To put the spec on that page, the stories file imports it:
+
+```ts
+import { specDescription } from '../../docs/spec';
+import spec from './Button.spec.md?raw';
+// in meta:
+parameters: { docs: { description: { component: specDescription(spec) } } },
+```
+
+The Storybook homepage (`src/docs/Home.mdx`) lists color, spacing and text tokens and searches components. It reads tokens from `src/tokens` and components from their `*.spec.md` files, so it updates itself; edit `src/docs/home/` only to change its layout or add a token category.
+
 Export every component from `src/components/index.ts`.
 
 ## Keep specs and code in sync
