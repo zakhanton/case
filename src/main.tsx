@@ -7,7 +7,7 @@ import { Button } from './components';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <main className="p-8 flex flex-col gap-4 items-start">
-      <h1 className="text-2xl font-semibold text-fg">sRE Portal</h1>
+      <h1 className="text-2xl font-semibold text-cs-foreground-default">sRE Portal</h1>
       <Button>Get started</Button>
     </main>
   </StrictMode>,
