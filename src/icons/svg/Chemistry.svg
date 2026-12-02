@@ -1,0 +1,14 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M13 10L11 7H8L6 10L8 13H11L13 10Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#33363F"/>
+<path d="M18 7L16 4H13L11 7L13 10H16L18 7Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#33363F"/>
+<path d="M16 16L18 19" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#33363F"/>
+<path d="M5 4L8 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#33363F"/>
+<path d="M8 13L6 15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#33363F"/>
+<path d="M13 16L11 18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#33363F"/>
+<path d="M6 10H4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#33363F"/>
+<path d="M18 13H21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#33363F"/>
+<path d="M18 13L16 10H13L11 13L13 16H16L18 13Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#33363F"/>
+<circle cx="9" cy="20" r="1" fill="#33363F"/>
+<circle cx="4" cy="17" r="1" fill="#33363F"/>
+<circle cx="21" cy="7" r="1" fill="#33363F"/>
+</svg>

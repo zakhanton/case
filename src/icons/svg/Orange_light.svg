@@ -1,0 +1,10 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="12" cy="14" r="7.5" stroke-linecap="round" stroke="#33363F"/>
+<mask id="stroke0_2253_88" fill="white">
+<path d="M15 6C14 7 12 7 11 7C11 6 11 3.99998 12 3C13 2.00002 15 2 16 2C16 3 16 5 15 6Z"/>
+</mask>
+<path d="M15 6C14 7 12 7 11 7C11 6 11 3.99998 12 3C13 2.00002 15 2 16 2C16 3 16 5 15 6Z" stroke-width="2" stroke-linecap="round" stroke="#33363F" mask="url(#stroke0_2253_88)"/>
+<circle cx="9" cy="15" r="1" fill="#33363F"/>
+<circle cx="14.5" cy="15.5" r="1.5" fill="#33363F"/>
+<circle cx="12" cy="18" r="1" fill="#33363F"/>
+</svg>

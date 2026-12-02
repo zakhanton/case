@@ -1,0 +1,50 @@
+import type { SVGAttributes } from 'react';
+import clsx from 'clsx';
+import { icons, type IconName } from './icons.generated';
+
+export type { IconName } from './icons.generated';
+export { iconNames } from './icons.generated';
+
+export type IconSize = 12 | 16 | 20 | 24 | 32;
+
+export interface IconProps extends Omit<SVGAttributes<SVGSVGElement>, 'children'> {
+  /** Icon name, as listed on the Icons tab of the homepage (e.g. `search-light`). */
+  name: IconName;
+  /** Size in px. Defaults to 16. */
+  size?: IconSize;
+  /**
+   * Accessible name. Leave empty for decorative icons next to text (they are hidden
+   * from screen readers); set it when the icon is the only content, e.g. an icon button.
+   */
+  label?: string;
+}
+
+// Sizes from Tailwind's 4px spacing scale.
+const sizes: Record<IconSize, string> = {
+  12: 'size-3',
+  16: 'size-4',
+  20: 'size-5',
+  24: 'size-6',
+  32: 'size-8',
+};
+
+export function Icon({ name, size = 16, label, className, ...rest }: IconProps) {
+  const entry = icons[name];
+  if (!entry) return null;
+  const [viewBox, body] = typeof entry === 'string' ? ['0 0 24 24', entry] : entry;
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox={viewBox}
+      fill="none"
+      className={clsx('inline-block shrink-0', sizes[size], className)}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      focusable="false"
+      // Icon bodies are generated from src/icons/svg by scripts/build-icons.mjs.
+      dangerouslySetInnerHTML={{ __html: body }}
+      {...rest}
+    />
+  );
+}

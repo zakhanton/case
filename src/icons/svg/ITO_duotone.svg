@@ -1,0 +1,14 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M5 7C5 5.89543 5.89543 5 7 5H15C17.2091 5 19 6.79086 19 9V17C19 18.1046 18.1046 19 17 19H7C5.89543 19 5 18.1046 5 17V7Z" fill="#7E869E" fill-opacity="0.25"/>
+<mask id="stroke0_2165_6962" fill="white">
+<path d="M5 7C5 5.89543 5.89543 5 7 5H15C17.2091 5 19 6.79086 19 9V17C19 18.1046 18.1046 19 17 19H7C5.89543 19 5 18.1046 5 17V7Z"/>
+</mask>
+<path d="M7 19H17C18.1046 19 19 18.1046 19 17V9C19 6.79086 17.2091 5 15 5H7C5.89543 5 5 5.89543 5 7V17C5 18.1046 5.89543 19 7 19Z" stroke-width="2.4" stroke="#222222" mask="url(#stroke0_2165_6962)"/>
+<path d="M9 6V2" stroke-width="1.2" stroke="#222222"/>
+<path d="M9 22V18" stroke-width="1.2" stroke="#222222"/>
+<path d="M15 22V18" stroke-width="1.2" stroke="#222222"/>
+<path d="M22 15L18 15" stroke-width="1.2" stroke="#222222"/>
+<path d="M6 15L2 15" stroke-width="1.2" stroke="#222222"/>
+<path d="M6 9L2 9" stroke-width="1.2" stroke="#222222"/>
+<path d="M15 2.6C15.8405 2.6 16.6727 2.76554 17.4492 3.08717C18.2257 3.4088 18.9312 3.88022 19.5255 4.47452C20.1198 5.06881 20.5912 5.77434 20.9128 6.55083C21.2345 7.32731 21.4 8.15954 21.4 9" stroke-width="1.2" stroke="#222222"/>
+</svg>

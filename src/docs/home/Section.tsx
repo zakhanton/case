@@ -15,7 +15,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-6 border-t border-line pt-10">
+    <section id={id} className="scroll-mt-16">
       <h2 className="text-2xl font-semibold text-on-surface">{title}</h2>
       {intro && <p className="mt-2 max-w-2xl text-sm text-on-surface-muted">{intro}</p>}
       {placeholder && (
