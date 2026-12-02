@@ -38,7 +38,7 @@ import spec from './Button.spec.md?raw';
 parameters: { docs: { description: { component: specDescription(spec) } } },
 ```
 
-The Storybook homepage (`src/docs/Home.mdx`) lists color, spacing and text tokens and searches components. It reads tokens from `src/tokens` and components from their `*.spec.md` files, so it updates itself; edit `src/docs/home/` only to change its layout or add a token category.
+The Storybook homepage (`src/docs/Introduction.mdx`, the Introduction page) lists color, spacing and text tokens and searches components. It reads tokens from `src/tokens` and components from their `*.spec.md` files, so it updates itself; edit `src/docs/home/` only to change its layout or add a token category.
 
 Export every component from `src/components/index.ts`.
 
