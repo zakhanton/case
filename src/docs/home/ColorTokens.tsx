@@ -36,13 +36,14 @@ function Swatch({ name, large }: { name: string; large?: boolean }) {
 
 // ---------------------------------------------------------------- semantic
 
+// Group order on the homepage follows this list.
 const GROUP_NOTES: Record<string, string> = {
   base: 'Page surfaces (surface), text (on-surface) and borders (line), with accent and status tints.',
-  accent: 'Blue accent for links, focus and selection.',
   primary: 'Navy. Main actions.',
   secondary: 'Secondary actions.',
   ghost: 'Low-emphasis actions.',
   outline: 'Bordered neutral actions.',
+  accent: 'Blue accent for links, focus and selection.',
   success: 'Positive status.',
   warning: 'Needs attention.',
   danger: 'Errors and destructive actions.',
@@ -54,7 +55,10 @@ const GROUP_NOTES: Record<string, string> = {
 function semanticGroups() {
   const groups = new Map<string, SemanticToken[]>();
   for (const t of semantic) groups.set(t.group, [...(groups.get(t.group) ?? []), t]);
-  return [...groups];
+  // Shown in the order of GROUP_NOTES; groups without a note go last.
+  const order = Object.keys(GROUP_NOTES);
+  const rank = (g: string) => (order.includes(g) ? order.indexOf(g) : order.length);
+  return [...groups].sort(([a], [b]) => rank(a) - rank(b));
 }
 
 export function SemanticColors() {
