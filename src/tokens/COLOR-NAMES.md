@@ -21,7 +21,20 @@ Semantic color tokens use short, Tailwind-friendly names. The rule:
 Rename each Figma variable in the first column to the name in the second column.
 The generator accepts both names, so exports before and after the rename produce the same CSS.
 
-**93 of 93 semantic tokens still use the old Figma name.**
+**87 of 87 semantic tokens still use the old Figma name.**
+
+## Removed
+
+These are still in the Figma export but no longer part of the design system. Delete them in Figma:
+
+- `cs-brand-background-default`
+- `cs-brand-background-hover`
+- `cs-brand-background-pressed`
+- `cs-brand-foreground-default`
+- `cs-brand-foreground-hover`
+- `cs-brand-foreground-pressed`
+
+## Mapping
 
 | Figma name (export) | Tailwind name | Class | Value |
 | --- | --- | --- | --- |
@@ -31,12 +44,6 @@ The generator accepts both names, so exports before and after the rename produce
 | `cs-foreground-default` | `on-surface` | `text-on-surface` | `cs-neutral-100` |
 | `cs-foreground-muted` | `on-surface-muted` | `text-on-surface-muted` | `cs-neutral-070` |
 | `cs-foreground-disabled` | `on-surface-disabled` | `text-on-surface-disabled` | `cs-neutral-050` |
-| `cs-brand-background-default` | `brand` | `bg-brand` | `cs-green-060` |
-| `cs-brand-background-hover` | `brand-hover` | `bg-brand-hover` | `cs-green-070` |
-| `cs-brand-background-pressed` | `brand-pressed` | `bg-brand-pressed` | `cs-green-080` |
-| `cs-brand-foreground-default` | `on-brand` | `text-on-brand` | `cs-neutral-000` |
-| `cs-brand-foreground-hover` | `on-brand-hover` | `text-on-brand-hover` | `cs-neutral-000` |
-| `cs-brand-foreground-pressed` | `on-brand-pressed` | `text-on-brand-pressed` | `cs-neutral-000` |
 | `cs-accent-background-default` | `accent` | `bg-accent` | `cs-blue-050` |
 | `cs-accent-background-hover` | `accent-hover` | `bg-accent-hover` | `cs-blue-070` |
 | `cs-accent-background-pressed` | `accent-pressed` | `bg-accent-pressed` | `cs-blue-080` |

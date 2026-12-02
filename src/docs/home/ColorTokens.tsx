@@ -38,7 +38,6 @@ function Swatch({ name, large }: { name: string; large?: boolean }) {
 
 const GROUP_NOTES: Record<string, string> = {
   base: 'Page surfaces (surface), body text (on-surface) and borders (line).',
-  brand: 'Green brand color.',
   accent: 'Blue accent for links, focus and selection.',
   primary: 'Navy. Main actions.',
   secondary: 'Secondary actions.',

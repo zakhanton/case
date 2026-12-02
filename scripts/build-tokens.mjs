@@ -15,6 +15,16 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const file = (p) => new URL(`../src/tokens/${p}`, import.meta.url);
 const data = JSON.parse(readFileSync(file('colors.tokens.json'), 'utf8'));
 
+// ------------------------------------------------------------------ removed
+
+/**
+ * Semantic families removed from the design system but still in the Figma
+ * export. They are skipped here; delete them in Figma too (see COLOR-NAMES.md).
+ */
+const REMOVED_FAMILIES = ['brand'];
+const isRemoved = (figma) =>
+  REMOVED_FAMILIES.some((f) => figma.startsWith(`cs-${f}-`) || figma.replace(/^on-/, '').match(new RegExp(`^${f}(-|$)`)));
+
 // ------------------------------------------------------------------ naming
 
 /** Figma typos and spellings fixed on the way in. */
@@ -93,9 +103,14 @@ function hexOf(value) {
 
 const out = { semantic: [], primitives: [] };
 const seen = new Map();
+const removed = [];
 for (const group of ['primitives', 'semantic']) {
   for (const [figma, token] of Object.entries(data[group])) {
     if (token.$type !== 'color') continue;
+    if (group === 'semantic' && isRemoved(figma)) {
+      removed.push(figma);
+      continue;
+    }
     const name = nameOf[group](figma);
     if (seen.has(name)) throw new Error(`"${figma}" and "${seen.get(name)}" both map to "${name}"`);
     seen.set(name, figma);
@@ -186,7 +201,7 @@ Semantic color tokens use short, Tailwind-friendly names. The rule:
 Rename each Figma variable in the first column to the name in the second column.
 The generator accepts both names, so exports before and after the rename produce the same CSS.
 ${pending.length ? `\n**${pending.length} of ${out.semantic.length} semantic tokens still use the old Figma name.**\n` : `\nAll ${out.semantic.length} semantic tokens already use the new names in Figma.\n`}
-| Figma name (export) | Tailwind name | Class | Value |
+${removed.length ? `## Removed\n\nThese are still in the Figma export but no longer part of the design system. Delete them in Figma:\n\n${removed.map((f) => `- \`${f}\``).join('\n')}\n\n## Mapping\n\n` : ''}| Figma name (export) | Tailwind name | Class | Value |
 | --- | --- | --- | --- |
 ${rows}
 `,

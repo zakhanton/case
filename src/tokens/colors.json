@@ -44,48 +44,6 @@
       "group": "base"
     },
     {
-      "name": "brand",
-      "figma": "cs-brand-background-default",
-      "ref": "cs-green-060",
-      "hex": "#25a143",
-      "group": "brand"
-    },
-    {
-      "name": "brand-hover",
-      "figma": "cs-brand-background-hover",
-      "ref": "cs-green-070",
-      "hex": "#21913c",
-      "group": "brand"
-    },
-    {
-      "name": "brand-pressed",
-      "figma": "cs-brand-background-pressed",
-      "ref": "cs-green-080",
-      "hex": "#1c8336",
-      "group": "brand"
-    },
-    {
-      "name": "on-brand",
-      "figma": "cs-brand-foreground-default",
-      "ref": "cs-neutral-000",
-      "hex": "#ffffff",
-      "group": "brand"
-    },
-    {
-      "name": "on-brand-hover",
-      "figma": "cs-brand-foreground-hover",
-      "ref": "cs-neutral-000",
-      "hex": "#ffffff",
-      "group": "brand"
-    },
-    {
-      "name": "on-brand-pressed",
-      "figma": "cs-brand-foreground-pressed",
-      "ref": "cs-neutral-000",
-      "hex": "#ffffff",
-      "group": "brand"
-    },
-    {
       "name": "accent",
       "figma": "cs-accent-background-default",
       "ref": "cs-blue-050",
