@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { specDescription } from '../../docs/spec';
 import { Button } from './Button';
+import spec from './Button.spec.md?raw';
 
 const meta = {
   title: 'Components/Button',
   component: Button,
-  tags: ['autodocs'],
+  parameters: { docs: { description: { component: specDescription(spec) } } },
   args: { children: 'Button' },
   argTypes: {
     variant: { control: 'inline-radio', options: ['primary', 'secondary', 'outline', 'ghost', 'danger'] },
