@@ -91,7 +91,7 @@ export function Homepage() {
         title="Text styles"
         intro={
           <>
-            Font family: <Code>font-sans</Code> (Inter). Pair a size with a weight, e.g.{' '}
+            Font family: <Code>font-sans</Code> (Noto Sans). Pair a size with a weight, e.g.{' '}
             <Code>text-sm font-medium</Code>.
           </>
         }

@@ -17,7 +17,9 @@
   --spacing: 0.25rem;
 
   /* ------------------------------------------------------------------
-   * TYPOGRAPHY, RADIUS, SHADOW: placeholders until real values land.
+   * FONT: Noto Sans (loaded from Google Fonts in index.html,
+   * .storybook/preview-head.html and the artifact build).
+   * TYPE SCALE, RADIUS, SHADOW: placeholders until real values land.
    * ------------------------------------------------------------------ */
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
 }
