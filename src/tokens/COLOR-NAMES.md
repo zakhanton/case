@@ -35,6 +35,42 @@ These are not in Figma yet (`src/tokens/colors.additions.json`). Create them in 
 - `on-surface-warning` = `cs-yellow-060`
 - `on-surface-danger` = `cs-red-050`
 - `on-surface-success` = `cs-green-050`
+- `accent-muted` = `cs-blue-010`
+- `accent-muted-hover` = `cs-blue-020`
+- `accent-muted-pressed` = `cs-blue-030`
+- `on-accent-muted` = `cs-blue-100`
+- `on-accent-muted-hover` = `cs-blue-100`
+- `on-accent-muted-pressed` = `cs-blue-100`
+- `success-muted` = `cs-green-010`
+- `success-muted-hover` = `cs-green-020`
+- `success-muted-pressed` = `cs-green-030`
+- `on-success-muted` = `cs-green-100`
+- `on-success-muted-hover` = `cs-green-100`
+- `on-success-muted-pressed` = `cs-green-100`
+- `warning-muted` = `cs-yellow-010`
+- `warning-muted-hover` = `cs-yellow-020`
+- `warning-muted-pressed` = `cs-yellow-030`
+- `on-warning-muted` = `cs-yellow-100`
+- `on-warning-muted-hover` = `cs-yellow-100`
+- `on-warning-muted-pressed` = `cs-yellow-100`
+- `danger-muted` = `cs-red-010`
+- `danger-muted-hover` = `cs-red-020`
+- `danger-muted-pressed` = `cs-red-030`
+- `on-danger-muted` = `cs-red-100`
+- `on-danger-muted-hover` = `cs-red-100`
+- `on-danger-muted-pressed` = `cs-red-100`
+- `discovery-muted` = `cs-violet-010`
+- `discovery-muted-hover` = `cs-violet-020`
+- `discovery-muted-pressed` = `cs-violet-030`
+- `on-discovery-muted` = `cs-violet-100`
+- `on-discovery-muted-hover` = `cs-violet-100`
+- `on-discovery-muted-pressed` = `cs-violet-100`
+- `in-use-muted` = `cs-teal-010`
+- `in-use-muted-hover` = `cs-teal-020`
+- `in-use-muted-pressed` = `cs-teal-030`
+- `on-in-use-muted` = `cs-teal-100`
+- `on-in-use-muted-hover` = `cs-teal-100`
+- `on-in-use-muted-pressed` = `cs-teal-100`
 
 ## Changed in code
 
@@ -111,9 +147,15 @@ These are still in the Figma export but no longer part of the design system. Del
 | `cs-accent-background-default` | `accent` | `bg-accent` | `cs-blue-050` |
 | `cs-accent-background-hover` | `accent-hover` | `bg-accent-hover` | `cs-blue-070` |
 | `cs-accent-background-pressed` | `accent-pressed` | `bg-accent-pressed` | `cs-blue-080` |
+| _add in Figma_ | `accent-muted` | `bg-accent-muted` | `cs-blue-010` |
+| _add in Figma_ | `accent-muted-hover` | `bg-accent-muted-hover` | `cs-blue-020` |
+| _add in Figma_ | `accent-muted-pressed` | `bg-accent-muted-pressed` | `cs-blue-030` |
 | `cs-accent-foreground-default` | `on-accent` | `text-on-accent` | `cs-neutral-000` |
 | `cs-accent-foreground-hover` | `on-accent-hover` | `text-on-accent-hover` | `cs-neutral-000` |
 | `cs-accent-foreground-pressed` | `on-accent-pressed` | `text-on-accent-pressed` | `cs-neutral-000` |
+| _add in Figma_ | `on-accent-muted` | `text-on-accent-muted` | `cs-blue-100` |
+| _add in Figma_ | `on-accent-muted-hover` | `text-on-accent-muted-hover` | `cs-blue-100` |
+| _add in Figma_ | `on-accent-muted-pressed` | `text-on-accent-muted-pressed` | `cs-blue-100` |
 | `cs-primary-background-default` | `primary` | `bg-primary` | `cs-primary-100` |
 | `cs-primary-background-hover` | `primary-hover` | `bg-primary-hover` | `cs-primary-080` |
 | `cs-primary-background-pressed` | `primary-pressed` | `bg-primary-pressed` | `cs-primary-070` |
@@ -149,33 +191,63 @@ These are still in the Figma export but no longer part of the design system. Del
 | `cs-success-background-default` | `success` | `bg-success` | `cs-green-050` |
 | `cs-success-background-hover` | `success-hover` | `bg-success-hover` | `cs-green-070` |
 | `cs-success-background-pressed` | `success-pressed` | `bg-success-pressed` | `cs-green-080` |
+| _add in Figma_ | `success-muted` | `bg-success-muted` | `cs-green-010` |
+| _add in Figma_ | `success-muted-hover` | `bg-success-muted-hover` | `cs-green-020` |
+| _add in Figma_ | `success-muted-pressed` | `bg-success-muted-pressed` | `cs-green-030` |
 | `cs-success-foreground-default` | `on-success` | `text-on-success` | `cs-neutral-000` |
 | `cs-success-foreground-hover` | `on-success-hover` | `text-on-success-hover` | `cs-neutral-000` |
 | `cs-success-foreground-pressed` | `on-success-pressed` | `text-on-success-pressed` | `cs-neutral-000` |
+| _add in Figma_ | `on-success-muted` | `text-on-success-muted` | `cs-green-100` |
+| _add in Figma_ | `on-success-muted-hover` | `text-on-success-muted-hover` | `cs-green-100` |
+| _add in Figma_ | `on-success-muted-pressed` | `text-on-success-muted-pressed` | `cs-green-100` |
 | `cs-warning-background-default` | `warning` | `bg-warning` | `cs-yellow-050` |
 | `cs-warning-background-hover` | `warning-hover` | `bg-warning-hover` | `cs-yellow-070` |
 | `cs-warning-background-pressed` | `warning-pressed` | `bg-warning-pressed` | `cs-yellow-080` |
+| _add in Figma_ | `warning-muted` | `bg-warning-muted` | `cs-yellow-010` |
+| _add in Figma_ | `warning-muted-hover` | `bg-warning-muted-hover` | `cs-yellow-020` |
+| _add in Figma_ | `warning-muted-pressed` | `bg-warning-muted-pressed` | `cs-yellow-030` |
 | `cs-warning-foreground-default` | `on-warning` | `text-on-warning` | `cs-neutral-100` |
 | `cs-warning-foreground-hover` | `on-warning-hover` | `text-on-warning-hover` | `cs-neutral-100` |
 | `cs-warning-foreground-pressed` | `on-warning-pressed` | `text-on-warning-pressed` | `cs-neutral-100` |
+| _add in Figma_ | `on-warning-muted` | `text-on-warning-muted` | `cs-yellow-100` |
+| _add in Figma_ | `on-warning-muted-hover` | `text-on-warning-muted-hover` | `cs-yellow-100` |
+| _add in Figma_ | `on-warning-muted-pressed` | `text-on-warning-muted-pressed` | `cs-yellow-100` |
 | `cs-danger-background-default` | `danger` | `bg-danger` | `cs-red-050` |
 | `cs-danger-background-hover` | `danger-hover` | `bg-danger-hover` | `cs-red-070` |
 | `cs-danger-background-pressed` | `danger-pressed` | `bg-danger-pressed` | `cs-red-080` |
+| _add in Figma_ | `danger-muted` | `bg-danger-muted` | `cs-red-010` |
+| _add in Figma_ | `danger-muted-hover` | `bg-danger-muted-hover` | `cs-red-020` |
+| _add in Figma_ | `danger-muted-pressed` | `bg-danger-muted-pressed` | `cs-red-030` |
 | `cs-danger-foreground-default` | `on-danger` | `text-on-danger` | `cs-neutral-000` |
 | `cs-danger-foreground-hover` | `on-danger-hover` | `text-on-danger-hover` | `cs-neutral-000` |
 | `cs-danger-foreground-pressed` | `on-danger-pressed` | `text-on-danger-pressed` | `cs-neutral-000` |
+| _add in Figma_ | `on-danger-muted` | `text-on-danger-muted` | `cs-red-100` |
+| _add in Figma_ | `on-danger-muted-hover` | `text-on-danger-muted-hover` | `cs-red-100` |
+| _add in Figma_ | `on-danger-muted-pressed` | `text-on-danger-muted-pressed` | `cs-red-100` |
 | `cs-discovery-background-default` | `discovery` | `bg-discovery` | `cs-violet-050` |
 | `cs-discovery-background-hover` | `discovery-hover` | `bg-discovery-hover` | `cs-violet-070` |
 | `cs-discovery-background-pressed` | `discovery-pressed` | `bg-discovery-pressed` | `cs-violet-080` |
+| _add in Figma_ | `discovery-muted` | `bg-discovery-muted` | `cs-violet-010` |
+| _add in Figma_ | `discovery-muted-hover` | `bg-discovery-muted-hover` | `cs-violet-020` |
+| _add in Figma_ | `discovery-muted-pressed` | `bg-discovery-muted-pressed` | `cs-violet-030` |
 | `cs-discovery-foreground-default` | `on-discovery` | `text-on-discovery` | `cs-neutral-000` |
 | `cs-discovery-foreground-hover` | `on-discovery-hover` | `text-on-discovery-hover` | `cs-neutral-000` |
 | `cs-discovery-foreground-pressed` | `on-discovery-pressed` | `text-on-discovery-pressed` | `cs-neutral-000` |
+| _add in Figma_ | `on-discovery-muted` | `text-on-discovery-muted` | `cs-violet-100` |
+| _add in Figma_ | `on-discovery-muted-hover` | `text-on-discovery-muted-hover` | `cs-violet-100` |
+| _add in Figma_ | `on-discovery-muted-pressed` | `text-on-discovery-muted-pressed` | `cs-violet-100` |
 | `cs-inuse-background-default` | `in-use` | `bg-in-use` | `cs-teal-050` |
 | `cs-inuse-background-hover` | `in-use-hover` | `bg-in-use-hover` | `cs-teal-070` |
 | `cs-inuse-background-pressed` | `in-use-pressed` | `bg-in-use-pressed` | `cs-teal-080` |
+| _add in Figma_ | `in-use-muted` | `bg-in-use-muted` | `cs-teal-010` |
+| _add in Figma_ | `in-use-muted-hover` | `bg-in-use-muted-hover` | `cs-teal-020` |
+| _add in Figma_ | `in-use-muted-pressed` | `bg-in-use-muted-pressed` | `cs-teal-030` |
 | `cs-inuse-foreground-default` | `on-in-use` | `text-on-in-use` | `cs-neutral-000` |
 | `cs-inuse-foreground-hover` | `on-in-use-hover` | `text-on-in-use-hover` | `cs-neutral-000` |
 | `cs-inuse-foreground-pressed` | `on-in-use-pressed` | `text-on-in-use-pressed` | `cs-neutral-000` |
+| _add in Figma_ | `on-in-use-muted` | `text-on-in-use-muted` | `cs-teal-100` |
+| _add in Figma_ | `on-in-use-muted-hover` | `text-on-in-use-muted-hover` | `cs-teal-100` |
+| _add in Figma_ | `on-in-use-muted-pressed` | `text-on-in-use-muted-pressed` | `cs-teal-100` |
 | `cs-border-default` | `line` | `border-line` | `cs-neutral-030` |
 | `cs-border-strong` | `line-strong` | `border-line-strong` | `cs-neutral-050` |
 | `cs-border-disabled` | `line-disabled` | `border-line-disabled` | `cs-neutral-020` |

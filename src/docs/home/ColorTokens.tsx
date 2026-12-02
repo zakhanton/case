@@ -46,11 +46,17 @@ const GROUP_NOTES: Record<string, string> = {
   ghost: 'Low-emphasis actions.',
   outline: 'Bordered neutral actions.',
   accent: 'Blue accent for links, focus and selection.',
+  'accent-muted': 'Light blue for selected rows, highlights and badges.',
   success: 'Positive status.',
+  'success-muted': 'Light positive status for badges and banners.',
   warning: 'Needs attention.',
+  'warning-muted': 'Light needs-attention status for badges and banners.',
   danger: 'Errors and destructive actions.',
+  'danger-muted': 'Light error status for badges and banners.',
   discovery: 'New or highlighted features.',
+  'discovery-muted': 'Light highlight for new features.',
   'in-use': 'Occupied or in-use state.',
+  'in-use-muted': 'Light occupied or in-use state.',
 };
 
 function semanticGroups() {
