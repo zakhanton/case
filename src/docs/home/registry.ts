@@ -37,6 +37,10 @@ export const components: ComponentEntry[] = Object.entries(specs)
   })
   .sort((a, b) => a.name.localeCompare(b.name));
 
-/** Link from inside the docs iframe to a page in the Storybook manager. */
-export const docsHref = (id: string) => `./?path=/docs/${id}`;
+/**
+ * Link to a component page in the Storybook manager. Inside Storybook this is
+ * relative; the artifact build sets VITE_STORYBOOK_URL to the deployed Storybook.
+ */
+export const docsHref = (id: string) =>
+  `${import.meta.env.VITE_STORYBOOK_URL ?? './'}?path=/docs/${id}`;
 

@@ -54,5 +54,10 @@ Export every component from `src/components/index.ts`.
 - `npm run build-storybook`: static Storybook in `storybook-static/`
 - `npm run dev`: portal app
 - `npm run typecheck`: TypeScript check
+- `npm run artifact`: build the homepage as one HTML file (`artifact/homepage.html`, not committed) for the Claude artifact
+
+## Homepage artifact (for comments)
+
+The homepage is also published as a Claude artifact so Anton can leave comments on it. It is generated output, never edited directly: turn each comment into a change in the repo (PR), then run `npm run artifact` on the updated `main` and republish `artifact/homepage.html` to the same artifact URL.
 
 Storybook deploys to GitHub Pages on every push to `main` (`.github/workflows/storybook.yml`).
