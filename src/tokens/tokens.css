@@ -1,0 +1,63 @@
+/*
+ * sRE design tokens.
+ *
+ * This file is the single source of truth for visual values. Components use
+ * only the Tailwind utilities these tokens generate (e.g. bg-primary,
+ * text-fg-muted, p-4). Never hardcode hex values or pixel sizes in components.
+ *
+ * Spacing: Tailwind's default scale, 4px base (--spacing: 0.25rem), so
+ * token names match class names: space-4 = p-4 = 16px.
+ */
+
+@theme {
+  /* Reset Tailwind's built-in palette so only sRE colors exist. */
+  --color-*: initial;
+
+  /* ------------------------------------------------------------------
+   * COLOR: PLACEHOLDER VALUES
+   * Replace with the real sRE color tokens. Keep the semantic names
+   * (primary, fg, surface, border, ...) so components don't change.
+   * ------------------------------------------------------------------ */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+
+  /* Brand */
+  --color-primary: #1f4fd1;
+  --color-primary-hover: #183fa8;
+  --color-primary-active: #12307f;
+  --color-on-primary: #ffffff;
+
+  /* Foreground / text */
+  --color-fg: #111827;
+  --color-fg-muted: #4b5563;
+  --color-fg-subtle: #9ca3af;
+
+  /* Surfaces */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f4f6;
+  --color-surface-hover: #e5e7eb;
+
+  /* Borders */
+  --color-border: #d1d5db;
+  --color-border-strong: #9ca3af;
+  --color-focus: #1f4fd1;
+
+  /* Status */
+  --color-danger: #c62828;
+  --color-danger-hover: #a01f1f;
+  --color-on-danger: #ffffff;
+  --color-success: #2e7d32;
+  --color-warning: #b26a00;
+  --color-info: #1565c0;
+
+  /* ------------------------------------------------------------------
+   * SPACING: Tailwind default, 4px base. Do not change.
+   * ------------------------------------------------------------------ */
+  --spacing: 0.25rem;
+
+  /* ------------------------------------------------------------------
+   * TYPOGRAPHY, RADIUS, SHADOW: placeholders until real values land.
+   * ------------------------------------------------------------------ */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
