@@ -38,7 +38,9 @@ function Swatch({ name, large }: { name: string; large?: boolean }) {
 
 // Group order on the homepage follows this list.
 const GROUP_NOTES: Record<string, string> = {
-  base: 'Page surfaces (surface), text (on-surface) and borders (line), with accent and status tints.',
+  surface: 'Page and panel backgrounds, with accent and status tints.',
+  'on-surface': 'Text and icons on surfaces.',
+  line: 'Borders, dividers and focus rings.',
   primary: 'Navy. Main actions.',
   secondary: 'Secondary actions.',
   ghost: 'Low-emphasis actions.',

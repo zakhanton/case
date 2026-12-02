@@ -66,10 +66,10 @@ export function tailwindName(figma) {
   throw new Error(`No naming rule for semantic token "${figma}". Extend tailwindName().`);
 }
 
-/** Group shown on the homepage (the Figma family, base for page-level tokens). */
+/** Group shown on the homepage: surface, on-surface, line, or the family (primary, ...). */
 function groupOf(name) {
-  const family = name.replace(/^on-/, '').match(/^(surface|line|in-use|[a-z]+)/)[1];
-  return family === 'surface' || family === 'line' ? 'base' : family;
+  if (/^on-surface(-|$)/.test(name)) return 'on-surface';
+  return name.replace(/^on-/, '').match(/^(in-use|[a-z]+)/)[1];
 }
 
 // ------------------------------------------------------------------ values
@@ -211,7 +211,7 @@ const added = out.semantic.filter((t) => !t.figma);
 const pending = fromFigma.filter((t) => t.name !== t.figma);
 const rows = out.semantic
   .map((t) => {
-    const prop = t.name.startsWith('on-') ? 'text' : t.group === 'base' && t.name.startsWith('line') ? 'border' : 'bg';
+    const prop = t.name.startsWith('on-') ? 'text' : t.group === 'line' ? 'border' : 'bg';
     return `| ${t.figma ? `\`${t.figma}\`` : '_add in Figma_'} | \`${t.name}\` | \`${prop}-${t.name}\` | \`${t.ref ?? t.hex}\` |`;
   })
   .join('\n');

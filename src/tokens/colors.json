@@ -6,98 +6,98 @@
       "figma": "cs-background-default",
       "ref": "cs-neutral-000",
       "hex": "#ffffff",
-      "group": "base"
+      "group": "surface"
     },
     {
       "name": "surface-muted",
       "figma": "cs-background-muted",
       "ref": "cs-neutral-010",
       "hex": "#f5f5f6",
-      "group": "base"
+      "group": "surface"
     },
     {
       "name": "surface-disabled",
       "figma": "cs-background-disabled",
       "ref": "cs-neutral-010",
       "hex": "#f5f5f6",
-      "group": "base"
+      "group": "surface"
     },
     {
       "name": "surface-accent",
       "figma": null,
       "ref": "cs-blue-000",
       "hex": "#eef7fe",
-      "group": "base"
+      "group": "surface"
     },
     {
       "name": "surface-warning",
       "figma": null,
       "ref": "cs-yellow-000",
       "hex": "#fff8ec",
-      "group": "base"
+      "group": "surface"
     },
     {
       "name": "surface-danger",
       "figma": null,
       "ref": "cs-red-000",
       "hex": "#fff1f1",
-      "group": "base"
+      "group": "surface"
     },
     {
       "name": "surface-success",
       "figma": null,
       "ref": "cs-green-000",
       "hex": "#eff9f2",
-      "group": "base"
+      "group": "surface"
     },
     {
       "name": "on-surface",
       "figma": "cs-foreground-default",
       "ref": "cs-neutral-100",
       "hex": "#1a2225",
-      "group": "base"
+      "group": "on-surface"
     },
     {
       "name": "on-surface-muted",
       "figma": "cs-foreground-muted",
       "ref": "cs-neutral-070",
       "hex": "#707a7f",
-      "group": "base"
+      "group": "on-surface"
     },
     {
       "name": "on-surface-disabled",
       "figma": "cs-foreground-disabled",
       "ref": "cs-neutral-050",
       "hex": "#c1c6c8",
-      "group": "base"
+      "group": "on-surface"
     },
     {
       "name": "on-surface-accent",
       "figma": null,
       "ref": "cs-blue-050",
       "hex": "#0395f1",
-      "group": "base"
+      "group": "on-surface"
     },
     {
       "name": "on-surface-warning",
       "figma": null,
       "ref": "cs-yellow-060",
       "hex": "#feb636",
-      "group": "base"
+      "group": "on-surface"
     },
     {
       "name": "on-surface-danger",
       "figma": null,
       "ref": "cs-red-050",
       "hex": "#f6413e",
-      "group": "base"
+      "group": "on-surface"
     },
     {
       "name": "on-surface-success",
       "figma": null,
       "ref": "cs-green-050",
       "hex": "#2cae4c",
-      "group": "base"
+      "group": "on-surface"
     },
     {
       "name": "accent",
@@ -580,49 +580,49 @@
       "figma": "cs-border-default",
       "ref": "cs-neutral-030",
       "hex": "#e0e3e4",
-      "group": "base"
+      "group": "line"
     },
     {
       "name": "line-strong",
       "figma": "cs-border-strong",
       "ref": "cs-neutral-050",
       "hex": "#c1c6c8",
-      "group": "base"
+      "group": "line"
     },
     {
       "name": "line-disabled",
       "figma": "cs-border-disabled",
       "ref": "cs-neutral-020",
       "hex": "#eff0f1",
-      "group": "base"
+      "group": "line"
     },
     {
       "name": "line-accent",
       "figma": "cs-border-accent",
       "ref": "cs-blue-050",
       "hex": "#0395f1",
-      "group": "base"
+      "group": "line"
     },
     {
       "name": "line-warning",
       "figma": "cs-border-warning",
       "ref": "cs-yellow-060",
       "hex": "#feb636",
-      "group": "base"
+      "group": "line"
     },
     {
       "name": "line-danger",
       "figma": "cs-border-danger",
       "ref": "cs-red-050",
       "hex": "#f6413e",
-      "group": "base"
+      "group": "line"
     },
     {
       "name": "line-success",
       "figma": "cs-border-success",
       "ref": "cs-green-050",
       "hex": "#2cae4c",
-      "group": "base"
+      "group": "line"
     }
   ],
   "primitives": [
