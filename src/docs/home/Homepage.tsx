@@ -103,9 +103,9 @@ export function Homepage() {
         title="Icons"
         intro={
           <>
-            Use with <Code>{'<Icon name="search-light" />'}</Code>: 16px by default, colored by the
-            text token of its parent (<Code>text-on-surface-muted</Code>). Search, then click an
-            icon to copy its name.
+            Use with <Code>{'<Icon name="search" />'}</Code>: regular weight and 16px by default,
+            colored by the text token of its parent (<Code>text-on-surface-muted</Code>). Search,
+            then click an icon to copy its name.
           </>
         }
       >

@@ -4,7 +4,9 @@ import { useCopy } from './useCopy';
 
 // Style filters, matched on the end of the icon name (see Icon.spec.md).
 const STYLES = [
-  { id: 'all', label: 'All', test: () => true },
+  // Regular weight (no style suffix) is the default style of the set.
+  { id: 'regular', label: 'Regular', test: (n: string) => !/-(light|fill|duotone|broken)(-|$)/.test(n) },
+  { id: 'all', label: 'All styles', test: () => true },
   { id: 'light', label: 'Light', test: (n: string) => /-light(-\d+)?$/.test(n) },
   { id: 'fill', label: 'Fill', test: (n: string) => /-fill(-\d+)?$/.test(n) },
   { id: 'duotone', label: 'Duotone', test: (n: string) => n.includes('-duotone') },
@@ -25,7 +27,7 @@ const chip = (active: boolean) =>
 
 export function IconGallery() {
   const [query, setQuery] = useState('');
-  const [style, setStyle] = useState<StyleId>('all');
+  const [style, setStyle] = useState<StyleId>('regular');
   const [size, setSize] = useState<IconSize>(16);
   const [limit, setLimit] = useState(PAGE);
   const { copied, copy } = useCopy();

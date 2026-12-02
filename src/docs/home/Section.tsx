@@ -43,3 +43,18 @@ export function Code({ children }: { children: ReactNode }) {
     </code>
   );
 }
+
+/** Closed-by-default block with a section-style heading, e.g. full token scales. */
+export function Collapsible({ title, children }: { title: ReactNode; children: ReactNode }) {
+  return (
+    <details className="group mt-8">
+      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold tracking-wide text-on-surface-muted uppercase">
+        <span className="transition-transform group-open:rotate-90" aria-hidden>
+          ▸
+        </span>
+        {title}
+      </summary>
+      <div className="mt-3">{children}</div>
+    </details>
+  );
+}
