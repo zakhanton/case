@@ -8,7 +8,7 @@ export { iconNames } from './icons.generated';
 export type IconSize = 12 | 16 | 20 | 24 | 32;
 
 export interface IconProps extends Omit<SVGAttributes<SVGSVGElement>, 'children'> {
-  /** Icon name, as listed on the Icons tab of the homepage (e.g. `search-light`). */
+  /** Icon name, as listed on the Icons tab of the homepage (e.g. `search`). Use the regular style (no suffix) by default.. */
   name: IconName;
   /** Size in px. Defaults to 16. */
   size?: IconSize;

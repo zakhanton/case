@@ -7,12 +7,12 @@ Shows one icon from the sRE icon set (1,900+ icons, 24px grid). Icons take the t
 ```tsx
 import { Icon } from '../components';
 
-<Icon name="search-light" />                          // 16px, decorative
-<Icon name="bell-light" size={20} className="text-on-surface-muted" />
-<Icon name="trash-light" label="Delete asset" />      // icon is the only content
+<Icon name="search" />                                // regular weight, 16px, decorative
+<Icon name="bell" size={20} className="text-on-surface-muted" />
+<Icon name="trash" label="Delete asset" />            // icon is the only content
 ```
 
-Find names on the homepage's **Icons** tab: search, then click an icon to copy its name. `name` is typed, so the editor autocompletes and rejects unknown names.
+Find names on the homepage's **Icons** tab (it shows the regular style first): search, then click an icon to copy its name. `name` is typed, so the editor autocompletes and rejects unknown names.
 
 ## Sizes
 
@@ -26,12 +26,12 @@ Find names on the homepage's **Icons** tab: search, then click an icon to copy i
 
 ## Styles
 
-Names end with the style. Use one style per screen where you can.
+Names end with the style. **Regular is the default style:** use the name without a suffix (`home`, `search`, `3d-box`) unless a screen calls for another style, and use one style per screen.
 
 | Suffix              | Look                                                       |
 | ------------------- | ---------------------------------------------------------- |
-| `-light`            | Thin outline. The default choice for UI.                   |
-| _(none)_, `-line`   | Regular outline.                                           |
+| _(none)_            | Regular outline. **The default for UI.**                   |
+| `-light`            | Thin outline, for large sizes or quiet decoration.         |
 | `-fill`             | Solid. Selected or active state of the matching outline.   |
 | `-duotone`, `-duotone-line` | Outline with a 25% tint of the same color inside.  |
 | `-broken-line`      | Outline with an open stroke.                               |
