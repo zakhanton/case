@@ -1,4 +1,42 @@
-import { Code, SubHeading } from './Section';
+import spacing from '../../tokens/spacing.json';
+import { Code, Collapsible, SubHeading } from './Section';
+import { useCopy } from './useCopy';
+
+type Suggestion = { token: string; px: string; use: string };
+type SuggestionGroup = { name: string; note: string; items: Suggestion[] };
+
+/** Suggested steps by use (src/tokens/spacing.json). Click to copy the classes. */
+export function SuggestedSpacing() {
+  const { copied, copy } = useCopy();
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {(spacing.groups as SuggestionGroup[]).map((g) => (
+        <div key={g.name} className="rounded-lg border border-line p-3">
+          <div className="text-sm font-semibold text-on-surface">{g.name}</div>
+          <p className="text-xs text-on-surface-muted">{g.note}</p>
+          <ul className="mt-2 space-y-1">
+            {g.items.map((i) => (
+              <li key={i.token + i.use}>
+                <button
+                  type="button"
+                  onClick={() => copy(i.token)}
+                  title="Copy classes"
+                  className="flex w-full items-baseline gap-3 rounded-md p-1 text-left hover:bg-surface-muted"
+                >
+                  <span className="w-24 shrink-0 font-mono text-xs text-on-surface">
+                    {copied === i.token ? 'Copied' : i.token}
+                  </span>
+                  <span className="min-w-0 flex-1 text-xs text-on-surface-muted">{i.use}</span>
+                  <span className="shrink-0 font-mono text-xs text-on-surface-muted">{i.px}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 // Class strings are written out in full so Tailwind generates them.
 const SPACING = [
@@ -72,9 +110,13 @@ export function SizeTokens() {
       <p className="mb-4 text-sm text-on-surface-muted">
         Tailwind's default 4px scale (<Code>--spacing: 0.25rem</Code>). The token name is the class
         suffix: <Code>space-4</Code> = <Code>p-4</Code> = 16px. Use the same steps for padding,
-        margin, gap, width and height. No arbitrary values like <Code>p-[13px]</Code>.
+        margin, gap, width and height. No arbitrary values like <Code>p-[13px]</Code>. Start from
+        the suggested step for the job; click one to copy its classes.
       </p>
-      <SpacingScale />
+      <SuggestedSpacing />
+      <Collapsible title={`Spacing scale: all steps (${SPACING.length})`}>
+        <SpacingScale />
+      </Collapsible>
 
       <SubHeading>Radius (placeholder: Tailwind defaults)</SubHeading>
       <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-7">

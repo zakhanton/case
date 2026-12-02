@@ -8,7 +8,7 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
    - **Use semantic color tokens in components**: `X` is a background (`bg-primary`, `bg-surface`), `on-X` is the text/icon color on it (`text-on-primary`, `text-on-surface`), `line-*` is for borders (`border-line`, `outline-line-accent`). States are suffixes: `-hover`, `-pressed`, `-disabled`. Primitives (`cs-blue-050`, `alpha-10`) are for the semantic layer and for charts only.
    - Semantic names come from the Figma names by one rule in `scripts/build-tokens.mjs`; `src/tokens/COLOR-NAMES.md` (generated) lists every Figma name with its Tailwind name. Figma variables are renamed to the Tailwind names so design and code never drift; the generator accepts both while that happens.
 2. **Never hardcode colors or sizes.** No hex/rgb values, no arbitrary Tailwind values like `bg-[#123456]`, `p-[13px]` or `w-[250px]`, no inline `style` for visual values. If a value is missing, add a token first.
-3. **Spacing is Tailwind's default 4px scale** (`--spacing: 0.25rem`). Token names match class names: `space-4` = `p-4` = 16px. Do not invent a custom spacing scale.
+3. **Spacing is Tailwind's default 4px scale** (`--spacing: 0.25rem`). Token names match class names: `space-4` = `p-4` = 16px. Do not invent a custom spacing scale. `src/tokens/spacing.json` suggests which step to use for common padding, margin, gap, width and height (shown on the homepage Sizes tab); follow it unless a design says otherwise.
 4. **Only library components in pages.** Pages under `src/pages` compose components from `src/components`. If a page needs something new, add it to the library (code, story, spec) first, then use it.
 
 ## Colors pipeline
