@@ -4,12 +4,13 @@ Triggers an action. For navigation, use a link instead.
 
 ## Variants
 
-| Variant     | Use for                                              |
-| ----------- | ---------------------------------------------------- |
-| `primary`   | The main action on a page or dialog. One per view.   |
-| `secondary` | Alternative actions next to a primary button.        |
-| `ghost`     | Low-emphasis actions in toolbars, tables, cards.     |
-| `danger`    | Destructive actions (delete, remove, archive).       |
+| Variant     | Use for                                            | Tokens                  |
+| ----------- | -------------------------------------------------- | ----------------------- |
+| `primary`   | The main action on a page or dialog. One per view. | `cs-primary-*`          |
+| `secondary` | Alternative actions next to a primary button.      | `cs-secondary-*`        |
+| `outline`   | Neutral actions that need a visible boundary.      | `cs-outline-*`, `cs-border-default` |
+| `ghost`     | Low-emphasis actions in toolbars, tables, cards.   | `cs-ghost-*`            |
+| `danger`    | Destructive actions (delete, remove, archive).     | `cs-danger-*`           |
 
 ## Sizes
 
@@ -21,9 +22,11 @@ Triggers an action. For navigation, use a link instead.
 
 ## States
 
-- **Hover / active:** darker token (`primary-hover`, `primary-active`).
-- **Focus:** 2px `focus` outline, offset 2px, keyboard only (`focus-visible`).
-- **Disabled:** 50% opacity, `not-allowed` cursor, no hover change.
+Each variant uses its own `-default`, `-hover`, `-pressed` and `-disabled` background and foreground tokens.
+
+- **Hover / pressed:** `*-background-hover` / `*-background-pressed` and matching foreground.
+- **Focus:** 2px `cs-border-accent` outline, offset 2px, keyboard only (`focus-visible`).
+- **Disabled:** `*-background-disabled` / `*-foreground-disabled`, `not-allowed` cursor. `danger` has no disabled tokens, so it uses `cs-background-disabled` / `cs-foreground-disabled`; outline uses `cs-border-disabled`.
 
 ## Props
 
