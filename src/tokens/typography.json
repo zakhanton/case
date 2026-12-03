@@ -1,8 +1,8 @@
 {
   "$description": "sRE text styles (Anton, 2026-12-03). Source of truth for type. `npm run tokens` generates typography.css from it. size/line are px; weights are the allowed font weights, the first is the default the class applies.",
   "styles": [
-    { "token": "h1", "name": "Header 1", "size": 36, "line": 40, "weights": [500], "use": "Banners and hero section titles" },
-    { "token": "h2", "name": "Header 2", "size": 28, "line": 32, "weights": [500], "use": "KPI card labels" },
+    { "token": "h1", "name": "Header 1", "size": 36, "line": 44, "weights": [500], "use": "Banners and hero section titles" },
+    { "token": "h2", "name": "Header 2", "size": 28, "line": 36, "weights": [500], "use": "KPI card labels" },
     { "token": "h3", "name": "Header 3", "size": 20, "line": 28, "weights": [700], "use": "Page header titles" },
     { "token": "h4", "name": "Header 4", "size": 18, "line": 28, "weights": [600], "use": "Modal and side panel titles" },
     { "token": "h5", "name": "Header 5", "size": 16, "line": 24, "weights": [600], "use": "Popover titles" },
