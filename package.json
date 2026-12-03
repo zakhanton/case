@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "tokens": "node scripts/build-tokens.mjs",
+    "tokens": "node scripts/build-tokens.mjs && node scripts/build-typography.mjs",
     "icons": "node scripts/build-icons.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",

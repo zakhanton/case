@@ -9,6 +9,9 @@
 /* Colors: generated from the Figma export (colors.tokens.json). */
 @import './colors.css';
 
+/* Text styles: generated from typography.json (text-h1 ... text-caption). */
+@import './typography.css';
+
 @theme {
   /* ------------------------------------------------------------------
    * SPACING: Tailwind default, 4px base. Do not change.
@@ -19,7 +22,7 @@
   /* ------------------------------------------------------------------
    * FONT: Noto Sans (loaded from Google Fonts in index.html,
    * .storybook/preview-head.html and the artifact build).
-   * TYPE SCALE, RADIUS, SHADOW: placeholders until real values land.
+   * RADIUS, SHADOW: placeholders until real values land.
    * ------------------------------------------------------------------ */
   --font-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
 }

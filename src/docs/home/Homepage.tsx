@@ -79,11 +79,12 @@ export function Homepage() {
         title="Text styles"
         intro={
           <>
-            Font family: <Code>font-sans</Code> (Noto Sans). Pair a size with a weight, e.g.{' '}
-            <Code>text-sm font-medium</Code>.
+            Noto Sans (<Code>font-sans</Code>). Each class sets size, line height and the
+            style's default weight: <Code>text-h3</Code>, <Code>text-body-m</Code>. Add a weight
+            only where the style allows a second one: <Code>text-body-m font-medium</Code>. Click a
+            sample to copy its classes.
           </>
         }
-        placeholder="This is Tailwind's default type scale, not the sRE text styles yet. It will be replaced once the real styles are exported from Figma."
       >
         <TextStyles />
       </Section>
@@ -117,9 +118,9 @@ export function Homepage() {
   return (
     <div className="font-sans text-on-surface">
       <header>
-        <p className="text-sm font-semibold text-on-surface-muted">sRE Design System</p>
-        <h1 className="mt-2 text-4xl font-bold">Design system for real estate asset management</h1>
-        <p className="mt-4 max-w-2xl text-base text-on-surface-muted">
+        <p className="text-body-m font-medium text-on-surface-muted">sRE Design System</p>
+        <h1 className="mt-2 text-h1">Design system for real estate asset management</h1>
+        <p className="mt-4 max-w-2xl text-body-l text-on-surface-muted">
           Tokens, components and icons for the asset management and reporting portal. Every value
           here comes from <Code>src/tokens</Code>, and every component page shows its spec, live
           examples and props. Click a token or an icon to copy its name.
@@ -129,8 +130,8 @@ export function Homepage() {
           {stats.map((s) => (
             <div key={s.label}>
               <dt className="sr-only">{s.label}</dt>
-              <dd className="text-3xl font-semibold">{s.value}</dd>
-              <dd className="text-xs text-on-surface-muted">{s.label}</dd>
+              <dd className="text-h2">{s.value}</dd>
+              <dd className="text-body-s text-on-surface-muted">{s.label}</dd>
             </div>
           ))}
         </dl>
@@ -151,7 +152,7 @@ export function Homepage() {
             aria-controls={`panel-${t.id}`}
             onClick={() => setTab(t.id)}
             className={
-              '-mb-px shrink-0 border-b-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ' +
+              '-mb-px shrink-0 border-b-2 px-4 py-3 text-body-m font-medium whitespace-nowrap transition-colors ' +
               (tab === t.id
                 ? 'border-line-accent text-on-surface'
                 : 'border-transparent text-on-surface-muted hover:text-on-surface')

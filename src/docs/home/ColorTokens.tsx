@@ -62,8 +62,8 @@ export function SemanticColors() {
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       {semanticGroups().map(([group, list]) => (
         <div key={group} className="rounded-lg border border-line p-3">
-          <div className="text-sm font-semibold text-on-surface capitalize">{group}</div>
-          <p className="text-xs text-on-surface-muted">{GROUP_NOTES[group]}</p>
+          <div className="text-body-m font-medium text-on-surface capitalize">{group}</div>
+          <p className="text-body-s text-on-surface-muted">{GROUP_NOTES[group]}</p>
           <ul className="mt-2 space-y-1">
             {list.map(({ name, ref, hex }) => {
               return (
@@ -76,10 +76,10 @@ export function SemanticColors() {
                   >
                     <Swatch name={name} />
                     <span className="min-w-0">
-                      <span className="block truncate font-mono text-xs text-on-surface">
+                      <span className="block truncate font-mono text-body-s text-on-surface">
                         {copied === name ? 'Copied' : name}
                       </span>
-                      <span className="block truncate font-mono text-xs text-on-surface-muted">
+                      <span className="block truncate font-mono text-body-s text-on-surface-muted">
                         {ref ? `${ref} · ${hex}` : hex}
                       </span>
                     </span>
@@ -111,7 +111,7 @@ export function PrimitiveColors() {
     <div className="space-y-4">
       {primitiveRamps().map(([ramp, list]) => (
         <div key={ramp}>
-          <div className="mb-1 text-sm font-semibold text-on-surface capitalize">{ramp}</div>
+          <div className="mb-1 text-body-m font-medium text-on-surface capitalize">{ramp}</div>
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-11">
             {list.map(({ name, hex }) => (
               <button
@@ -122,10 +122,10 @@ export function PrimitiveColors() {
                 className="min-w-0 rounded-md text-left"
               >
                 <Swatch name={name} large />
-                <span className="mt-1 block truncate font-mono text-xs text-on-surface">
+                <span className="mt-1 block truncate font-mono text-body-s text-on-surface">
                   {copied === name ? 'Copied' : name.replace(/^cs-[a-z]+-|^alpha-/, '')}
                 </span>
-                <span className="block truncate font-mono text-xs text-on-surface-muted">
+                <span className="block truncate font-mono text-body-s text-on-surface-muted">
                   {ramp === 'alpha' ? (hex.split(' ')[1] ?? '100%') : hex}
                 </span>
               </button>
