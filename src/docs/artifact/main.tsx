@@ -11,7 +11,7 @@ const source = __ARTIFACT_SOURCE__;
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <div className="min-h-screen bg-surface">
-      <p className="border-b border-line bg-surface-muted px-4 py-2 text-xs text-on-surface-muted sm:px-8">
+      <p className="border-b border-line bg-surface-muted px-4 py-2 text-body-s text-on-surface-muted sm:px-8">
         Generated from <span className="font-mono">{source.repo}</span> at{' '}
         <span className="font-mono">{source.commit}</span> on {source.date}. Comment here to
         request a change; it is made in the repo and this page is rebuilt from it.

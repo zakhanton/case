@@ -26,7 +26,7 @@ export const Sizes: Story = {
       {([12, 16, 20, 24, 32] as const).map((size) => (
         <div key={size} className="flex flex-col items-center gap-2">
           <Icon {...args} size={size} />
-          <span className="text-xs text-on-surface-muted">{size}</span>
+          <span className="text-body-s text-on-surface-muted">{size}</span>
         </div>
       ))}
     </div>
@@ -39,7 +39,7 @@ export const Styles: Story = {
       {(['user', 'user-light', 'user-fill', 'user-duotone', 'user-duotone-line'] as const).map((name) => (
         <div key={name} className="flex flex-col items-center gap-2">
           <Icon {...args} name={name} size={24} />
-          <span className="font-mono text-xs text-on-surface-muted">{name}</span>
+          <span className="font-mono text-body-s text-on-surface-muted">{name}</span>
         </div>
       ))}
     </div>

@@ -14,11 +14,13 @@ Triggers an action. For navigation, use a link instead.
 
 ## Sizes
 
-| Size | Height      | Padding X   | Text        |
+| Size | Height      | Padding X   | Text style  |
 | ---- | ----------- | ----------- | ----------- |
-| `sm` | h-8 (32px)  | px-3 (12px) | text-sm     |
-| `md` | h-10 (40px) | px-4 (16px) | text-sm     |
-| `lg` | h-12 (48px) | px-6 (24px) | text-base   |
+| `sm` | `h-height1-5` (24px) | `px-l` (8px) | `text-body-s` (Body S, 12/16) |
+| `md` | `h-height2` (32px) | `px-xl` (12px) | `text-body-m` (Body M, 14/20) |
+| `lg` | `h-height3` (48px) | `px-xxl` (16px) | `text-body-l` (Body L, 16/24) |
+
+Labels are medium weight (`font-medium`) in every size. Icon and label are `gap-l` (8px) apart.
 
 ## States
 

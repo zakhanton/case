@@ -4,11 +4,11 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 
 ## Design rules
 
-1. **Only design tokens.** Every color, font, radius and shadow comes from `src/tokens/`, used through the Tailwind utilities it generates (`bg-primary`, `text-on-surface-muted`, `border-line`).
+1. **Only design tokens.** Every color, text style, radius and shadow comes from `src/tokens/`, used through the Tailwind utilities it generates (`bg-primary`, `text-on-surface-muted`, `border-line`).
    - **Use semantic color tokens in components**: `X` is a background (`bg-primary`, `bg-surface`), `on-X` is the text/icon color on it (`text-on-primary`, `text-on-surface`), `line-*` is for borders (`border-line`, `outline-line-accent`). States are suffixes: `-hover`, `-pressed`, `-disabled`. Primitives (`cs-blue-050`, `alpha-10`) are for the semantic layer and for charts only.
    - Semantic names come from the Figma names by one rule in `scripts/build-tokens.mjs`; `src/tokens/COLOR-NAMES.md` (generated) lists every Figma name with its Tailwind name. Figma variables are renamed to the Tailwind names so design and code never drift; the generator accepts both while that happens.
 2. **Never hardcode colors or sizes.** No hex/rgb values, no arbitrary Tailwind values like `bg-[#123456]`, `p-[13px]` or `w-[250px]`, no inline `style` for visual values. If a value is missing, add a token first.
-3. **Spacing is Tailwind's default 4px scale** (`--spacing: 0.25rem`). Token names match class names: `space-4` = `p-4` = 16px. Do not invent a custom spacing scale. `src/tokens/spacing.json` suggests which step to use for common padding, margin, gap, width and height (shown on the homepage Sizes tab); follow it unless a design says otherwise.
+3. **Use semantic sizes.** `src/tokens/sizes.json` defines spacing (`xs` … `xxxl`, shared by padding, margin and gap: `p-m`, `gap-xl`), heights (`h-height2`, `size-height1`) and widths (`w-width23`). Use them in components. The primitive 4px scale (`--spacing: 0.25rem`, `p-4` = 16px) stays underneath for layout the semantic sizes don't cover; never arbitrary values. Breakpoints, radius and shadow are primitives in `src/tokens/tokens.css`.
 4. **Only library components in pages.** Pages under `src/pages` compose components from `src/components`. If a page needs something new, add it to the library (code, story, spec) first, then use it.
 
 ## Colors pipeline
@@ -18,6 +18,11 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 - To change a color: re-export from Figma, replace the JSON, run `npm run tokens`, commit the JSON and the generated files.
 - A semantic color needed before it exists in Figma goes in `src/tokens/colors.additions.json` (name → primitive). Once it is added in Figma and re-exported, delete it there; `npm run tokens` fails while a name is in both.
 - A semantic color whose value changes before Figma is updated goes in `src/tokens/colors.changes.json` (name → new primitive). Once Figma matches, delete it there; `npm run tokens` fails when the export already has that value.
+
+## Text styles
+
+- `src/tokens/typography.json` is the source of truth for type: 10 styles (`text-h1` … `text-h5`, `text-body-l`, `text-body-m`, `text-body-s`, `text-caps`, `text-caption`), each with size/line height, allowed weights and use. `npm run tokens` generates `typography.css` from it; never edit that by hand.
+- Each class sets size, line height and the default weight. Add `font-*` only for a weight the style allows. Tailwind's `text-xs` … `text-9xl` are removed.
 
 ## Icons pipeline
 
@@ -57,7 +62,7 @@ Export every component from `src/components/index.ts`.
 
 ## Commands
 
-- `npm run tokens`: regenerate `colors.css`, `colors.json` and `COLOR-NAMES.md` from the Figma export
+- `npm run tokens`: regenerate `colors.css`, `colors.json`, `COLOR-NAMES.md` from the Figma export, `typography.css` from `typography.json`, and `sizes.css` from `sizes.json`
 - `npm run icons`: regenerate the icon set from `src/icons/svg`
 - `npm run storybook`: local Storybook at http://localhost:6006
 - `npm run build-storybook`: static Storybook in `storybook-static/`

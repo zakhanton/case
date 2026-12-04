@@ -20,7 +20,7 @@ const SIZES: IconSize[] = [16, 20, 24];
 const PAGE = 240;
 
 const chip = (active: boolean) =>
-  'rounded-full border px-3 py-1 text-sm transition-colors ' +
+  'rounded-full border px-3 py-1 text-body-m transition-colors ' +
   (active
     ? 'border-line-accent bg-accent-muted text-on-accent-muted'
     : 'border-line bg-surface text-on-surface hover:bg-surface-muted');
@@ -49,7 +49,7 @@ export function IconGallery() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`Search ${iconNames.length.toLocaleString('en')} icons by name, e.g. home, chart, user`}
-          className="h-12 w-full rounded-lg border border-line bg-surface px-4 text-base text-on-surface placeholder:text-on-surface-muted focus:border-line-accent focus:outline-2 focus:outline-line-accent"
+          className="h-12 w-full rounded-lg border border-line bg-surface px-4 text-body-l text-on-surface placeholder:text-on-surface-muted focus:border-line-accent focus:outline-2 focus:outline-line-accent"
         />
       </label>
 
@@ -59,7 +59,7 @@ export function IconGallery() {
             {s.label}
           </button>
         ))}
-        <span className="ml-auto flex items-center gap-2 text-sm text-on-surface-muted">
+        <span className="ml-auto flex items-center gap-2 text-body-m text-on-surface-muted">
           Size
           {SIZES.map((s) => (
             <button key={s} type="button" onClick={() => setSize(s)} aria-pressed={size === s} className={chip(size === s)}>
@@ -69,7 +69,7 @@ export function IconGallery() {
         </span>
       </div>
 
-      <p className="mt-4 text-sm text-on-surface-muted" aria-live="polite">
+      <p className="mt-4 text-body-m text-on-surface-muted" aria-live="polite">
         {results.length.toLocaleString('en')} {results.length === 1 ? 'icon' : 'icons'}. Click one to copy its
         name.
       </p>
@@ -87,7 +87,7 @@ export function IconGallery() {
         </button>
       )}
       {!results.length && (
-        <p className="mt-3 text-sm text-on-surface-muted">No icon matches “{query}”.</p>
+        <p className="mt-3 text-body-m text-on-surface-muted">No icon matches “{query}”.</p>
       )}
     </div>
   );
@@ -115,7 +115,7 @@ function IconTile({
         <span className="flex h-8 items-center">
           <Icon name={name} size={size} />
         </span>
-        <span className={'w-full truncate text-center font-mono text-xs ' + (copied ? 'text-on-surface-success' : 'text-on-surface-muted')}>
+        <span className={'w-full truncate text-center font-mono text-body-s ' + (copied ? 'text-on-surface-success' : 'text-on-surface-muted')}>
           {copied ? 'Copied' : name}
         </span>
       </button>

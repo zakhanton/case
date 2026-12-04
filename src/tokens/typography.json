@@ -1,0 +1,15 @@
+{
+  "$description": "sRE text styles (Anton, 2026-12-03). Source of truth for type. `npm run tokens` generates typography.css from it. size/line are px; weights are the allowed font weights, the first is the default the class applies.",
+  "styles": [
+    { "token": "h1", "name": "Header 1", "size": 36, "line": 48, "weights": [500], "use": "Banners and hero section titles" },
+    { "token": "h2", "name": "Header 2", "size": 28, "line": 36, "weights": [500], "use": "KPI card labels" },
+    { "token": "h3", "name": "Header 3", "size": 20, "line": 28, "weights": [700], "use": "Page header titles" },
+    { "token": "h4", "name": "Header 4", "size": 18, "line": 28, "weights": [600], "use": "Modal and side panel titles" },
+    { "token": "h5", "name": "Header 5", "size": 16, "line": 24, "weights": [600], "use": "Popover titles" },
+    { "token": "body-l", "name": "Body L", "size": 16, "line": 24, "weights": [400, 500], "use": "Main text in card components" },
+    { "token": "body-m", "name": "Body M", "size": 14, "line": 20, "weights": [400, 500], "use": "Default text: buttons (medium), badges, inputs, items (regular)" },
+    { "token": "body-s", "name": "Body S", "size": 12, "line": 16, "weights": [400, 500], "use": "Small buttons and badges, secondary text" },
+    { "token": "caps", "name": "CAPS", "size": 12, "line": 16, "weights": [500], "uppercase": true, "use": "Table column headers" },
+    { "token": "caption", "name": "Caption", "size": 10, "line": 14, "weights": [400], "use": "Component descriptions, state messages" }
+  ]
+}

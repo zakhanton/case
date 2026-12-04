@@ -19,13 +19,13 @@ export interface IconProps extends Omit<SVGAttributes<SVGSVGElement>, 'children'
   label?: string;
 }
 
-// Sizes from Tailwind's 4px spacing scale.
+// Semantic heights from src/tokens/sizes.json; 12 is the 4px-scale primitive.
 const sizes: Record<IconSize, string> = {
   12: 'size-3',
-  16: 'size-4',
-  20: 'size-5',
-  24: 'size-6',
-  32: 'size-8',
+  16: 'size-height1',
+  20: 'size-height1-25',
+  24: 'size-height1-5',
+  32: 'size-height2',
 };
 
 export function Icon({ name, size = 16, label, className, ...rest }: IconProps) {

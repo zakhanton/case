@@ -19,10 +19,10 @@ Find names on the homepage's **Icons** tab (it shows the regular style first): s
 | Size        | Class    | Use for                                       |
 | ----------- | -------- | --------------------------------------------- |
 | `12`        | `size-3` | Inside small badges and dense table cells.    |
-| `16` (default) | `size-4` | Next to body text, in buttons, inputs, menus. |
-| `20`        | `size-5` | Navigation, toolbars, large buttons.          |
-| `24`        | `size-6` | Empty states, feature tiles. The native grid. |
-| `32`        | `size-8` | Illustrative use only.                        |
+| `16` (default) | `size-height1` | Next to body text, in buttons, inputs, menus. |
+| `20`        | `size-height1-25` | Navigation, toolbars, large buttons.          |
+| `24`        | `size-height1-5` | Empty states, feature tiles. The native grid. |
+| `32`        | `size-height2` | Illustrative use only.                        |
 
 ## Styles
 
