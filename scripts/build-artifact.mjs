@@ -13,7 +13,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const OUT = new URL('../artifact/homepage.html', import.meta.url);
-const STORYBOOK_URL = process.env.STORYBOOK_URL ?? 'https://zxrmzfk.github.io/case/';
+const STORYBOOK_URL = process.env.STORYBOOK_URL ?? 'https://zakhanton.github.io/case/';
 
 const git = (cmd) => {
   try {
@@ -24,7 +24,7 @@ const git = (cmd) => {
 };
 const dirty = git('status --porcelain -- src') ? ' + local changes' : '';
 const source = {
-  repo: 'zxrmzfk/case',
+  repo: 'zakhanton/case',
   commit: git('rev-parse --short HEAD') + dirty,
   date: new Date().toISOString().slice(0, 10),
 };
