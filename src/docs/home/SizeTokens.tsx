@@ -5,7 +5,8 @@ import { useCopy } from './useCopy';
 // sizes.json is the source of the semantic sizes; `npm run tokens` turns it
 // into named spacing values usable with every sizing utility.
 type SizeToken = { token: string; figma?: string; rem: number; use?: string };
-type SizeGroup = { name: string; note: string; examples: string[]; tokens: SizeToken[] };
+type Prefix = { prefix: string; meaning: string; example: string };
+type SizeGroup = { name: string; note: string; prefixes: Prefix[]; tokens: SizeToken[] };
 
 // Preview classes, written out in full so Tailwind generates them.
 const PREVIEW: Record<string, string> = {
@@ -37,6 +38,34 @@ function Preview({ group, token }: { group: string; token: string }) {
   return <span className={`block h-height1 max-w-full rounded-xs bg-accent ${cls}`} />;
 }
 
+/** How to combine a token with a utility prefix: px- + xl = px-xl. */
+function PrefixTable({ prefixes }: { prefixes: Prefix[] }) {
+  return (
+    <div className="mt-3 overflow-hidden rounded-lg border border-line">
+      <table className="w-full text-left">
+        <thead className="bg-surface-muted text-caps text-on-surface-muted">
+          <tr>
+            <th className="px-xxl py-l">Prefix</th>
+            <th className="px-xxl py-l">Means</th>
+            <th className="px-xxl py-l">Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          {prefixes.map((p) => (
+            <tr key={p.prefix} className="border-t border-line">
+              <td className="px-xxl py-l font-mono text-body-s whitespace-nowrap text-on-surface">{p.prefix}</td>
+              <td className="px-xxl py-l text-body-s text-on-surface-muted">{p.meaning}</td>
+              <td className="px-xxl py-l">
+                <Code>{p.example}</Code>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /** Semantic sizes from src/tokens/sizes.json. Click a token to copy its class. */
 export function SemanticSizes() {
   const { copied, copy } = useCopy();
@@ -45,15 +74,8 @@ export function SemanticSizes() {
       {(sizes.groups as SizeGroup[]).map((g) => (
         <div key={g.name}>
           <div className="text-h5 text-on-surface">{g.name}</div>
-          <p className="text-body-s text-on-surface-muted">
-            {g.note} For example:{' '}
-            {g.examples.map((e, i) => (
-              <span key={e}>
-                {i > 0 && ', '}
-                <Code>{e}</Code>
-              </span>
-            ))}
-          </p>
+          <p className="text-body-s text-on-surface-muted">{g.note}</p>
+          <PrefixTable prefixes={g.prefixes} />
           <div className="mt-3 overflow-hidden rounded-lg border border-line">
             {g.tokens.map((t) => {
               const cls = `${PREFIX[g.name]}${t.token}`;
@@ -167,9 +189,10 @@ export function SizeTokens() {
     <>
       <SubHeading>Semantic: use these in components</SubHeading>
       <p className="mb-4 text-body-m text-on-surface-muted">
-        Spacing, height and width tokens work with every sizing utility: <Code>p-m</Code>,{' '}
-        <Code>gap-xl</Code>, <Code>h-height2</Code>, <Code>size-height1</Code>,{' '}
-        <Code>w-width23</Code>. Click a token to copy its class.
+        A class is a prefix plus a token: <Code>px-</Code> (padding left and right) +{' '}
+        <Code>xl</Code> (12px) = <Code>px-xl</Code>. Each group lists its prefixes; in a prefix,{' '}
+        <Code>x</Code> means left and right and <Code>y</Code> means top and bottom. Breakpoint
+        prefixes go in front: <Code>md:px-xxl</Code>. Click a token to copy its class.
       </p>
       <SemanticSizes />
       <Collapsible title={`Primitives: spacing scale (${SPACING.length})`}>

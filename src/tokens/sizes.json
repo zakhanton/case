@@ -1,43 +1,203 @@
 {
-  "$description": "sRE semantic sizes (Anton, 2026-12-04). Source of truth; `npm run tokens` generates sizes.css. Each token works with every Tailwind sizing and spacing utility: p-m, gap-xl, mt-xxl, h-height2, size-height1, w-width23, max-w-width30. The primitive 4px scale (p-4 = 16px) stays available underneath.",
+  "$description": "sRE semantic sizes (Anton, 2026-12-04). Source of truth; `npm run tokens` generates sizes.css. Each token combines with a utility prefix (listed per group): p-m, gap-xl, mt-xxl, h-height2, size-height1, w-width23, max-w-width30. The primitive 4px scale (p-4 = 16px) stays available underneath.",
   "groups": [
     {
       "name": "Spacing",
       "note": "Padding, margin and gap use the same steps.",
-      "examples": ["p-m", "px-xl", "gap-l", "mt-xxl"],
       "tokens": [
-        { "token": "xs", "rem": 0.125 },
-        { "token": "s", "rem": 0.25 },
-        { "token": "m", "rem": 0.375 },
-        { "token": "l", "rem": 0.5 },
-        { "token": "xl", "rem": 0.75 },
-        { "token": "xxl", "rem": 1 },
-        { "token": "xxxl", "rem": 1.5 }
+        {
+          "token": "xs",
+          "rem": 0.125
+        },
+        {
+          "token": "s",
+          "rem": 0.25
+        },
+        {
+          "token": "m",
+          "rem": 0.375
+        },
+        {
+          "token": "l",
+          "rem": 0.5
+        },
+        {
+          "token": "xl",
+          "rem": 0.75
+        },
+        {
+          "token": "xxl",
+          "rem": 1
+        },
+        {
+          "token": "xxxl",
+          "rem": 1.5
+        }
+      ],
+      "prefixes": [
+        {
+          "prefix": "p-",
+          "meaning": "Padding, all four sides",
+          "example": "p-m"
+        },
+        {
+          "prefix": "px-",
+          "meaning": "Padding left and right",
+          "example": "px-xl"
+        },
+        {
+          "prefix": "py-",
+          "meaning": "Padding top and bottom",
+          "example": "py-l"
+        },
+        {
+          "prefix": "pt- pr- pb- pl-",
+          "meaning": "Padding on one side: top, right, bottom, left",
+          "example": "pt-s"
+        },
+        {
+          "prefix": "m-",
+          "meaning": "Margin, all four sides",
+          "example": "m-l"
+        },
+        {
+          "prefix": "mx-",
+          "meaning": "Margin left and right",
+          "example": "mx-xxl"
+        },
+        {
+          "prefix": "my-",
+          "meaning": "Margin top and bottom",
+          "example": "my-m"
+        },
+        {
+          "prefix": "mt- mr- mb- ml-",
+          "meaning": "Margin on one side: top, right, bottom, left",
+          "example": "mb-xl"
+        },
+        {
+          "prefix": "gap-",
+          "meaning": "Space between items in a flex or grid layout, both directions",
+          "example": "gap-l"
+        },
+        {
+          "prefix": "gap-x-",
+          "meaning": "Space between columns only",
+          "example": "gap-x-xl"
+        },
+        {
+          "prefix": "gap-y-",
+          "meaning": "Space between rows only",
+          "example": "gap-y-m"
+        }
       ]
     },
     {
       "name": "Height",
       "note": "Heights of controls, rows and headers. Also for square sizes (size-height1).",
-      "examples": ["h-height2", "size-height1", "min-h-height3"],
       "tokens": [
-        { "token": "height1", "rem": 1, "use": "Default icon size, checkboxes, radio buttons, switches" },
-        { "token": "height1-25", "figma": "height1.25", "rem": 1.25, "use": "XS buttons, XS badges" },
-        { "token": "height1-5", "figma": "height1.5", "rem": 1.5, "use": "S buttons, badges, inputs" },
-        { "token": "height2", "rem": 2, "use": "Default (M) buttons, inputs, table rows, popup header, default list item" },
-        { "token": "height3", "rem": 3, "use": "L buttons, table rows, default modal header" },
-        { "token": "height4", "rem": 4, "use": "Default page header, 2-line modal header" },
-        { "token": "height5", "rem": 5, "use": "Larger headers and items" }
+        {
+          "token": "height1",
+          "rem": 1,
+          "use": "Default icon size, checkboxes, radio buttons, switches"
+        },
+        {
+          "token": "height1-25",
+          "figma": "height1.25",
+          "rem": 1.25,
+          "use": "XS buttons, XS badges"
+        },
+        {
+          "token": "height1-5",
+          "figma": "height1.5",
+          "rem": 1.5,
+          "use": "S buttons, badges, inputs"
+        },
+        {
+          "token": "height2",
+          "rem": 2,
+          "use": "Default (M) buttons, inputs, table rows, popup header, default list item"
+        },
+        {
+          "token": "height3",
+          "rem": 3,
+          "use": "L buttons, table rows, default modal header"
+        },
+        {
+          "token": "height4",
+          "rem": 4,
+          "use": "Default page header, 2-line modal header"
+        },
+        {
+          "token": "height5",
+          "rem": 5,
+          "use": "Larger headers and items"
+        }
+      ],
+      "prefixes": [
+        {
+          "prefix": "h-",
+          "meaning": "Height",
+          "example": "h-height2"
+        },
+        {
+          "prefix": "min-h-",
+          "meaning": "Minimum height: can grow taller",
+          "example": "min-h-height3"
+        },
+        {
+          "prefix": "max-h-",
+          "meaning": "Maximum height: can be shorter",
+          "example": "max-h-height5"
+        },
+        {
+          "prefix": "size-",
+          "meaning": "Width and height together, for square items like icons",
+          "example": "size-height1"
+        }
       ]
     },
     {
       "name": "Width",
       "note": "Widths of menus, panels and modals.",
-      "examples": ["w-width23", "max-w-width30"],
       "tokens": [
-        { "token": "width15", "rem": 15, "use": "Small popup menu" },
-        { "token": "width23", "rem": 23, "use": "Default popup menu, default panel with a list of options, small confirmation modal" },
-        { "token": "width30", "rem": 30, "use": "Default confirmation modal, default side panel with a list of items, large popup menu" },
-        { "token": "width40", "rem": 40, "use": "Large side panel, modal with settings" }
+        {
+          "token": "width15",
+          "rem": 15,
+          "use": "Small popup menu"
+        },
+        {
+          "token": "width23",
+          "rem": 23,
+          "use": "Default popup menu, default panel with a list of options, small confirmation modal"
+        },
+        {
+          "token": "width30",
+          "rem": 30,
+          "use": "Default confirmation modal, default side panel with a list of items, large popup menu"
+        },
+        {
+          "token": "width40",
+          "rem": 40,
+          "use": "Large side panel, modal with settings"
+        }
+      ],
+      "prefixes": [
+        {
+          "prefix": "w-",
+          "meaning": "Width",
+          "example": "w-width23"
+        },
+        {
+          "prefix": "min-w-",
+          "meaning": "Minimum width: can grow wider",
+          "example": "min-w-width15"
+        },
+        {
+          "prefix": "max-w-",
+          "meaning": "Maximum width: can be narrower",
+          "example": "max-w-width30"
+        }
       ]
     }
   ]
