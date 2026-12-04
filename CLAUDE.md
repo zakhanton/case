@@ -62,7 +62,7 @@ Export every component from `src/components/index.ts`.
 
 ## Commands
 
-- `npm run tokens`: regenerate `colors.css`, `colors.json`, `COLOR-NAMES.md` from the Figma export `typography.css` from `typography.json` and `sizes.css` from `sizes.json`
+- `npm run tokens`: regenerate `colors.css`, `colors.json`, `COLOR-NAMES.md` from the Figma export, `typography.css` from `typography.json`, and `sizes.css` from `sizes.json`
 - `npm run icons`: regenerate the icon set from `src/icons/svg`
 - `npm run storybook`: local Storybook at http://localhost:6006
 - `npm run build-storybook`: static Storybook in `storybook-static/`
