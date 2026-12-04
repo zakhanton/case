@@ -17,7 +17,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors ' +
+  'inline-flex items-center justify-center gap-l rounded-md font-medium transition-colors ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-accent ' +
   'disabled:cursor-not-allowed';
 
@@ -51,9 +51,9 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-body-s',
-  md: 'h-10 px-4 text-body-m',
-  lg: 'h-12 px-6 text-body-l',
+  sm: 'h-height1-5 px-l text-body-s',
+  md: 'h-height2 px-xl text-body-m',
+  lg: 'h-height3 px-xxl text-body-l',
 };
 
 export function Button({

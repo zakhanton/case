@@ -8,7 +8,7 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
    - **Use semantic color tokens in components**: `X` is a background (`bg-primary`, `bg-surface`), `on-X` is the text/icon color on it (`text-on-primary`, `text-on-surface`), `line-*` is for borders (`border-line`, `outline-line-accent`). States are suffixes: `-hover`, `-pressed`, `-disabled`. Primitives (`cs-blue-050`, `alpha-10`) are for the semantic layer and for charts only.
    - Semantic names come from the Figma names by one rule in `scripts/build-tokens.mjs`; `src/tokens/COLOR-NAMES.md` (generated) lists every Figma name with its Tailwind name. Figma variables are renamed to the Tailwind names so design and code never drift; the generator accepts both while that happens.
 2. **Never hardcode colors or sizes.** No hex/rgb values, no arbitrary Tailwind values like `bg-[#123456]`, `p-[13px]` or `w-[250px]`, no inline `style` for visual values. If a value is missing, add a token first.
-3. **Spacing is Tailwind's default 4px scale** (`--spacing: 0.25rem`). Token names match class names: `space-4` = `p-4` = 16px. Do not invent a custom spacing scale. `src/tokens/spacing.json` suggests which step to use for common padding, margin, gap, width and height (shown on the homepage Sizes tab); follow it unless a design says otherwise.
+3. **Use semantic sizes.** `src/tokens/sizes.json` defines spacing (`xs` … `xxxl`, shared by padding, margin and gap: `p-m`, `gap-xl`), heights (`h-height2`, `size-height1`) and widths (`w-width23`). Use them in components. The primitive 4px scale (`--spacing: 0.25rem`, `p-4` = 16px) stays underneath for layout the semantic sizes don't cover; never arbitrary values. Breakpoints, radius and shadow are primitives in `src/tokens/tokens.css`.
 4. **Only library components in pages.** Pages under `src/pages` compose components from `src/components`. If a page needs something new, add it to the library (code, story, spec) first, then use it.
 
 ## Colors pipeline
@@ -62,7 +62,7 @@ Export every component from `src/components/index.ts`.
 
 ## Commands
 
-- `npm run tokens`: regenerate `colors.css`, `colors.json`, `COLOR-NAMES.md` from the Figma export and `typography.css` from `typography.json`
+- `npm run tokens`: regenerate `colors.css`, `colors.json`, `COLOR-NAMES.md` from the Figma export `typography.css` from `typography.json` and `sizes.css` from `sizes.json`
 - `npm run icons`: regenerate the icon set from `src/icons/svg`
 - `npm run storybook`: local Storybook at http://localhost:6006
 - `npm run build-storybook`: static Storybook in `storybook-static/`

@@ -1,0 +1,44 @@
+{
+  "$description": "sRE semantic sizes (Anton, 2026-12-04). Source of truth; `npm run tokens` generates sizes.css. Each token works with every Tailwind sizing and spacing utility: p-m, gap-xl, mt-xxl, h-height2, size-height1, w-width23, max-w-width30. The primitive 4px scale (p-4 = 16px) stays available underneath.",
+  "groups": [
+    {
+      "name": "Spacing",
+      "note": "Padding, margin and gap use the same steps.",
+      "examples": ["p-m", "px-xl", "gap-l", "mt-xxl"],
+      "tokens": [
+        { "token": "xs", "rem": 0.125 },
+        { "token": "s", "rem": 0.25 },
+        { "token": "m", "rem": 0.375 },
+        { "token": "l", "rem": 0.5 },
+        { "token": "xl", "rem": 0.75 },
+        { "token": "xxl", "rem": 1 },
+        { "token": "xxxl", "rem": 1.5 }
+      ]
+    },
+    {
+      "name": "Height",
+      "note": "Heights of controls, rows and headers. Also for square sizes (size-height1).",
+      "examples": ["h-height2", "size-height1", "min-h-height3"],
+      "tokens": [
+        { "token": "height1", "rem": 1, "use": "Default icon size, checkboxes, radio buttons, switches" },
+        { "token": "height1-25", "figma": "height1.25", "rem": 1.25, "use": "XS buttons, XS badges" },
+        { "token": "height1-5", "figma": "height1.5", "rem": 1.5, "use": "S buttons, badges, inputs" },
+        { "token": "height2", "rem": 2, "use": "Default (M) buttons, inputs, table rows, popup header, default list item" },
+        { "token": "height3", "rem": 3, "use": "L buttons, table rows, default modal header" },
+        { "token": "height4", "rem": 4, "use": "Default page header, 2-line modal header" },
+        { "token": "height5", "rem": 5, "use": "Larger headers and items" }
+      ]
+    },
+    {
+      "name": "Width",
+      "note": "Widths of menus, panels and modals.",
+      "examples": ["w-width23", "max-w-width30"],
+      "tokens": [
+        { "token": "width15", "rem": 15, "use": "Small popup menu" },
+        { "token": "width23", "rem": 23, "use": "Default popup menu, default panel with a list of options, small confirmation modal" },
+        { "token": "width30", "rem": 30, "use": "Default confirmation modal, default side panel with a list of items, large popup menu" },
+        { "token": "width40", "rem": 40, "use": "Large side panel, modal with settings" }
+      ]
+    }
+  ]
+}

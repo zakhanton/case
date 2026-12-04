@@ -68,7 +68,6 @@ export function Homepage() {
       <Section
         id="sizes"
         title="Sizes"
-        placeholder="Radius and shadow show Tailwind defaults until the real sRE values are added to src/tokens."
       >
         <SizeTokens />
       </Section>

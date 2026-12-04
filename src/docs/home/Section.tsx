@@ -4,25 +4,17 @@ export function Section({
   id,
   title,
   intro,
-  placeholder,
   children,
 }: {
   id: string;
   title: string;
   intro?: ReactNode;
-  /** Marks values that are Tailwind defaults standing in for real sRE values. */
-  placeholder?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section id={id} className="scroll-mt-16">
       <h2 className="text-h3 text-on-surface">{title}</h2>
       {intro && <p className="mt-2 max-w-2xl text-body-m text-on-surface-muted">{intro}</p>}
-      {placeholder && (
-        <p className="mt-4 rounded-md border border-line-warning bg-surface-warning px-4 py-3 text-body-m text-on-surface">
-          <span className="font-medium">Placeholder.</span> {placeholder}
-        </p>
-      )}
       <div className="mt-6">{children}</div>
     </section>
   );
