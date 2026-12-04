@@ -172,6 +172,14 @@ export function SizeTokens() {
         <Code>w-width23</Code>. Click a token to copy its class.
       </p>
       <SemanticSizes />
+      <Collapsible title={`Primitives: spacing scale (${SPACING.length})`}>
+        <p className="mb-4 text-body-m text-on-surface-muted">
+          The 4px scale under the semantic sizes (<Code>--spacing: 0.25rem</Code>):{' '}
+          <Code>p-4</Code> = 16px. Prefer the semantic tokens above; never use arbitrary values
+          like <Code>p-[13px]</Code>.
+        </p>
+        <SpacingScale />
+      </Collapsible>
 
       <SubHeading>Breakpoints</SubHeading>
       <p className="mb-4 text-body-m text-on-surface-muted">
@@ -189,35 +197,26 @@ export function SizeTokens() {
         ))}
       </div>
 
-      <Collapsible title={`Primitives: spacing scale, radius, shadow`}>
-        <p className="mb-4 text-body-m text-on-surface-muted">
-          The 4px scale under the semantic sizes (<Code>--spacing: 0.25rem</Code>):{' '}
-          <Code>p-4</Code> = 16px. Prefer the semantic tokens above; never use arbitrary values
-          like <Code>p-[13px]</Code>.
-        </p>
-        <SpacingScale />
+      <SubHeading>Radius</SubHeading>
+      <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+        {RADIUS.map(({ cls, px }) => (
+          <div key={cls}>
+            <div className={`h-16 border border-line-strong bg-surface-muted ${cls}`} />
+            <div className="mt-2 font-mono text-body-s text-on-surface">{cls}</div>
+            <div className="font-mono text-body-s text-on-surface-muted">{px}</div>
+          </div>
+        ))}
+      </div>
 
-        <SubHeading>Radius</SubHeading>
-        <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-7">
-          {RADIUS.map(({ cls, px }) => (
-            <div key={cls}>
-              <div className={`h-16 border border-line-strong bg-surface-muted ${cls}`} />
-              <div className="mt-2 font-mono text-body-s text-on-surface">{cls}</div>
-              <div className="font-mono text-body-s text-on-surface-muted">{px}</div>
-            </div>
-          ))}
-        </div>
-
-        <SubHeading>Shadow</SubHeading>
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
-          {SHADOW.map((cls) => (
-            <div key={cls}>
-              <div className={`h-16 rounded-lg bg-surface ${cls}`} />
-              <div className="mt-3 font-mono text-body-s text-on-surface">{cls}</div>
-            </div>
-          ))}
-        </div>
-      </Collapsible>
+      <SubHeading>Shadow</SubHeading>
+      <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+        {SHADOW.map((cls) => (
+          <div key={cls}>
+            <div className={`h-16 rounded-lg bg-surface ${cls}`} />
+            <div className="mt-3 font-mono text-body-s text-on-surface">{cls}</div>
+          </div>
+        ))}
+      </div>
     </>
   );
 }
