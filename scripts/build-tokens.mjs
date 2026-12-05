@@ -69,7 +69,7 @@ export function tailwindName(figma) {
 /** Group shown on the homepage: surface, on-surface, line, or the family (primary, ...). */
 function groupOf(name) {
   if (/^on-surface(-|$)/.test(name)) return 'on-surface';
-  const family = name.replace(/^on-/, '').match(/^(in-use|[a-z]+)/)[1];
+  const family = name.replace(/^on-/, '').match(/^(in-use|ghost-action|[a-z]+)/)[1];
   // accent-muted, danger-muted, ... get their own group next to the solid one.
   return family !== 'surface' && /-muted(-|$)/.test(name) ? `${family}-muted` : family;
 }

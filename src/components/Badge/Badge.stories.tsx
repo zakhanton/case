@@ -80,6 +80,17 @@ export const StatusWithIcon: Story = {
   ),
 };
 
+/** `ghost-action` in a table cell, where the text is a link or an action. */
+export const GhostActionInTable: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-xl text-body-m text-on-surface">
+      <span>Unit 4B</span>
+      <Badge {...args} variant="ghost-action" label="View lease" onClick={() => {}} />
+      <Badge {...args} variant="ghost-action" leadingIcon="file" label="Rent roll.pdf" onClick={() => {}} />
+    </div>
+  ),
+};
+
 export const Clickable: Story = {
   args: { variant: 'accent', label: 'Filter', trailingIcon: 'close-round', onClick: () => {} },
 };
