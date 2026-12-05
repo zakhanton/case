@@ -6,6 +6,11 @@ A short label for a status, category or count, with optional leading and trailin
 
 Each variant is a semantic color set: background `X`, text and icons `on-X`. Surface colors (`surface`, `on-surface`) are not used, since they are for non-interactive components.
 
+There are two kinds of badges:
+
+- **Status badges** show a state (Leased, Expiring, Overdue). They use only the `-muted` sets: `accent-muted`, `success-muted`, `warning-muted`, `danger-muted`, `discovery-muted`, `in-use-muted`. They are static by default.
+- **Action badges** do something when clicked, more like a small button. They use the contrasting sets: `primary`, `secondary`, `outline`, `ghost`, `accent`, `success`, `warning`, `danger`, `discovery`, `in-use`. They are interactive by default.
+
 | Variant | Tokens |
 | --- | --- |
 | `primary` (default) | `primary-*`, `on-primary-*` |
@@ -26,7 +31,7 @@ Each variant is a semantic color set: background `X`, text and icons `on-X`. Sur
 | `xs` | `h-height1-25` (20px) | `px-m` (6px) | `text-body-s font-medium` (Body S medium, 12/16) | 12px |
 | `s` (default) | `h-height1-5` (24px) | `px-l` (8px) | `text-body-m` (Body M regular, 14/20) | 16px |
 
-Icons and label are `gap-s` (4px) apart. Corners are `rounded-md`.
+Icons and label are `gap-s` (4px) apart. Corners are always fully rounded (`rounded-full`).
 
 ## Counter
 
@@ -35,7 +40,7 @@ Icons and label are `gap-s` (4px) apart. Corners are `rounded-md`.
 ## States
 
 - **Default:** `bg-X` / `text-on-X`.
-- **Hover / pressed:** `bg-X-hover` / `bg-X-pressed` with matching `text-on-X-hover` / `text-on-X-pressed`. Badges are interactive by default; `interactive={false}` makes a static badge. Counters are static by default.
+- **Hover / pressed:** `bg-X-hover` / `bg-X-pressed` with matching `text-on-X-hover` / `text-on-X-pressed`. Action badges are interactive by default; status badges and counters are static. `interactive` overrides the default either way.
 - **Focus:** 2px `line-accent` outline, offset 2px, keyboard only (`focus-visible`), when the badge is a button.
 - **Disabled:** `bg-X-disabled` / `text-on-X-disabled` for `primary`, `secondary`, `outline` and `ghost`. The other sets have no disabled tokens, so they use `secondary-disabled` / `on-secondary-disabled`.
 
@@ -46,5 +51,5 @@ Icons and label are `gap-s` (4px) apart. Corners are `rounded-md`.
 ## Rules
 
 - Keep labels to one or two words. Counters show a number; cap long ones as `99+`.
-- Use `-muted` sets for statuses in tables and cards, strong sets for emphasis.
+- Status badges (success, warning, danger and the like) use only `-muted` sets. Contrasting sets are only for action badges.
 - Color icons only through the variant; never set their color separately.
