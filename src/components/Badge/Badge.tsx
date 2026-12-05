@@ -7,6 +7,7 @@ export type BadgeVariant =
   | 'secondary'
   | 'outline'
   | 'ghost'
+  | 'ghost-action'
   | 'accent'
   | 'accent-muted'
   | 'success'
@@ -27,6 +28,7 @@ export const badgeVariants: BadgeVariant[] = [
   'secondary',
   'outline',
   'ghost',
+  'ghost-action',
   'accent',
   'accent-muted',
   'success',
@@ -92,6 +94,11 @@ const colors: Record<BadgeVariant, { base: string; interactive: string; disabled
     interactive: 'hover:bg-ghost-hover hover:text-on-ghost-hover active:bg-ghost-pressed active:text-on-ghost-pressed',
     disabled: 'bg-ghost-disabled text-on-ghost-disabled',
   },
+  'ghost-action': {
+    base: 'bg-ghost-action text-on-ghost-action',
+    interactive: 'hover:bg-ghost-action-hover hover:text-on-ghost-action-hover active:bg-ghost-action-pressed active:text-on-ghost-action-pressed',
+    disabled: 'bg-ghost-action-disabled text-on-ghost-action-disabled',
+  },
   accent: {
     base: 'bg-accent text-on-accent',
     interactive: 'hover:bg-accent-hover hover:text-on-accent-hover active:bg-accent-pressed active:text-on-accent-pressed',
@@ -151,7 +158,8 @@ const colors: Record<BadgeVariant, { base: string; interactive: string; disabled
     base: 'bg-in-use-muted text-on-in-use-muted',
     interactive: 'hover:bg-in-use-muted-hover hover:text-on-in-use-muted-hover active:bg-in-use-muted-pressed active:text-on-in-use-muted-pressed',
     disabled: 'bg-secondary-disabled text-on-secondary-disabled',
-  },};
+  },
+};
 
 const sizes: Record<BadgeSize, { box: string; icon: 12 | 16 }> = {
   xs: { box: 'h-height1-25 px-m gap-s text-body-s font-medium', icon: 12 },

@@ -80,6 +80,41 @@ export const StatusWithIcon: Story = {
   ),
 };
 
+export const GhostAction: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-xl">
+      {(['xs', 's'] as const).map((size) => (
+        <div key={size} className="flex items-center gap-l">
+          <Badge {...args} size={size} variant="ghost" label="Ghost" />
+          <Badge {...args} size={size} variant="ghost-action" label="Lease #1042" onClick={() => {}} />
+          <Badge {...args} size={size} variant="ghost-action" trailingIcon="arrow-right" label="Open report" onClick={() => {}} />
+          <Badge {...args} size={size} variant="ghost-action" label="Disabled" disabled />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const GhostActionInTable: Story = {
+  render: (args) => (
+    <table className="border-collapse text-body-m text-on-surface">
+      <tbody>
+        {[
+          ['Unit 4B', 'Atlas Logistics'],
+          ['Unit 7A', 'Northwind Retail'],
+        ].map(([unit, tenant]) => (
+          <tr key={unit} className="border-b border-line">
+            <td className="px-l py-s">{unit}</td>
+            <td className="px-l py-s">
+              <Badge {...args} variant="ghost-action" label={tenant} trailingIcon="arrow-right" onClick={() => {}} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ),
+};
+
 export const Clickable: Story = {
   args: { variant: 'accent', label: 'Filter', trailingIcon: 'close-round', onClick: () => {} },
 };
