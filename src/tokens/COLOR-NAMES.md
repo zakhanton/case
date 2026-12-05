@@ -41,6 +41,14 @@ These are not in Figma yet (`src/tokens/colors.additions.json`). Create them in 
 - `on-accent-muted` = `cs-blue-100`
 - `on-accent-muted-hover` = `cs-blue-100`
 - `on-accent-muted-pressed` = `cs-blue-100`
+- `ghost-action` = `alpha-001`
+- `ghost-action-hover` = `alpha-10`
+- `ghost-action-pressed` = `alpha-15`
+- `ghost-action-disabled` = `alpha-001`
+- `on-ghost-action` = `cs-blue-050`
+- `on-ghost-action-hover` = `cs-blue-060`
+- `on-ghost-action-pressed` = `cs-blue-060`
+- `on-ghost-action-disabled` = `cs-neutral-050`
 - `success-muted` = `cs-green-010`
 - `success-muted-hover` = `cs-green-020`
 - `success-muted-pressed` = `cs-green-030`
@@ -176,10 +184,18 @@ These are still in the Figma export but no longer part of the design system. Del
 | `cs-ghost-background-hover` | `ghost-hover` | `bg-ghost-hover` | `alpha-10` |
 | `cs-ghost-background-pressed` | `ghost-pressed` | `bg-ghost-pressed` | `alpha-15` |
 | `cs-ghost-background-disabled` | `ghost-disabled` | `bg-ghost-disabled` | `alpha-001` |
+| _add in Figma_ | `ghost-action` | `bg-ghost-action` | `alpha-001` |
+| _add in Figma_ | `ghost-action-hover` | `bg-ghost-action-hover` | `alpha-10` |
+| _add in Figma_ | `ghost-action-pressed` | `bg-ghost-action-pressed` | `alpha-15` |
+| _add in Figma_ | `ghost-action-disabled` | `bg-ghost-action-disabled` | `alpha-001` |
 | `cs-ghost-foreground-default` | `on-ghost` | `text-on-ghost` | `cs-neutral-090` |
 | `cs-ghost-foreground-hover` | `on-ghost-hover` | `text-on-ghost-hover` | `cs-neutral-100` |
 | `cs-ghost-foreground-pressed` | `on-ghost-pressed` | `text-on-ghost-pressed` | `cs-neutral-100` |
 | `cs-ghost-foreground-disabled` | `on-ghost-disabled` | `text-on-ghost-disabled` | `cs-neutral-050` |
+| _add in Figma_ | `on-ghost-action` | `text-on-ghost-action` | `cs-blue-050` |
+| _add in Figma_ | `on-ghost-action-hover` | `text-on-ghost-action-hover` | `cs-blue-060` |
+| _add in Figma_ | `on-ghost-action-pressed` | `text-on-ghost-action-pressed` | `cs-blue-060` |
+| _add in Figma_ | `on-ghost-action-disabled` | `text-on-ghost-action-disabled` | `cs-neutral-050` |
 | `cs-outline-background-default` | `outline` | `bg-outline` | `cs-neutral-000` |
 | `cs-outline-background-hover` | `outline-hover` | `bg-outline-hover` | `cs-neutral-010` |
 | `cs-outline-background-pressed` | `outline-pressed` | `bg-outline-pressed` | `cs-neutral-020` |

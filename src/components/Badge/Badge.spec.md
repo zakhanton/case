@@ -9,7 +9,7 @@ Each variant is a semantic color set: background `X`, text and icons `on-X`. Sur
 There are two kinds of badges:
 
 - **Status badges** show a state (Leased, Expiring, Overdue). They use only the `-muted` sets: `accent-muted`, `success-muted`, `warning-muted`, `danger-muted`, `discovery-muted`, `in-use-muted`. They are static by default.
-- **Action badges** do something when clicked, more like a small button. They use the contrasting sets: `primary`, `secondary`, `outline`, `ghost`, `accent`, `success`, `warning`, `danger`, `discovery`, `in-use`. They are interactive by default.
+- **Action badges** do something when clicked, more like a small button. They use the contrasting sets: `primary`, `secondary`, `outline`, `ghost`, `ghost-action`, `accent`, `success`, `warning`, `danger`, `discovery`, `in-use`. They are interactive by default.
 
 | Variant | Tokens |
 | --- | --- |
@@ -17,6 +17,7 @@ There are two kinds of badges:
 | `secondary` | `secondary-*`, `on-secondary-*` (also every counter) |
 | `outline` | `outline-*`, `on-outline-*`, border `line` (`line-disabled` when disabled) |
 | `ghost` | `ghost-*`, `on-ghost-*` |
+| `ghost-action` | `ghost-action-*` (same as `ghost-*`), `on-ghost-action-*` (blue text: `cs-blue-050`, `cs-blue-060` on hover and pressed). Used in table cells when the text is a link or an action. |
 | `accent`, `accent-muted` | `accent-*`, `on-accent-*`, `accent-muted-*`, `on-accent-muted-*` |
 | `success`, `success-muted` | `success-*`, `on-success-*`, `success-muted-*`, `on-success-muted-*` |
 | `warning`, `warning-muted` | `warning-*`, `on-warning-*`, `warning-muted-*`, `on-warning-muted-*` |
@@ -42,7 +43,7 @@ Icons and label are `gap-s` (4px) apart. Corners are always fully rounded (`roun
 - **Default:** `bg-X` / `text-on-X`.
 - **Hover / pressed:** `bg-X-hover` / `bg-X-pressed` with matching `text-on-X-hover` / `text-on-X-pressed`. Action badges are interactive by default; status badges and counters are static. `interactive` overrides the default either way.
 - **Focus:** 2px `line-accent` outline, offset 2px, keyboard only (`focus-visible`), when the badge is a button.
-- **Disabled:** `bg-X-disabled` / `text-on-X-disabled` for `primary`, `secondary`, `outline` and `ghost`. The other sets have no disabled tokens, so they use `secondary-disabled` / `on-secondary-disabled`.
+- **Disabled:** `bg-X-disabled` / `text-on-X-disabled` for `primary`, `secondary`, `outline`, `ghost` and `ghost-action`. The other sets have no disabled tokens, so they use `secondary-disabled` / `on-secondary-disabled`.
 
 ## Props
 
@@ -52,4 +53,5 @@ Icons and label are `gap-s` (4px) apart. Corners are always fully rounded (`roun
 
 - Keep labels to one or two words. Counters show a number; cap long ones as `99+`.
 - Status badges (success, warning, danger and the like) use only `-muted` sets. Contrasting sets are only for action badges.
+- Use `ghost-action` in table cells when the badge text is a link or an action (open a tenant, a document, a report); use `ghost` for plain text there.
 - Color icons only through the variant; never set their color separately.

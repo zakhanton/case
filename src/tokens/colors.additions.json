@@ -43,5 +43,13 @@
   "in-use-muted-pressed": "cs-teal-030",
   "on-in-use-muted": "cs-teal-100",
   "on-in-use-muted-hover": "cs-teal-100",
-  "on-in-use-muted-pressed": "cs-teal-100"
+  "on-in-use-muted-pressed": "cs-teal-100",
+  "ghost-action": "alpha-001",
+  "ghost-action-hover": "alpha-10",
+  "ghost-action-pressed": "alpha-15",
+  "ghost-action-disabled": "alpha-001",
+  "on-ghost-action": "cs-blue-050",
+  "on-ghost-action-hover": "cs-blue-060",
+  "on-ghost-action-pressed": "cs-blue-060",
+  "on-ghost-action-disabled": "cs-neutral-050"
 }
