@@ -1,0 +1,94 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { specDescription } from '../../docs/spec';
+import { Badge, badgeVariants } from './Badge';
+import spec from './Badge.spec.md?raw';
+
+const meta = {
+  title: 'Components/Badge',
+  component: Badge,
+  parameters: { docs: { description: { component: specDescription(spec) } } },
+  args: { label: 'Badge' },
+  argTypes: {
+    variant: { control: 'select', options: badgeVariants },
+    size: { control: 'inline-radio', options: ['xs', 's'] },
+  },
+} satisfies Meta<typeof Badge>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+export const Variants: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-xl">
+      {(['xs', 's'] as const).map((size) => (
+        <div key={size} className="flex flex-wrap items-center gap-l">
+          {badgeVariants.map((variant) => (
+            <Badge key={variant} {...args} size={size} variant={variant} label={variant} />
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const Sizes: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-l">
+      <Badge {...args} size="xs" label="Extra small" />
+      <Badge {...args} size="s" label="Small" />
+    </div>
+  ),
+};
+
+export const WithIcons: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-xl">
+      {(['xs', 's'] as const).map((size) => (
+        <div key={size} className="flex items-center gap-l">
+          <Badge {...args} size={size} leadingIcon="check-ring-round" label="Leading" />
+          <Badge {...args} size={size} trailingIcon="close-round" label="Trailing" />
+          <Badge {...args} size={size} leadingIcon="star" trailingIcon="close-round" label="Both" />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const Static: Story = {
+  args: { interactive: false, variant: 'success-muted', label: 'Leased' },
+};
+
+export const Clickable: Story = {
+  args: { variant: 'accent-muted', label: 'Filter', trailingIcon: 'close-round', onClick: () => {} },
+};
+
+export const Disabled: Story = {
+  render: (args) => (
+    <div className="flex flex-wrap items-center gap-l">
+      {badgeVariants.map((variant) => (
+        <Badge key={variant} {...args} variant={variant} label={variant} disabled />
+      ))}
+    </div>
+  ),
+};
+
+export const Counter: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-l">
+      <Badge {...args} counter size="xs" label={3} />
+      <Badge {...args} counter size="s" label={12} />
+      <Badge {...args} counter size="s" label="99+" />
+    </div>
+  ),
+};
+
+export const InteractiveCounter: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-l">
+      <Badge {...args} counter interactive size="xs" label={3} onClick={() => {}} />
+      <Badge {...args} counter interactive size="s" label={12} onClick={() => {}} />
+    </div>
+  ),
+};
