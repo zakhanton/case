@@ -324,6 +324,34 @@
       "group": "ghost"
     },
     {
+      "name": "ghost-action",
+      "figma": null,
+      "ref": "alpha-001",
+      "hex": "#000000 0%",
+      "group": "ghost"
+    },
+    {
+      "name": "ghost-action-hover",
+      "figma": null,
+      "ref": "alpha-10",
+      "hex": "#000000 10%",
+      "group": "ghost"
+    },
+    {
+      "name": "ghost-action-pressed",
+      "figma": null,
+      "ref": "alpha-15",
+      "hex": "#000000 15%",
+      "group": "ghost"
+    },
+    {
+      "name": "ghost-action-disabled",
+      "figma": null,
+      "ref": "alpha-001",
+      "hex": "#000000 0%",
+      "group": "ghost"
+    },
+    {
       "name": "on-ghost",
       "figma": "cs-ghost-foreground-default",
       "ref": "cs-neutral-090",
@@ -347,6 +375,34 @@
     {
       "name": "on-ghost-disabled",
       "figma": "cs-ghost-foreground-disabled",
+      "ref": "cs-neutral-050",
+      "hex": "#c1c6c8",
+      "group": "ghost"
+    },
+    {
+      "name": "on-ghost-action",
+      "figma": null,
+      "ref": "cs-blue-050",
+      "hex": "#0395f1",
+      "group": "ghost"
+    },
+    {
+      "name": "on-ghost-action-hover",
+      "figma": null,
+      "ref": "cs-blue-060",
+      "hex": "#168bdd",
+      "group": "ghost"
+    },
+    {
+      "name": "on-ghost-action-pressed",
+      "figma": null,
+      "ref": "cs-blue-060",
+      "hex": "#168bdd",
+      "group": "ghost"
+    },
+    {
+      "name": "on-ghost-action-disabled",
+      "figma": null,
       "ref": "cs-neutral-050",
       "hex": "#c1c6c8",
       "group": "ghost"

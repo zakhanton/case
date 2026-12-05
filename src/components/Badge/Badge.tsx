@@ -7,6 +7,7 @@ export type BadgeVariant =
   | 'secondary'
   | 'outline'
   | 'ghost'
+  | 'ghost-action'
   | 'accent'
   | 'accent-muted'
   | 'success'
@@ -27,6 +28,7 @@ export const badgeVariants: BadgeVariant[] = [
   'secondary',
   'outline',
   'ghost',
+  'ghost-action',
   'accent',
   'accent-muted',
   'success',
@@ -91,6 +93,11 @@ const colors: Record<BadgeVariant, { base: string; interactive: string; disabled
     base: 'bg-ghost text-on-ghost',
     interactive: 'hover:bg-ghost-hover hover:text-on-ghost-hover active:bg-ghost-pressed active:text-on-ghost-pressed',
     disabled: 'bg-ghost-disabled text-on-ghost-disabled',
+  },
+  'ghost-action': {
+    base: 'bg-ghost-action text-on-ghost-action',
+    interactive: 'hover:bg-ghost-action-hover hover:text-on-ghost-action-hover active:bg-ghost-action-pressed active:text-on-ghost-action-pressed',
+    disabled: 'bg-ghost-action-disabled text-on-ghost-action-disabled',
   },
   accent: {
     base: 'bg-accent text-on-accent',

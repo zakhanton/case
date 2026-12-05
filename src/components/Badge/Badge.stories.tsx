@@ -80,6 +80,26 @@ export const StatusWithIcon: Story = {
   ),
 };
 
+export const GhostActionInTable: Story = {
+  render: (args) => (
+    <table className="border-collapse text-body-m text-on-surface">
+      <tbody>
+        {[
+          ['Unit 4B', 'Atlas Logistics'],
+          ['Unit 7A', 'Northwind Retail'],
+        ].map(([unit, tenant]) => (
+          <tr key={unit} className="border-b border-line">
+            <td className="px-l py-s">{unit}</td>
+            <td className="px-l py-s">
+              <Badge {...args} variant="ghost-action" label={tenant} trailingIcon="arrow-right" onClick={() => {}} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ),
+};
+
 export const Clickable: Story = {
   args: { variant: 'accent', label: 'Filter', trailingIcon: 'close-round', onClick: () => {} },
 };
