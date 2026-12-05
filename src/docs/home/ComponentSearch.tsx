@@ -34,8 +34,8 @@ export function ComponentSearch() {
           {results.map((c) => (
             <li key={c.name}>
               <a
-                href={docsHref(c.docsId)}
-                target="_top"
+                href={docsHref(c)}
+                target={import.meta.env.VITE_COMPONENT_PAGES === 'artifact' ? undefined : '_top'}
                 className="block h-full rounded-lg border border-line bg-surface p-4 no-underline transition-colors hover:border-line-accent hover:bg-surface-muted"
               >
                 <div className="text-h5 text-on-surface">{c.name}</div>
