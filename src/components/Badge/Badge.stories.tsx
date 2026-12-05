@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
-import { Badge, badgeVariants } from './Badge';
+import { Badge, actionVariants, badgeVariants, statusVariants } from './Badge';
 import spec from './Badge.spec.md?raw';
 
 const meta = {
@@ -19,13 +19,27 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const Variants: Story = {
+export const Status: Story = {
   render: (args) => (
     <div className="flex flex-col gap-xl">
       {(['xs', 's'] as const).map((size) => (
         <div key={size} className="flex flex-wrap items-center gap-l">
-          {badgeVariants.map((variant) => (
+          {statusVariants.map((variant) => (
             <Badge key={variant} {...args} size={size} variant={variant} label={variant} />
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const Action: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-xl">
+      {(['xs', 's'] as const).map((size) => (
+        <div key={size} className="flex flex-wrap items-center gap-l">
+          {actionVariants.map((variant) => (
+            <Badge key={variant} {...args} size={size} variant={variant} label={variant} onClick={() => {}} />
           ))}
         </div>
       ))}
@@ -56,18 +70,28 @@ export const WithIcons: Story = {
   ),
 };
 
-export const Static: Story = {
-  args: { interactive: false, variant: 'success-muted', label: 'Leased' },
+export const StatusWithIcon: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-l">
+      <Badge {...args} variant="success-muted" leadingIcon="check-ring-round" label="Leased" />
+      <Badge {...args} variant="warning-muted" label="Expiring" />
+      <Badge {...args} variant="danger-muted" label="Overdue" />
+    </div>
+  ),
 };
 
 export const Clickable: Story = {
-  args: { variant: 'accent-muted', label: 'Filter', trailingIcon: 'close-round', onClick: () => {} },
+  args: { variant: 'accent', label: 'Filter', trailingIcon: 'close-round', onClick: () => {} },
+};
+
+export const InteractiveStatus: Story = {
+  args: { variant: 'accent-muted', interactive: true, label: 'Muted, interactive', onClick: () => {} },
 };
 
 export const Disabled: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-l">
-      {badgeVariants.map((variant) => (
+      {actionVariants.map((variant) => (
         <Badge key={variant} {...args} variant={variant} label={variant} disabled />
       ))}
     </div>

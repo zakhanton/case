@@ -37,10 +37,15 @@ export const components: ComponentEntry[] = Object.entries(specs)
   })
   .sort((a, b) => a.name.localeCompare(b.name));
 
+/** Hash route of a component's page in the artifact, e.g. #/components/badge. */
+export const artifactHref = (name: string) => `#/components/${kebab(name)}`;
+
 /**
- * Link to a component page in the Storybook manager. Inside Storybook this is
- * relative; the artifact build sets VITE_STORYBOOK_URL to the deployed Storybook.
+ * Link to a component page. Inside Storybook it is the Storybook docs page;
+ * the artifact build (VITE_COMPONENT_PAGES) has its own page per component.
  */
-export const docsHref = (id: string) =>
-  `${import.meta.env.VITE_STORYBOOK_URL ?? './'}?path=/docs/${id}`;
+export const docsHref = (c: ComponentEntry) =>
+  import.meta.env.VITE_COMPONENT_PAGES === 'artifact'
+    ? artifactHref(c.name)
+    : `${import.meta.env.VITE_STORYBOOK_URL ?? './'}?path=/docs/${c.docsId}`;
 

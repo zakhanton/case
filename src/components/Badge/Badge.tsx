@@ -41,10 +41,18 @@ export const badgeVariants: BadgeVariant[] = [
   'in-use-muted',
 ];
 
+/** Muted sets: status badges (static), e.g. Leased, Overdue. */
+export const statusVariants = badgeVariants.filter((v) => v.endsWith('-muted'));
+/** Contrasting sets: action badges, which behave like small buttons. */
+export const actionVariants = badgeVariants.filter((v) => !v.endsWith('-muted'));
+
 export interface BadgeProps extends Omit<HTMLAttributes<HTMLElement>, 'onClick'> {
   /** Badge text. For a counter, the number. */
   label: string | number;
-  /** Semantic color set. Ignored when `counter` is set (counters are always `secondary`). */
+  /**
+   * Semantic color set. Status badges use a `-muted` set; contrasting sets are for action
+   * badges. Ignored when `counter` is set (counters are always `secondary`).
+   */
   variant?: BadgeVariant;
   size?: BadgeSize;
   /** Icon before the label, by name from the Icons tab. */
@@ -54,7 +62,8 @@ export interface BadgeProps extends Omit<HTMLAttributes<HTMLElement>, 'onClick'>
   /** Use the badge as a counter: `secondary` colors, static unless `interactive` is set. */
   counter?: boolean;
   /**
-   * Show hover and pressed states. Defaults to `true` for badges and `false` for counters.
+   * Show hover and pressed states. Defaults to `true` for action badges (contrasting sets) and
+   * `false` for status badges (`-muted` sets) and counters.
    * Set `onClick` to render the badge as a button.
    */
   interactive?: boolean;
@@ -150,7 +159,7 @@ const sizes: Record<BadgeSize, { box: string; icon: 12 | 16 }> = {
 };
 
 const base =
-  'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md transition-colors ' +
+  'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full transition-colors ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-accent';
 
 export function Badge({
@@ -167,7 +176,7 @@ export function Badge({
   ...rest
 }: BadgeProps) {
   const set = colors[counter ? 'secondary' : variant];
-  const isInteractive = interactive ?? !counter;
+  const isInteractive = interactive ?? (!counter && !variant.endsWith('-muted'));
   const { box, icon } = sizes[size];
   const classes = clsx(
     base,
