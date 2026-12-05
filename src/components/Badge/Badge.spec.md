@@ -1,0 +1,50 @@
+# Badge
+
+A short label for a status, category or count, with optional leading and trailing icons. Also used as a counter.
+
+## Variants
+
+Each variant is a semantic color set: background `X`, text and icons `on-X`. Surface colors (`surface`, `on-surface`) are not used, since they are for non-interactive components.
+
+| Variant | Tokens |
+| --- | --- |
+| `primary` (default) | `primary-*`, `on-primary-*` |
+| `secondary` | `secondary-*`, `on-secondary-*` (also every counter) |
+| `outline` | `outline-*`, `on-outline-*`, border `line` (`line-disabled` when disabled) |
+| `ghost` | `ghost-*`, `on-ghost-*` |
+| `accent`, `accent-muted` | `accent-*`, `on-accent-*`, `accent-muted-*`, `on-accent-muted-*` |
+| `success`, `success-muted` | `success-*`, `on-success-*`, `success-muted-*`, `on-success-muted-*` |
+| `warning`, `warning-muted` | `warning-*`, `on-warning-*`, `warning-muted-*`, `on-warning-muted-*` |
+| `danger`, `danger-muted` | `danger-*`, `on-danger-*`, `danger-muted-*`, `on-danger-muted-*` |
+| `discovery`, `discovery-muted` | `discovery-*`, `on-discovery-*`, `discovery-muted-*`, `on-discovery-muted-*` |
+| `in-use`, `in-use-muted` | `in-use-*`, `on-in-use-*`, `in-use-muted-*`, `on-in-use-muted-*` |
+
+## Sizes
+
+| Size | Height | Padding X | Label | Icons |
+| --- | --- | --- | --- | --- |
+| `xs` | `h-height1-25` (20px) | `px-m` (6px) | `text-body-s font-medium` (Body S medium, 12/16) | 12px |
+| `s` (default) | `h-height1-5` (24px) | `px-l` (8px) | `text-body-m` (Body M regular, 14/20) | 16px |
+
+Icons and label are `gap-s` (4px) apart. Corners are `rounded-md`.
+
+## Counter
+
+`counter` turns the badge into a counter: the label is the number, and the colors are always the default `secondary` set (`bg-secondary`, `text-on-secondary`), with no hover or pressed state. Set `interactive` (and `onClick`) only for a counter that does something when clicked; it then gets the secondary hover, pressed and disabled states.
+
+## States
+
+- **Default:** `bg-X` / `text-on-X`.
+- **Hover / pressed:** `bg-X-hover` / `bg-X-pressed` with matching `text-on-X-hover` / `text-on-X-pressed`. Badges are interactive by default; `interactive={false}` makes a static badge. Counters are static by default.
+- **Focus:** 2px `line-accent` outline, offset 2px, keyboard only (`focus-visible`), when the badge is a button.
+- **Disabled:** `bg-X-disabled` / `text-on-X-disabled` for `primary`, `secondary`, `outline` and `ghost`. The other sets have no disabled tokens, so they use `secondary-disabled` / `on-secondary-disabled`.
+
+## Props
+
+`label`, `variant`, `size`, `leadingIcon`, `trailingIcon` (icon names, rendered with `<Icon>`), `counter`, `interactive`, `disabled`, `onClick`. With `onClick` the badge renders as a `<button>`, otherwise as a `<span>`.
+
+## Rules
+
+- Keep labels to one or two words. Counters show a number; cap long ones as `99+`.
+- Use `-muted` sets for statuses in tables and cards, strong sets for emphasis.
+- Color icons only through the variant; never set their color separately.
