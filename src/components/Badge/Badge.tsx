@@ -158,7 +158,8 @@ const colors: Record<BadgeVariant, { base: string; interactive: string; disabled
     base: 'bg-in-use-muted text-on-in-use-muted',
     interactive: 'hover:bg-in-use-muted-hover hover:text-on-in-use-muted-hover active:bg-in-use-muted-pressed active:text-on-in-use-muted-pressed',
     disabled: 'bg-secondary-disabled text-on-secondary-disabled',
-  },};
+  },
+};
 
 const sizes: Record<BadgeSize, { box: string; icon: 12 | 16 }> = {
   xs: { box: 'h-height1-25 px-m gap-s text-body-s font-medium', icon: 12 },

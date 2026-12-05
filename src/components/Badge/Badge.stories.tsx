@@ -80,6 +80,21 @@ export const StatusWithIcon: Story = {
   ),
 };
 
+export const GhostAction: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-xl">
+      {(['xs', 's'] as const).map((size) => (
+        <div key={size} className="flex items-center gap-l">
+          <Badge {...args} size={size} variant="ghost" label="Ghost" />
+          <Badge {...args} size={size} variant="ghost-action" label="Lease #1042" onClick={() => {}} />
+          <Badge {...args} size={size} variant="ghost-action" trailingIcon="arrow-right" label="Open report" onClick={() => {}} />
+          <Badge {...args} size={size} variant="ghost-action" label="Disabled" disabled />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 export const GhostActionInTable: Story = {
   render: (args) => (
     <table className="border-collapse text-body-m text-on-surface">
