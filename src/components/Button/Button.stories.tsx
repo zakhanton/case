@@ -21,6 +21,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Button labels use Title Case: `ghost-action` → "Ghost Action". */
+const titleCase = (name: string) => name.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+
 /** Label only, outline, size m: the default button. */
 export const Default: Story = {};
 
@@ -29,7 +32,7 @@ export const Variants: Story = {
     <div className="flex flex-wrap items-center gap-l">
       {buttonVariants.map((variant) => (
         <Button key={variant} {...args} variant={variant}>
-          {variant}
+          {titleCase(variant)}
         </Button>
       ))}
     </div>
@@ -41,7 +44,7 @@ export const Disabled: Story = {
     <div className="flex flex-wrap items-center gap-l">
       {buttonVariants.map((variant) => (
         <Button key={variant} {...args} variant={variant} disabled>
-          {variant}
+          {titleCase(variant)}
         </Button>
       ))}
     </div>
@@ -64,10 +67,10 @@ export const AllSlots: Story = {
     <div className="flex flex-col gap-xl">
       {(['s', 'm', 'l'] as const).map((size) => (
         <div key={size} className="flex flex-wrap items-center gap-l">
-          <Button {...args} size={size} leadingIcon="add">Leading icon</Button>
+          <Button {...args} size={size} leadingIcon="add">Leading Icon</Button>
           <Button {...args} size={size} shortcut={['⌘', 'K']}>Shortcut</Button>
           <Button {...args} size={size} counter={12}>Counter</Button>
-          <Button {...args} size={size} trailingIcon="expand-down">Trailing icon</Button>
+          <Button {...args} size={size} trailingIcon="expand-down">Trailing Icon</Button>
           <Button {...args} size={size} dot>Dot</Button>
           <Button
             {...args}
@@ -91,7 +94,7 @@ export const Dot: Story = {
     <div className="flex flex-wrap items-center gap-xl">
       {buttonDotColors.map((color) => (
         <Button key={color} {...args} dot={color}>
-          {color}
+          {titleCase(color)}
         </Button>
       ))}
     </div>
@@ -104,7 +107,7 @@ export const IconButtons: Story = {
       {(['xs', 's', 'm', 'l'] as const).map((size) => (
         <div key={size} className="flex flex-wrap items-center gap-l">
           {buttonVariants.map((variant) => (
-            <IconButton key={variant} variant={variant} size={size} icon="bell" label={`${variant} ${size}`} />
+            <IconButton key={variant} variant={variant} size={size} icon="bell" label={`${titleCase(variant)} ${size.toUpperCase()}`} />
           ))}
           <IconButton size={size} icon="bell" label="Notifications" dot />
           <IconButton size={size} icon="bell" label="Disabled" disabled />
@@ -127,7 +130,7 @@ export const Segmented: Story = {
           <ButtonGroup size={size} label="View">
             <IconButton icon="table" label="Table" />
             <IconButton icon="chart" label="Chart" />
-            <IconButton icon="map-light" label="Map" />
+            <IconButton icon="map" label="Map" />
           </ButtonGroup>
         </div>
       ))}
@@ -140,9 +143,9 @@ export const Toggle: Story = {
     <div className="flex flex-wrap items-center gap-l">
       <Button {...args} pressed={false}>Off</Button>
       <Button {...args} pressed>On</Button>
-      <Button {...args} pressed disabled>On, disabled</Button>
-      <IconButton icon="star" label="Favorite, off" pressed={false} />
-      <IconButton icon="star" label="Favorite, on" pressed />
+      <Button {...args} pressed disabled>On, Disabled</Button>
+      <IconButton icon="star" label="Favorite, Off" pressed={false} />
+      <IconButton icon="star" label="Favorite, On" pressed />
     </div>
   ),
 };
@@ -154,7 +157,7 @@ function SegmentedToggleDemo() {
       {[
         ['table', 'Table'],
         ['chart', 'Chart'],
-        ['map-light', 'Map'],
+        ['map', 'Map'],
       ].map(([icon, name]) => (
         <Button key={icon} pressed={view === icon} onClick={() => setView(icon)}>
           {name}

@@ -9,7 +9,8 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
    - Semantic names come from the Figma names by one rule in `scripts/build-tokens.mjs`; `src/tokens/COLOR-NAMES.md` (generated) lists every Figma name with its Tailwind name. Figma variables are renamed to the Tailwind names so design and code never drift; the generator accepts both while that happens.
 2. **Never hardcode colors or sizes.** No hex/rgb values, no arbitrary Tailwind values like `bg-[#123456]`, `p-[13px]` or `w-[250px]`, no inline `style` for visual values. If a value is missing, add a token first.
 3. **Use semantic sizes.** `src/tokens/sizes.json` defines spacing (`xs` … `xxxl`, shared by padding, margin and gap: `p-m`, `gap-xl`), heights (`h-height2`, `size-height1`) and widths (`w-width23`). Use them in components. The primitive 4px scale (`--spacing: 0.25rem`, `p-4` = 16px) stays underneath for layout the semantic sizes don't cover; never arbitrary values. Breakpoints, radius and shadow are primitives in `src/tokens/tokens.css`.
-4. **Only library components in pages.** Pages under `src/pages` compose components from `src/components`. If a page needs something new, add it to the library (code, story, spec) first, then use it.
+4. **Button labels use Title Case** ("Save Changes", "Add to Portfolio") in components, stories and pages.
+5. **Only library components in pages.** Pages under `src/pages` compose components from `src/components`. If a page needs something new, add it to the library (code, story, spec) first, then use it.
 
 ## Colors pipeline
 
@@ -29,6 +30,7 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 - `src/icons/svg/` is the original icon export (Free Icon Pack, 1800+ icons, 24px grid) and the source of truth for icons.
 - `npm run icons` regenerates `src/components/Icon/icons.generated.ts` from it: kebab-case names, colors turned into `currentColor`, duplicates dropped. Never edit the generated file by hand.
 - Use icons only through `<Icon name="..." />` (16px by default). Color them with text tokens, never hex.
+- Use the regular style (no suffix, e.g. `map`, not `map-light` or `map-fill`) everywhere, stories and examples included. Never mix icon styles.
 
 ## Component structure
 

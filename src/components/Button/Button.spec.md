@@ -84,11 +84,12 @@ Each variant uses its own background token (`bg-primary`) and text token (`text-
 - `IconButton`: `icon`, `label`, `variant`, `size`, `dot`, `pressed`, plus native `<button>` attributes.
 - `ButtonGroup`: `children`, `size`, `label` (accessible name of the group).
 
-Icons are names from the Icons tab (`leadingIcon="add"`).
+Icons are names from the Icons tab (`leadingIcon="add"`). Use the regular style (no suffix); never mix icon styles.
 
 ## Rules
 
-- Label is a verb: "Save changes", not "OK".
+- Labels use Title Case: capitalize every word except articles, short conjunctions and short prepositions (a, an, the, and, or, of, to, in, on, for) unless first or last: "Save Changes", "Add to Portfolio".
+- Label starts with a verb: "Save Changes", not "OK".
 - One `primary` button per view.
 - Add slots only when they carry information; a plain label is the default.
 - Icon buttons always have a `label`.
