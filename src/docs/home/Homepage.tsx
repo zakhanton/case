@@ -7,11 +7,13 @@ import { components } from './registry';
 import { Code, Section } from './Section';
 import { SizeTokens } from './SizeTokens';
 import { TextStyles } from './TextStyles';
+import { Markdown } from '../artifact/Markdown';
+import capitalization from '../guidelines/capitalization.md?raw';
 
 const TABS = [
   { id: 'colors', label: 'Colors' },
   { id: 'sizes', label: 'Sizes' },
-  { id: 'text', label: 'Text styles' },
+  { id: 'text', label: 'Text Styles' },
   { id: 'components', label: 'Components' },
   { id: 'icons', label: 'Icons' },
 ] as const;
@@ -75,17 +77,20 @@ export function Homepage() {
     text: (
       <Section
         id="text"
-        title="Text styles"
+        title="Text Styles"
         intro={
           <>
             Noto Sans (<Code>font-sans</Code>). Each class sets size, line height and the
             style's default weight: <Code>text-h3</Code>, <Code>text-body-m</Code>. Add a weight
             only where the style allows a second one: <Code>text-body-m font-medium</Code>. Click a
-            sample to copy its classes.
+            sample to copy its classes. Capitalization rules are below the styles.
           </>
         }
       >
         <TextStyles />
+        <div id="capitalization" className="mt-4">
+          <Markdown>{capitalization}</Markdown>
+        </div>
       </Section>
     ),
     components: (
@@ -118,7 +123,7 @@ export function Homepage() {
     <div className="font-sans text-on-surface">
       <header>
         <p className="text-body-m font-medium text-on-surface-muted">sRE Design System</p>
-        <h1 className="mt-2 text-h1">Design system for real estate asset management</h1>
+        <h1 className="mt-2 text-h1">Design System for Real Estate Asset Management</h1>
         <p className="mt-4 max-w-2xl text-body-l text-on-surface-muted">
           Tokens, components and icons for the asset management and reporting portal. Every value
           here comes from <Code>src/tokens</Code>, and every component page shows its spec, live
