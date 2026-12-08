@@ -9,15 +9,15 @@ The surface every floating piece of UI sits on: popups, dropdowns, modals and dr
 | `popup` (default) | Menus and small panels opened from a button | Next to what opened it; the parent positions it |
 | `dropdown` | Options opened from a field, like `SelectInput` | Under the field; the parent positions it |
 | `modal` | Confirmations and settings that block the page | Centered over a darkening backdrop |
-| `drawer` | Details and side panels | Right side of the page, over it, with a darkening backdrop |
+| `drawer` | Details and side panels | Right side of the page, over it, no backdrop |
 
 ## Sizes
 
-| `size` | Popup, dropdown | Modal, drawer |
-| --- | --- | --- |
-| `s` | `width15` | `width23`: small confirmation modal |
-| `m` (default) | `width23` | `width30`: default confirmation modal, default drawer |
-| `l` | `width30` | `width40`: modal with settings, large drawer |
+| `size` | Popup, dropdown | Modal | Drawer |
+| --- | --- | --- | --- |
+| `s` | `width15` | `width23`: small confirmation | none (falls back to `m`) |
+| `m` (default) | `width23` | `width30`: default confirmation | `width30` |
+| `l` | `width30` | `width40`: settings | `width40` |
 
 ## Look
 
@@ -30,7 +30,7 @@ The surface every floating piece of UI sits on: popups, dropdowns, modals and dr
 | Max height | 640px (`max-h-height40`) | 800px (`max-h-height50`) | none: full height |
 | Body padding | `py-s` (lists run edge to edge) | `p-xxl` | `p-xxl` |
 
-- Backdrop (modal and drawer): `backdrop` (`alpha-40`) over the whole page.
+- Backdrop (modal only): `backdrop` (`alpha-40`) over the whole page. A drawer has none.
 - Drawer: `xxl` from the top, right and bottom edges of the page.
 - Modal on a short screen: shrinks to fit, `xxl` from the edges.
 
@@ -44,8 +44,10 @@ Header and footer are placeholder slots until their components are specified.
 
 ## Behavior
 
-- Modal and drawer: shown while `open` (default `true`). Escape or a click on the backdrop calls `onClose`. Focus moves into the container on open and back on close; the page under it does not scroll. Renders `role="dialog"` with `aria-modal`; give it `aria-label` or `aria-labelledby`.
-- `inline` renders a modal or drawer in place, without the backdrop, for previews and docs.
+- Modal and drawer: shown while `open` (default `true`). Escape calls `onClose`. Focus moves into the container on open and back on close. Renders `role="dialog"`; give it `aria-label` or `aria-labelledby`.
+- Modal: a click on the backdrop also calls `onClose`; the page under it does not scroll (`aria-modal`).
+- Drawer: the page next to it stays usable and scrolls; close it with Escape or a control inside it.
+- `inline` renders a modal or drawer in place, without the backdrop or fixed position, for previews and docs.
 - Popup and dropdown only draw the surface. The component that opens them positions them and closes them (outside click, Escape), as `SelectInput` does.
 
 ## Rules

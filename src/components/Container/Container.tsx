@@ -8,12 +8,13 @@ export type ContainerSize = 's' | 'm' | 'l';
 export interface ContainerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /**
    * `popup` and `dropdown` float next to what opened them; the parent positions them.
-   * `modal` is centered over a darkening backdrop. `drawer` slides over the right side of the page.
+   * `modal` is centered over a darkening backdrop. `drawer` sits over the right side of the page, with no backdrop.
    */
   variant?: ContainerVariant;
   /**
    * Width. Popup and dropdown: `s` width15, `m` width23 (default), `l` width30.
-   * Modal and drawer: `s` width23 (small confirmation), `m` width30 (default confirmation), `l` width40 (settings).
+   * Modal: `s` width23 (small confirmation), `m` width30 (default confirmation), `l` width40 (settings).
+   * Drawer: `m` width30 (default), `l` width40; it has no `s` (falls back to `m`).
    */
   size?: ContainerSize;
   /** Header slot, above the body. Placeholder until the header components are specified. */
@@ -24,15 +25,18 @@ export interface ContainerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
   children?: ReactNode;
   /** Modal and drawer only: shown while `true`. Default `true`. */
   open?: boolean;
-  /** Modal and drawer only: called on Escape and on a click on the backdrop. */
+  /** Modal and drawer only: called on Escape, and for a modal on a click on the backdrop. */
   onClose?: () => void;
-  /** Modal and drawer only: render in place, without the backdrop, for previews and docs. */
+  /** Modal and drawer only: render in place, without the backdrop or fixed position, for previews and docs. */
   inline?: boolean;
 }
 
-const widths: Record<'floating' | 'overlay', Record<ContainerSize, string>> = {
-  floating: { s: 'w-width15', m: 'w-width23', l: 'w-width30' },
-  overlay: { s: 'w-width23', m: 'w-width30', l: 'w-width40' },
+const floating = { s: 'w-width15', m: 'w-width23', l: 'w-width30' };
+const widths: Record<ContainerVariant, Record<ContainerSize, string>> = {
+  popup: floating,
+  dropdown: floating,
+  modal: { s: 'w-width23', m: 'w-width30', l: 'w-width40' },
+  drawer: { s: 'w-width30', m: 'w-width30', l: 'w-width40' },
 };
 
 const looks: Record<ContainerVariant, string> = {
@@ -67,16 +71,17 @@ export function Container({
 }: ContainerProps) {
   const overlay = variant === 'modal' || variant === 'drawer';
   const live = overlay && !inline && open;
+  const modal = live && variant === 'modal';
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
 
-  // Escape closes; focus moves into the modal and back to where it was on close; the page under it stops scrolling.
+  // Escape closes; focus moves in and back to where it was on close; under a modal the page stops scrolling.
   useEffect(() => {
     if (!live) return;
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (modal) document.body.style.overflow = 'hidden';
     panel.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close.current?.();
     document.addEventListener('keydown', onKey);
@@ -85,7 +90,7 @@ export function Container({
       document.body.style.overflow = overflow;
       previous?.focus?.();
     };
-  }, [live]);
+  }, [live, modal]);
 
   if (overlay && !inline && !open) return null;
 
@@ -93,15 +98,15 @@ export function Container({
     <div
       ref={panel}
       role={overlay ? 'dialog' : undefined}
-      aria-modal={live || undefined}
+      aria-modal={modal || undefined}
       tabIndex={live ? -1 : undefined}
       {...rest}
       className={clsx(
         'flex flex-col overflow-hidden bg-surface text-on-surface outline-none',
-        widths[overlay ? 'overlay' : 'floating'][size],
+        widths[variant][size],
         looks[variant],
-        live && variant === 'modal' && 'min-h-0 max-w-full',
-        live && variant === 'drawer' && 'absolute top-xxl right-xxl bottom-xxl max-w-full',
+        modal && 'min-h-0 max-w-full',
+        live && variant === 'drawer' && 'fixed top-xxl right-xxl bottom-xxl z-50 max-w-full',
         inline && variant === 'drawer' && 'h-full',
         className,
       )}
@@ -113,13 +118,11 @@ export function Container({
   );
 
   if (!live) return box;
+  if (!modal) return createPortal(box, document.body);
 
   return createPortal(
     <div
-      className={clsx(
-        'fixed inset-0 z-50 bg-backdrop',
-        variant === 'modal' && 'flex flex-col items-center justify-center p-xxl',
-      )}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-backdrop p-xxl"
       onPointerDown={(e) => e.target === e.currentTarget && onClose?.()}
     >
       {box}

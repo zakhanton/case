@@ -167,7 +167,7 @@ export const SettingsModal: Story = {
   ),
 };
 
-/** Drawer on the right, xxl from the top, right and bottom edges, full height. Escape or a click on the backdrop closes it. */
+/** Drawer on the right, xxl from the top, right and bottom edges, full height, no backdrop. Escape or Close closes it. */
 export const Drawer: Story = {
   render: () => (
     <OpenButton label="Open Drawer">
@@ -177,7 +177,11 @@ export const Drawer: Story = {
           onClose={close}
           aria-label="Property details"
           header={<Slot>Header slot</Slot>}
-          footer={<Slot>Footer slot</Slot>}
+          footer={
+            <div className="flex justify-end px-xxl pb-xxl">
+              <Button onClick={close}>Close</Button>
+            </div>
+          }
         >
           <Lines count={12} prefix="Detail" />
         </Container>
@@ -186,11 +190,11 @@ export const Drawer: Story = {
   ),
 };
 
-/** Drawer widths, in place: `s` width23, `m` width30 (default), `l` width40. */
+/** Drawer widths, in place: `m` width30 (default), `l` width40. */
 export const DrawerSizes: Story = {
   render: () => (
-    <div className="flex flex-col items-start gap-xxxl bg-backdrop p-xxxl">
-      {sizes.map((size) => (
+    <div className="flex flex-col items-start gap-xxxl bg-surface-muted p-xxxl">
+      {(['m', 'l'] as const).map((size) => (
         <div key={size} className="h-64">
           <Container variant="drawer" size={size} inline>
             <p className="text-body-m">Size {size}</p>
