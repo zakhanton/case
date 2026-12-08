@@ -67,7 +67,7 @@ export const AllSlots: Story = {
     <div className="flex flex-col gap-xl">
       {(['s', 'm', 'l'] as const).map((size) => (
         <div key={size} className="flex flex-wrap items-center gap-l">
-          <Button {...args} size={size} leadingIcon="add">Leading Icon</Button>
+          <Button {...args} size={size} leadingIcon="add-round">Leading Icon</Button>
           <Button {...args} size={size} shortcut={['⌘', 'K']}>Shortcut</Button>
           <Button {...args} size={size} counter={12}>Counter</Button>
           <Button {...args} size={size} trailingIcon="expand-down">Trailing Icon</Button>
@@ -130,7 +130,7 @@ export const Segmented: Story = {
           <ButtonGroup size={size} label="View">
             <IconButton icon="table" label="Table" />
             <IconButton icon="chart" label="Chart" />
-            <IconButton icon="map" label="Map" />
+            <IconButton icon="map-1" label="Map" />
           </ButtonGroup>
         </div>
       ))}
@@ -157,7 +157,7 @@ function SegmentedToggleDemo() {
       {[
         ['table', 'Table'],
         ['chart', 'Chart'],
-        ['map', 'Map'],
+        ['map-1', 'Map'],
       ].map(([icon, name]) => (
         <Button key={icon} pressed={view === icon} onClick={() => setView(icon)}>
           {name}

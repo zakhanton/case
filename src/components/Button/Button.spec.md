@@ -84,7 +84,7 @@ Each variant uses its own background token (`bg-primary`) and text token (`text-
 - `IconButton`: `icon`, `label`, `variant`, `size`, `dot`, `pressed`, plus native `<button>` attributes.
 - `ButtonGroup`: `children`, `size`, `label` (accessible name of the group).
 
-Icons are names from the Icons tab (`leadingIcon="add"`). Use the regular style (no suffix); never mix icon styles.
+Icons are names from the Icons tab (`leadingIcon="add-round"`). Use the regular style (2px stroke); never mix icon styles.
 
 ## Rules
 
