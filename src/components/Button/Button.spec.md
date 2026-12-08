@@ -65,7 +65,7 @@ Heights use height tokens. Padding and gaps use spacing tokens only.
 
 Labels are medium weight (`font-medium`) in every size. Icon buttons are `size-height*` squares of the same heights. Corners are `rounded-md`. No shadows.
 
-## Colored dot
+## Colored Dot
 
 `dot` adds an 8px (`size-2`) round dot centered on the top right corner, so it overlaps the button edge, with a 2px `surface` ring to separate it from the button. `dot` (or `dot="danger"`) is `bg-danger`; other colors: `accent`, `success`, `warning`, `discovery`. It is decorative: say what it means in the label or nearby text.
 
@@ -88,7 +88,7 @@ Icons are names from the Icons tab (`leadingIcon="add-round"`). Use the regular 
 
 ## Rules
 
-- Labels use Title Case: capitalize every word except articles, short conjunctions and short prepositions (a, an, the, and, or, of, to, in, on, for) unless first or last: "Save Changes", "Add to Portfolio".
+- Labels use Title Case ("Save Changes", "Add to Portfolio"), as in the capitalization rules (`src/docs/guidelines/capitalization.md`, Text Styles tab on the homepage).
 - Label starts with a verb: "Save Changes", not "OK".
 - One `primary` button per view.
 - Add slots only when they carry information; a plain label is the default.
