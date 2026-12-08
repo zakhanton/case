@@ -22,4 +22,7 @@
   --spacing-width23: 23rem; /* 368px: Default popup menu, default panel with a list of options, small confirmation modal */
   --spacing-width30: 30rem; /* 480px: Default confirmation modal, default side panel with a list of items, large popup menu */
   --spacing-width40: 40rem; /* 640px: Large side panel, modal with settings */
+  /* Max height: Tallest a container can grow before its body scrolls. */
+  --spacing-height40: 40rem; /* 640px: Popups and dropdowns */
+  --spacing-height50: 50rem; /* 800px: Modals */
 }

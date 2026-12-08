@@ -79,6 +79,7 @@ These are not in Figma yet (`src/tokens/colors.additions.json`). Create them in 
 - `on-in-use-muted` = `cs-teal-100`
 - `on-in-use-muted-hover` = `cs-teal-100`
 - `on-in-use-muted-pressed` = `cs-teal-100`
+- `backdrop` = `alpha-40`
 
 ## Changed in code
 
@@ -271,3 +272,4 @@ These are still in the Figma export but no longer part of the design system. Del
 | `cs-border-warning` | `line-warning` | `border-line-warning` | `cs-yellow-060` |
 | `cs-border-danger` | `line-danger` | `border-line-danger` | `cs-red-050` |
 | `cs-border-success` | `line-success` | `border-line-success` | `cs-green-050` |
+| _add in Figma_ | `backdrop` | `bg-backdrop` | `alpha-40` |

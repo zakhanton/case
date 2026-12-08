@@ -51,5 +51,6 @@
   "on-ghost-action": "cs-blue-050",
   "on-ghost-action-hover": "cs-blue-060",
   "on-ghost-action-pressed": "cs-blue-060",
-  "on-ghost-action-disabled": "cs-neutral-050"
+  "on-ghost-action-disabled": "cs-neutral-050",
+  "backdrop": "alpha-40"
 }
