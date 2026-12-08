@@ -1,5 +1,10 @@
 // Public entry point for all library components.
 export * from './Badge';
 export * from './Button';
+export * from './Checkbox';
 export * from './Icon';
+export * from './Input';
+export * from './Label';
+export * from './RadioButton';
 export * from './Shortcut';
+export * from './Switch';
