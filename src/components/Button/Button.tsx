@@ -1,81 +1,106 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { useContext, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
+import { Badge } from '../Badge';
+import { Icon, type IconName } from '../Icon';
+import { Shortcut, ShortcutGroup } from '../Shortcut';
+import { Dot } from './Dot';
+import {
+  ButtonGroupContext,
+  base,
+  segmentClasses,
+  toggleOnClasses,
+  variantClasses,
+  type ButtonDotColor,
+  type ButtonSize,
+  type ButtonVariant,
+} from './buttonStyles';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type { ButtonDotColor, ButtonSize, ButtonVariant } from './buttonStyles';
+export { buttonDotColors, buttonVariants } from './buttonStyles';
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Visual style. See Button.spec.md for when to use each. */
+export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+  /** Label. A plain label is the default button; add the other slots only when asked. */
+  children: ReactNode;
+  /** Semantic color set. Defaults to `outline`. */
   variant?: ButtonVariant;
+  /** `s` 24px, `m` 32px (default), `l` 48px. Extra small (`xs`) is for IconButton only. */
   size?: ButtonSize;
+  /** Icon before the label, by name from the Icons tab. */
+  leadingIcon?: IconName;
+  /** Keyboard shortcut after the label: one key (`'K'`) or a combination (`['⌘', 'K']`). */
+  shortcut?: string | string[];
+  /** Counter badge after the label (and shortcut). */
+  counter?: number;
+  /** Icon after everything else, by name from the Icons tab. */
+  trailingIcon?: IconName;
+  /** Colored dot on the top right corner, over the edge. `true` uses `danger`. */
+  dot?: boolean | ButtonDotColor;
+  /**
+   * Makes an `outline` button a toggle button: `false` is Off, `true` is On (`secondary` colors,
+   * same `line` stroke). Sets `aria-pressed`. Ignored for other variants.
+   */
+  pressed?: boolean;
   /** Stretch to the width of the container. */
   fullWidth?: boolean;
-  /** Icon rendered before the label. */
-  leadingIcon?: ReactNode;
-  /** Icon rendered after the label. */
-  trailingIcon?: ReactNode;
 }
 
-const base =
-  'inline-flex items-center justify-center gap-l rounded-md font-medium transition-colors ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-accent ' +
-  'disabled:cursor-not-allowed';
-
-const variants: Record<ButtonVariant, string> = {
-  primary:
-    'bg-primary text-on-primary ' +
-    'hover:bg-primary-hover hover:text-on-primary-hover ' +
-    'active:bg-primary-pressed active:text-on-primary-pressed ' +
-    'disabled:bg-primary-disabled disabled:text-on-primary-disabled',
-  secondary:
-    'bg-secondary text-on-secondary ' +
-    'hover:bg-secondary-hover hover:text-on-secondary-hover ' +
-    'active:bg-secondary-pressed active:text-on-secondary-pressed ' +
-    'disabled:bg-secondary-disabled disabled:text-on-secondary-disabled',
-  outline:
-    'border border-line ' +
-    'bg-outline text-on-outline ' +
-    'hover:bg-outline-hover hover:text-on-outline-hover ' +
-    'active:bg-outline-pressed active:text-on-outline-pressed ' +
-    'disabled:border-line-disabled disabled:bg-outline-disabled disabled:text-on-outline-disabled',
-  ghost:
-    'bg-ghost text-on-ghost ' +
-    'hover:bg-ghost-hover hover:text-on-ghost-hover ' +
-    'active:bg-ghost-pressed active:text-on-ghost-pressed ' +
-    'disabled:bg-ghost-disabled disabled:text-on-ghost-disabled',
-  danger:
-    'bg-danger text-on-danger ' +
-    'hover:bg-danger-hover hover:text-on-danger-hover ' +
-    'active:bg-danger-pressed active:text-on-danger-pressed ' +
-    'disabled:bg-surface-disabled disabled:text-on-surface-disabled',
-};
-
-const sizes: Record<ButtonSize, string> = {
-  sm: 'h-height1-5 px-l text-body-s',
-  md: 'h-height2 px-xl text-body-m',
-  lg: 'h-height3 px-xxl text-body-l',
+const sizes: Record<ButtonSize, { box: string; icon: 16 | 20; shortcut: 'xs' | 's'; counter: 'xs' | 's' }> = {
+  s: { box: 'h-height1-5 px-l gap-s text-body-s', icon: 16, shortcut: 'xs', counter: 'xs' },
+  m: { box: 'h-height2 px-xl gap-l text-body-m', icon: 16, shortcut: 'xs', counter: 'xs' },
+  l: { box: 'h-height3 px-xxl gap-l text-body-l', icon: 20, shortcut: 's', counter: 's' },
 };
 
 export function Button({
-  variant = 'primary',
-  size = 'md',
-  fullWidth = false,
+  variant: variantProp = 'outline',
+  size: sizeProp,
   leadingIcon,
+  shortcut,
+  counter,
   trailingIcon,
+  dot,
+  pressed,
+  fullWidth = false,
   className,
   type = 'button',
   children,
   ...rest
 }: ButtonProps) {
+  const group = useContext(ButtonGroupContext);
+  const variant = group ? 'outline' : variantProp;
+  const size = sizeProp ?? group?.size ?? 'm';
+  const isToggle = variant === 'outline' && pressed !== undefined;
+  const { box, icon, shortcut: shortcutSize, counter: counterSize } = sizes[size];
+  const keys = shortcut === undefined ? [] : Array.isArray(shortcut) ? shortcut : [shortcut];
+
   return (
     <button
       type={type}
-      className={clsx(base, variants[variant], sizes[size], fullWidth && 'w-full', className)}
+      aria-pressed={isToggle ? pressed : undefined}
+      className={clsx(
+        base,
+        box,
+        isToggle && pressed ? toggleOnClasses : variantClasses[variant],
+        group && segmentClasses,
+        fullWidth && 'w-full',
+        className,
+      )}
       {...rest}
     >
-      {leadingIcon}
+      {leadingIcon && <Icon name={leadingIcon} size={icon} />}
       {children}
-      {trailingIcon}
+      {keys.length === 1 && <Shortcut size={shortcutSize}>{keys[0]}</Shortcut>}
+      {keys.length > 1 && (
+        <ShortcutGroup>
+          {keys.map((key, i) => (
+            <Shortcut key={i} size={shortcutSize}>
+              {key}
+            </Shortcut>
+          ))}
+        </ShortcutGroup>
+      )}
+      {counter !== undefined && <Badge counter label={counter} size={counterSize} />}
+      {trailingIcon && <Icon name={trailingIcon} size={icon} />}
+      <Dot dot={dot} />
     </button>
   );
 }

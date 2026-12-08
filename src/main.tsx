@@ -8,7 +8,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <main className="p-8 flex flex-col gap-4 items-start">
       <h1 className="text-h3 text-on-surface">sRE Portal</h1>
-      <Button>Get started</Button>
+      <Button>Get Started</Button>
     </main>
   </StrictMode>,
 );
