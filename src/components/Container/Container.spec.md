@@ -30,7 +30,7 @@ The surface every floating piece of UI sits on: popups, dropdowns, modals and dr
 | Max height | 640px (`max-h-height40`) | 800px (`max-h-height50`) | none: full height |
 | Body padding | `py-s` (lists run edge to edge) | `p-xxl` | `p-xxl` |
 
-- Backdrop (modal only): `backdrop` (`alpha-40`) over the whole page. A drawer has none.
+- Backdrop (modal only): `backdrop` (`alpha-50`) over the whole page. A drawer has none.
 - Drawer: `xxl` from the top, right and bottom edges of the page.
 - Modal on a short screen: shrinks to fit, `xxl` from the edges.
 

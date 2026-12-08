@@ -935,8 +935,8 @@
     {
       "name": "backdrop",
       "figma": null,
-      "ref": "alpha-40",
-      "hex": "#000000 40%",
+      "ref": "alpha-50",
+      "hex": "#000000 50%",
       "group": "backdrop"
     }
   ],
