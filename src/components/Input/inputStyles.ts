@@ -24,4 +24,4 @@ export const boxState = ({ error, disabled, active }: { error?: boolean; disable
       ? 'border-line-danger bg-surface text-on-surface'
       : active
         ? 'border-line-accent bg-surface text-on-surface'
-        : 'border-line bg-surface text-on-surface hover:border-line-strong focus-within:border-line-accent focus-visible:border-line-accent';
+        : 'border-line bg-surface text-on-surface hover:not-focus-within:not-focus-visible:border-line-strong focus-within:border-line-accent focus-visible:border-line-accent';

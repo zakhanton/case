@@ -18,7 +18,7 @@ A one-line text field. Two parts:
 | State | Background | Stroke (1px) | Text |
 | --- | --- | --- | --- |
 | Default | `surface` | `line` | Filled: `on-surface`. Placeholder: `on-surface-muted` |
-| Hover | `surface` | `line-strong` | same |
+| Hover (default state only; a focused input keeps `line-accent`) | `surface` | `line-strong` | same |
 | Focused (or SelectInput open) | `surface` | `line-accent` | same |
 | Error (`error`) | `surface` | `line-danger`, also on hover and focus | same; caption `on-surface-danger` |
 | Disabled | `surface-disabled` | `line-disabled` | `on-surface-disabled` |
