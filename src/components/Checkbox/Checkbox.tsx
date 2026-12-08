@@ -12,12 +12,18 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
   textSize?: ChoiceTextSize;
   /** Some, not all, of the nested options are checked. Shows a dash. */
   indeterminate?: boolean;
+  /**
+   * Numeric checkbox: when On, shows this number instead of the check mark. For options that must
+   * be picked in a specific order; the parent numbers them 1, 2, 3… in the order they were checked.
+   */
+  order?: number;
 }
 
 export function Checkbox({
   title,
   textSize = 'm',
   indeterminate = false,
+  order,
   checked,
   defaultChecked = false,
   onChange,
@@ -64,6 +70,8 @@ export function Checkbox({
           >
             {indeterminate ? (
               <span className="h-0.5 w-2 rounded-full bg-current text-on-accent" />
+            ) : isChecked && order !== undefined ? (
+              <span className="text-caption text-on-accent tabular-nums">{order}</span>
             ) : (
               isChecked && <Icon name="done" size={12} className="text-on-accent" />
             )}

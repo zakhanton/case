@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { specDescription } from '../../docs/spec';
 import { Checkbox } from './Checkbox';
 import { CheckboxGroup } from './CheckboxGroup';
@@ -62,4 +63,45 @@ export const Group: Story = {
       </CheckboxGroup>
     </div>
   ),
+};
+
+/** Shows the order number when On. */
+export const NumericStates: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-l">
+      <Checkbox {...args} title="Off" order={1} />
+      <Checkbox {...args} title="On, first" order={1} checked onChange={() => {}} />
+      <Checkbox {...args} title="On, second" order={2} checked onChange={() => {}} />
+      <Checkbox {...args} title="On, twelfth" order={12} checked onChange={() => {}} />
+      <Checkbox {...args} title="Disabled, on" order={3} checked disabled onChange={() => {}} />
+    </div>
+  ),
+};
+
+function OrderedColumns() {
+  const columns = ['Property', 'Tenant', 'Lease start date', 'Lease end date', 'Annual rent'];
+  const [picked, setPicked] = useState<string[]>(['Property', 'Annual rent']);
+  const toggle = (column: string) =>
+    setPicked((p) => (p.includes(column) ? p.filter((c) => c !== column) : [...p, column]));
+  return (
+    <CheckboxGroup label="Export columns, in order">
+      {columns.map((column) => {
+        const i = picked.indexOf(column);
+        return (
+          <Checkbox
+            key={column}
+            title={column}
+            checked={i >= 0}
+            order={i >= 0 ? i + 1 : undefined}
+            onChange={() => toggle(column)}
+          />
+        );
+      })}
+    </CheckboxGroup>
+  );
+}
+
+/** Numbers follow the order the options were checked; unchecking one renumbers the rest. Try it. */
+export const Numeric: Story = {
+  render: () => <OrderedColumns />,
 };
