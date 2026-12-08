@@ -13,10 +13,10 @@ How to write it:
 
 - Capitalize the first and last word and every major word: nouns, verbs (including "Is", "Be"), adjectives, adverbs and pronouns.
 - Lowercase articles, conjunctions and prepositions of three letters or fewer unless first or last: a, an, the, and, but, or, nor, for, so, yet, as, at, by, in, of, off, on, per, to, up, via. "Add to Portfolio", "Rent Roll as of Today", "What to Look For".
-- Capitalize each part of a hyphenated word: "Year-to-Date Income", "Built-In Reports".
+- Capitalize each part of a hyphenated word, except the short words above: "Year-to-Date Income", "Built-In Reports".
 - After a colon, capitalize the first word: "Q3 Report: An Overview".
 
-## Sentence case
+## Sentence Case
 
 Use for all other text: body and descriptions, form labels, placeholders, helper and error messages, badges, tooltips, menu and list items, table cells, captions and notifications. Capitalize only the first word and proper nouns: "Last updated 2 hours ago", "Select a property".
 
