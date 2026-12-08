@@ -199,6 +199,29 @@
           "example": "max-w-width30"
         }
       ]
+    },
+    {
+      "name": "Max height",
+      "note": "Tallest a container can grow before its body scrolls.",
+      "tokens": [
+        {
+          "token": "height40",
+          "rem": 40,
+          "use": "Popups and dropdowns"
+        },
+        {
+          "token": "height50",
+          "rem": 50,
+          "use": "Modals"
+        }
+      ],
+      "prefixes": [
+        {
+          "prefix": "max-h-",
+          "meaning": "Maximum height: can be shorter",
+          "example": "max-h-height40"
+        }
+      ]
     }
   ]
 }

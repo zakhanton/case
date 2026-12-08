@@ -931,6 +931,13 @@
       "ref": "cs-green-050",
       "hex": "#2cae4c",
       "group": "line"
+    },
+    {
+      "name": "backdrop",
+      "figma": null,
+      "ref": "alpha-50",
+      "hex": "#000000 50%",
+      "group": "backdrop"
     }
   ],
   "primitives": [

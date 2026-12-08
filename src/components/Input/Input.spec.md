@@ -45,7 +45,7 @@ Inputs fill their container (`w-full`). Set the width on the container (`max-w-w
 
 - Same box, sizes, label, error and disabled states as `Input`. It can have a leading icon; the trailing icon is always the `expand-down` arrow, which turns over while the list is open.
 - Shows the selected option's label, or `placeholder` in `on-surface-muted`.
-- Clicking opens a list of `options` under the input; picking one closes it. Escape or a click outside also closes it. The selected option has a `done` check in `on-surface-accent`.
+- Clicking opens a list of `options` under the input, in a `Container` dropdown (width23, or the width of the input when it is wider, 640px max height); picking one closes it. Escape or a click outside also closes it. The selected option has a `done` check in `on-surface-accent`.
 - The list is a placeholder (`surface`, `line` stroke, `height2` rows, no shadow) until the Popup and Dropdown components are specified.
 
 ## Rules

@@ -28,9 +28,11 @@ const PREVIEW: Record<string, string> = {
   width23: 'w-width23',
   width30: 'w-width30',
   width40: 'w-width40',
+  height40: 'w-height40',
+  height50: 'w-height50',
 };
 
-const PREFIX: Record<string, string> = { Spacing: 'p-', Height: 'h-', Width: 'w-' };
+const PREFIX: Record<string, string> = { Spacing: 'p-', Height: 'h-', Width: 'w-', 'Max height': 'max-h-' };
 
 function Preview({ group, token }: { group: string; token: string }) {
   const cls = PREVIEW[token];
