@@ -44,10 +44,10 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   fullWidth?: boolean;
 }
 
-const sizes: Record<ButtonSize, { box: string; icon: 16 | 20; slot: 'xs' | 's' }> = {
-  s: { box: 'h-height1-5 px-l gap-s text-body-s', icon: 16, slot: 'xs' },
-  m: { box: 'h-height2 px-xl gap-l text-body-m', icon: 16, slot: 'xs' },
-  l: { box: 'h-height3 px-xxl gap-l text-body-l', icon: 20, slot: 's' },
+const sizes: Record<ButtonSize, { box: string; icon: 16 | 20; shortcut: 'xs' | 's'; counter: 'xs' | 's' }> = {
+  s: { box: 'h-height1-5 px-l gap-s text-body-s', icon: 16, shortcut: 'xs', counter: 'xs' },
+  m: { box: 'h-height2 px-xl gap-l text-body-m', icon: 16, shortcut: 's', counter: 'xs' },
+  l: { box: 'h-height3 px-xxl gap-l text-body-l', icon: 20, shortcut: 's', counter: 's' },
 };
 
 export function Button({
@@ -69,7 +69,7 @@ export function Button({
   const variant = group ? 'outline' : variantProp;
   const size = sizeProp ?? group?.size ?? 'm';
   const isToggle = variant === 'outline' && pressed !== undefined;
-  const { box, icon, slot } = sizes[size];
+  const { box, icon, shortcut: shortcutSize, counter: counterSize } = sizes[size];
   const keys = shortcut === undefined ? [] : Array.isArray(shortcut) ? shortcut : [shortcut];
 
   return (
@@ -88,17 +88,17 @@ export function Button({
     >
       {leadingIcon && <Icon name={leadingIcon} size={icon} />}
       {children}
-      {keys.length === 1 && <Shortcut size={slot}>{keys[0]}</Shortcut>}
+      {keys.length === 1 && <Shortcut size={shortcutSize}>{keys[0]}</Shortcut>}
       {keys.length > 1 && (
         <ShortcutGroup>
           {keys.map((key, i) => (
-            <Shortcut key={i} size={slot}>
+            <Shortcut key={i} size={shortcutSize}>
               {key}
             </Shortcut>
           ))}
         </ShortcutGroup>
       )}
-      {counter !== undefined && <Badge counter label={counter} size={slot} />}
+      {counter !== undefined && <Badge counter label={counter} size={counterSize} />}
       {trailingIcon && <Icon name={trailingIcon} size={icon} />}
       <Dot dot={dot} />
     </button>

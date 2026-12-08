@@ -56,12 +56,12 @@ An `outline` button (or icon button) with `pressed` set is a toggle button with 
 
 Heights use height tokens. Padding and gaps use spacing tokens only.
 
-| Size | Height | Padding X | Gap | Text style | Icon | Shortcut, counter |
-| --- | --- | --- | --- | --- | --- | --- |
-| `xs` (IconButton only) | `h-height1-25` (20px) | none (square) | | | 12px | |
-| `s` | `h-height1-5` (24px) | `px-l` (8px) | `gap-s` (4px) | `text-body-s` (12/16) | 16px | `xs` |
-| `m` (default) | `h-height2` (32px) | `px-xl` (12px) | `gap-l` (8px) | `text-body-m` (14/20) | 16px | `xs` |
-| `l` | `h-height3` (48px) | `px-xxl` (16px) | `gap-l` (8px) | `text-body-l` (16/24) | 20px | `s` |
+| Size | Height | Padding X | Gap | Text style | Icon | Shortcut | Counter |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `xs` (IconButton only) | `h-height1-25` (20px) | none (square) | | | 12px | | |
+| `s` | `h-height1-5` (24px) | `px-l` (8px) | `gap-s` (4px) | `text-body-s` (12/16) | 16px | `xs` | `xs` |
+| `m` (default) | `h-height2` (32px) | `px-xl` (12px) | `gap-l` (8px) | `text-body-m` (14/20) | 16px | `s` | `xs` |
+| `l` | `h-height3` (48px) | `px-xxl` (16px) | `gap-l` (8px) | `text-body-l` (16/24) | 20px | `s` | `s` |
 
 Labels are medium weight (`font-medium`) in every size. Icon buttons are `size-height*` squares of the same heights. Corners are `rounded-md`. No shadows.
 
