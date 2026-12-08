@@ -1,0 +1,55 @@
+# Input
+
+A one-line text field. Two parts:
+
+- **`Input`**: text input with optional leading and trailing icons.
+- **`SelectInput`**: an input with a trailing arrow (`expand-down`). Clicking it opens a list of options to pick one.
+
+## Structure
+
+1. Label (`label`, optional): the `Label` component, above the input
+2. Box: leading icon (`leadingIcon`), text, trailing icon (`trailingIcon`)
+3. Error caption (`error` as a string, optional): under the input
+
+**Default:** size `m`, no icons, a label when the page has room for one.
+
+## Colors and states
+
+| State | Background | Stroke (1px) | Text |
+| --- | --- | --- | --- |
+| Default | `surface` | `line` | Filled: `on-surface`. Placeholder: `on-surface-muted` |
+| Hover | `surface` | `line-strong` | same |
+| Focused (or SelectInput open) | `surface` | `line-accent` | same |
+| Error (`error`) | `surface` | `line-danger`, also on hover and focus | same; caption `on-surface-danger` |
+| Disabled | `surface-disabled` | `line-disabled` | `on-surface-disabled` |
+
+Icons are `on-surface-muted` (`on-surface-disabled` when disabled). No shadow. Corners `rounded-md`, like buttons.
+
+The error caption uses the Caption text style. `error={true}` only changes the stroke; `error="Enter a date"` also shows the caption.
+
+## Sizes
+
+Heights match buttons. Padding, gap, text and icons are the same for every size; only the height and the label change.
+
+| Size | Height | Padding X | Gap | Text style | Icons | Label |
+| --- | --- | --- | --- | --- | --- | --- |
+| `s` | `h-height1-5` (24px) | `px-l` (8px) | `gap-l` | Body M | 16px | `s` |
+| `m` (default) | `h-height2` (32px) | `px-l` (8px) | `gap-l` | Body M | 16px | `s` |
+| `l` | `h-height3` (48px) | `px-l` (8px) | `gap-l` | Body M | 16px | `m` |
+
+## Width
+
+Inputs fill their container (`w-full`). Set the width on the container (`max-w-width23`), not the input.
+
+## SelectInput
+
+- Same box, sizes, label, error and disabled states as `Input`. It can have a leading icon; the trailing icon is always the `expand-down` arrow, which turns over while the list is open.
+- Shows the selected option's label, or `placeholder` in `on-surface-muted`.
+- Clicking opens a list of `options` under the input; picking one closes it. Escape or a click outside also closes it. The selected option has a `done` check in `on-surface-accent`.
+- The list is a placeholder (`surface`, `line` stroke, `height2` rows, no shadow) until the Popup and Dropdown components are specified.
+
+## Rules
+
+- Labels and placeholders are sentence case: "Search properties", "Lease start date".
+- An input with a trailing arrow that opens options is always `SelectInput`, never `Input` with `trailingIcon="expand-down"`.
+- Use regular icons only (no suffix, 2px stroke), e.g. `search`, `calendar`, `user`.
