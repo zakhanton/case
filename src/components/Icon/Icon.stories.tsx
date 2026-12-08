@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
-import { Button } from '../Button';
+import { Button, IconButton } from '../Button';
 import { Icon } from './Icon';
 import spec from './Icon.spec.md?raw';
 
@@ -64,9 +64,9 @@ export const Colors: Story = {
 export const InButton: Story = {
   render: () => (
     <div className="flex items-center gap-4">
-      <Button leadingIcon={<Icon name="add" />}>Add asset</Button>
-      <Button variant="outline" trailingIcon={<Icon name="expand-down" />}>Portfolio</Button>
-      <Button variant="ghost" aria-label="Delete asset" leadingIcon={<Icon name="trash" label="Delete asset" />} />
+      <Button variant="primary" leadingIcon="add">Add asset</Button>
+      <Button trailingIcon="expand-down">Portfolio</Button>
+      <IconButton variant="ghost" icon="trash" label="Delete asset" />
     </div>
   ),
 };
