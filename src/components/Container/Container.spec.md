@@ -36,15 +36,15 @@ The surface every floating piece of UI sits on: popups, dropdowns, modals and dr
 
 ## Structure
 
-1. Header (`header`, optional): stays at the top.
+1. Header (`header`, optional): stays at the top. `PanelHeader` for a modal or drawer, `PopupHeader` for a popup or dropdown (see Header).
 2. Body (`children`): scrolls when the container reaches its max height.
 3. Footer (`footer`, optional): stays at the bottom.
 
-Header and footer are placeholder slots until their components are specified.
+The footer is a placeholder slot until its component is specified.
 
 ## Behavior
 
-- Modal and drawer: shown while `open` (default `true`). Escape calls `onClose`. Focus moves into the container on open and back on close. Renders `role="dialog"`; give it `aria-label` or `aria-labelledby`.
+- Modal and drawer: shown while `open` (default `true`). Escape calls `onClose`. Focus moves into the container on open and back on close. Renders `role="dialog"`; name it with `aria-labelledby` pointing at the header title (`PanelHeader` `titleId`), or with `aria-label`.
 - Modal: a click on the backdrop also calls `onClose`; the page under it does not scroll (`aria-modal`).
 - Drawer: the page next to it stays usable and scrolls; close it with Escape or a control inside it.
 - `inline` renders a modal or drawer in place, without the backdrop or fixed position, for previews and docs.
@@ -53,4 +53,5 @@ Header and footer are placeholder slots until their components are specified.
 ## Rules
 
 - Floating UI always sits in a `Container`; never rebuild the surface with your own border, radius or shadow.
+- Headers are always `PanelHeader` (modal, drawer) or `PopupHeader` (popup, dropdown); never build your own.
 - Pick the width from the size table; never set your own width. The one exception: a dropdown grows to the width of its field when the field is wider (`min-w-full`).

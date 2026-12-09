@@ -1,0 +1,67 @@
+# Header
+
+The top row of a page, a modal, a drawer, a popup or a dropdown: its title and the controls that belong to it.
+
+Three parts:
+
+- **`PageHeader`**: the top of a page.
+- **`PanelHeader`**: the header of a modal or a drawer (`Container` `header` slot).
+- **`PopupHeader`**: the header of a popup or a dropdown (`Container` `header` slot).
+
+## Page Header
+
+Structure, left to right, `gap-xxl` between the parts:
+
+1. Back button (`onBack`, optional): `outline` `IconButton`, size `m`, icon `expand-left`. Only when a previous page exists.
+2. Title (`title`): `text-h3`, `on-surface`. With a back button it can have two text layers: the previous page name (`backTitle`) in `on-surface-disabled`, then the current page name in `on-surface`, `gap-l` apart.
+3. Badges (`badges`, optional): size `s` `Badge`s for actions or more information, `gap-xl` apart.
+4. Actions (`actions`, optional): size `m` `Button`s at the right side, `gap-xl` apart. No more than 3; when more actions are needed, the last one is a "More" icon button (`meatballs-menu`) that opens a popup.
+
+| | |
+| --- | --- |
+| Height | `h-height4` (64px) |
+| Padding X | `px-xxl` |
+| Background | `surface` |
+
+## Panel Header (Modal, Drawer)
+
+Structure:
+
+1. Title (`title`): `text-h4`, `on-surface`.
+2. Subtitle (`subtitle`, optional): under the title, `text-body-s`, `on-surface-muted`.
+3. Action (`action`, optional): one `ghost` `IconButton`, size `s`, before the close button.
+4. Close button: `ghost` `IconButton`, size `s`, icon `close-round`, at the right side. Calls `onClose`. Always there.
+
+| | Title only | Title and subtitle |
+| --- | --- | --- |
+| Height | `h-height3` (48px) | `h-height4` (64px) |
+| Padding X | `px-xxl` | `px-xxl` |
+
+The header has the container's `surface` background. Give the title an id (`titleId`) and name the modal or drawer with `aria-labelledby`.
+
+## Popup Header (Popup, Dropdown)
+
+Structure:
+
+1. Title (`title`): `text-h5`, `on-surface`.
+2. Actions (`actions`, optional): `xs` `ghost` `IconButton`s at the right side, `gap-s` apart.
+
+| | |
+| --- | --- |
+| Height | `h-height2` (32px) |
+| Padding X | `px-xl` |
+| Background | `surface` |
+
+## Props
+
+- `PageHeader`: `title`, `onBack`, `backTitle`, `badges`, `actions`, plus native `<header>` attributes. The title renders as `<h1>`.
+- `PanelHeader`: `title`, `subtitle`, `titleId`, `onClose`, `closeLabel` (default "Close"), `action`, plus native `<div>` attributes. The title renders as `<h2>`.
+- `PopupHeader`: `title`, `actions`, plus native `<div>` attributes. The title renders as `<h3>`.
+
+## Rules
+
+- Titles use Title Case ("Portfolio Overview", "Delete Property"); subtitles use sentence case.
+- Long titles are cut with an ellipsis on one line; never wrap a header.
+- Page header: show the back button only when there is a previous page to go back to.
+- Page header: at most 3 action buttons; put the rest behind a "More" icon button.
+- Use only regular-style icons (2px stroke).

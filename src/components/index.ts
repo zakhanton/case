@@ -3,6 +3,7 @@ export * from './Badge';
 export * from './Button';
 export * from './Checkbox';
 export * from './Container';
+export * from './Header';
 export * from './Icon';
 export * from './Input';
 export * from './Label';
