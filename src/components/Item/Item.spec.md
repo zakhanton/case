@@ -7,7 +7,7 @@ A row in a list: optional media, one or two lines of text, optional actions. Use
 | Part | Use |
 | --- | --- |
 | `Item` | The row. Wraps the parts below. |
-| `ItemMedia` | Leading icon, icon tile, image or selection control (`Checkbox`, `RadioButton`). |
+| `ItemMedia` | Leading icon, icon tile, image, `Avatar` or selection control (`Checkbox`, `RadioButton`). |
 | `ItemContent` | Text column. Takes the free width; a second `ItemContent` after it (e.g. a value) fits its content. |
 | `ItemTitle` | First text line: `text-body-m`, regular weight, `on-surface`, sentence case. |
 | `ItemDescription` | Second text line: `text-body-s`, `on-surface-muted`. Not used in `single` items. |
@@ -42,6 +42,7 @@ A row in a list: optional media, one or two lines of text, optional actions. Use
 | `default` | The content as is: a 16px `Icon` in `on-surface-muted`, a `Checkbox`, a `RadioButton` | All |
 | `icon` | `height2` (32px) tile, `rounded-sm`, 1px `line` stroke, `surface-muted` background, 16px `Icon` in `on-surface` | `double`, `multiline` |
 | `image` | `height2` (32px) image, cropped to fill, `rounded-sm` | `double`, `multiline` |
+| `avatar` | An `Avatar` for a person: size `xs` (20px) in `single` items, `m` (32px) in `double` and `multiline` items | All |
 
 ## Element (`as`)
 
@@ -75,5 +76,6 @@ Items are clickable when `as` is `a`, `button` or `label`, or when they have `on
 - One variant per list: set it on the `ItemGroup`.
 - Both text lines are regular weight. Text in sentence case, button text in Title Case.
 - One click target per item: either the item is a link, button or label, or its actions are. Never both.
+- Rows for people (tenants, owners, managers) lead with an `Avatar` in `ItemMedia variant="avatar"`.
 - Selectable rows (with a `Checkbox`) use `as="label"` and `selected` while checked.
 - Use only regular-style icons (2px stroke).

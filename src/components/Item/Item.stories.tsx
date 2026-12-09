@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
+import { Avatar } from '../Avatar';
 import { Badge } from '../Badge';
 import { IconButton } from '../Button';
 import { Checkbox } from '../Checkbox';
@@ -111,18 +112,18 @@ export const Double: Story = {
   ),
 };
 
-/** `multiline`: flexible height; both texts wrap. Media and actions line up with the first line. */
+/** `multiline`: flexible height; both texts wrap. Media and actions line up with the top. */
 export const Multiline: Story = {
   render: () => (
     <ItemGroup variant="multiline" className="w-width23">
       {[
-        { title: 'Lease renewal', text: 'Unit 204, Harbor View. Tenant asked for a 2-year term at the current rent.' },
-        { title: 'Overdue rent for Maple Court and Maple Court Annex, Building B', text: long },
-        { title: 'Inspection booked', text: 'Riverside Lofts, Friday' },
-      ].map(({ title, text }) => (
+        { name: 'Maria Lopez', title: 'Lease renewal', text: 'Unit 204, Harbor View. Asked for a 2-year term at the current rent.' },
+        { name: 'James Chen', title: 'Overdue rent for Maple Court and Maple Court Annex, Building B', text: long },
+        { name: 'Daniel Okafor', title: 'Inspection booked', text: 'Riverside Lofts, Friday' },
+      ].map(({ name, title, text }) => (
         <Item key={title}>
-          <ItemMedia>
-            <Icon name="bell" />
+          <ItemMedia variant="avatar">
+            <Avatar name={name} />
           </ItemMedia>
           <ItemContent>
             <ItemTitle>{title}</ItemTitle>
@@ -137,7 +138,7 @@ export const Multiline: Story = {
   ),
 };
 
-/** Media: a plain icon (any variant), an icon tile and an image (two-line variants; here a placeholder for a property photo). */
+/** Media: a plain icon (any variant), an icon tile, an image (two-line variants; here a placeholder for a property photo) and an avatar. */
 export const Media: Story = {
   render: () => (
     <ItemGroup variant="double" className="w-width23">
@@ -170,7 +171,55 @@ export const Media: Story = {
           <ItemDescription>Media variant image, height2, cropped to fill</ItemDescription>
         </ItemContent>
       </Item>
+      <Item>
+        <ItemMedia variant="avatar">
+          <Avatar name="Maria Lopez" />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>Avatar</ItemTitle>
+          <ItemDescription>Media variant avatar, Avatar size m</ItemDescription>
+        </ItemContent>
+      </Item>
     </ItemGroup>
+  ),
+};
+
+const people = [
+  { name: 'Maria Lopez', role: 'Property manager, Harbor View' },
+  { name: 'James Chen', role: 'Tenant, Unit 204' },
+  { name: 'Daniel Okafor', role: 'Owner, Riverside Lofts' },
+];
+
+/** People: `xs` avatars in a `single` list, `m` avatars in a `double` list. */
+export const People: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-start gap-xxxl">
+      <ItemGroup variant="single" className="w-width15">
+        {people.map(({ name }) => (
+          <Item key={name} as="button">
+            <ItemMedia variant="avatar">
+              <Avatar size="xs" name={name} />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>{name}</ItemTitle>
+            </ItemContent>
+          </Item>
+        ))}
+      </ItemGroup>
+      <ItemGroup variant="double" className="w-width23">
+        {people.map(({ name, role }) => (
+          <Item key={name} as="button">
+            <ItemMedia variant="avatar">
+              <Avatar name={name} />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>{name}</ItemTitle>
+              <ItemDescription>{role}</ItemDescription>
+            </ItemContent>
+          </Item>
+        ))}
+      </ItemGroup>
+    </div>
   ),
 };
 
