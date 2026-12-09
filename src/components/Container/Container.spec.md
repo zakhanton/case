@@ -38,9 +38,7 @@ The surface every floating piece of UI sits on: popups, dropdowns, modals and dr
 
 1. Header (`header`, optional): stays at the top. `PanelHeader` for a modal or drawer, `PopupHeader` for a popup or dropdown (see Header).
 2. Body (`children`): scrolls when the container reaches its max height.
-3. Footer (`footer`, optional): stays at the bottom.
-
-The footer is a placeholder slot until its component is specified.
+3. Footer (`footer`, optional): `ModalFooter` for a modal, under the body and always visible. `FloatingFooter` for a popup, dropdown or drawer: over the body, `xxl` from the container edges, only while items are selected (see Footer).
 
 ## Behavior
 
@@ -54,4 +52,5 @@ The footer is a placeholder slot until its component is specified.
 
 - Floating UI always sits in a `Container`; never rebuild the surface with your own border, radius or shadow.
 - Headers are always `PanelHeader` (modal, drawer) or `PopupHeader` (popup, dropdown); never build your own.
+- Footers are always `ModalFooter` (modal) or `FloatingFooter` (popup, dropdown, drawer); never build your own.
 - Pick the width from the size table; never set your own width. The one exception: a dropdown grows to the width of its field when the field is wider (`min-w-full`).

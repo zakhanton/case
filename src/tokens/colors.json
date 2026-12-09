@@ -933,6 +933,13 @@
       "group": "line"
     },
     {
+      "name": "line-inverse",
+      "figma": null,
+      "ref": "cs-primary-070",
+      "hex": "#3e4a63",
+      "group": "line"
+    },
+    {
       "name": "backdrop",
       "figma": null,
       "ref": "alpha-50",
