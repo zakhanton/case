@@ -106,3 +106,6 @@ export function FloatingFooter({
     </div>
   );
 }
+
+/** Marks the footer as floating, so `Container` adds height5 under the body while it shows. */
+FloatingFooter.floating = true;

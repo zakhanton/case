@@ -9,14 +9,14 @@ Two parts:
 
 ## Floating Footer (Page, Popup, Dropdown, Drawer)
 
-Appears over the body only while some items are selected (`count` above 0), `xxl` above the bottom edge of its parent and centered. It is as wide as its content and never wider than the parent minus `xxl` on each side. Its parent (the `Container`, or the page body) is `relative`.
+Appears over the body only while some items are selected (`count` above 0), `xxl` above the bottom edge of its parent and centered. It is as wide as its content and never wider than the parent minus `xxl` on each side. Its parent (the `Container`, or the page body) is `relative`. In a `Container`, the body gets `height5` bottom padding while the footer shows, so the last items can scroll out from under it; a page body adds the same itself.
 
 Structure, left to right, `gap-xl` between the parts:
 
 1. Count (`count`, `countLabel`): `outline` `Badge`, size `xs`, with the number of selected items ("3 selected").
 2. Divider: 1px vertical `line-inverse`, `height1-5` high.
 3. Actions (`actions`): up to 3 size `m` `primary` `Button`s, `gap-l` apart. `success` or `danger` buttons only when explicitly asked for. No dividers between the buttons.
-4. More (`more`, optional): when more than 3 actions are needed, a `primary` `IconButton` (`meatballs-menu`) after the actions opens a popup (`Container`, size `s`) above it with the rest. Outside click, Escape or a click on an item closes it.
+4. More (`more`, optional): when more than 3 actions are needed, a `primary` `IconButton` (`meatballs-menu`) after the actions opens a popup (`Container`, size `s`) above it with the rest, as `single` button `Item`s in an `ItemGroup`. Outside click, Escape or a click on an item closes it.
 5. Divider: same as 2.
 6. Close button: `primary` `IconButton`, size `m`, icon `close-round`, at the right side. Calls `onClose`, which cancels the selection. Always there.
 
@@ -46,6 +46,7 @@ Structure:
 | Height | `h-height4` (64px) |
 | Padding X | `px-xxl` |
 | Background | `surface` |
+| Top stroke | 1px `line`, separates it from the scrolling body |
 
 ## Props
 

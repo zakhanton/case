@@ -17,7 +17,7 @@ export interface PanelHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   action?: ReactNode;
 }
 
-/** Header of a modal or a drawer: title, optional subtitle, close button. */
+/** Header of a modal or a drawer: title, optional subtitle, close button, `line` bottom stroke. */
 export function PanelHeader({
   title,
   subtitle,
@@ -31,7 +31,7 @@ export function PanelHeader({
   return (
     <div
       {...rest}
-      className={clsx('flex shrink-0 items-center gap-xxl px-xxl', subtitle ? 'h-height4' : 'h-height3', className)}
+      className={clsx('flex shrink-0 items-center gap-xxl border-b border-line px-xxl', subtitle ? 'h-height4' : 'h-height3', className)}
     >
       <div className="flex min-w-0 flex-1 flex-col">
         <h2 id={titleId} className="truncate text-h4 text-on-surface">

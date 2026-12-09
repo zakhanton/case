@@ -1,4 +1,4 @@
-import { useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
+import { isValidElement, useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 
@@ -49,12 +49,19 @@ const looks: Record<ContainerVariant, string> = {
   drawer: 'rounded-2xl shadow-xl',
 };
 
+/** Body padding: `px-l` everywhere, so items keep their own padding and hover background inside it. */
 const bodyPadding: Record<ContainerVariant, string> = {
-  popup: 'py-s',
-  dropdown: 'py-s',
-  modal: 'p-xxl',
-  drawer: 'p-xxl',
+  popup: 'px-l py-s',
+  dropdown: 'px-l py-s',
+  modal: 'px-l py-l',
+  drawer: 'px-l py-l',
 };
+
+/** Whether the footer is a `FloatingFooter` that is showing (it marks itself with `floating`). */
+function isFloatingFooterShown(footer: ReactNode) {
+  if (!isValidElement<{ count?: number }>(footer)) return false;
+  return Boolean((footer.type as { floating?: boolean }).floating) && (footer.props.count ?? 0) > 0;
+}
 
 /**
  * The surface every floating piece of UI sits on: popups, dropdowns, modals and drawers.
@@ -97,6 +104,9 @@ export function Container({
 
   if (overlay && !inline && !open) return null;
 
+  // A showing floating footer covers the end of the body: leave height5 under the last item so it can scroll clear.
+  const floatingFooter = isFloatingFooterShown(footer);
+
   const box = (
     <div
       ref={panel}
@@ -117,7 +127,9 @@ export function Container({
       )}
     >
       {header && <div className="shrink-0">{header}</div>}
-      <div className={clsx('min-h-0 flex-1 overflow-y-auto', bodyPadding[variant])}>{children}</div>
+      <div className={clsx('min-h-0 flex-1 overflow-y-auto', bodyPadding[variant], floatingFooter && 'pb-height5')}>
+        {children}
+      </div>
       {footer}
     </div>
   );

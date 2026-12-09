@@ -8,10 +8,10 @@ export interface PopupHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   actions?: ReactNode;
 }
 
-/** Header of a popup or a dropdown: one title and optional small icon buttons. */
+/** Header of a popup or a dropdown: one title, optional small icon buttons, `line` bottom stroke. */
 export function PopupHeader({ title, actions, className, ...rest }: PopupHeaderProps) {
   return (
-    <div {...rest} className={clsx('flex h-height2 shrink-0 items-center gap-l bg-surface px-xl', className)}>
+    <div {...rest} className={clsx('flex h-height2 shrink-0 items-center gap-l border-b border-line bg-surface px-xl', className)}>
       <h3 className="min-w-0 flex-1 truncate text-h5 text-on-surface">{title}</h3>
       {actions && <div className="flex shrink-0 items-center gap-s">{actions}</div>}
     </div>

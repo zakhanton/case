@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
+import { InsideItemLabel } from '../Item/context';
 import clsx from 'clsx';
 
 /** Text size of a checkbox, radio button or switch title. `m` (Body M) is the default. */
@@ -21,8 +22,10 @@ export function ChoiceLayout({
   disabled?: boolean;
   className?: string;
 }) {
+  // Inside an Item that is itself a <label>, a nested <label> is invalid; the item labels the control.
+  const Wrapper = useContext(InsideItemLabel) ? 'span' : 'label';
   return (
-    <label
+    <Wrapper
       className={clsx(
         'group/choice inline-flex items-start gap-l',
         textSize === 'm' ? 'text-body-m' : 'text-body-s',
@@ -33,7 +36,7 @@ export function ChoiceLayout({
       {/* Body M lines are 20px, the control 16px: 2px down to center it on the first line. */}
       <span className={clsx('relative inline-flex shrink-0', title && textSize === 'm' && 'mt-xs')}>{control}</span>
       {title && <span>{title}</span>}
-    </label>
+    </Wrapper>
   );
 }
 

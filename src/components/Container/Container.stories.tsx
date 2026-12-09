@@ -5,7 +5,9 @@ import { Button, IconButton } from '../Button';
 import { Checkbox } from '../Checkbox';
 import { FloatingFooter, ModalFooter } from '../Footer';
 import { PanelHeader, PopupHeader } from '../Header';
+import { Icon } from '../Icon';
 import { SelectInput } from '../Input';
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '../Item';
 import { Container, type ContainerSize } from './Container';
 import spec from './Container.spec.md?raw';
 
@@ -16,28 +18,37 @@ function useSelection(initial: number[] = []) {
   return { selected, toggle, clear: () => setSelected([]) };
 }
 
-/** Rows with checkboxes, for a popup, dropdown or drawer body. */
+/** Selectable `Item` rows: a click anywhere on a row toggles its checkbox. One line, or two with a description. */
 function SelectableLines({
   count,
   prefix = 'Item',
+  description,
   selected,
   toggle,
 }: {
   count: number;
   prefix?: string;
+  description?: string;
 } & Pick<ReturnType<typeof useSelection>, 'selected' | 'toggle'>) {
   return (
-    <ul>
-      {Array.from({ length: count }, (_, i) => (
-        <li key={i} className="flex h-height2 items-center px-l">
-          <Checkbox
-            title={`${prefix} ${i + 1}`}
-            checked={selected.includes(i)}
-            onChange={(e) => toggle(i, e.target.checked)}
-          />
-        </li>
-      ))}
-    </ul>
+    <ItemGroup variant={description ? 'double' : 'single'}>
+      {Array.from({ length: count }, (_, i) => {
+        const on = selected.includes(i);
+        return (
+          <Item key={i} as="label" selected={on}>
+            <ItemMedia>
+              <Checkbox checked={on} onChange={(e) => toggle(i, e.target.checked)} />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>
+                {prefix} {i + 1}
+              </ItemTitle>
+              {description && <ItemDescription>{description}</ItemDescription>}
+            </ItemContent>
+          </Item>
+        );
+      })}
+    </ItemGroup>
   );
 }
 
@@ -73,16 +84,32 @@ function SelectablePopup({
   );
 }
 
-function Lines({ count, prefix = 'Item' }: { count: number; prefix?: string }) {
+/** Static `Item` rows: one line, or two with an icon tile and a description (`double`). */
+function Lines({ count, prefix = 'Item', double = false }: { count: number; prefix?: string; double?: boolean }) {
   return (
-    <ul>
+    <ItemGroup variant={double ? 'double' : 'single'}>
       {Array.from({ length: count }, (_, i) => (
-        <li key={i} className="flex h-height2 items-center px-l text-body-m text-on-surface">
-          {prefix} {i + 1}
-        </li>
+        <Item key={i}>
+          {double && (
+            <ItemMedia variant="icon">
+              <Icon name="file-dock" />
+            </ItemMedia>
+          )}
+          <ItemContent>
+            <ItemTitle>
+              {prefix} {i + 1}
+            </ItemTitle>
+            {double && <ItemDescription>Applies to every report of this portfolio</ItemDescription>}
+          </ItemContent>
+        </Item>
       ))}
-    </ul>
+    </ItemGroup>
   );
+}
+
+/** Plain text in a modal or drawer body: px-l lines it up with the header title. */
+function Text({ children }: { children: ReactNode }) {
+  return <p className="px-l text-body-m">{children}</p>;
 }
 
 const sizes: ContainerSize[] = ['s', 'm', 'l'];
@@ -133,7 +160,10 @@ export const Dropdown: Story = {
   ),
 };
 
-/** Popups and dropdowns stop at 640px (max-h-height40); the body scrolls, the header and the floating footer stay. */
+/**
+ * Popups and dropdowns stop at 640px (max-h-height40); the body scrolls, the header and the floating footer stay.
+ * While the footer shows, the body gets height5 bottom padding so the last rows scroll out from under it.
+ */
 export const MaxHeight: Story = {
   render: () => <SelectablePopup title="Properties" count={30} prefix="Property" initial={[0, 1]} />,
 };
@@ -152,7 +182,7 @@ export const HeaderAndFooter: Story = {
         header={<PanelHeader title="Modal Title" onClose={() => {}} />}
         footer={<ModalFooter onCancel={() => {}} actions={<Button variant="success">Save</Button>} />}
       >
-        <p className="text-body-m">Body</p>
+        <Text>Body</Text>
       </Container>
     </div>
   ),
@@ -178,7 +208,7 @@ export const ModalFooters: Story = {
         header={<PanelHeader title="Edit Lease" onClose={() => {}} />}
         footer={<ModalFooter onCancel={() => {}} actions={<Button variant="success">Save</Button>} />}
       >
-        <p className="text-body-m">Success main button</p>
+        <Text>Success main button</Text>
       </Container>
       <Container
         variant="modal"
@@ -186,7 +216,7 @@ export const ModalFooters: Story = {
         header={<PanelHeader title="Delete Property" onClose={() => {}} />}
         footer={<ModalFooter onCancel={() => {}} actions={<Button variant="danger">Delete</Button>} />}
       >
-        <p className="text-body-m">Danger main button</p>
+        <Text>Danger main button</Text>
       </Container>
       <Container
         variant="modal"
@@ -194,7 +224,7 @@ export const ModalFooters: Story = {
         header={<PanelHeader title="Import Units" onClose={() => {}} />}
         footer={<ModalFooter onCancel={() => {}} actions={<Button variant="primary">Continue</Button>} />}
       >
-        <p className="text-body-m">Primary main button</p>
+        <Text>Primary main button</Text>
       </Container>
       <Container
         variant="modal"
@@ -212,7 +242,7 @@ export const ModalFooters: Story = {
           />
         }
       >
-        <p className="text-body-m">Extra outline button before the main button</p>
+        <Text>Extra outline button before the main button</Text>
       </Container>
     </div>
   ),
@@ -252,7 +282,7 @@ export const PanelHeaders: Story = {
   render: () => (
     <div className="flex flex-col items-start gap-xxxl bg-backdrop p-xxxl">
       <Container variant="modal" inline header={<PanelHeader title="Delete Property" onClose={() => {}} />}>
-        <p className="text-body-m">Title only</p>
+        <Text>Title only</Text>
       </Container>
       <Container
         variant="modal"
@@ -261,7 +291,7 @@ export const PanelHeaders: Story = {
           <PanelHeader title="Report Settings" subtitle="Applies to every report of this portfolio" onClose={() => {}} />
         }
       >
-        <p className="text-body-m">Title and subtitle</p>
+        <Text>Title and subtitle</Text>
       </Container>
       <Container
         variant="drawer"
@@ -275,7 +305,7 @@ export const PanelHeaders: Story = {
           />
         }
       >
-        <p className="text-body-m">Title, subtitle and an extra icon button</p>
+        <Text>Title, subtitle and an extra icon button</Text>
       </Container>
     </div>
   ),
@@ -293,9 +323,9 @@ export const ModalSizes: Story = {
           inline
           header={<PanelHeader title={`Size ${size.toUpperCase()}`} onClose={() => {}} />}
         >
-          <p className="text-body-m">
+          <Text>
             Size {size}: {size === 'l' ? 'modal with settings' : `${size === 's' ? 'small' : 'default'} confirmation modal`}
-          </p>
+          </Text>
         </Container>
       ))}
     </div>
@@ -333,7 +363,7 @@ export const ConfirmationModal: Story = {
             />
           }
         >
-          <p className="text-body-m">Delete Harbor View? Its leases and reports are deleted too.</p>
+          <Text>Delete Harbor View? Its leases and reports are deleted too.</Text>
         </Container>
       )}
     </OpenButton>
@@ -372,7 +402,7 @@ export const SettingsModal: Story = {
             />
           }
         >
-          <Lines count={40} prefix="Setting" />
+          <Lines count={40} prefix="Setting" double />
         </Container>
       )}
     </OpenButton>
@@ -408,7 +438,13 @@ function DrawerDemo({ close }: { close: () => void }) {
         />
       }
     >
-      <SelectableLines count={12} prefix="Unit" selected={selected} toggle={toggle} />
+      <SelectableLines
+        count={12}
+        prefix="Unit"
+        description="2 bedrooms, lease ends March 2027"
+        selected={selected}
+        toggle={toggle}
+      />
     </Container>
   );
 }
@@ -433,7 +469,7 @@ export const DrawerSizes: Story = {
             inline
             header={<PanelHeader title={`Size ${size.toUpperCase()}`} onClose={() => {}} />}
           >
-            <p className="text-body-m">Size {size}</p>
+            <Text>Size {size}</Text>
           </Container>
         </div>
       ))}

@@ -36,8 +36,9 @@ Structure:
 | --- | --- | --- |
 | Height | `h-height3` (48px) | `h-height4` (64px) |
 | Padding X | `px-xxl` | `px-xxl` |
+| Bottom stroke | 1px `line` | 1px `line` |
 
-The header has the container's `surface` background. Give the title an id (`titleId`) and name the modal or drawer with `aria-labelledby`.
+The header has the container's `surface` background. Its bottom stroke separates it from the scrolling body. Give the title an id (`titleId`) and name the modal or drawer with `aria-labelledby`.
 
 ## Popup Header (Popup, Dropdown)
 
@@ -51,6 +52,7 @@ Structure:
 | Height | `h-height2` (32px) |
 | Padding X | `px-xl` |
 | Background | `surface` |
+| Bottom stroke | 1px `line` |
 
 ## Props
 
