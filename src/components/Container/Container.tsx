@@ -17,7 +17,7 @@ export interface ContainerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
    * Drawer: `m` width30 (default), `l` width40; it has no `s` (falls back to `m`).
    */
   size?: ContainerSize;
-  /** Header slot, above the body. Placeholder until the header components are specified. */
+  /** Header slot, above the body: `PanelHeader` for a modal or drawer, `PopupHeader` for a popup or dropdown. */
   header?: ReactNode;
   /** Footer slot, under the body. Placeholder until the footer components are specified. */
   footer?: ReactNode;
