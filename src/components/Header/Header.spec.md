@@ -27,10 +27,10 @@ Structure, left to right, `gap-xxl` between the parts:
 
 Structure:
 
-1. Title (`title`): `text-h3`, `on-surface`.
+1. Title (`title`): `text-h4`, `on-surface`.
 2. Subtitle (`subtitle`, optional): under the title, `text-body-s`, `on-surface-muted`.
-3. Action (`action`, optional): one `ghost` `IconButton`, size `m`, before the close button.
-4. Close button: `ghost` `IconButton`, size `m`, icon `close-round`, at the right side. Calls `onClose`. Always there.
+3. Action (`action`, optional): one `ghost` `IconButton`, size `s`, before the close button.
+4. Close button: `ghost` `IconButton`, size `s`, icon `close-round`, at the right side. Calls `onClose`. Always there.
 
 | | Title only | Title and subtitle |
 | --- | --- | --- |

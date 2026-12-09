@@ -158,7 +158,7 @@ export const PanelHeaders: Story = {
             title="Harbor View"
             subtitle="12 units, 3 leases expiring"
             onClose={() => {}}
-            action={<IconButton variant="ghost" icon="edit-alt" label="Edit property" />}
+            action={<IconButton size="s" variant="ghost" icon="edit-alt" label="Edit property" />}
           />
         }
       >
@@ -267,7 +267,7 @@ export const Drawer: Story = {
               subtitle="12 units, 3 leases expiring"
               titleId="property-details-title"
               onClose={close}
-              action={<IconButton variant="ghost" icon="edit-alt" label="Edit property" />}
+              action={<IconButton size="s" variant="ghost" icon="edit-alt" label="Edit property" />}
             />
           }
           footer={<Slot>Footer slot</Slot>}

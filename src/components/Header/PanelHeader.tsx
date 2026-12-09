@@ -13,7 +13,7 @@ export interface PanelHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   onClose?: () => void;
   /** Accessible name and tooltip of the close button. Default "Close". */
   closeLabel?: string;
-  /** Optional ghost `m` icon button, placed before the close button. */
+  /** Optional ghost `s` icon button, placed before the close button. */
   action?: ReactNode;
 }
 
@@ -34,14 +34,14 @@ export function PanelHeader({
       className={clsx('flex shrink-0 items-center gap-xxl px-xxl', subtitle ? 'h-height4' : 'h-height3', className)}
     >
       <div className="flex min-w-0 flex-1 flex-col">
-        <h2 id={titleId} className="truncate text-h3 text-on-surface">
+        <h2 id={titleId} className="truncate text-h4 text-on-surface">
           {title}
         </h2>
         {subtitle && <p className="truncate text-body-s text-on-surface-muted">{subtitle}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-s">
         {action}
-        <IconButton icon="close-round" label={closeLabel} variant="ghost" size="m" onClick={onClose} />
+        <IconButton icon="close-round" label={closeLabel} variant="ghost" size="s" onClick={onClose} />
       </div>
     </div>
   );

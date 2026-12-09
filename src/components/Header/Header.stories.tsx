@@ -118,7 +118,7 @@ export const PanelWithAction: Story = {
           title="Harbor View"
           subtitle="12 units, 3 leases expiring"
           onClose={() => {}}
-          action={<IconButton variant="ghost" icon="edit-alt" label="Edit property" />}
+          action={<IconButton size="s" variant="ghost" icon="edit-alt" label="Edit property" />}
         />
       </div>
     </div>
