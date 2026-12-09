@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { Badge } from '../Badge';
-import { Button, IconButton } from '../Button';
+import { IconButton } from '../Button';
 import { Checkbox } from '../Checkbox';
 import { Icon } from '../Icon';
 import { Switch } from '../Switch';
@@ -11,43 +11,39 @@ import {
   ItemActions,
   ItemContent,
   ItemDescription,
-  ItemFooter,
   ItemGroup,
-  ItemHeader,
   ItemMedia,
   ItemSeparator,
   ItemTitle,
-  type ItemSize,
-  type ItemVariant,
+  itemVariants,
 } from './Item';
 import spec from './Item.spec.md?raw';
 
-const variants: ItemVariant[] = ['default', 'outline', 'muted'];
-const sizes: ItemSize[] = ['s', 'm', 'l'];
+const long =
+  'Harbor View, 1200 Ocean Boulevard: 12 units, 3 leases expiring this quarter, 2 tenants with overdue rent';
 
 const meta = {
   title: 'Components/Item',
   component: Item,
   parameters: { docs: { description: { component: specDescription(spec) } } },
-  args: { variant: 'outline', size: 'm', as: 'div', selected: false, disabled: false },
+  args: { variant: 'double', as: 'div', selected: false, disabled: false },
   argTypes: {
-    variant: { control: 'inline-radio', options: variants },
-    size: { control: 'inline-radio', options: sizes },
+    variant: { control: 'inline-radio', options: itemVariants },
     as: { control: 'inline-radio', options: ['div', 'a', 'button', 'label'] },
     children: { control: false },
   },
   render: (args) => (
-    <div className="w-width30">
+    <div className="w-width23">
       <Item {...args}>
-        <ItemMedia variant="icon">
+        <ItemMedia variant={args.variant === 'single' ? 'default' : 'icon'}>
           <Icon name="home" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Harbor View</ItemTitle>
-          <ItemDescription>12 units, 3 leases expiring this quarter</ItemDescription>
+          {args.variant !== 'single' && <ItemDescription>{long}</ItemDescription>}
         </ItemContent>
         <ItemActions>
-          <Button size="s">Open</Button>
+          <Icon name="expand-right" className="text-on-surface-muted" />
         </ItemActions>
       </Item>
     </div>
@@ -57,72 +53,113 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Outline item with an icon tile, title, description and an action. */
+/** A two-line item. Switch the variant to see the three text layouts. */
 export const Default: Story = {};
 
-/** `default` transparent, `outline` line stroke, `muted` surface-muted background. */
-export const Variants: Story = {
+/** `single`: one line, fixed height2 (32px); the title truncates. */
+export const Single: Story = {
   render: () => (
-    <div className="flex w-width30 flex-col gap-xl">
-      {variants.map((variant) => (
-        <Item key={variant} variant={variant}>
-          <ItemContent>
-            <ItemTitle>Variant {variant}</ItemTitle>
-            <ItemDescription>Monthly rent roll, updated today</ItemDescription>
-          </ItemContent>
-          <ItemActions>
-            <Button size="s">View</Button>
-          </ItemActions>
-        </Item>
-      ))}
-    </div>
+    <ItemGroup variant="single" className="w-width23">
+      <Item>
+        <ItemMedia>
+          <Icon name="file-dock" />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>Rent roll</ItemTitle>
+        </ItemContent>
+      </Item>
+      <Item>
+        <ItemMedia>
+          <Icon name="file-dock" />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>{long}</ItemTitle>
+        </ItemContent>
+      </Item>
+      <Item>
+        <ItemMedia>
+          <Icon name="file-dock" />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>Lease expirations</ItemTitle>
+        </ItemContent>
+      </Item>
+    </ItemGroup>
   ),
 };
 
-/** `s` compact rows (popups, dropdowns), `m` default (modals, drawers), `l` standalone items and cards. */
-export const Sizes: Story = {
+/** `double`: two lines, fixed height3 (48px); each line truncates when it doesn't fit. */
+export const Double: Story = {
   render: () => (
-    <div className="flex w-width30 flex-col gap-xl">
-      {sizes.map((size) => (
-        <Item key={size} variant="outline" size={size}>
-          <ItemMedia>
-            <Icon name="file-dock" />
+    <ItemGroup variant="double" className="w-width23">
+      {[
+        { title: 'Harbor View', text: '12 units, 3 leases expiring' },
+        { title: 'Maple Court and Maple Court Annex, Building B', text: long },
+        { title: 'Riverside Lofts', text: '24 units, fully leased' },
+      ].map(({ title, text }) => (
+        <Item key={title}>
+          <ItemMedia variant="icon">
+            <Icon name="home" />
           </ItemMedia>
           <ItemContent>
-            <ItemTitle>Size {size}</ItemTitle>
+            <ItemTitle>{title}</ItemTitle>
+            <ItemDescription>{text}</ItemDescription>
           </ItemContent>
-          <ItemActions>
-            <Icon name="expand-right" className="text-on-surface-muted" />
-          </ItemActions>
         </Item>
       ))}
-    </div>
+    </ItemGroup>
   ),
 };
 
-/** Media: a plain icon, an icon tile, and an image (here a placeholder for a property photo). */
+/** `multiline`: flexible height; both texts wrap. Media and actions line up with the first line. */
+export const Multiline: Story = {
+  render: () => (
+    <ItemGroup variant="multiline" className="w-width23">
+      {[
+        { title: 'Lease renewal', text: 'Unit 204, Harbor View. Tenant asked for a 2-year term at the current rent.' },
+        { title: 'Overdue rent for Maple Court and Maple Court Annex, Building B', text: long },
+        { title: 'Inspection booked', text: 'Riverside Lofts, Friday' },
+      ].map(({ title, text }) => (
+        <Item key={title}>
+          <ItemMedia>
+            <Icon name="bell" />
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>{title}</ItemTitle>
+            <ItemDescription>{text}</ItemDescription>
+          </ItemContent>
+          <ItemActions>
+            <IconButton size="xs" variant="ghost" icon="meatballs-menu" label={`More actions for ${title}`} />
+          </ItemActions>
+        </Item>
+      ))}
+    </ItemGroup>
+  ),
+};
+
+/** Media: a plain icon (any variant), an icon tile and an image (two-line variants; here a placeholder for a property photo). */
 export const Media: Story = {
   render: () => (
-    <div className="flex w-width30 flex-col gap-xl">
-      <Item variant="outline">
+    <ItemGroup variant="double" className="w-width23">
+      <Item>
         <ItemMedia>
-          <Icon name="bell" />
+          <Icon name="calendar" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Plain icon</ItemTitle>
-          <ItemDescription>Media variant default: the icon in on-surface-muted</ItemDescription>
+          <ItemDescription>Media variant default, on-surface-muted</ItemDescription>
         </ItemContent>
       </Item>
-      <Item variant="outline">
+      <Item>
         <ItemMedia variant="icon">
           <Icon name="calendar" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Icon tile</ItemTitle>
-          <ItemDescription>Media variant icon: height2 tile with a line stroke</ItemDescription>
+          <ItemDescription>Media variant icon, height2 tile with a line stroke</ItemDescription>
         </ItemContent>
       </Item>
-      <Item variant="outline">
+      <Item>
         <ItemMedia variant="image">
           <div className="flex size-full items-center justify-center bg-surface-accent text-on-surface-accent">
             <Icon name="home" />
@@ -130,69 +167,69 @@ export const Media: Story = {
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Image</ItemTitle>
-          <ItemDescription>Media variant image: 40px, cropped to fill</ItemDescription>
+          <ItemDescription>Media variant image, height2, cropped to fill</ItemDescription>
         </ItemContent>
       </Item>
-    </div>
+    </ItemGroup>
   ),
 };
 
-/** Clickable items: a link and a button get hover, pressed and focus states. */
+/** Clickable items: a link and buttons get hover, pressed and focus states. */
 export const Clickable: Story = {
   render: () => (
-    <div className="flex w-width30 flex-col gap-xl">
-      <Item as="a" href="#" variant="outline">
+    <ItemGroup variant="single" className="w-width15">
+      <Item as="a" href="#">
         <ItemMedia>
           <Icon name="chart" />
         </ItemMedia>
         <ItemContent>
-          <ItemTitle>Portfolio performance</ItemTitle>
-          <ItemDescription>Link item: the whole row opens the report</ItemDescription>
-        </ItemContent>
-        <ItemActions>
-          <Icon name="expand-right" className="text-on-surface-muted" />
-        </ItemActions>
-      </Item>
-      <Item as="button" variant="outline">
-        <ItemMedia>
-          <Icon name="folder" />
-        </ItemMedia>
-        <ItemContent>
-          <ItemTitle>Lease documents</ItemTitle>
-          <ItemDescription>Button item: the whole row is one button</ItemDescription>
+          <ItemTitle>Performance</ItemTitle>
         </ItemContent>
       </Item>
-    </div>
+      {[
+        { label: 'Duplicate', icon: 'file-dock' as const },
+        { label: 'Move to folder', icon: 'folder' as const },
+        { label: 'Delete', icon: 'trash' as const },
+      ].map(({ label, icon }) => (
+        <Item key={label} as="button">
+          <ItemMedia>
+            <Icon name={icon} />
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>{label}</ItemTitle>
+          </ItemContent>
+        </Item>
+      ))}
+    </ItemGroup>
   ),
 };
 
-/** Selected (surface-accent, line-accent stroke on outline) and disabled items. */
+/** Default, selected (surface-accent) and disabled items. */
 export const States: Story = {
   render: () => (
-    <div className="flex w-width30 flex-col gap-xl">
+    <ItemGroup variant="single" className="w-width23">
+      <Item as="button">
+        <ItemContent>
+          <ItemTitle>Default</ItemTitle>
+        </ItemContent>
+      </Item>
       <Item as="button" selected>
         <ItemContent>
-          <ItemTitle>Selected, default variant</ItemTitle>
+          <ItemTitle>Selected</ItemTitle>
         </ItemContent>
         <ItemActions>
           <Icon name="done" className="text-on-surface-accent" />
         </ItemActions>
       </Item>
-      <Item as="button" variant="outline" selected>
-        <ItemContent>
-          <ItemTitle>Selected, outline variant</ItemTitle>
-        </ItemContent>
-      </Item>
-      <Item as="button" variant="outline" disabled>
+      <Item as="button" disabled>
         <ItemMedia>
           <Icon name="lock" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Disabled</ItemTitle>
-          <ItemDescription>Not available for archived properties</ItemDescription>
         </ItemContent>
       </Item>
-    </div>
+    </ItemGroup>
   ),
 };
 
@@ -200,7 +237,7 @@ function SelectableRows() {
   const units = ['Unit 101', 'Unit 102', 'Unit 103'];
   const [selected, setSelected] = useState<string[]>(['Unit 102']);
   return (
-    <ItemGroup className="w-width30">
+    <ItemGroup variant="double" className="w-width23">
       {units.map((unit) => {
         const on = selected.includes(unit);
         return (
@@ -227,10 +264,10 @@ export const Selectable: Story = {
   render: () => <SelectableRows />,
 };
 
-/** A switch in the actions of a label item: the whole row toggles it. */
+/** A switch in the actions of label items: the whole row toggles it. */
 export const WithSwitch: Story = {
   render: () => (
-    <ItemGroup className="w-width30">
+    <ItemGroup variant="double" className="w-width23">
       <Item as="label">
         <ItemContent>
           <ItemTitle>Email notifications</ItemTitle>
@@ -243,6 +280,7 @@ export const WithSwitch: Story = {
       <Item as="label">
         <ItemContent>
           <ItemTitle>Weekly digest</ItemTitle>
+          <ItemDescription>Every Monday at 9:00</ItemDescription>
         </ItemContent>
         <ItemActions>
           <Switch />
@@ -252,21 +290,18 @@ export const WithSwitch: Story = {
   ),
 };
 
-/** A group with separators, a second content column for a value, and icon button actions. */
-export const Group: Story = {
+/** Separators between items, a second text column for a value, and badges in the actions. */
+export const WithSeparators: Story = {
   render: () => (
-    <ItemGroup className="w-width30">
+    <ItemGroup variant="double" className="w-width23">
       {[
-        { name: 'Harbor View', rent: '$48,200' },
-        { name: 'Maple Court', rent: '$31,750' },
-        { name: 'Riverside Lofts', rent: '$56,900' },
-      ].map(({ name, rent }, i) => (
+        { name: 'Harbor View', rent: '$48,200', status: 'Leased' },
+        { name: 'Maple Court', rent: '$31,750', status: 'Overdue' },
+        { name: 'Riverside Lofts', rent: '$56,900', status: 'Leased' },
+      ].map(({ name, rent, status }, i) => (
         <div key={name}>
           {i > 0 && <ItemSeparator />}
           <Item>
-            <ItemMedia variant="icon">
-              <Icon name="home" />
-            </ItemMedia>
             <ItemContent>
               <ItemTitle>{name}</ItemTitle>
               <ItemDescription>Monthly rent</ItemDescription>
@@ -275,58 +310,10 @@ export const Group: Story = {
               <ItemTitle>{rent}</ItemTitle>
             </ItemContent>
             <ItemActions>
-              <IconButton size="s" variant="ghost" icon="meatballs-menu" label={`More actions for ${name}`} />
+              <Badge variant={status === 'Leased' ? 'success-muted' : 'danger-muted'} size="xs" label={status} />
             </ItemActions>
           </Item>
         </div>
-      ))}
-    </ItemGroup>
-  ),
-};
-
-/** Header and footer rows: a title with a badge above, meta information and buttons under. */
-export const HeaderAndFooter: Story = {
-  render: () => (
-    <div className="w-width30">
-      <Item variant="outline" size="l">
-        <ItemHeader>
-          <ItemTitle>Lease renewal</ItemTitle>
-          <Badge variant="warning-muted" size="xs" label="Due in 30 days" />
-        </ItemHeader>
-        <ItemContent>
-          <ItemDescription>Unit 204, Harbor View. Tenant asked for a 2-year term at the current rent.</ItemDescription>
-        </ItemContent>
-        <ItemFooter>
-          <span className="text-body-s text-on-surface-muted">Updated today</span>
-          <div className="flex items-center gap-l">
-            <Button size="s">Decline</Button>
-            <Button size="s" variant="success">
-              Approve
-            </Button>
-          </div>
-        </ItemFooter>
-      </Item>
-    </div>
-  ),
-};
-
-/** Menu rows, as in the "More" popup of a floating footer: size `s` button items. */
-export const Menu: Story = {
-  render: () => (
-    <ItemGroup className="w-width15">
-      {[
-        { label: 'Duplicate', icon: 'file-dock' as const },
-        { label: 'Move to folder', icon: 'folder' as const },
-        { label: 'Delete', icon: 'trash' as const },
-      ].map(({ label, icon }) => (
-        <Item key={label} as="button" size="s">
-          <ItemMedia>
-            <Icon name={icon} />
-          </ItemMedia>
-          <ItemContent>
-            <ItemTitle className="font-normal">{label}</ItemTitle>
-          </ItemContent>
-        </Item>
       ))}
     </ItemGroup>
   ),

@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import type { ItemVariant } from './Item';
 
 /**
  * `true` inside an `Item` rendered as a `<label>`. Checkbox, RadioButton and Switch then render their
@@ -6,5 +7,8 @@ import { createContext } from 'react';
  */
 export const InsideItemLabel = createContext(false);
 
-/** `true` inside an `ItemGroup`: a `div` item becomes a list item. */
-export const InsideItemGroup = createContext(false);
+/** Variant of the `ItemGroup` around an item (`undefined` outside a group); every item in it uses it. */
+export const ItemGroupVariant = createContext<ItemVariant | undefined>(undefined);
+
+/** Variant of the `Item` around a title or description, so they wrap or truncate to match. */
+export const ItemVariantContext = createContext<ItemVariant>('single');

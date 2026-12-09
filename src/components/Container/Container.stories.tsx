@@ -7,7 +7,7 @@ import { FloatingFooter, ModalFooter } from '../Footer';
 import { PanelHeader, PopupHeader } from '../Header';
 import { Icon } from '../Icon';
 import { SelectInput } from '../Input';
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle, type ItemSize } from '../Item';
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '../Item';
 import { Container, type ContainerSize } from './Container';
 import spec from './Container.spec.md?raw';
 
@@ -18,31 +18,29 @@ function useSelection(initial: number[] = []) {
   return { selected, toggle, clear: () => setSelected([]) };
 }
 
-/** Selectable `Item` rows: a click anywhere on a row toggles its checkbox. */
+/** Selectable `Item` rows: a click anywhere on a row toggles its checkbox. One line, or two with a description. */
 function SelectableLines({
   count,
   prefix = 'Item',
-  size = 's',
   description,
   selected,
   toggle,
 }: {
   count: number;
   prefix?: string;
-  size?: ItemSize;
   description?: string;
 } & Pick<ReturnType<typeof useSelection>, 'selected' | 'toggle'>) {
   return (
-    <ItemGroup>
+    <ItemGroup variant={description ? 'double' : 'single'}>
       {Array.from({ length: count }, (_, i) => {
         const on = selected.includes(i);
         return (
-          <Item key={i} as="label" size={size} selected={on}>
+          <Item key={i} as="label" selected={on}>
             <ItemMedia>
               <Checkbox checked={on} onChange={(e) => toggle(i, e.target.checked)} />
             </ItemMedia>
             <ItemContent>
-              <ItemTitle className={description ? undefined : 'font-normal'}>
+              <ItemTitle>
                 {prefix} {i + 1}
               </ItemTitle>
               {description && <ItemDescription>{description}</ItemDescription>}
@@ -86,22 +84,22 @@ function SelectablePopup({
   );
 }
 
-/** Static `Item` rows: size `s` for a popup or dropdown, `m` with a description for a modal or drawer. */
-function Lines({ count, prefix = 'Item', size = 's' }: { count: number; prefix?: string; size?: ItemSize }) {
+/** Static `Item` rows: one line, or two with an icon tile and a description (`double`). */
+function Lines({ count, prefix = 'Item', double = false }: { count: number; prefix?: string; double?: boolean }) {
   return (
-    <ItemGroup>
+    <ItemGroup variant={double ? 'double' : 'single'}>
       {Array.from({ length: count }, (_, i) => (
-        <Item key={i} size={size}>
-          {size !== 's' && (
+        <Item key={i}>
+          {double && (
             <ItemMedia variant="icon">
               <Icon name="file-dock" />
             </ItemMedia>
           )}
           <ItemContent>
-            <ItemTitle className={size === 's' ? 'font-normal' : undefined}>
+            <ItemTitle>
               {prefix} {i + 1}
             </ItemTitle>
-            {size !== 's' && <ItemDescription>Applies to every report of this portfolio</ItemDescription>}
+            {double && <ItemDescription>Applies to every report of this portfolio</ItemDescription>}
           </ItemContent>
         </Item>
       ))}
@@ -404,7 +402,7 @@ export const SettingsModal: Story = {
             />
           }
         >
-          <Lines count={40} prefix="Setting" size="m" />
+          <Lines count={40} prefix="Setting" double />
         </Container>
       )}
     </OpenButton>
@@ -443,7 +441,6 @@ function DrawerDemo({ close }: { close: () => void }) {
       <SelectableLines
         count={12}
         prefix="Unit"
-        size="m"
         description="2 bedrooms, lease ends March 2027"
         selected={selected}
         toggle={toggle}

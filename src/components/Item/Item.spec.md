@@ -1,6 +1,6 @@
 # Item
 
-A row of content: optional media, a title and description, optional actions. Use it for list rows in containers (popup, dropdown, modal, drawer), menus, settings rows and small cards. Based on [shadcn/ui Item](https://ui.shadcn.com/docs/components/base/item), with sRE tokens.
+A row in a list: optional media, one or two lines of text, optional actions. Use it for rows in containers (popup, dropdown, modal, drawer), menus and settings lists. Based on [shadcn/ui Item](https://ui.shadcn.com/docs/components/base/item), with sRE tokens. One size.
 
 ## Parts
 
@@ -8,41 +8,40 @@ A row of content: optional media, a title and description, optional actions. Use
 | --- | --- |
 | `Item` | The row. Wraps the parts below. |
 | `ItemMedia` | Leading icon, icon tile, image or selection control (`Checkbox`, `RadioButton`). |
-| `ItemContent` | Column with the title and description. Takes the free width; a second `ItemContent` after it (e.g. a value) fits its content. |
-| `ItemTitle` | `text-body-m`, medium weight, sentence case. |
-| `ItemDescription` | `text-body-s`, `on-surface-muted`, at most 2 lines. |
-| `ItemActions` | Trailing controls: icon buttons, buttons, badges, a switch, a chevron. |
-| `ItemHeader`, `ItemFooter` | Full-width rows above or under the media and content. |
-| `ItemGroup` | A list of items (`role="list"`). `gap`: none (default) or `s`. |
+| `ItemContent` | Text column. Takes the free width; a second `ItemContent` after it (e.g. a value) fits its content. |
+| `ItemTitle` | First text line: `text-body-m`, regular weight, `on-surface`, sentence case. |
+| `ItemDescription` | Second text line: `text-body-s`, `on-surface-muted`. Not used in `single` items. |
+| `ItemActions` | Trailing controls: icon buttons, badges, a switch, a chevron. |
+| `ItemGroup` | A list of items (`role="list"`). Its `variant` applies to every item in it. |
 | `ItemSeparator` | 1px `line` divider between items. |
 
 ## Variants
 
-| `variant` | Look | Use |
-| --- | --- | --- |
-| `default` | Transparent | Rows in a list or container body |
-| `outline` | 1px `line` stroke | Standalone items and small cards |
-| `muted` | `surface-muted` background | Items that stand out from a `surface` background |
-
-## Sizes
-
-| `size` | Padding | Gap | Use |
+| `variant` | Text | Height | Overflow |
 | --- | --- | --- | --- |
-| `s` | `px-l py-m`, min `height2` (32px) | `gap-l` | Rows in popups, dropdowns and menus |
-| `m` (default) | `p-l` | `gap-xl` | Lists in modals and drawers |
-| `l` | `p-xxl` | `gap-xxl` | Standalone items and cards |
+| `single` (default) | 1 line (title) | Fixed, `h-height2` (32px) | Title truncates |
+| `double` | 2 lines (title, description) | Fixed, `h-height3` (48px) | Each line truncates |
+| `multiline` | 2 texts (title, description) | Flexible, at least `h-height3`, `py-m` | Both wrap onto as many lines as they need |
 
-All sizes: `rounded-md`, text `on-surface`. Inside a container body (`px-l`), `s` and `m` items line their text up with the panel header title.
+- Never mix variants in one list. Put the items in an `ItemGroup` and set the variant on the group; every item in it uses that variant.
+- In `single` and `double` items, media, text and actions are centered vertically. In `multiline` items, media and actions line up with the first text line.
+
+## Look
+
+| | |
+| --- | --- |
+| Padding X | `px-l` |
+| Gap | `gap-l` between media, text and actions |
+| Radius | `rounded-md` |
+| Background | transparent |
 
 ## Media
 
-| `ItemMedia` `variant` | Look |
-| --- | --- |
-| `default` | The content as is: an `Icon` in `on-surface-muted`, a `Checkbox`, a `RadioButton` |
-| `icon` | `height2` (32px) tile, `rounded-sm`, 1px `line` stroke, `surface-muted` background, 16px `Icon` in `on-surface` |
-| `image` | 40px image, cropped to fill, `rounded-sm` |
-
-When the item has a description, the media moves to the top, next to the title.
+| `ItemMedia` `variant` | Look | Variants |
+| --- | --- | --- |
+| `default` | The content as is: a 16px `Icon` in `on-surface-muted`, a `Checkbox`, a `RadioButton` | All |
+| `icon` | `height2` (32px) tile, `rounded-sm`, 1px `line` stroke, `surface-muted` background, 16px `Icon` in `on-surface` | `double`, `multiline` |
+| `image` | `height2` (32px) image, cropped to fill, `rounded-sm` | `double`, `multiline` |
 
 ## Element (`as`)
 
@@ -54,27 +53,27 @@ When the item has a description, the media moves to the top, next to the title.
 
 | State | Look |
 | --- | --- |
-| Default | Variant background |
+| Default | Transparent |
 | Hover (clickable items) | `ghost-hover` background |
 | Pressed (clickable items) | `ghost-pressed` background |
 | Focus (keyboard) | 2px `line-accent` outline |
-| Selected (`selected`) | `surface-accent` background (and `line-accent` stroke on `outline`), no hover. Links get `aria-current` |
-| Disabled (`disabled`) | Text and description `on-surface-disabled`, no hover, `cursor-not-allowed`; a `button` item is disabled |
+| Selected (`selected`) | `surface-accent` background, no hover. Links get `aria-current` |
+| Disabled (`disabled`) | Text `on-surface-disabled`, no hover, `cursor-not-allowed`; a `button` item is disabled |
 
 Items are clickable when `as` is `a`, `button` or `label`, or when they have `onClick`.
 
 ## Props
 
-- `Item`: `variant`, `size`, `as`, `href`, `selected`, `disabled`, plus native attributes.
+- `Item`: `variant` (ignored inside an `ItemGroup`), `as`, `href`, `selected`, `disabled`, plus native attributes.
+- `ItemGroup`: `variant`, plus native `<div>` attributes.
 - `ItemMedia`: `variant`, plus native `<div>` attributes.
-- `ItemGroup`: `gap`, plus native `<div>` attributes.
-- `ItemContent`, `ItemTitle`, `ItemActions`, `ItemHeader`, `ItemFooter`, `ItemSeparator`: native `<div>` attributes. `ItemDescription`: native `<p>` attributes.
+- `ItemContent`, `ItemTitle`, `ItemActions`, `ItemSeparator`: native `<div>` attributes. `ItemDescription`: native `<p>` attributes.
 
 ## Rules
 
 - Rows in a container body, menus and settings lists are `Item`s; never build your own rows.
-- Size `s` in popups and dropdowns, `m` in modals and drawers.
-- Title in sentence case, button text in Title Case.
+- One variant per list: set it on the `ItemGroup`.
+- Both text lines are regular weight. Text in sentence case, button text in Title Case.
 - One click target per item: either the item is a link, button or label, or its actions are. Never both.
 - Selectable rows (with a `Checkbox`) use `as="label"` and `selected` while checked.
 - Use only regular-style icons (2px stroke).

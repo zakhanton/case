@@ -55,6 +55,6 @@ The surface every floating piece of UI sits on: popups, dropdowns, modals and dr
 
 - Floating UI always sits in a `Container`; never rebuild the surface with your own border, radius or shadow.
 - Headers are always `PanelHeader` (modal, drawer) or `PopupHeader` (popup, dropdown); never build your own.
-- Rows in a body are `Item`s (size `s` in a popup or dropdown, `m` in a modal or drawer); never build your own rows.
+- Rows in a body are `Item`s in an `ItemGroup` (one variant per list); never build your own rows.
 - Footers are always `ModalFooter` (modal) or `FloatingFooter` (popup, dropdown, drawer); never build your own.
 - Pick the width from the size table; never set your own width. The one exception: a dropdown grows to the width of its field when the field is wider (`min-w-full`).

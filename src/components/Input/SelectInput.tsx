@@ -122,11 +122,9 @@ export function SelectInput({
             <ul role="listbox" aria-labelledby={label ? `${id}-label` : undefined}>
               {options.map((option) => (
                 <li key={option.value} role="option" aria-selected={option.value === value}>
-                  <Item as="button" size="s" selected={option.value === value} onClick={() => pick(option.value)}>
+                  <Item as="button" selected={option.value === value} onClick={() => pick(option.value)}>
                     <ItemContent>
-                      <ItemTitle className="font-normal">
-                        <span className="truncate">{option.label}</span>
-                      </ItemTitle>
+                      <ItemTitle>{option.label}</ItemTitle>
                     </ItemContent>
                     {option.value === value && <Icon name="done" className="text-on-surface-accent" />}
                   </Item>

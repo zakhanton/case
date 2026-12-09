@@ -49,9 +49,9 @@ function MoreList({ items }: { items: string[] }) {
   return (
     <ItemGroup>
       {items.map((item) => (
-        <Item key={item} as="button" size="s">
+        <Item key={item} as="button">
           <ItemContent>
-            <ItemTitle className="font-normal">{item}</ItemTitle>
+            <ItemTitle>{item}</ItemTitle>
           </ItemContent>
         </Item>
       ))}

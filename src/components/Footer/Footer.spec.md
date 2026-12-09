@@ -16,7 +16,7 @@ Structure, left to right, `gap-xl` between the parts:
 1. Count (`count`, `countLabel`): `outline` `Badge`, size `xs`, with the number of selected items ("3 selected").
 2. Divider: 1px vertical `line-inverse`, `height1-5` high.
 3. Actions (`actions`): up to 3 size `m` `primary` `Button`s, `gap-l` apart. `success` or `danger` buttons only when explicitly asked for. No dividers between the buttons.
-4. More (`more`, optional): when more than 3 actions are needed, a `primary` `IconButton` (`meatballs-menu`) after the actions opens a popup (`Container`, size `s`) above it with the rest, as size `s` button `Item`s in an `ItemGroup`. Outside click, Escape or a click on an item closes it.
+4. More (`more`, optional): when more than 3 actions are needed, a `primary` `IconButton` (`meatballs-menu`) after the actions opens a popup (`Container`, size `s`) above it with the rest, as `single` button `Item`s in an `ItemGroup`. Outside click, Escape or a click on an item closes it.
 5. Divider: same as 2.
 6. Close button: `primary` `IconButton`, size `m`, icon `close-round`, at the right side. Calls `onClose`, which cancels the selection. Always there.
 
