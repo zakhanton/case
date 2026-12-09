@@ -29,7 +29,11 @@ const meta = {
     count: { control: { type: 'number', min: 0 } },
     actions: { control: false },
   },
-  decorators: [(Story) => <Body><Story /></Body>],
+  render: (args) => (
+    <Body>
+      <FloatingFooter {...args} />
+    </Body>
+  ),
 } satisfies Meta<typeof FloatingFooter>;
 
 export default meta;
@@ -102,13 +106,11 @@ function SelectionDemo() {
 
 /** Select items to show the footer; the close button clears the selection and hides it. */
 export const Selection: Story = {
-  decorators: [(Story) => <Story />],
   render: () => <SelectionDemo />,
 };
 
 /** Modal footers: success, danger, primary, and an extra outline button before the main one. */
 export const ModalFooters: Story = {
-  decorators: [(Story) => <Story />],
   render: () => (
     <div className="flex w-width30 flex-col gap-xxl bg-surface-muted p-xxl">
       <ModalFooter onCancel={() => {}} actions={<Button variant="success">Save</Button>} />

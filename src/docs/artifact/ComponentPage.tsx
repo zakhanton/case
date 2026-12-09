@@ -11,6 +11,8 @@ interface StoryMeta {
   component?: ComponentType<Record<string, unknown>>;
   args?: Record<string, unknown>;
   argTypes?: Record<string, { control?: unknown; options?: unknown[] }>;
+  /** Default render for stories without their own, as in Storybook. */
+  render?: (args: Record<string, unknown>, context: unknown) => ReactNode;
 }
 interface Story {
   name?: string;
@@ -81,7 +83,8 @@ function renderStory(
   story: Story,
   args: Record<string, unknown>,
 ) {
-  if (story.render) return story.render(args, { args });
+  const render = story.render ?? doc.meta.render;
+  if (render) return render(args, { args });
   const Component = doc.meta.component;
   return Component ? <Component {...args} /> : null;
 }
