@@ -19,7 +19,10 @@ export interface ContainerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
   size?: ContainerSize;
   /** Header slot, above the body: `PanelHeader` for a modal or drawer, `PopupHeader` for a popup or dropdown. */
   header?: ReactNode;
-  /** Footer slot, under the body. Placeholder until the footer components are specified. */
+  /**
+   * Footer slot. `ModalFooter` for a modal (under the body, always visible);
+   * `FloatingFooter` for a popup, dropdown or drawer (over the body, only while items are selected).
+   */
   footer?: ReactNode;
   /** Body. Scrolls when the container reaches its max height. */
   children?: ReactNode;
@@ -107,13 +110,15 @@ export function Container({
         looks[variant],
         modal && 'min-h-0 max-w-full',
         live && variant === 'drawer' && 'fixed top-xxl right-xxl bottom-xxl z-50 max-w-full',
+        // The floating footer is placed against the container; a positioned container already holds it.
+        !(live && variant === 'drawer') && !/\b(absolute|fixed|sticky)\b/.test(className ?? '') && 'relative',
         inline && variant === 'drawer' && 'h-full',
         className,
       )}
     >
       {header && <div className="shrink-0">{header}</div>}
       <div className={clsx('min-h-0 flex-1 overflow-y-auto', bodyPadding[variant])}>{children}</div>
-      {footer && <div className="shrink-0">{footer}</div>}
+      {footer}
     </div>
   );
 

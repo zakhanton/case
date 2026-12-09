@@ -2,15 +2,74 @@ import { useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { Button, IconButton } from '../Button';
+import { Checkbox } from '../Checkbox';
+import { FloatingFooter, ModalFooter } from '../Footer';
 import { PanelHeader, PopupHeader } from '../Header';
 import { SelectInput } from '../Input';
 import { Container, type ContainerSize } from './Container';
 import spec from './Container.spec.md?raw';
 
-/** Stand-in for the footer component, until it is specified. */
-function Slot({ children }: { children: ReactNode }) {
+/** Selection state for the examples with a floating footer. */
+function useSelection(initial: number[] = []) {
+  const [selected, setSelected] = useState<number[]>(initial);
+  const toggle = (i: number, on: boolean) => setSelected((s) => (on ? [...s, i] : s.filter((n) => n !== i)));
+  return { selected, toggle, clear: () => setSelected([]) };
+}
+
+/** Rows with checkboxes, for a popup, dropdown or drawer body. */
+function SelectableLines({
+  count,
+  prefix = 'Item',
+  selected,
+  toggle,
+}: {
+  count: number;
+  prefix?: string;
+} & Pick<ReturnType<typeof useSelection>, 'selected' | 'toggle'>) {
   return (
-    <div className="flex h-height3 items-center bg-surface-muted px-xxl text-caption text-on-surface-muted">{children}</div>
+    <ul>
+      {Array.from({ length: count }, (_, i) => (
+        <li key={i} className="flex h-height2 items-center px-l">
+          <Checkbox
+            title={`${prefix} ${i + 1}`}
+            checked={selected.includes(i)}
+            onChange={(e) => toggle(i, e.target.checked)}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A container whose rows can be selected; its floating footer shows while some are. */
+function SelectablePopup({
+  count,
+  prefix,
+  initial,
+  title,
+  variant = 'popup',
+}: {
+  count: number;
+  prefix?: string;
+  initial?: number[];
+  title: string;
+  variant?: 'popup' | 'dropdown';
+}) {
+  const { selected, toggle, clear } = useSelection(initial);
+  return (
+    <Container
+      variant={variant}
+      header={<PopupHeader title={title} />}
+      footer={
+        <FloatingFooter
+          count={selected.length}
+          onClose={clear}
+          actions={<Button variant="primary">Export</Button>}
+        />
+      }
+    >
+      <SelectableLines count={count} prefix={prefix} selected={selected} toggle={toggle} />
+    </Container>
   );
 }
 
@@ -74,32 +133,86 @@ export const Dropdown: Story = {
   ),
 };
 
-/** Popups and dropdowns stop at 640px (max-h-height40); the body scrolls, header and footer stay. */
+/** Popups and dropdowns stop at 640px (max-h-height40); the body scrolls, the header and the floating footer stay. */
 export const MaxHeight: Story = {
-  render: () => (
-    <Container header={<PopupHeader title="Properties" />} footer={<Slot>Footer slot</Slot>}>
-      <Lines count={30} />
-    </Container>
-  ),
+  render: () => <SelectablePopup title="Properties" count={30} prefix="Property" initial={[0, 1]} />,
 };
 
 /**
- * Header, body and footer: `PopupHeader` on a popup or dropdown, `PanelHeader` on a modal or drawer.
- * The footer is a placeholder until its component is specified.
+ * Header, body and footer: `PopupHeader` and `FloatingFooter` on a popup or dropdown (select rows to show the footer),
+ * `PanelHeader` and `ModalFooter` on a modal.
  */
 export const HeaderAndFooter: Story = {
   render: () => (
     <div className="flex flex-wrap items-start gap-xxxl">
-      <Container header={<PopupHeader title="Notifications" />} footer={<Slot>Footer slot</Slot>}>
-        <Lines count={3} />
-      </Container>
+      <SelectablePopup title="Notifications" count={6} prefix="Notification" initial={[1]} />
       <Container
         variant="modal"
         inline
         header={<PanelHeader title="Modal Title" onClose={() => {}} />}
-        footer={<Slot>Footer slot</Slot>}
+        footer={<ModalFooter onCancel={() => {}} actions={<Button variant="success">Save</Button>} />}
       >
         <p className="text-body-m">Body</p>
+      </Container>
+    </div>
+  ),
+};
+
+/** Floating footers in a popup and a dropdown: they appear over the body, `xxl` from the edges, while rows are selected. */
+export const FloatingFooters: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-start gap-xxxl">
+      <SelectablePopup title="Reports" count={6} prefix="Report" initial={[0, 2]} />
+      <SelectablePopup variant="dropdown" title="Properties" count={6} prefix="Property" initial={[3]} />
+    </div>
+  ),
+};
+
+/** Modal footers: Cancel at the left side; `success`, `danger` or `primary` main button at the right side, optionally after an extra outline button. */
+export const ModalFooters: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-xxxl bg-backdrop p-xxxl">
+      <Container
+        variant="modal"
+        inline
+        header={<PanelHeader title="Edit Lease" onClose={() => {}} />}
+        footer={<ModalFooter onCancel={() => {}} actions={<Button variant="success">Save</Button>} />}
+      >
+        <p className="text-body-m">Success main button</p>
+      </Container>
+      <Container
+        variant="modal"
+        inline
+        header={<PanelHeader title="Delete Property" onClose={() => {}} />}
+        footer={<ModalFooter onCancel={() => {}} actions={<Button variant="danger">Delete</Button>} />}
+      >
+        <p className="text-body-m">Danger main button</p>
+      </Container>
+      <Container
+        variant="modal"
+        inline
+        header={<PanelHeader title="Import Units" onClose={() => {}} />}
+        footer={<ModalFooter onCancel={() => {}} actions={<Button variant="primary">Continue</Button>} />}
+      >
+        <p className="text-body-m">Primary main button</p>
+      </Container>
+      <Container
+        variant="modal"
+        inline
+        header={<PanelHeader title="Publish Report" onClose={() => {}} />}
+        footer={
+          <ModalFooter
+            onCancel={() => {}}
+            actions={
+              <>
+                <Button>Save Draft</Button>
+                <Button variant="success">Publish</Button>
+              </>
+            }
+          />
+        }
+      >
+        <p className="text-body-m">Extra outline button before the main button</p>
       </Container>
     </div>
   ),
@@ -210,12 +323,14 @@ export const ConfirmationModal: Story = {
           aria-labelledby="delete-property-title"
           header={<PanelHeader title="Delete Property" titleId="delete-property-title" onClose={close} />}
           footer={
-            <div className="flex justify-end gap-l px-xxl pb-xxl">
-              <Button onClick={close}>Cancel</Button>
-              <Button variant="danger" onClick={close}>
-                Delete
-              </Button>
-            </div>
+            <ModalFooter
+              onCancel={close}
+              actions={
+                <Button variant="danger" onClick={close}>
+                  Delete
+                </Button>
+              }
+            />
           }
         >
           <p className="text-body-m">Delete Harbor View? Its leases and reports are deleted too.</p>
@@ -243,7 +358,19 @@ export const SettingsModal: Story = {
               onClose={close}
             />
           }
-          footer={<Slot>Footer slot</Slot>}
+          footer={
+            <ModalFooter
+              onCancel={close}
+              actions={
+                <>
+                  <Button onClick={close}>Reset to Default</Button>
+                  <Button variant="success" onClick={close}>
+                    Save
+                  </Button>
+                </>
+              }
+            />
+          }
         >
           <Lines count={40} prefix="Setting" />
         </Container>
@@ -252,31 +379,46 @@ export const SettingsModal: Story = {
   ),
 };
 
-/** Drawer on the right, xxl from the top, right and bottom edges, full height, no backdrop. Escape or the close button closes it. */
-export const Drawer: Story = {
-  render: () => (
-    <OpenButton label="Open Drawer">
-      {(close) => (
-        <Container
-          variant="drawer"
+function DrawerDemo({ close }: { close: () => void }) {
+  const { selected, toggle, clear } = useSelection();
+  return (
+    <Container
+      variant="drawer"
+      onClose={close}
+      aria-labelledby="property-details-title"
+      header={
+        <PanelHeader
+          title="Harbor View"
+          subtitle="12 units, 3 leases expiring"
+          titleId="property-details-title"
           onClose={close}
-          aria-labelledby="property-details-title"
-          header={
-            <PanelHeader
-              title="Harbor View"
-              subtitle="12 units, 3 leases expiring"
-              titleId="property-details-title"
-              onClose={close}
-              action={<IconButton size="s" variant="ghost" icon="edit-alt" label="Edit property" />}
-            />
+          action={<IconButton size="s" variant="ghost" icon="edit-alt" label="Edit property" />}
+        />
+      }
+      footer={
+        <FloatingFooter
+          count={selected.length}
+          onClose={clear}
+          actions={
+            <>
+              <Button variant="primary">Renew Leases</Button>
+              <Button variant="primary">Export</Button>
+            </>
           }
-          footer={<Slot>Footer slot</Slot>}
-        >
-          <Lines count={12} prefix="Detail" />
-        </Container>
-      )}
-    </OpenButton>
-  ),
+        />
+      }
+    >
+      <SelectableLines count={12} prefix="Unit" selected={selected} toggle={toggle} />
+    </Container>
+  );
+}
+
+/**
+ * Drawer on the right, xxl from the top, right and bottom edges, full height, no backdrop. Escape or the close button closes it.
+ * Select units to show the floating footer.
+ */
+export const Drawer: Story = {
+  render: () => <OpenButton label="Open Drawer">{(close) => <DrawerDemo close={close} />}</OpenButton>,
 };
 
 /** Drawer widths, in place: `m` width30 (default), `l` width40. */

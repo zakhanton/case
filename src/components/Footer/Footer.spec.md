@@ -1,0 +1,61 @@
+# Footer
+
+The bottom row of a page, a popup, a dropdown, a drawer or a modal: the actions for what is selected or edited there.
+
+Two parts:
+
+- **`FloatingFooter`**: pages, popups, dropdowns and drawers. Appears only while items are selected.
+- **`ModalFooter`**: modals. Always visible.
+
+## Floating Footer (Page, Popup, Dropdown, Drawer)
+
+Appears over the body only while some items are selected (`count` above 0), `xxl` above the bottom edge of its parent and centered. It is as wide as its content and never wider than the parent minus `xxl` on each side. Its parent (the `Container`, or the page body) is `relative`.
+
+Structure, left to right, `gap-xl` between the parts:
+
+1. Count (`count`, `countLabel`): `outline` `Badge`, size `xs`, with the number of selected items ("3 selected").
+2. Divider: 1px vertical `line-inverse`, `height1-5` high.
+3. Actions (`actions`): up to 3 size `m` `primary` `Button`s, `gap-l` apart. `success` or `danger` buttons only when explicitly asked for. No dividers between the buttons.
+4. More (`more`, optional): when more than 3 actions are needed, a `primary` `IconButton` (`meatballs-menu`) after the actions opens a popup (`Container`, size `s`) above it with the rest. Outside click, Escape or a click on an item closes it.
+5. Divider: same as 2.
+6. Close button: `primary` `IconButton`, size `m`, icon `close-round`, at the right side. Calls `onClose`, which cancels the selection. Always there.
+
+| | |
+| --- | --- |
+| Height | `h-height3` (48px) |
+| Padding | `pl-xl`, `pr-l` |
+| Width | fits the content, at most the parent width minus `xxl` on each side |
+| Background | `primary`, solid, no hover |
+| Radius | `rounded-full` |
+| Shadow | `shadow-lg` |
+| Position | centered, `xxl` above the parent's bottom edge |
+
+On the `primary` background, `primary` buttons read like secondary buttons: same color as the footer until hovered. This is an exception for the floating footer only; everywhere else a view has one `primary` button.
+
+## Modal Footer
+
+Always visible, under the body.
+
+Structure:
+
+1. Cancel button (`onCancel`, `cancelLabel`): `outline` `Button`, size `m`, at the left side.
+2. Actions (`actions`): size `m` `Button`s at the right side, `gap-xl` apart. The main button is last: `success` ("Save"), `danger` ("Delete"), or in some cases `primary`. One extra `outline` button can go before it.
+
+| | |
+| --- | --- |
+| Height | `h-height4` (64px) |
+| Padding X | `px-xxl` |
+| Background | `surface` |
+
+## Props
+
+- `FloatingFooter`: `count`, `countLabel` (default "{count} selected"), `actions`, `more`, `moreLabel` (default "More actions"), `onClose`, `closeLabel` (default "Cancel selection"), plus native `<div>` attributes. Renders `role="toolbar"`.
+- `ModalFooter`: `onCancel`, `cancelLabel` (default "Cancel"), `actions`, plus native `<div>` attributes.
+
+## Rules
+
+- Button labels use Title Case ("Save Changes", "Move to Portfolio"); the count uses sentence case ("3 selected").
+- Pages, popups, dropdowns and drawers use `FloatingFooter`; modals use `ModalFooter`. Never build your own footer.
+- Show the floating footer only while something is selected; the close button clears the selection.
+- Floating footer actions are `primary` unless `success` or `danger` is asked for. At most 3 buttons; put the rest behind "More".
+- Use only regular-style icons (2px stroke).
