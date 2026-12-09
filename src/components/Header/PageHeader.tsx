@@ -14,7 +14,7 @@ export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
   backTitle?: string;
   /** Size `s` badges for actions or more information, right after the title. */
   badges?: ReactNode;
-  /** Up to 3 size `s` buttons at the right side. For more actions, end with a "More" icon button. */
+  /** Up to 3 size `m` buttons at the right side. For more actions, end with a "More" icon button. */
   actions?: ReactNode;
 }
 
@@ -27,7 +27,7 @@ export function PageHeader({ title, onBack, backTitle, badges, actions, classNam
           icon="expand-left"
           label={backTitle ? `Back to ${backTitle}` : 'Back'}
           variant="outline"
-          size="s"
+          size="m"
           onClick={onBack}
         />
       )}

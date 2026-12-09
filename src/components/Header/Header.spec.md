@@ -12,10 +12,10 @@ Three parts:
 
 Structure, left to right, `gap-xxl` between the parts:
 
-1. Back button (`onBack`, optional): `outline` `IconButton`, size `s`, icon `expand-left`. Only when a previous page exists.
+1. Back button (`onBack`, optional): `outline` `IconButton`, size `m`, icon `expand-left`. Only when a previous page exists.
 2. Title (`title`): `text-h3`, `on-surface`. With a back button it can have two text layers: the previous page name (`backTitle`) in `on-surface-disabled`, then the current page name in `on-surface`, `gap-l` apart.
 3. Badges (`badges`, optional): size `s` `Badge`s for actions or more information, `gap-xl` apart.
-4. Actions (`actions`, optional): size `s` `Button`s at the right side, `gap-xl` apart. No more than 3; when more actions are needed, the last one is a "More" icon button (`meatballs-menu`) that opens a popup.
+4. Actions (`actions`, optional): size `m` `Button`s at the right side, `gap-xl` apart. No more than 3; when more actions are needed, the last one is a "More" icon button (`meatballs-menu`) that opens a popup.
 
 | | |
 | --- | --- |

@@ -27,10 +27,8 @@ export const Default: Story = {};
 
 const pageActions = (
   <>
-    <Button size="s" leadingIcon="download">
-      Export Report
-    </Button>
-    <Button size="s" variant="primary" leadingIcon="add-round">
+    <Button leadingIcon="download">Export Report</Button>
+    <Button variant="primary" leadingIcon="add-round">
       Add Lease
     </Button>
   </>
@@ -72,16 +70,12 @@ export const PageWithMoreActions: Story = {
     onBack: () => {},
     actions: (
       <>
-        <Button size="s" leadingIcon="edit-alt">
-          Edit Property
-        </Button>
-        <Button size="s" leadingIcon="download">
-          Export Report
-        </Button>
-        <Button size="s" variant="primary" leadingIcon="add-round">
+        <Button leadingIcon="edit-alt">Edit Property</Button>
+        <Button leadingIcon="download">Export Report</Button>
+        <Button variant="primary" leadingIcon="add-round">
           Add Lease
         </Button>
-        <IconButton size="s" icon="meatballs-menu" label="More actions" />
+        <IconButton icon="meatballs-menu" label="More actions" />
       </>
     ),
   },
@@ -95,7 +89,7 @@ export const PageLongTitle: Story = {
         title="Riverside Lofts Quarterly Asset Management Report"
         backTitle="Reports"
         onBack={() => {}}
-        actions={<Button size="s">Share Report</Button>}
+        actions={<Button>Share Report</Button>}
       />
     </div>
   ),
