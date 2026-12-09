@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { Button } from '../Button';
 import { Checkbox } from '../Checkbox';
-import { FloatingFooter, FooterDivider } from './FloatingFooter';
+import { FloatingFooter } from './FloatingFooter';
 import { ModalFooter } from './ModalFooter';
 import spec from './Footer.spec.md?raw';
 
@@ -26,6 +26,7 @@ const meta = {
     ),
   },
   argTypes: {
+    more: { control: false },
     count: { control: { type: 'number', min: 0 } },
     actions: { control: false },
   },
@@ -42,18 +43,31 @@ type Story = StoryObj<typeof meta>;
 /** Floating footer over a body: count badge, primary actions, close button. Set `count` to 0 to hide it. */
 export const Default: Story = {};
 
-/** Groups of actions separated by a divider. */
-export const WithDivider: Story = {
+/** Rows for the "More" popup. Placeholder until a menu component is specified. */
+function MoreList({ items }: { items: string[] }) {
+  return (
+    <div className="flex flex-col px-s">
+      {items.map((item) => (
+        <Button key={item} variant="ghost" fullWidth className="justify-start">
+          {item}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+/** More than 3 actions: the rest go behind a "More" icon button that opens a popup above it. Click it to open. */
+export const MoreActions: Story = {
   args: {
     count: 12,
     actions: (
       <>
         <Button variant="primary">Move</Button>
         <Button variant="primary">Export</Button>
-        <FooterDivider />
-        <Button variant="primary">Archive</Button>
+        <Button variant="primary">Assign</Button>
       </>
     ),
+    more: <MoreList items={['Duplicate', 'Archive', 'Change Status']} />,
   },
 };
 
@@ -64,7 +78,6 @@ export const SuccessAndDanger: Story = {
     actions: (
       <>
         <Button variant="primary">Export</Button>
-        <FooterDivider />
         <Button variant="success">Approve</Button>
         <Button variant="danger">Delete</Button>
       </>

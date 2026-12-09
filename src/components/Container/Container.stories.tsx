@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { Button, IconButton } from '../Button';
 import { Checkbox } from '../Checkbox';
-import { FloatingFooter, FooterDivider, ModalFooter } from '../Footer';
+import { FloatingFooter, ModalFooter } from '../Footer';
 import { PanelHeader, PopupHeader } from '../Header';
 import { SelectInput } from '../Input';
 import { Container, type ContainerSize } from './Container';
@@ -402,7 +402,6 @@ function DrawerDemo({ close }: { close: () => void }) {
           actions={
             <>
               <Button variant="primary">Renew Leases</Button>
-              <FooterDivider />
               <Button variant="primary">Export</Button>
             </>
           }

@@ -105,11 +105,13 @@ export function Container({
       tabIndex={live ? -1 : undefined}
       {...rest}
       className={clsx(
-        'relative flex flex-col overflow-hidden bg-surface text-on-surface outline-none',
+        'flex flex-col overflow-hidden bg-surface text-on-surface outline-none',
         widths[variant][size],
         looks[variant],
         modal && 'min-h-0 max-w-full',
         live && variant === 'drawer' && 'fixed top-xxl right-xxl bottom-xxl z-50 max-w-full',
+        // The floating footer is placed against the container; a positioned container already holds it.
+        !(live && variant === 'drawer') && !/\b(absolute|fixed|sticky)\b/.test(className ?? '') && 'relative',
         inline && variant === 'drawer' && 'h-full',
         className,
       )}
