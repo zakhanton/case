@@ -14,10 +14,10 @@ export interface ModalFooterProps extends HTMLAttributes<HTMLDivElement> {
   actions?: ReactNode;
 }
 
-/** Footer of a modal: always visible, Cancel at the left side, the main action at the right side. */
+/** Footer of a modal: always visible, a `line` top stroke, Cancel at the left side, the main action at the right side. */
 export function ModalFooter({ onCancel, cancelLabel = 'Cancel', actions, className, ...rest }: ModalFooterProps) {
   return (
-    <div {...rest} className={clsx('flex h-height4 shrink-0 items-center gap-xl bg-surface px-xxl', className)}>
+    <div {...rest} className={clsx('flex h-height4 shrink-0 items-center gap-xl border-t border-line bg-surface px-xxl', className)}>
       {onCancel && <Button onClick={onCancel}>{cancelLabel}</Button>}
       <div className="ml-auto flex items-center gap-xl">{actions}</div>
     </div>

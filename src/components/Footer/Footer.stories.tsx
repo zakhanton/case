@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { Button } from '../Button';
 import { Checkbox } from '../Checkbox';
+import { Item, ItemContent, ItemGroup, ItemTitle } from '../Item';
 import { FloatingFooter } from './FloatingFooter';
 import { ModalFooter } from './ModalFooter';
 import spec from './Footer.spec.md?raw';
@@ -43,16 +44,18 @@ type Story = StoryObj<typeof meta>;
 /** Floating footer over a body: count badge, primary actions, close button. Set `count` to 0 to hide it. */
 export const Default: Story = {};
 
-/** Rows for the "More" popup. Placeholder until a menu component is specified. */
+/** Rows for the "More" popup: size `s` button items. */
 function MoreList({ items }: { items: string[] }) {
   return (
-    <div className="flex flex-col px-s">
+    <ItemGroup>
       {items.map((item) => (
-        <Button key={item} variant="ghost" fullWidth className="justify-start">
-          {item}
-        </Button>
+        <Item key={item} as="button" size="s">
+          <ItemContent>
+            <ItemTitle className="font-normal">{item}</ItemTitle>
+          </ItemContent>
+        </Item>
       ))}
-    </div>
+    </ItemGroup>
   );
 }
 

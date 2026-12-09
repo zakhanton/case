@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { Container } from '../Container';
+import { Item, ItemContent, ItemTitle } from '../Item';
 import { Icon, type IconName } from '../Icon';
 import { Field } from './Field';
 import { boxBase, boxState, heightClasses, labelSizeFor, type InputSize } from './inputStyles';
@@ -121,14 +122,14 @@ export function SelectInput({
             <ul role="listbox" aria-labelledby={label ? `${id}-label` : undefined}>
               {options.map((option) => (
                 <li key={option.value} role="option" aria-selected={option.value === value}>
-                  <button
-                    type="button"
-                    onClick={() => pick(option.value)}
-                    className="flex h-height2 w-full items-center gap-l px-l text-left text-body-m text-on-ghost hover:bg-ghost-hover active:bg-ghost-pressed focus-visible:bg-ghost-hover focus-visible:outline-none"
-                  >
-                    <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                  <Item as="button" size="s" selected={option.value === value} onClick={() => pick(option.value)}>
+                    <ItemContent>
+                      <ItemTitle className="font-normal">
+                        <span className="truncate">{option.label}</span>
+                      </ItemTitle>
+                    </ItemContent>
                     {option.value === value && <Icon name="done" className="text-on-surface-accent" />}
-                  </button>
+                  </Item>
                 </li>
               ))}
             </ul>
