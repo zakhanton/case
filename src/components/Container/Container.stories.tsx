@@ -241,10 +241,11 @@ export const ModalFooters: Story = {
       <Container
         variant="modal"
         inline
-        header={<PanelHeader title="Delete Property" onClose={() => {}} />}
+        confirmation
+        header={<PanelHeader title="Delete Property" />}
         footer={<ModalFooter onCancel={() => {}} actions={<Button variant="danger">Delete</Button>} />}
       >
-        <Text>Danger main button</Text>
+        <Text>Danger main button, confirmation modal</Text>
       </Container>
       <Container
         variant="modal"
@@ -367,6 +368,7 @@ export const ModalSizes: Story = {
           variant="modal"
           size={size}
           inline
+          confirmation={size !== 'l'}
           header={<PanelHeader title={`Size ${size.toUpperCase()}`} onClose={() => {}} />}
         >
           <Text>
@@ -388,16 +390,21 @@ function OpenButton({ label, children }: { label: string; children: (close: () =
   );
 }
 
-/** Confirmation modal over the darkening backdrop. Escape or a click on the backdrop closes it. */
+/**
+ * Confirmation modal (`confirmation`) over the darkening backdrop. It never scrolls, so the header and footer have no
+ * strokes; the title and the body are centered; the header has no icon buttons, only the footer has actions.
+ * Escape or a click on the backdrop closes it.
+ */
 export const ConfirmationModal: Story = {
   render: () => (
     <OpenButton label="Open Confirmation Modal">
       {(close) => (
         <Container
           variant="modal"
+          confirmation
           onClose={close}
           aria-labelledby="delete-property-title"
-          header={<PanelHeader title="Delete Property" titleId="delete-property-title" onClose={close} />}
+          header={<PanelHeader title="Delete Property" titleId="delete-property-title" />}
           footer={
             <ModalFooter
               onCancel={close}
@@ -413,6 +420,34 @@ export const ConfirmationModal: Story = {
         </Container>
       )}
     </OpenButton>
+  ),
+};
+
+/** Confirmation modal in place, to compare with a regular modal: no strokes, centered title and body, no header icon buttons. */
+export const ConfirmationModalInline: Story = {
+  name: 'Confirmation Modal (In Place)',
+  render: () => (
+    <div className="flex flex-col items-start gap-xxxl bg-backdrop p-xxxl">
+      <Container
+        variant="modal"
+        inline
+        confirmation
+        header={<PanelHeader title="Delete Property" />}
+        footer={<ModalFooter onCancel={() => {}} actions={<Button variant="danger">Delete</Button>} />}
+      >
+        <Text>Delete Harbor View? Its leases and reports are deleted too.</Text>
+      </Container>
+      <Container
+        variant="modal"
+        size="s"
+        inline
+        confirmation
+        header={<PanelHeader title="Discard Changes" subtitle="Your edits are not saved" />}
+        footer={<ModalFooter onCancel={() => {}} actions={<Button variant="primary">Discard</Button>} />}
+      >
+        <Text>Leave this page and discard your changes?</Text>
+      </Container>
+    </div>
   ),
 };
 
