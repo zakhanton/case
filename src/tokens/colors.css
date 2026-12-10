@@ -194,12 +194,12 @@
   --color-on-secondary-pressed: var(--color-cs-neutral-100);
   --color-on-secondary-disabled: var(--color-cs-neutral-050);
   --color-ghost: var(--color-alpha-001);
-  --color-ghost-hover: var(--color-alpha-10);
-  --color-ghost-pressed: var(--color-alpha-15);
+  --color-ghost-hover: var(--color-alpha-5);
+  --color-ghost-pressed: var(--color-alpha-10);
   --color-ghost-disabled: var(--color-alpha-001);
   --color-ghost-action: var(--color-alpha-001);
-  --color-ghost-action-hover: var(--color-alpha-10);
-  --color-ghost-action-pressed: var(--color-alpha-15);
+  --color-ghost-action-hover: var(--color-alpha-5);
+  --color-ghost-action-pressed: var(--color-alpha-10);
   --color-ghost-action-disabled: var(--color-alpha-001);
   --color-on-ghost: var(--color-cs-neutral-090);
   --color-on-ghost-hover: var(--color-cs-neutral-100);
