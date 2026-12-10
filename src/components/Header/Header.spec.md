@@ -49,7 +49,7 @@ Structure:
 
 | | |
 | --- | --- |
-| Height | `h-height2` (32px) |
+| Height | `h-height3` (48px) |
 | Padding X | `px-xl` |
 | Background | `surface` |
 | Bottom stroke | 1px `line` |
