@@ -13,8 +13,8 @@
   --spacing-height1: 1rem; /* 16px: Default icon size, checkboxes, radio buttons, switches */
   --spacing-height1-25: 1.25rem; /* 20px: XS buttons, XS badges */
   --spacing-height1-5: 1.5rem; /* 24px: S buttons, badges, inputs */
-  --spacing-height2: 2rem; /* 32px: Default (M) buttons, inputs, table rows, popup header, default list item */
-  --spacing-height3: 3rem; /* 48px: L buttons, table rows, default modal header */
+  --spacing-height2: 2rem; /* 32px: Default (M) buttons, inputs, table rows, default list item */
+  --spacing-height3: 3rem; /* 48px: L buttons, table rows, popup header, default modal header */
   --spacing-height4: 4rem; /* 64px: Default page header, 2-line modal header */
   --spacing-height5: 5rem; /* 80px: Larger headers and items */
   /* Width: Widths of menus, panels and modals. */

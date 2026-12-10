@@ -116,12 +116,12 @@
         {
           "token": "height2",
           "rem": 2,
-          "use": "Default (M) buttons, inputs, table rows, popup header, default list item"
+          "use": "Default (M) buttons, inputs, table rows, default list item"
         },
         {
           "token": "height3",
           "rem": 3,
-          "use": "L buttons, table rows, default modal header"
+          "use": "L buttons, table rows, popup header, default modal header"
         },
         {
           "token": "height4",
