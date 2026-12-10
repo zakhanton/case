@@ -23,20 +23,20 @@ The variant changes only the icon. The background is always `primary`.
 
 ## Structure
 
-Left to right, `gap-l` apart:
+Left to right, `gap-l` apart. The icon, action and close button stay on the first line (each in a `height2` row) while the message wraps under itself.
 
 1. Status icon, 16px, colored by the variant.
-2. Message (`message`): `body-m` regular, `on-primary`, sentence case, one line. Longer text is truncated.
+2. Message (`message`): `body-m` regular, `on-primary`, sentence case. Wraps to more lines when it is wider than the toast allows.
 3. Action (`action`, optional): one size `s` `primary` `Button` ("View Asset", "Undo"). On the `primary` background it reads like a secondary button, as in `FloatingFooter`.
 4. Close button: `primary` `IconButton`, size `s`, round, icon `close-round`, inside a `height2` countdown ring.
 
 | | |
 | --- | --- |
-| Height | `h-height3` (48px) |
-| Padding | `pl-xl`, `pr-l` |
-| Width | fits the content, at most the page width minus `xxl` on each side |
+| Height | at least `height3` (48px, one line); grows with the message |
+| Padding | `py-l`, `pl-xl`, `pr-l`; the message has `py-m` to center one line on the `height2` close button |
+| Width | fits the content, at most `width30` (480px) and the page width minus `xxl` on each side |
 | Background | `primary`, text `on-primary` |
-| Radius | `rounded-full` |
+| Radius | `rounded-2xl` (16px) |
 | Shadow | `shadow-lg` |
 | Position | fixed, centered horizontally, `xxl` from the top of the window |
 
@@ -60,6 +60,6 @@ Left to right, `gap-l` apart:
 ## Rules
 
 - Show a toast only where it is explicitly specified; never for every action.
-- Message in sentence case, short, without a period at the end; name who did what ("John Doe created the asset Riverside Plaza"). Button labels in Title Case.
+- Message in sentence case, as short as possible (two lines at most), without a period at the end; name who did what ("John Doe created the asset Riverside Plaza"). Button labels in Title Case.
 - One action at most. Never put a form or a list in a toast.
 - Use only regular-style icons (2px stroke).

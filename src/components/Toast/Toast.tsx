@@ -21,7 +21,7 @@ export const TOAST_DURATION = 5000;
 export interface ToastProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** Status: `success`, `warning`, `danger` (error) or `accent` (informational). Default `accent`. */
   variant?: ToastVariant;
-  /** One line of sentence-case text. Longer text is truncated. */
+  /** Sentence-case text; wraps to more lines past the 480px max width. */
   message: ReactNode;
   /** Optional size `s` `primary` `Button` after the message ("View", "Undo"). */
   action?: ReactNode;
@@ -116,13 +116,15 @@ export function Toast({
       onFocus={(e) => (setFocused(true), onFocus?.(e))}
       onBlur={(e) => (setFocused(false), onBlur?.(e))}
       className={clsx(
-        'pointer-events-auto flex h-height3 max-w-full items-center gap-l rounded-full bg-primary pr-l pl-xl text-on-primary shadow-lg',
+        'pointer-events-auto flex min-h-height3 max-w-width30 items-start gap-l rounded-2xl bg-primary py-l pr-l pl-xl text-on-primary shadow-lg',
         className,
       )}
     >
-      <Icon name={icon} className={clsx('shrink-0', iconClass)} />
-      <span className="min-w-0 truncate text-body-m">{message}</span>
-      {action && <div className="flex shrink-0 items-center">{action}</div>}
+      <div className="flex h-height2 shrink-0 items-center">
+        <Icon name={icon} className={iconClass} />
+      </div>
+      <p className="min-w-0 flex-1 py-m text-body-m">{message}</p>
+      {action && <div className="flex h-height2 shrink-0 items-center">{action}</div>}
       <div className="relative flex size-height2 shrink-0 items-center justify-center">
         {duration > 0 && <CountdownRing left={left} />}
         <IconButton icon="close-round" label={closeLabel} variant="primary" size="s" className="rounded-full" onClick={onClose} />

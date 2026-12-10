@@ -16,7 +16,7 @@ function Replay(props: ComponentProps<typeof Toast>) {
   const [round, setRound] = useState(0);
   const [open, setOpen] = useState(true);
   return (
-    <div className="flex h-height3 items-center">
+    <div className="flex min-h-height3 items-start">
       {open ? (
         <Toast key={round} {...props} onClose={() => (setOpen(false), setTimeout(() => (setRound((r) => r + 1), setOpen(true)), 800))} />
       ) : null}
@@ -90,7 +90,7 @@ export const NoAutoClose: Story = {
   args: { variant: 'danger', message: 'Connection lost. Changes are not saved', duration: 0 },
 };
 
-/** A long message is truncated to one line; the toast is never wider than the page minus `xxl` on each side. */
+/** A long message wraps to more lines; the toast is never wider than `width30` (480px). */
 export const LongMessage: Story = {
   args: {
     variant: 'warning',
