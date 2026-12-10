@@ -305,15 +305,15 @@
     {
       "name": "ghost-hover",
       "figma": "cs-ghost-background-hover",
-      "ref": "alpha-10",
-      "hex": "#000000 10%",
+      "ref": "alpha-5",
+      "hex": "#000000 5%",
       "group": "ghost"
     },
     {
       "name": "ghost-pressed",
       "figma": "cs-ghost-background-pressed",
-      "ref": "alpha-15",
-      "hex": "#000000 15%",
+      "ref": "alpha-10",
+      "hex": "#000000 10%",
       "group": "ghost"
     },
     {
@@ -333,15 +333,15 @@
     {
       "name": "ghost-action-hover",
       "figma": null,
-      "ref": "alpha-10",
-      "hex": "#000000 10%",
+      "ref": "alpha-5",
+      "hex": "#000000 5%",
       "group": "ghost-action"
     },
     {
       "name": "ghost-action-pressed",
       "figma": null,
-      "ref": "alpha-15",
-      "hex": "#000000 15%",
+      "ref": "alpha-10",
+      "hex": "#000000 10%",
       "group": "ghost-action"
     },
     {

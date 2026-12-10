@@ -42,8 +42,8 @@ These are not in Figma yet (`src/tokens/colors.additions.json`). Create them in 
 - `on-accent-muted-hover` = `cs-blue-100`
 - `on-accent-muted-pressed` = `cs-blue-100`
 - `ghost-action` = `alpha-001`
-- `ghost-action-hover` = `alpha-10`
-- `ghost-action-pressed` = `alpha-15`
+- `ghost-action-hover` = `alpha-5`
+- `ghost-action-pressed` = `alpha-10`
 - `ghost-action-disabled` = `alpha-001`
 - `on-ghost-action` = `cs-blue-050`
 - `on-ghost-action-hover` = `cs-blue-060`
@@ -118,6 +118,8 @@ These have a new value in code (`src/tokens/colors.changes.json`). Change them i
 | `cs-warning-foreground-default` | `on-warning` | `cs-yellow-090` | `cs-neutral-100` |
 | `cs-warning-foreground-hover` | `on-warning-hover` | `cs-yellow-100` | `cs-neutral-100` |
 | `cs-warning-foreground-pressed` | `on-warning-pressed` | `cs-yellow-100` | `cs-neutral-100` |
+| `cs-ghost-background-hover` | `ghost-hover` | `alpha-10` | `alpha-5` |
+| `cs-ghost-background-pressed` | `ghost-pressed` | `alpha-15` | `alpha-10` |
 
 ## Removed
 
@@ -183,12 +185,12 @@ These are still in the Figma export but no longer part of the design system. Del
 | `cs-secondary-foreground-pressed` | `on-secondary-pressed` | `text-on-secondary-pressed` | `cs-neutral-100` |
 | `cs-secondary-foreground-disabled` | `on-secondary-disabled` | `text-on-secondary-disabled` | `cs-neutral-050` |
 | `cs-ghost-background-default` | `ghost` | `bg-ghost` | `alpha-001` |
-| `cs-ghost-background-hover` | `ghost-hover` | `bg-ghost-hover` | `alpha-10` |
-| `cs-ghost-background-pressed` | `ghost-pressed` | `bg-ghost-pressed` | `alpha-15` |
+| `cs-ghost-background-hover` | `ghost-hover` | `bg-ghost-hover` | `alpha-5` |
+| `cs-ghost-background-pressed` | `ghost-pressed` | `bg-ghost-pressed` | `alpha-10` |
 | `cs-ghost-background-disabled` | `ghost-disabled` | `bg-ghost-disabled` | `alpha-001` |
 | _add in Figma_ | `ghost-action` | `bg-ghost-action` | `alpha-001` |
-| _add in Figma_ | `ghost-action-hover` | `bg-ghost-action-hover` | `alpha-10` |
-| _add in Figma_ | `ghost-action-pressed` | `bg-ghost-action-pressed` | `alpha-15` |
+| _add in Figma_ | `ghost-action-hover` | `bg-ghost-action-hover` | `alpha-5` |
+| _add in Figma_ | `ghost-action-pressed` | `bg-ghost-action-pressed` | `alpha-10` |
 | _add in Figma_ | `ghost-action-disabled` | `bg-ghost-action-disabled` | `alpha-001` |
 | `cs-ghost-foreground-default` | `on-ghost` | `text-on-ghost` | `cs-neutral-090` |
 | `cs-ghost-foreground-hover` | `on-ghost-hover` | `text-on-ghost-hover` | `cs-neutral-100` |

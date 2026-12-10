@@ -29,5 +29,7 @@
   "warning-pressed": "cs-yellow-080",
   "on-warning": "cs-neutral-100",
   "on-warning-hover": "cs-neutral-100",
-  "on-warning-pressed": "cs-neutral-100"
+  "on-warning-pressed": "cs-neutral-100",
+  "ghost-hover": "alpha-5",
+  "ghost-pressed": "alpha-10"
 }
