@@ -1,4 +1,4 @@
-import { isValidElement, useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
+import { createContext, isValidElement, useContext, useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 
@@ -32,6 +32,18 @@ export interface ContainerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
   onClose?: () => void;
   /** Modal and drawer only: render in place, without the backdrop or fixed position, for previews and docs. */
   inline?: boolean;
+  /**
+   * Modal only: a confirmation modal. It never scrolls, so its `PanelHeader` and `ModalFooter` drop their strokes;
+   * the header title and the body are centered, and the header has no icon buttons (actions live in the footer only).
+   */
+  confirmation?: boolean;
+}
+
+const ConfirmationContext = createContext(false);
+
+/** `true` inside a confirmation modal (`Container` `variant="modal" confirmation`). Used by `PanelHeader` and `ModalFooter`. */
+export function useConfirmation() {
+  return useContext(ConfirmationContext);
 }
 
 const floating = { s: 'w-width15', m: 'w-width23', l: 'w-width30' };
@@ -76,9 +88,11 @@ export function Container({
   open = true,
   onClose,
   inline,
+  confirmation: confirmationProp,
   className,
   ...rest
 }: ContainerProps) {
+  const confirmation = Boolean(confirmationProp) && variant === 'modal';
   const overlay = variant === 'modal' || variant === 'drawer';
   const live = overlay && !inline && open;
   const modal = live && variant === 'modal';
@@ -126,11 +140,20 @@ export function Container({
         className,
       )}
     >
-      {header && <div className="shrink-0">{header}</div>}
-      <div className={clsx('min-h-0 flex-1 overflow-y-auto', bodyPadding[variant], floatingFooter && 'pb-height5')}>
-        {children}
-      </div>
-      {footer}
+      <ConfirmationContext.Provider value={confirmation}>
+        {header && <div className="shrink-0">{header}</div>}
+        <div
+          className={clsx(
+            'min-h-0 flex-1 overflow-y-auto',
+            bodyPadding[variant],
+            floatingFooter && 'pb-height5',
+            confirmation && 'text-center',
+          )}
+        >
+          {children}
+        </div>
+        {footer}
+      </ConfirmationContext.Provider>
     </div>
   );
 

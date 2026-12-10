@@ -32,10 +32,20 @@ The surface every floating piece of UI sits on: popups, dropdowns, modals and dr
 | Body padding under a showing `FloatingFooter` | `pb-height5` | none (`ModalFooter`) | `pb-height5` |
 
 - Body content: `Item`s (in an `ItemGroup`) bring their own padding and hover background inside the body's `px-l`. Plain text in a modal or drawer body adds `px-l`, so it lines up with the header title.
-- Header and modal footer strokes: `PanelHeader` and `PopupHeader` have a 1px `line` bottom stroke, `ModalFooter` a 1px `line` top stroke, to separate them from the scrolling body.
+- Header and modal footer strokes: `PanelHeader` and `PopupHeader` have a 1px `line` bottom stroke, `ModalFooter` a 1px `line` top stroke, to separate them from the scrolling body. A confirmation modal has none (see below).
 - Backdrop (modal only): `backdrop` (`alpha-50`) over the whole page. A drawer has none.
 - Drawer: `xxl` from the top, right and bottom edges of the page.
 - Modal on a short screen: shrinks to fit, `xxl` from the edges.
+
+## Confirmation Modal
+
+A modal that asks the user to confirm one action ("Delete Property"): `variant="modal"` with `confirmation`, size `s` or `m`. It is short and never scrolls, so:
+
+- No strokes: `PanelHeader` has no bottom stroke and `ModalFooter` no top stroke.
+- The header is one line: the title only, no subtitle. The title and the body content are centered (`text-center`).
+- The header has no icon buttons: no close button, no `action`. Actions live in the footer only (Cancel and the main button). Escape and a click on the backdrop still call `onClose`.
+
+`PanelHeader` and `ModalFooter` pick this up from the `Container`; they have no prop for it.
 
 ## Structure
 
@@ -48,6 +58,7 @@ The surface every floating piece of UI sits on: popups, dropdowns, modals and dr
 - Modal and drawer: shown while `open` (default `true`). Escape calls `onClose`. Focus moves into the container on open and back on close. Renders `role="dialog"`; name it with `aria-labelledby` pointing at the header title (`PanelHeader` `titleId`), or with `aria-label`.
 - Modal: a click on the backdrop also calls `onClose`; the page under it does not scroll (`aria-modal`).
 - Drawer: the page next to it stays usable and scrolls; close it with Escape or a control inside it.
+- `confirmation` (modal only) makes a confirmation modal (see above). Ignored on other variants.
 - `inline` renders a modal or drawer in place, without the backdrop or fixed position, for previews and docs.
 - Popup and dropdown only draw the surface. The component that opens them positions them and closes them (outside click, Escape), as `SelectInput` does.
 
@@ -56,5 +67,6 @@ The surface every floating piece of UI sits on: popups, dropdowns, modals and dr
 - Floating UI always sits in a `Container`; never rebuild the surface with your own border, radius or shadow.
 - Headers are always `PanelHeader` (modal, drawer) or `PopupHeader` (popup, dropdown); never build your own.
 - Rows in a body are `Item`s in an `ItemGroup` (one variant per list); never build your own rows.
+- A modal that only confirms one action is a confirmation modal (`confirmation`): one title line in the header (no subtitle), no header icon buttons, actions in the footer only.
 - Footers are always `ModalFooter` (modal) or `FloatingFooter` (popup, dropdown, drawer); never build your own.
 - Pick the width from the size table; never set your own width. The one exception: a dropdown grows to the width of its field when the field is wider (`min-w-full`).

@@ -30,13 +30,15 @@ Structure:
 1. Title (`title`): `text-h4`, `on-surface`.
 2. Subtitle (`subtitle`, optional): under the title, `text-body-s`, `on-surface-muted`.
 3. Action (`action`, optional): one `ghost` `IconButton`, size `s`, before the close button.
-4. Close button: `ghost` `IconButton`, size `s`, icon `close-round`, at the right side. Calls `onClose`. Always there.
+4. Close button: `ghost` `IconButton`, size `s`, icon `close-round`, at the right side. Calls `onClose`. Always there, except in a confirmation modal.
+
+In a confirmation modal (`Container` `confirmation`): one centered title line only (no subtitle; `subtitle` is ignored), there are no icon buttons (no close button, no `action`; actions are in the footer only) and no bottom stroke.
 
 | | Title only | Title and subtitle |
 | --- | --- | --- |
 | Height | `h-height3` (48px) | `h-height4` (64px) |
 | Padding X | `px-xxl` | `px-xxl` |
-| Bottom stroke | 1px `line` | 1px `line` |
+| Bottom stroke | 1px `line` (none in a confirmation modal) | 1px `line` (never in a confirmation modal) |
 
 The header has the container's `surface` background. Its bottom stroke separates it from the scrolling body. Give the title an id (`titleId`) and name the modal or drawer with `aria-labelledby`.
 
