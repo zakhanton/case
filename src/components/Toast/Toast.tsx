@@ -26,8 +26,8 @@ export interface ToastProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childr
   /** Optional size `s` `primary` `Button` after the message ("View", "Undo"). */
   action?: ReactNode;
   /**
-   * Milliseconds until the toast closes itself; the ring around the close button counts down.
-   * Paused while hovered or focused. `0` turns auto close off (no ring).
+   * Milliseconds until the toast closes itself; the line along the bottom edge counts down.
+   * Paused while hovered or focused. `0` turns auto close off (no line).
    */
   duration?: number;
   /** Called by the close button and when the countdown ends. */
@@ -61,32 +61,25 @@ function useCountdown(duration: number, paused: boolean, onEnd?: () => void) {
   return left;
 }
 
-/** Ring around the close button: `line-inverse` track, `on-primary` arc for the time left. */
-function CountdownRing({ left }: { left: number }) {
-  // SVG user units, not CSS sizes: the svg scales to its height2 box.
-  const r = 15;
-  const length = 2 * Math.PI * r;
+/** Line along the bottom edge: `line-inverse` track, `on-primary` bar for the time left, shrinking to the left. */
+function CountdownLine({ left }: { left: number }) {
+  // SVG user units (0..1), not CSS sizes: the svg stretches to the toast width.
   return (
-    <svg viewBox="0 0 32 32" className="pointer-events-none absolute inset-0 size-full -rotate-90" aria-hidden="true">
-      <circle cx="16" cy="16" r={r} fill="none" strokeWidth="2" className="stroke-line-inverse" />
-      <circle
-        cx="16"
-        cy="16"
-        r={r}
-        fill="none"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeDasharray={length}
-        strokeDashoffset={length * (1 - left)}
-        className="stroke-on-primary"
-      />
+    <svg
+      viewBox="0 0 1 1"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 w-full"
+      aria-hidden="true"
+    >
+      <rect width="1" height="1" className="fill-line-inverse" />
+      <rect width={left} height="1" className="fill-on-primary" />
     </svg>
   );
 }
 
 /**
  * Short notice at the top center of the page, on the contrasting `primary` background: status icon,
- * message, optional action and a close button with a countdown ring. Show it through `useToast()`.
+ * message, optional action, close button, and a countdown line along the bottom edge. Show it through `useToast()`.
  */
 export function Toast({
   variant = 'accent',
@@ -116,7 +109,7 @@ export function Toast({
       onFocus={(e) => (setFocused(true), onFocus?.(e))}
       onBlur={(e) => (setFocused(false), onBlur?.(e))}
       className={clsx(
-        'pointer-events-auto flex min-h-height3 max-w-width30 items-start gap-l rounded-2xl bg-primary py-l pr-l pl-xl text-on-primary shadow-lg',
+        'pointer-events-auto relative flex min-h-height3 max-w-width30 items-start gap-l overflow-hidden rounded-lg bg-primary py-l pr-l pl-xl text-on-primary shadow-lg',
         className,
       )}
     >
@@ -125,10 +118,8 @@ export function Toast({
       </div>
       <p className="min-w-0 flex-1 py-m text-body-m">{message}</p>
       {action && <div className="flex h-height2 shrink-0 items-center">{action}</div>}
-      <div className="relative flex size-height2 shrink-0 items-center justify-center">
-        {duration > 0 && <CountdownRing left={left} />}
-        <IconButton icon="close-round" label={closeLabel} variant="primary" size="s" className="rounded-full" onClick={onClose} />
-      </div>
+      <IconButton icon="close-round" label={closeLabel} variant="primary" onClick={onClose} />
+      {duration > 0 && <CountdownLine left={left} />}
     </div>
   );
 }
