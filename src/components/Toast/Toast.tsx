@@ -116,7 +116,7 @@ export function Toast({
       onFocus={(e) => (setFocused(true), onFocus?.(e))}
       onBlur={(e) => (setFocused(false), onBlur?.(e))}
       className={clsx(
-        'pointer-events-auto flex min-h-height3 max-w-width30 items-start gap-l rounded-lg bg-primary py-l pr-l pl-xl text-on-primary shadow-lg',
+        'pointer-events-auto flex min-h-height3 max-w-width30 items-start gap-l rounded-2xl bg-primary py-l pr-l pl-xl text-on-primary shadow-lg',
         className,
       )}
     >

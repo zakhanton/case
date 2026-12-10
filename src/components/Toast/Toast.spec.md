@@ -36,7 +36,7 @@ Left to right, `gap-l` apart. The icon, action and close button stay on the firs
 | Padding | `py-l`, `pl-xl`, `pr-l`; the message has `py-m` to center one line on the `height2` close button |
 | Width | fits the content, at most `width30` (480px) and the page width minus `xxl` on each side |
 | Background | `primary`, text `on-primary` |
-| Radius | `rounded-lg` (8px) |
+| Radius | `rounded-2xl` (16px) |
 | Shadow | `shadow-lg` |
 | Position | fixed, centered horizontally, `xxl` from the top of the window |
 
