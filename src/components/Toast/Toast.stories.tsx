@@ -85,7 +85,7 @@ export const WithAction: Story = {
   },
 };
 
-/** `duration={0}`: no auto close and no countdown line; only the close button closes it. */
+/** `duration={0}`: no auto close and no countdown ring; only the close button closes it. */
 export const NoAutoClose: Story = {
   args: { variant: 'danger', message: 'Connection lost. Changes are not saved', duration: 0 },
 };

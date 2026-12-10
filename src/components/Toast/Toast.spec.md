@@ -28,8 +28,7 @@ Left to right, `gap-l` apart. The icon, action and close button stay on the firs
 1. Status icon, 16px, colored by the variant.
 2. Message (`message`): `body-m` regular, `on-primary`, sentence case. Wraps to more lines when it is wider than the toast allows.
 3. Action (`action`, optional): one size `s` `primary` `Button` ("View Asset", "Undo"). On the `primary` background it reads like a secondary button, as in `FloatingFooter`.
-4. Close button: `primary` `IconButton`, size `m`, icon `close-round`.
-5. Countdown line: 2px, along the whole bottom edge (see Auto Close).
+4. Close button: `primary` `IconButton`, size `s`, `round` (full radius, so it sits inside the ring), icon `close-round`, inside a `height2` countdown ring.
 
 | | |
 | --- | --- |
@@ -44,9 +43,9 @@ Left to right, `gap-l` apart. The icon, action and close button stay on the firs
 ## Auto Close
 
 - Closes after `duration` milliseconds (default 5000).
-- The countdown shows as a 2px line along the bottom edge, clipped by the radius: `line-inverse` track, `on-primary` bar that shrinks from right to left as time runs out.
+- The countdown shows as a 2px ring around the close button: `line-inverse` track, `on-primary` arc that shrinks clockwise as time runs out.
 - The countdown pauses while the toast is hovered or has focus, and continues from where it stopped.
-- `duration={0}` turns auto close off and hides the line. Use it only for errors the user must notice.
+- `duration={0}` turns auto close off and hides the ring. Use it only for errors the user must notice.
 
 ## Stack
 
