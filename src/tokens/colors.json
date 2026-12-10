@@ -240,6 +240,34 @@
       "group": "primary"
     },
     {
+      "name": "on-primary-accent",
+      "figma": null,
+      "ref": "cs-blue-040",
+      "hex": "#2da2ed",
+      "group": "primary"
+    },
+    {
+      "name": "on-primary-success",
+      "figma": null,
+      "ref": "cs-green-040",
+      "hex": "#45b863",
+      "group": "primary"
+    },
+    {
+      "name": "on-primary-warning",
+      "figma": null,
+      "ref": "cs-yellow-040",
+      "hex": "#fec65b",
+      "group": "primary"
+    },
+    {
+      "name": "on-primary-danger",
+      "figma": null,
+      "ref": "cs-red-040",
+      "hex": "#f75a56",
+      "group": "primary"
+    },
+    {
       "name": "secondary",
       "figma": "cs-secondary-background-default",
       "ref": "alpha-5",

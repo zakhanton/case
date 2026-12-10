@@ -53,5 +53,9 @@
   "on-ghost-action-pressed": "cs-blue-060",
   "on-ghost-action-disabled": "cs-neutral-050",
   "backdrop": "alpha-50",
-  "line-inverse": "cs-primary-070"
+  "line-inverse": "cs-primary-070",
+  "on-primary-accent": "cs-blue-040",
+  "on-primary-success": "cs-green-040",
+  "on-primary-warning": "cs-yellow-040",
+  "on-primary-danger": "cs-red-040"
 }
