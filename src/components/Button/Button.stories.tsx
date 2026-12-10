@@ -117,6 +117,15 @@ export const IconButtons: Story = {
   ),
 };
 
+/** `round`: full radius. Only for the close button inside the `Toast` countdown ring. */
+export const RoundIconButton: Story = {
+  render: () => (
+    <div className="flex items-center gap-l rounded-lg bg-primary p-l">
+      <IconButton icon="close-round" label="Close" variant="primary" size="s" round />
+    </div>
+  ),
+};
+
 export const Segmented: Story = {
   render: () => (
     <div className="flex flex-col gap-xl">

@@ -28,6 +28,11 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   dot?: boolean | ButtonDotColor;
   /** Makes an `outline` icon button a toggle: `false` Off, `true` On. Sets `aria-pressed`. */
   pressed?: boolean;
+  /**
+   * Full radius (`rounded-full`) instead of `rounded-md`. Only for the close button inside a round
+   * countdown ring (`Toast`); ignored in a `ButtonGroup`.
+   */
+  round?: boolean;
 }
 
 const sizes: Record<IconButtonSize, { box: string; icon: IconSize }> = {
@@ -45,6 +50,7 @@ export function IconButton({
   size: sizeProp,
   dot,
   pressed,
+  round,
   className,
   type = 'button',
   ...rest
@@ -63,6 +69,7 @@ export function IconButton({
       aria-pressed={isToggle ? pressed : undefined}
       className={clsx(
         base,
+        round && !group ? 'rounded-full' : 'rounded-md',
         box,
         isToggle && pressed ? toggleOnClasses : variantClasses[variant],
         group && segmentClasses,

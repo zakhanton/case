@@ -13,3 +13,4 @@ export * from './Label';
 export * from './RadioButton';
 export * from './Shortcut';
 export * from './Switch';
+export * from './Toast';

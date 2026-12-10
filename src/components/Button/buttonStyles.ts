@@ -27,8 +27,9 @@ export const buttonVariants: ButtonVariant[] = [
 export type ButtonDotColor = 'accent' | 'success' | 'warning' | 'danger' | 'discovery';
 export const buttonDotColors: ButtonDotColor[] = ['accent', 'success', 'warning', 'danger', 'discovery'];
 
+/** Shared button classes. Corners are set per component: `rounded-md` (IconButton `round`: `rounded-full`). */
 export const base =
-  'relative inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors ' +
+  'relative inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium transition-colors ' +
   'focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-accent ' +
   'disabled:cursor-not-allowed';
 

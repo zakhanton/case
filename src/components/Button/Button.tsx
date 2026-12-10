@@ -78,6 +78,7 @@ export function Button({
       aria-pressed={isToggle ? pressed : undefined}
       className={clsx(
         base,
+        'rounded-md',
         box,
         isToggle && pressed ? toggleOnClasses : variantClasses[variant],
         group && segmentClasses,

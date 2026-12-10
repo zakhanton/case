@@ -65,6 +65,8 @@ Heights use height tokens. Padding and gaps use spacing tokens only.
 
 Labels are medium weight (`font-medium`) in every size. Icon buttons are `size-height*` squares of the same heights. Corners are `rounded-md`. No shadows.
 
+Exception: `IconButton` `round` gives full radius (`rounded-full`). Use it only for the close button inside the `Toast` countdown ring, where square corners would cut into the ring.
+
 ## Colored Dot
 
 `dot` adds an 8px (`size-2`) round dot centered on the top right corner, so it overlaps the button edge, with a 2px `surface` ring to separate it from the button. `dot` (or `dot="danger"`) is `bg-danger`; other colors: `accent`, `success`, `warning`, `discovery`. It is decorative: say what it means in the label or nearby text.
@@ -81,7 +83,7 @@ Each variant uses its own background token (`bg-primary`) and text token (`text-
 ## Props
 
 - `Button`: `children` (label), `variant`, `size`, `leadingIcon`, `shortcut`, `counter`, `trailingIcon`, `dot`, `pressed`, `fullWidth`, plus all native `<button>` attributes. `type` defaults to `button`.
-- `IconButton`: `icon`, `label`, `variant`, `size`, `dot`, `pressed`, plus native `<button>` attributes.
+- `IconButton`: `icon`, `label`, `variant`, `size`, `dot`, `pressed`, `round` (toast close button only), plus native `<button>` attributes.
 - `ButtonGroup`: `children`, `size`, `label` (accessible name of the group).
 
 Icons are names from the Icons tab (`leadingIcon="add-round"`). Use the regular style (2px stroke); never mix icon styles.
