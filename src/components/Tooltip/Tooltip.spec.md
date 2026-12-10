@@ -13,7 +13,7 @@ A small bubble on the contrasting `primary` background, with a smooth pointer to
 Top to bottom inside the box; only the body is required.
 
 1. Header (`title`, optional): `h5`, Title Case, `on-primary`.
-2. Body (`content`): `body-m` regular, `on-primary`, sentence case. Scrolls when it is taller than `height40` (640px); the header and footer stay.
+2. Body (`content`): `body-m` regular, `on-primary`, sentence case. Scrolls when it is taller than `height40` (640px); the header and footer stay. While there is more content above or below, a `height1-5` (24px) shade fades from `primary` to transparent over that edge of the body, so it is clear that content is hidden there; it disappears at the end of the scroll.
 3. Footer (`actions`, optional): size `s` `primary` `Button`s, right aligned, `gap-l` apart. On the `primary` background they read like secondary buttons, as in `Toast` and `FloatingFooter`. Clicking one closes the tooltip.
 
 The pointer sits on the edge facing the trigger, centered: a 24 × 10px bell curve with a rounded tip, filled with `primary`, that flows out of the box edge with no corner.

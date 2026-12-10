@@ -69,6 +69,57 @@ function Pointer({ placement }: { placement: TooltipPlacement }) {
   );
 }
 
+/** Which edges of a scrolling box have content hidden past them. */
+function useScrollShades<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [shades, setShades] = useState({ top: false, bottom: false });
+  const update = () => {
+    const el = ref.current;
+    if (!el) return;
+    const top = el.scrollTop > 0;
+    const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+    setShades((s) => (s.top === top && s.bottom === bottom ? s : { top, bottom }));
+  };
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    Array.from(el.children).forEach((child) => observer.observe(child));
+    return () => observer.disconnect();
+  });
+  return { ref, shades, update };
+}
+
+/** Shade over one edge of the body: `primary` fading to transparent, `height1-5` (24px) tall. */
+function Shade({ edge, show }: { edge: 'top' | 'bottom'; show: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={clsx(
+        'pointer-events-none absolute inset-x-0 h-height1-5 from-primary to-transparent transition-opacity',
+        edge === 'top' ? 'top-0 bg-linear-to-b' : 'bottom-0 bg-linear-to-t',
+        show ? 'opacity-100' : 'opacity-0',
+      )}
+    />
+  );
+}
+
+/** Body: scrolls past `height40`, with shades on the edges that have more content past them. */
+function ScrollBody({ className, children }: { className: string | string[]; children: ReactNode }) {
+  const { ref, shades, update } = useScrollShades<HTMLDivElement>();
+  return (
+    <div className="relative flex min-h-0 flex-col">
+      <div ref={ref} onScroll={update} className={clsx('max-h-height40 overflow-y-auto px-l text-body-m', className)}>
+        {children}
+      </div>
+      <Shade edge="top" show={shades.top} />
+      <Shade edge="bottom" show={shades.bottom} />
+    </div>
+  );
+}
+
 /**
  * Contrasting `primary` bubble with a smooth pointer: a body, and optionally a header title and footer buttons.
  * Opens on hover and focus of its trigger, or by itself through `open` to highlight something new or important.
@@ -136,14 +187,9 @@ export function Tooltip({
             )}
           >
             {title && <div className="px-l pt-l text-h5">{title}</div>}
-            <div
-              className={clsx(
-                'max-h-height40 overflow-y-auto px-l text-body-m',
-                rich ? [title ? 'pt-s' : 'pt-l', actions ? 'pb-s' : 'pb-l'] : 'py-m',
-              )}
-            >
+            <ScrollBody className={rich ? [title ? 'pt-s' : 'pt-l', actions ? 'pb-s' : 'pb-l'] : 'py-m'}>
               {content}
-            </div>
+            </ScrollBody>
             {actions && (
               <div className="flex justify-end gap-l px-l pt-s pb-l" onClick={() => set(false)}>
                 {actions}

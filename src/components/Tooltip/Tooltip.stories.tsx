@@ -147,7 +147,7 @@ const longBody = Array.from({ length: 14 }, (_, i) => (
   </p>
 ));
 
-/** Large content: the body scrolls past `height40` (640px) while the header and footer stay. */
+/** Large content: the body scrolls past `height40` (640px) while the header and footer stay. Shades on the top and bottom edges show there is more content under the scroll. */
 export const ScrollingBody: Story = {
   args: {
     open: true,
