@@ -307,8 +307,8 @@ export const PopupHeaders: Story = {
             title="Notifications"
             actions={
               <>
-                <IconButton size="xs" variant="ghost" icon="refresh" label="Refresh" />
-                <IconButton size="xs" variant="ghost" icon="setting-line" label="Notification settings" />
+                <IconButton size="s" variant="ghost" icon="refresh" label="Refresh" />
+                <IconButton size="s" variant="ghost" icon="setting-line" label="Notification settings" />
               </>
             }
           />

@@ -4,7 +4,7 @@ import clsx from 'clsx';
 export interface PopupHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** Popup or dropdown title. */
   title: string;
-  /** Optional `xs` ghost icon buttons at the right side. */
+  /** Optional `s` ghost icon buttons at the right side. */
   actions?: ReactNode;
 }
 

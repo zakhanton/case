@@ -45,7 +45,7 @@ The header has the container's `surface` background. Its bottom stroke separates
 Structure:
 
 1. Title (`title`): `text-h5`, `on-surface`.
-2. Actions (`actions`, optional): `xs` `ghost` `IconButton`s at the right side, `gap-s` apart.
+2. Actions (`actions`, optional): `s` `ghost` `IconButton`s at the right side, `gap-s` apart.
 
 | | |
 | --- | --- |
