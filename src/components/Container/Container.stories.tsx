@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
+import { Avatar } from '../Avatar';
 import { Button, IconButton } from '../Button';
 import { Checkbox } from '../Checkbox';
 import { FloatingFooter, ModalFooter } from '../Footer';
@@ -100,6 +101,33 @@ function Lines({ count, prefix = 'Item', double = false }: { count: number; pref
               {prefix} {i + 1}
             </ItemTitle>
             {double && <ItemDescription>Applies to every report of this portfolio</ItemDescription>}
+          </ItemContent>
+        </Item>
+      ))}
+    </ItemGroup>
+  );
+}
+
+const people = [
+  { name: 'Maria Lopez', role: 'Property manager, Harbor View' },
+  { name: 'James Chen', role: 'Property manager, Maple Court' },
+  { name: 'Daniel Okafor', role: 'Leasing agent, Riverside Lofts' },
+  { name: 'Sofia Rossi', role: 'Accountant, all properties' },
+  { name: 'Liam Novak', role: 'Leasing agent, Oak Plaza' },
+];
+
+/** `Item` rows for people: `xs` avatars in one line, `m` avatars with a role in two. */
+function People({ double = false }: { double?: boolean }) {
+  return (
+    <ItemGroup variant={double ? 'double' : 'single'}>
+      {people.map(({ name, role }) => (
+        <Item key={name} as="button">
+          <ItemMedia variant="avatar">
+            <Avatar size={double ? 'm' : 'xs'} name={name} />
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>{name}</ItemTitle>
+            {double && <ItemDescription>{role}</ItemDescription>}
           </ItemContent>
         </Item>
       ))}
@@ -243,6 +271,24 @@ export const ModalFooters: Story = {
         }
       >
         <Text>Extra outline button before the main button</Text>
+      </Container>
+    </div>
+  ),
+};
+
+/** People in containers: a dropdown with one-line rows and `xs` avatars, a drawer with two-line rows and `m` avatars. */
+export const WithAvatars: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-start gap-xxxl">
+      <Container variant="dropdown" size="s" header={<PopupHeader title="Assign To" />}>
+        <People />
+      </Container>
+      <Container
+        variant="drawer"
+        inline
+        header={<PanelHeader title="Team" subtitle="5 people manage this portfolio" onClose={() => {}} />}
+      >
+        <People double />
       </Container>
     </div>
   ),
