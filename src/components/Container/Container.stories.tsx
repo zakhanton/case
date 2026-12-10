@@ -392,7 +392,7 @@ function OpenButton({ label, children }: { label: string; children: (close: () =
 
 /**
  * Confirmation modal (`confirmation`) over the darkening backdrop. It never scrolls, so the header and footer have no
- * strokes; the title and the body are centered; the header has no icon buttons, only the footer has actions.
+ * strokes; one centered title line (no subtitle) and a centered body; the header has no icon buttons, only the footer has actions.
  * Escape or a click on the backdrop closes it.
  */
 export const ConfirmationModal: Story = {
@@ -423,7 +423,7 @@ export const ConfirmationModal: Story = {
   ),
 };
 
-/** Confirmation modal in place, to compare with a regular modal: no strokes, centered title and body, no header icon buttons. */
+/** Confirmation modal in place, to compare with a regular modal: no strokes, one centered title line (no subtitle), centered body, no header icon buttons. */
 export const ConfirmationModalInline: Story = {
   name: 'Confirmation Modal (In Place)',
   render: () => (
@@ -442,7 +442,7 @@ export const ConfirmationModalInline: Story = {
         size="s"
         inline
         confirmation
-        header={<PanelHeader title="Discard Changes" subtitle="Your edits are not saved" />}
+        header={<PanelHeader title="Discard Changes" />}
         footer={<ModalFooter onCancel={() => {}} actions={<Button variant="primary">Discard</Button>} />}
       >
         <Text>Leave this page and discard your changes?</Text>

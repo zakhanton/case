@@ -42,7 +42,7 @@ The surface every floating piece of UI sits on: popups, dropdowns, modals and dr
 A modal that asks the user to confirm one action ("Delete Property"): `variant="modal"` with `confirmation`, size `s` or `m`. It is short and never scrolls, so:
 
 - No strokes: `PanelHeader` has no bottom stroke and `ModalFooter` no top stroke.
-- The header title (and subtitle) and the body content are centered (`text-center`).
+- The header is one line: the title only, no subtitle. The title and the body content are centered (`text-center`).
 - The header has no icon buttons: no close button, no `action`. Actions live in the footer only (Cancel and the main button). Escape and a click on the backdrop still call `onClose`.
 
 `PanelHeader` and `ModalFooter` pick this up from the `Container`; they have no prop for it.
@@ -67,6 +67,6 @@ A modal that asks the user to confirm one action ("Delete Property"): `variant="
 - Floating UI always sits in a `Container`; never rebuild the surface with your own border, radius or shadow.
 - Headers are always `PanelHeader` (modal, drawer) or `PopupHeader` (popup, dropdown); never build your own.
 - Rows in a body are `Item`s in an `ItemGroup` (one variant per list); never build your own rows.
-- A modal that only confirms one action is a confirmation modal (`confirmation`): no header icon buttons, actions in the footer only.
+- A modal that only confirms one action is a confirmation modal (`confirmation`): one title line in the header (no subtitle), no header icon buttons, actions in the footer only.
 - Footers are always `ModalFooter` (modal) or `FloatingFooter` (popup, dropdown, drawer); never build your own.
 - Pick the width from the size table; never set your own width. The one exception: a dropdown grows to the width of its field when the field is wider (`min-w-full`).

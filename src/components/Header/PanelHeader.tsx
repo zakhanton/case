@@ -6,7 +6,7 @@ import { useConfirmation } from '../Container/Container';
 export interface PanelHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** Modal or drawer title. */
   title: string;
-  /** Optional line under the title. Makes the header taller (height4 instead of height3). */
+  /** Optional line under the title. Makes the header taller (height4 instead of height3). Not shown in a confirmation modal. */
   subtitle?: string;
   /** Id of the title, to name the modal or drawer with `aria-labelledby`. */
   titleId?: string;
@@ -20,7 +20,7 @@ export interface PanelHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 
 /**
  * Header of a modal or a drawer: title, optional subtitle, close button, `line` bottom stroke.
- * In a confirmation modal: centered title, no icon buttons, no stroke.
+ * In a confirmation modal: one centered title line (no subtitle), no icon buttons, no stroke.
  */
 export function PanelHeader({
   title,
@@ -33,6 +33,8 @@ export function PanelHeader({
   ...rest
 }: PanelHeaderProps) {
   const confirmation = useConfirmation();
+  // A confirmation modal header is one line: the title only.
+  if (confirmation) subtitle = undefined;
   return (
     <div
       {...rest}
