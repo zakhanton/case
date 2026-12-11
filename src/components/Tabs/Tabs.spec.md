@@ -1,0 +1,56 @@
+# Tabs
+
+Switches between views of the same subject inside one page, modal or drawer: a tab bar (`TabsList`) and one panel per tab. Based on [shadcn/ui Tabs](https://ui.shadcn.com/docs/components/base/tabs), with sRE tokens. Horizontal only (no vertical tabs), one size per variant.
+
+## Parts
+
+| Part | Use |
+| --- | --- |
+| `Tabs` | Root. Holds the `variant` and the selected tab (`value` + `onValueChange`, or `defaultValue`). Bar and panel are `gap-xxl` apart. |
+| `TabsList` | The tab bar (`role="tablist"`). |
+| `TabsTrigger` | One tab. Text, icon + text, or icon only. |
+| `TabsContent` | The panel of one tab, shown only while that tab is selected. |
+
+## Variants
+
+| `variant` (on `Tabs`) | Look | Height | Width | Use |
+| --- | --- | --- | --- | --- |
+| `default` | Segmented: `surface-muted` track, `rounded-lg`, `p-xs`; selected tab is a `surface` pill with `shadow-xs`, `rounded-md` | `height2` (32px) | fits the tabs | Switching views of one block: chart and table, month and year |
+| `line` | Underline: 1px `line` under the whole bar; selected tab has a 2px `line-accent` underline | `height3` (48px) | full width of the container | Sections of a page, modal or drawer |
+
+## Tab Content
+
+| Content | Props | Notes |
+| --- | --- | --- |
+| Text | `children` | Title Case label: "Overview", "Rent Roll". |
+| Icon + text | `icon`, `children` | 16px icon before the label, `gap-s`. |
+| Icon only | `icon`, `label` | `label` is required: it is the accessible name and the native tooltip. Square tab in `default`, `px-l` in `line`. |
+
+Use regular icons only (2px stroke), and don't mix text, icon + text and icon-only tabs in one bar.
+
+Label text: `body-m` medium. Text tabs have `px-xl`.
+
+## States
+
+| State | `default` | `line` |
+| --- | --- | --- |
+| Unselected | `on-surface-muted` text | `on-surface-muted` text, no underline |
+| Hover | `ghost-hover` background, `on-surface` text | `line-strong` underline, `on-surface` text |
+| Pressed | `ghost-pressed` background | as hover |
+| Selected | `surface` pill, `on-surface` text | `line-accent` underline, `on-surface` text |
+| Disabled | `on-surface-disabled` text, no hover; skipped by the arrow keys | same |
+| Focus | 2px `line-accent` outline inside the tab | same |
+
+## Overflow
+
+When the tabs don't fit, the bar scrolls horizontally inside itself. The scrollbar is hidden; a `height1-5` (24px) shade in the bar's background color covers the edge that has hidden tabs. Selecting a tab (by click or keys) scrolls it into view. Labels never wrap or truncate.
+
+## Keyboard
+
+Tab moves focus to the selected tab and then into the panel. Left and Right arrows move to the previous or next tab and select it (wrapping around); Home and End go to the first and last tab.
+
+## Rules
+
+- At least two tabs. Keep labels short (one or two words).
+- Tabs switch content in place; to go to another page use links or buttons.
+- One bar per area; don't nest tab bars of the same variant.

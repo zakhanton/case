@@ -1,2 +1,10 @@
 @import 'tailwindcss';
 @import '../tokens/tokens.css';
+
+/* Hides the scrollbar of an element that still scrolls (tab bars: shades show the hidden side). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
