@@ -5,6 +5,7 @@ export * from './Badge';
 export * from './Button';
 export * from './Checkbox';
 export * from './Container';
+export * from './DatePicker';
 export * from './Footer';
 export * from './Header';
 export * from './Icon';
