@@ -51,7 +51,7 @@ Structure:
 
 | | |
 | --- | --- |
-| Height | `h-height3` (48px) |
+| Height | `h-height2` (32px) |
 | Padding X | `px-xl` |
 | Background | `surface` |
 | Bottom stroke | none by default; 1px `line` only with `divider` (explicit opt-in) |
