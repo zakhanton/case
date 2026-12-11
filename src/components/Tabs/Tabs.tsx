@@ -164,7 +164,7 @@ export function TabsList({ className, children, ...rest }: TabsListProps) {
           onScroll={update}
           onKeyDown={onKeyDown}
           {...rest}
-          className={clsx('relative flex min-w-0 items-stretch overflow-x-auto scrollbar-none', lists[variant].scroller)}
+          className={clsx('relative flex min-w-0 flex-1 items-stretch overflow-x-auto scrollbar-none', lists[variant].scroller)}
         >
           {children}
         </div>
