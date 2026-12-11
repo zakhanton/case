@@ -204,7 +204,7 @@ function AssetTable({ size = 'm', withPagination = true }: { size?: TableSize; w
               {money(a.rent)}
             </TableCell>
             <TableCell>
-              <Badge size={size === 's' ? 'xs' : 's'} variant={statusColors[a.status]} label={a.status} />
+              <Badge size="xs" variant={statusColors[a.status]} label={a.status} />
             </TableCell>
           </TableRow>
         ))}
@@ -424,7 +424,7 @@ function ComplexTable() {
                 {money(a.rent)}
               </TableCell>
               <TableCell>
-                <Badge size="s" variant={statusColors[a.status]} label={a.status} />
+                <Badge size="xs" variant={statusColors[a.status]} label={a.status} />
               </TableCell>
             </TableRow>
           ))}
@@ -609,7 +609,7 @@ export const MaxHeight: Story = {
             <TableCell>{a.city}</TableCell>
             <TableCell align="right">{a.units}</TableCell>
             <TableCell>
-              <Badge size="s" variant={statusColors[a.status]} label={a.status} />
+              <Badge size="xs" variant={statusColors[a.status]} label={a.status} />
             </TableCell>
           </TableRow>
         ))}

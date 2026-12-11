@@ -196,7 +196,7 @@ export interface TableCellProps extends Omit<TdHTMLAttributes<HTMLTableCellEleme
 
 /**
  * Data cell (`td`): Body M regular, `on-surface`. Text wraps and the row grows; numbers align right.
- * Interactive content is a size `s` `ghost-action` `Badge`.
+ * Interactive content is a size `s` `ghost-action` `Badge`; every other badge in a table is size `xs`.
  */
 export function TableCell({
   align = 'left',

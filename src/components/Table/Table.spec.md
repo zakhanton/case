@@ -28,8 +28,8 @@ Pick the size by the tallest content in the rows. The height is a minimum: a cel
 
 | Size | Row height | Cell padding | Header height | Use |
 | --- | --- | --- | --- | --- |
-| `s` | `height1-5` (24px) | `py-xs` | `height1-5` | Dense text-only tables. Badges are `xs`. |
-| `m` (default) | `height2` (32px) | `py-s` | `height2` | Text, `s` badges, xs icon buttons, `xs`/`s` avatars, 24px images. |
+| `s` | `height1-5` (24px) | `py-xs` | `height1-5` | Dense text-only tables. |
+| `m` (default) | `height2` (32px) | `py-s` | `height2` | Text, badges, xs icon buttons, `xs`/`s` avatars, 24px images. |
 | `l` | `height3` (48px) | `py-l` | `height2` | Title + subtitle; `m` avatar or 32px image. |
 | `xl` | `height4` (64px) | `py-l` | `height2` | Title + subtitle with a 64 × 48px photo (assets, units). |
 
@@ -46,7 +46,7 @@ All cells use `px-xl`.
 
 - Default data: Body M regular (`text-body-m`), `on-surface`. Text wraps; numbers align right (`align="right"`) with tabular figures.
 - Rows are separated by a 1px `line` stroke, drawn inside the row so the row keeps its exact height; the last row has none.
-- Interactive content (a lease, a document, a count that opens a list) is a size `s` `ghost-action` `Badge` with `onClick`. Status values are `-muted` status badges (static).
+- Badges: interactive content (a lease, a document, a count that opens a list) is a size `s` `ghost-action` `Badge` with `onClick`. Every other badge in a table (status values: `-muted` status badges) is size `xs`.
 - Actions: `TableAction`s at the end of the cell, `gap-xs`. Hidden until the cell is hovered or focused; `actionsVisible` shows them always, only where specified.
 - Complex content (`TableCellContent`): media, then title (Body M, `on-surface`) over subtitle (Body S, `on-surface-muted`), `gap-l`. Media is a `TableImage`, an `Avatar` or an `Icon`.
 - `TableImage`: cropped to fill, `rounded-sm`, `surface-muted` while loading. `s` 20px, `m` 24px, `l` 32px square, `xl` 64 × 48px.
