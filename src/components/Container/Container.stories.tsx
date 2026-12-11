@@ -85,12 +85,12 @@ function SelectablePopup({
   );
 }
 
-/** Static `Item` rows: one line, or two with an icon tile and a description (`double`). */
+/** Clickable `Item` rows (hover and pressed backgrounds): one line, or two with an icon tile and a description (`double`). */
 function Lines({ count, prefix = 'Item', double = false }: { count: number; prefix?: string; double?: boolean }) {
   return (
     <ItemGroup variant={double ? 'double' : 'single'}>
       {Array.from({ length: count }, (_, i) => (
-        <Item key={i}>
+        <Item key={i} as="button">
           {double && (
             <ItemMedia variant="icon">
               <Icon name="file-dock" />
