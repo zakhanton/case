@@ -28,10 +28,10 @@ The surface every floating piece of UI sits on: popups, dropdowns, modals and dr
 | Radius | `rounded-xl` | `rounded-2xl` | `rounded-2xl` |
 | Shadow | `shadow-lg` | `shadow-xl` | `shadow-xl` |
 | Max height | 640px (`max-h-height40`) | 800px (`max-h-height50`) | none: full height |
-| Body padding | `px-l py-s` | `px-l py-l` | `px-l py-l` |
+| Body padding | `p-l` (same on every side) | `p-l` | `p-l` |
 | Body padding under a showing `FloatingFooter` | `pb-height5` | none (`ModalFooter`) | `pb-height5` |
 
-- Body content: `Item`s (in an `ItemGroup`) bring their own padding and hover background inside the body's `px-l`. Plain text in a modal or drawer body adds `px-l`, so it lines up with the header title.
+- Body content: `Item`s (in an `ItemGroup`) bring their own padding and hover background inside the body's `p-l`. Plain text in a modal or drawer body adds `px-l`, so it lines up with the header title.
 - No strokes between header, body and footer by default. The scroll shades (see Scroll Shades) show where the body continues. A header stroke is an explicit opt-in (`PanelHeader` / `PopupHeader` `divider`); `ModalFooter` never has one.
 - Backdrop (modal only): `backdrop` (`alpha-50`) over the whole page. A drawer has none.
 - Drawer: `xxl` from the top, right and bottom edges of the page.
