@@ -9,24 +9,33 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
+  PaginationPerPage,
   paginationRange,
-  paginationSizes,
-  type PaginationSize,
 } from './Pagination';
 import spec from './Pagination.spec.md?raw';
 
 interface ExampleProps {
-  size?: PaginationSize;
   pageCount?: number;
   initialPage?: number;
   iconOnly?: boolean;
+  perPage?: boolean;
 }
 
 /** Working example: page state, Previous/Next disabled at the ends, ellipses from `paginationRange`. */
-function Example({ size = 'm', pageCount = 10, initialPage = 1, iconOnly = false }: ExampleProps) {
+function Example({ pageCount = 10, initialPage = 1, iconOnly = false, perPage = false }: ExampleProps) {
   const [page, setPage] = useState(initialPage);
+  const [pageSize, setPageSize] = useState(10);
   return (
-    <Pagination size={size}>
+    <Pagination>
+      {perPage && (
+        <PaginationPerPage
+          value={pageSize}
+          onChange={(n) => {
+            setPageSize(n);
+            setPage(1);
+          }}
+        />
+      )}
       <PaginationContent>
         <PaginationItem>
           <PaginationPrevious iconOnly={iconOnly} disabled={page === 1} onClick={() => setPage(page - 1)} />
@@ -54,9 +63,11 @@ const meta = {
   title: 'Components/Pagination',
   component: Pagination,
   parameters: { docs: { description: { component: specDescription(spec) } } },
-  args: { size: 'm' },
-  argTypes: { size: { control: 'inline-radio', options: paginationSizes } },
-  render: (args) => <Example size={args.size} />,
+  render: () => (
+    <div className="w-full pb-40">
+      <Example perPage />
+    </div>
+  ),
 } satisfies Meta<typeof Pagination>;
 
 export default meta;
@@ -92,13 +103,18 @@ export const Parts: Story = {
   ),
 };
 
-/** `s` (24px) and `m` (32px, default), the Button sizes. */
-export const Sizes: Story = {
+/** Pages only, centered. */
+export const PagesOnly: Story = {
+  name: 'Pages Only',
+  render: () => <Example />,
+};
+
+/** `PaginationPerPage` first: "Rows per page" with a small `SelectInput` on the left, pages on the right. Changing it goes back to page 1. */
+export const PerPage: Story = {
+  name: 'Per Page',
   render: () => (
-    <div className="flex flex-col gap-xxxl">
-      {paginationSizes.map((size) => (
-        <Example key={size} size={size} />
-      ))}
+    <div className="w-full pb-40">
+      <Example perPage pageCount={20} initialPage={4} />
     </div>
   ),
 };
@@ -130,11 +146,7 @@ export const ManyPages: Story = {
 export const IconOnly: Story = {
   name: 'Icon Only',
   render: () => (
-    <div className="flex flex-col gap-xxxl">
-      {paginationSizes.map((size) => (
-        <Example key={size} size={size} iconOnly pageCount={12} initialPage={6} />
-      ))}
-    </div>
+    <Example iconOnly perPage pageCount={12} initialPage={6} />
   ),
 };
 

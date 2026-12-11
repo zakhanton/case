@@ -6,22 +6,20 @@ Moves between pages of a long list or table. Based on [shadcn/ui Pagination](htt
 
 | Part | Element | Use |
 | --- | --- | --- |
-| `Pagination` | `nav` (`aria-label="Pagination"`) | Root. Sets `size` for everything inside. Centered in its container. |
+| `Pagination` | `nav` (`aria-label="Pagination"`) | Root. Pages are centered; with `PaginationPerPage` it goes left and the pages right, `gap-xxl`. |
 | `PaginationContent` | `ul` | The row of items, `gap-xs`. |
 | `PaginationItem` | `li` | One link, Previous/Next or ellipsis. |
 | `PaginationLink` | `button` | A page number. `isActive` marks the current page. |
 | `PaginationPrevious` | `Button` / `IconButton` | Ghost button: `expand-left` icon + "Previous". |
 | `PaginationNext` | `Button` / `IconButton` | Ghost button: "Next" + `expand-right` icon. |
 | `PaginationEllipsis` | `span` | `meatballs-menu` icon, `on-surface-muted`, hidden from screen readers. Not clickable. |
+| `PaginationPerPage` | `label` + `SelectInput` | Optional, first inside `Pagination`. "Rows per page" (`body-s`, `on-surface-muted`) and a size `s` `SelectInput`, `gap-l`, `w-20`. Options default to 10, 20, 50, 100 (`options`, `value`, `onChange`, `label`). |
 
 Helper: `paginationRange(page, pageCount, siblings = 1)` returns the pages to show (numbers and `'ellipsis'`): first, last, the current page with one sibling on each side. Up to 7 pages shows every page; above that the list always has 7 items, so the buttons don't jump while paging.
 
-## Sizes
+## Size
 
-| `size` (on `Pagination`) | Height | Links | Text |
-| --- | --- | --- | --- |
-| `s` | `height1-5` (24px) | min width `height1-5`, `px-xs` | `body-s` medium |
-| `m` (default) | `height2` (32px) | min width `height2`, `px-s` | `body-m` medium |
+One size only: the small Button size, `height1-5` (24px). Previous/Next are size `s` buttons, page links have min width `height1-5`, `px-xs`, `body-s` medium; the per page dropdown is a size `s` `SelectInput`.
 
 Links are square for one- and two-digit numbers and grow wider for longer ones. Numbers use tabular figures.
 
@@ -45,4 +43,5 @@ Previous/Next show a label by default. `iconOnly` turns them into ghost `IconBut
 - Always disable Previous on the first page and Next on the last; don't hide them.
 - Use `paginationRange` rather than listing pages by hand, so all paginations behave the same.
 - Pages change in place (`onClick`); the component renders buttons, not links.
+- When the page size changes, go back to page 1.
 - Use regular icons only; the defaults are `expand-left`, `expand-right` and `meatballs-menu`.

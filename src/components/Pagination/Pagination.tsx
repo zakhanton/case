@@ -1,28 +1,21 @@
-import { createContext, useContext, type ButtonHTMLAttributes, type HTMLAttributes, type LiHTMLAttributes } from 'react';
+import { useId, type ButtonHTMLAttributes, type HTMLAttributes, type LiHTMLAttributes } from 'react';
 import clsx from 'clsx';
 import { Button, IconButton } from '../Button';
 import { base, variantClasses } from '../Button/buttonStyles';
 import { Icon } from '../Icon';
+import { SelectInput } from '../Input';
 
-/** `s` 24px or `m` 32px (default): the Button sizes. */
-export type PaginationSize = 's' | 'm';
-export const paginationSizes: PaginationSize[] = ['s', 'm'];
+export type PaginationProps = HTMLAttributes<HTMLElement>;
 
-const PaginationContext = createContext<{ size: PaginationSize }>({ size: 'm' });
-
-export interface PaginationProps extends HTMLAttributes<HTMLElement> {
-  /** Size of every link, Previous/Next button and ellipsis inside. Defaults to `m`. */
-  size?: PaginationSize;
-}
-
-/** Root: a `nav` landmark, centered in its container. */
-export function Pagination({ size = 'm', className, children, ...rest }: PaginationProps) {
+/**
+ * Root: a `nav` landmark. One size only: the small (`s`, 24px) Button size. Pages are centered; with
+ * a `PaginationPerPage` first, it sits on the left and the pages on the right.
+ */
+export function Pagination({ className, children, ...rest }: PaginationProps) {
   return (
-    <PaginationContext.Provider value={{ size }}>
-      <nav aria-label="Pagination" className={clsx('flex w-full justify-center', className)} {...rest}>
-        {children}
-      </nav>
-    </PaginationContext.Provider>
+    <nav aria-label="Pagination" className={clsx('flex w-full items-center justify-center gap-xxl', className)} {...rest}>
+      {children}
+    </nav>
   );
 }
 
@@ -41,19 +34,13 @@ export interface PaginationLinkProps extends ButtonHTMLAttributes<HTMLButtonElem
   isActive?: boolean;
 }
 
-const linkSizes: Record<PaginationSize, string> = {
-  s: 'h-height1-5 min-w-height1-5 px-xs text-body-s',
-  m: 'h-height2 min-w-height2 px-s text-body-m',
-};
-
-/** A page number. Square at the Button height; grows with longer numbers. */
+/** A page number. Square at the small Button height (24px); grows with longer numbers. */
 export function PaginationLink({ isActive = false, className, type = 'button', ...rest }: PaginationLinkProps) {
-  const { size } = useContext(PaginationContext);
   return (
     <button
       type={type}
       aria-current={isActive ? 'page' : undefined}
-      className={clsx(base, 'rounded-md tabular-nums', linkSizes[size], variantClasses[isActive ? 'outline' : 'ghost'], className)}
+      className={clsx(base, 'rounded-md tabular-nums', 'h-height1-5 min-w-height1-5 px-xs text-body-s', variantClasses[isActive ? 'outline' : 'ghost'], className)}
       {...rest}
     />
   );
@@ -68,11 +55,10 @@ export interface PaginationStepProps extends Omit<ButtonHTMLAttributes<HTMLButto
 
 /** Ghost button with `expand-left` and "Previous". Disable it on the first page. */
 export function PaginationPrevious({ label = 'Previous', iconOnly = false, ...rest }: PaginationStepProps) {
-  const { size } = useContext(PaginationContext);
   return iconOnly ? (
-    <IconButton variant="ghost" size={size} icon="expand-left" label={label} {...rest} />
+    <IconButton variant="ghost" size="s" icon="expand-left" label={label} {...rest} />
   ) : (
-    <Button variant="ghost" size={size} leadingIcon="expand-left" {...rest}>
+    <Button variant="ghost" size="s" leadingIcon="expand-left" {...rest}>
       {label}
     </Button>
   );
@@ -80,25 +66,21 @@ export function PaginationPrevious({ label = 'Previous', iconOnly = false, ...re
 
 /** Ghost button with "Next" and `expand-right`. Disable it on the last page. */
 export function PaginationNext({ label = 'Next', iconOnly = false, ...rest }: PaginationStepProps) {
-  const { size } = useContext(PaginationContext);
   return iconOnly ? (
-    <IconButton variant="ghost" size={size} icon="expand-right" label={label} {...rest} />
+    <IconButton variant="ghost" size="s" icon="expand-right" label={label} {...rest} />
   ) : (
-    <Button variant="ghost" size={size} trailingIcon="expand-right" {...rest}>
+    <Button variant="ghost" size="s" trailingIcon="expand-right" {...rest}>
       {label}
     </Button>
   );
 }
 
-const ellipsisSizes: Record<PaginationSize, string> = { s: 'size-height1-5', m: 'size-height2' };
-
 /** Stands for skipped pages. Not interactive. */
 export function PaginationEllipsis({ className, ...rest }: HTMLAttributes<HTMLSpanElement>) {
-  const { size } = useContext(PaginationContext);
   return (
     <span
       aria-hidden
-      className={clsx('inline-flex items-center justify-center text-on-surface-muted', ellipsisSizes[size], className)}
+      className={clsx('inline-flex items-center justify-center text-on-surface-muted', 'size-height1-5', className)}
       {...rest}
     >
       <Icon name="meatballs-menu" size={16} />
@@ -122,4 +104,48 @@ export function paginationRange(page: number, pageCount: number, siblings = 1): 
   if (!showLeft) return [...range(1, slots - 2), 'ellipsis', pageCount];
   if (!showRight) return [1, 'ellipsis', ...range(pageCount - (slots - 3), pageCount)];
   return [1, 'ellipsis', ...range(left, right), 'ellipsis', pageCount];
+}
+
+export const defaultPageSizes = [10, 20, 50, 100];
+
+export interface PaginationPerPageProps {
+  /** Items per page (controlled). */
+  value: number;
+  /** Called with the picked number. Usually also go back to page 1. */
+  onChange: (value: number) => void;
+  /** Choices in the dropdown. Defaults to 10, 20, 50, 100. */
+  options?: number[];
+  /** Text before the dropdown, sentence case. Defaults to "Rows per page". */
+  label?: string;
+  disabled?: boolean;
+  className?: string;
+}
+
+/** "Rows per page" and a small `SelectInput`. Put it first inside `Pagination`: it goes to the left. */
+export function PaginationPerPage({
+  value,
+  onChange,
+  options = defaultPageSizes,
+  label = 'Rows per page',
+  disabled,
+  className,
+}: PaginationPerPageProps) {
+  const id = useId();
+  return (
+    <div className={clsx('mr-auto flex items-center gap-l', className)}>
+      <label htmlFor={id} className="text-body-s whitespace-nowrap text-on-surface-muted">
+        {label}
+      </label>
+      <div className="w-20">
+        <SelectInput
+          id={id}
+          size="s"
+          disabled={disabled}
+          value={String(value)}
+          onChange={(v) => onChange(Number(v))}
+          options={options.map((n) => ({ value: String(n), label: String(n) }))}
+        />
+      </div>
+    </div>
+  );
 }
