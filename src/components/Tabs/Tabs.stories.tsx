@@ -95,7 +95,7 @@ export const DefaultVariant: Story = {
   ),
 };
 
-/** `line`: underline bar for pages; the selected tab has a 2px `line-accent` underline. */
+/** `line`: underline bar for pages; the selected tab has a 2px `line-selected` underline. */
 export const LineVariant: Story = {
   name: 'Line Variant',
   render: () => (

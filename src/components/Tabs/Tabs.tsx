@@ -153,7 +153,7 @@ export function TabsList({ className, children, ...rest }: TabsListProps) {
   return (
     <>
       <div className={clsx('relative min-w-0', lists[variant].outer, className)}>
-        {/* line variant: 1px `line` base under the whole bar; the selected tab's 2px accent covers it */}
+        {/* line variant: 1px `line` base under the whole bar; the selected tab's 2px `line-selected` underline covers it */}
         {variant === 'line' && (
           <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 border-b border-line" />
         )}
@@ -207,7 +207,7 @@ const triggers: Record<TabsVariant, { base: string; text: string; iconOnly: stri
     base: 'border-b-2',
     text: 'px-xl',
     iconOnly: 'px-l',
-    on: 'border-line-accent text-on-surface',
+    on: 'border-line-selected text-on-surface',
     off: 'border-transparent text-on-surface-muted hover:border-line-strong hover:text-on-surface',
   },
 };

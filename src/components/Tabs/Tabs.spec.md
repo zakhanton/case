@@ -16,7 +16,7 @@ Switches between views of the same subject inside a page or a container: a tab b
 | `variant` (on `Tabs`) | Look | Height | Width | Use |
 | --- | --- | --- | --- | --- |
 | `default` | Segmented: `surface-muted` track, `rounded-lg`, `p-s`; selected tab is a `surface` pill with `shadow-xs`, `rounded-md` | `height2` (32px) | full width of the container; tabs share it equally | Containers: popup, dropdown, modal, drawer |
-| `line` | Underline: 1px `line` under the whole bar; selected tab has a 2px `line-accent` underline | `height3` (48px) | full width of the container | Pages: sections of a page, under the page header |
+| `line` | Underline: 1px `line` under the whole bar; selected tab has a 2px `line-selected` underline, the same color as its text and icon (`on-surface`) | `height3` (48px) | full width of the container | Pages: sections of a page, under the page header |
 
 ## Tab Content
 
@@ -36,7 +36,7 @@ Label text: `body-m` medium. Text tabs have `px-xl`.
 | --- | --- | --- |
 | Unselected | `on-surface-muted` text | `on-surface-muted` text, no underline |
 | Hover | `on-surface` text and icon; background doesn't change | `line-strong` underline, `on-surface` text |
-| Selected | `surface` pill, `on-surface` text | `line-accent` underline, `on-surface` text |
+| Selected | `surface` pill, `on-surface` text | `line-selected` underline, `on-surface` text |
 | Disabled | `on-surface-disabled` text, no hover; skipped by the arrow keys | same |
 | Focus | 2px `line-accent` outline inside the tab | same |
 

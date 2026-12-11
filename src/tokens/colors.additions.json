@@ -57,5 +57,6 @@
   "on-primary-accent": "cs-blue-040",
   "on-primary-success": "cs-green-040",
   "on-primary-warning": "cs-yellow-040",
-  "on-primary-danger": "cs-red-040"
+  "on-primary-danger": "cs-red-040",
+  "line-selected": "cs-neutral-100"
 }
