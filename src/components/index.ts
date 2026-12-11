@@ -16,6 +16,7 @@ export * from './Pagination';
 export * from './RadioButton';
 export * from './Shortcut';
 export * from './Switch';
+export * from './Table';
 export * from './Tabs';
 export * from './Toast';
 export * from './Tooltip';

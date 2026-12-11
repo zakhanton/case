@@ -1,0 +1,78 @@
+# Table
+
+Shows records in rows and columns: assets, leases, tenants. Based on the shadcn/ui Table parts, with sRE tokens. It reuses `IconButton` (cell and header actions), `Badge` (interactive content), `Avatar` and `Pagination`.
+
+## Parts
+
+| Part | Element | Use |
+| --- | --- | --- |
+| `Table` | `div` > container `div` > `table` | Root. Sets the row height (`size`) for every part. `pagination` goes under the container. |
+| `TableHeader` | `thead` | Header rows. Sticky: stays at the top while the body scrolls. |
+| `TableBody` | `tbody` | Data rows. |
+| `TableRow` | `tr` | One row. `selected`, `interactive` (on by default with `onClick`). |
+| `TableHead` | `th` | Column header: title, sort button (`sort`, `onSort`), up to 3 `actions`. |
+| `TableCell` | `td` | Data cell. `align`, `actions`, `actionsVisible`, tree props (`level`, `expanded`, `onExpandedChange`). |
+| `TableCellContent` | `div` | Complex content: `media` + `title` + `subtitle`. |
+| `TableImage` | `img` | A photo in a cell, sized by the row height. |
+| `TableAction` | `IconButton` | xs `ghost` icon button, `on-surface-muted` icon, for header and cell actions. |
+
+## Container
+
+Looks like the other containers: `surface` background, 1px `line` stroke, `rounded-xl`. It has **no scroll shades, no shadow and no min or max size**: the root fills the width of its parent and, in a flex column (a page), the height left over (`flex-1`); the container scrolls inside it (both directions) with the header row stuck to the top. Set a min or max size only where it is specified, with `containerClassName` (e.g. `max-h-height40`).
+
+`Pagination` (with `PaginationPerPage`) goes in the `pagination` prop: under the container, outside it, `gap-l`.
+
+## Sizes (row height)
+
+Pick the size by the tallest content in the rows. The height is a minimum: a cell whose text wraps makes its row taller.
+
+| Size | Row height | Cell padding | Header height | Use |
+| --- | --- | --- | --- | --- |
+| `s` | `height1-5` (24px) | `py-xs` | `height1-5` | Dense text-only tables. |
+| `m` (default) | `height2` (32px) | `py-s` | `height2` | Text, badges, xs icon buttons, `xs`/`s` avatars, 24px images. |
+| `l` | `height3` (48px) | `py-l` | `height2` | Title + subtitle; `m` avatar or 32px image. |
+| `xl` | `height4` (64px) | `py-l` | `height2` | Title + subtitle with a 64 × 48px photo (assets, units). |
+
+All cells use `px-xl`.
+
+## Header cells
+
+- Title: CAPS text style (`text-caps`, 12/16 medium, uppercase), `on-surface-muted`, one line. Write it in sentence case; the style capitalizes it.
+- Background `surface-muted`, 1px `line` stroke under the row (inside its height).
+- Actions follow the title, `gap-xs`, always visible: sort first (`onSort`), then filter, a column menu and so on, **3 at most** including sort. Each is a `TableAction` (xs ghost `IconButton`).
+- Sort icon: `sort` while unsorted, `sort-up` ascending, `sort-down` descending (icon `on-surface` while sorted). `sort` sets `aria-sort`. Clicking cycles ascending → descending → unsorted.
+
+## Data cells
+
+- Default data: Body M regular (`text-body-m`), `on-surface`. Text wraps; numbers align right (`align="right"`) with tabular figures.
+- Rows are separated by a 1px `line` stroke, drawn inside the row so the row keeps its exact height; the last row has none.
+- Badges: interactive content (a lease, a document, a count that opens a list) is a size `s` `ghost-action` `Badge` with `onClick`. Every other badge in a table (status values: `-muted` status badges) is size `xs`.
+- Actions: `TableAction`s at the end of the cell, `gap-xs`. Hidden until the cell is hovered or focused; `actionsVisible` shows them always, only where specified.
+- Complex content (`TableCellContent`): media, then title (Body M, `on-surface`) over subtitle (Body S, `on-surface-muted`), `gap-l`. Media is a `TableImage`, an `Avatar` or an `Icon`.
+- `TableImage`: cropped to fill, `rounded-sm`, `surface-muted` while loading. `s` 20px, `m` 24px, `l` 32px square, `xl` 64 × 48px.
+
+## Tree rows
+
+Rows nest in the first column only. Pass `level` (0 = top) to the first cell of every row in a tree table:
+
+- A row with children has `expanded` and `onExpandedChange`: an xs ghost toggle, `expand-right` collapsed, `expand-down` expanded (`aria-expanded`).
+- A row without children leaves a blank toggle-wide space, so its text lines up with its siblings.
+- Each level indents the content by one toggle width (20px) plus `gap-l`.
+- The table renders only the rows you pass: show children right after their parent while it is expanded.
+
+## States
+
+| State | Look |
+| --- | --- |
+| Row | transparent over `surface` |
+| Hover / pressed (clickable row) | `ghost-hover` / `ghost-pressed` |
+| Selected row | `surface-accent`, no hover |
+| Cell hover / focus | its hidden actions show |
+
+## Rules
+
+- Header titles and body text are sentence case; button tooltips (`label`) and badge actions follow the capitalization rules.
+- One table uses one row height.
+- No more than 3 header actions per column.
+- Use regular icons only (`sort`, `sort-up`, `sort-down`, `filter`, `meatballs-menu`, `copy`, `external`, `expand-right`, `expand-down`).
+- Pagination always sits under the container, never inside it.
