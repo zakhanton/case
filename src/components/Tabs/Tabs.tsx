@@ -116,7 +116,7 @@ export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
 const lists: Record<TabsVariant, { outer: string; scroller: string }> = {
   default: {
     outer: 'flex w-full rounded-lg bg-surface-muted',
-    scroller: 'h-height2 gap-xs p-s',
+    scroller: 'h-height2 gap-xs p-xs',
   },
   line: {
     outer: 'flex w-full',

@@ -15,7 +15,7 @@ Switches between views of the same subject inside a page or a container: a tab b
 
 | `variant` (on `Tabs`) | Look | Height | Width | Use |
 | --- | --- | --- | --- | --- |
-| `default` | Segmented: `surface-muted` track, `rounded-lg`, `p-s`; selected tab is a `surface` pill with `shadow-xs`, `rounded-md` | `height2` (32px) | full width of the container; tabs share it equally | Containers: popup, dropdown, modal, drawer |
+| `default` | Segmented: `surface-muted` track, `rounded-lg`, `p-xs`; selected tab is a `surface` pill with `shadow-xs`, `rounded-md` | `height2` (32px) | full width of the container; tabs share it equally | Containers: popup, dropdown, modal, drawer |
 | `line` | Underline: 1px `line` under the whole bar; selected tab has a 2px `line-accent` underline | `height3` (48px) | full width of the container | Pages: sections of a page, under the page header |
 
 ## Tab Content
