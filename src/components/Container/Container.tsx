@@ -62,13 +62,8 @@ const looks: Record<ContainerVariant, string> = {
   drawer: 'rounded-2xl shadow-xl',
 };
 
-/** Body padding: `px-l` everywhere, so items keep their own padding and hover background inside it. */
-const bodyPadding: Record<ContainerVariant, string> = {
-  popup: 'px-l py-s',
-  dropdown: 'px-l py-s',
-  modal: 'px-l py-l',
-  drawer: 'px-l py-l',
-};
+/** Body padding: `p-l` on every side and every variant, so items keep their own padding and hover background inside it. */
+const bodyPadding = 'p-l';
 
 /**
  * The body: scrolls when the container reaches its max height. While content is hidden above or below,
@@ -161,7 +156,7 @@ export function Container({
       <ConfirmationContext.Provider value={confirmation}>
         {header && <div className="shrink-0">{header}</div>}
         <ScrollBody
-          className={clsx(bodyPadding[variant], floatingFooter && 'pb-height5', confirmation && 'text-center')}
+          className={clsx(bodyPadding, floatingFooter && 'pb-height5', confirmation && 'text-center')}
         >
           {children}
         </ScrollBody>
