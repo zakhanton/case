@@ -75,20 +75,6 @@ export const CalendarModes: Story = {
   },
 };
 
-/** Every date format. Only digits can be typed; separators are added. Month mode drops the day. */
-export const Formats: Story = {
-  render: () => (
-    <div className="flex flex-wrap gap-xxl pb-96">
-      {(['MM/DD/YYYY', 'DD/MM/YYYY', 'DD.MM.YYYY', 'YYYY-MM-DD'] as const).map((format) => (
-        <div key={format} className="flex w-width15 flex-col gap-xl">
-          <DatePicker today={today} format={format} label={`Day, ${format}`} defaultValue={new Date(2026, 11, 15)} />
-          <DatePicker today={today} format={format} mode="month" label="Month" defaultValue={new Date(2026, 11, 1)} />
-        </div>
-      ))}
-    </div>
-  ),
-};
-
 /** `min` and `max`: days, weeks and months outside are disabled, and typing one shows an error. */
 export const MinMax: Story = {
   name: 'Min and Max',

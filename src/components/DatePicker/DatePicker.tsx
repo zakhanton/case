@@ -14,7 +14,6 @@ import {
   parseDate,
   patternFor,
   sameDay,
-  type DateFormat,
   type DatePickerMode,
   type WeekStart,
 } from './dateUtils';
@@ -28,11 +27,6 @@ export interface DatePickerProps {
   defaultValue?: Date | null;
   /** Called with the new period, normalized like `value`, or `null` when the field is cleared. */
   onChange?: (value: Date | null) => void;
-  /**
-   * How dates are typed and shown. Default `MM/DD/YYYY`. Month mode drops the day: `MM/YYYY`, `MM.YYYY`, `YYYY-MM`.
-   * Only digits can be typed; separators are added automatically.
-   */
-  format?: DateFormat;
   /** First day of the week: `1` Monday (default), `0` Sunday. */
   weekStartsOn?: WeekStart;
   /** Earliest day that can be picked or typed. */
@@ -43,7 +37,7 @@ export interface DatePickerProps {
   size?: InputSize;
   /** Label above the field, sentence case. */
   label?: ReactNode;
-  /** Shown while empty. Defaults to the format in lower case (`mm/dd/yyyy`). */
+  /** Shown while empty. Defaults to the format in lower case: `mm/dd/yyyy`, `mm/yyyy` for months. */
   placeholder?: string;
   /** `true` gives a `line-danger` stroke; a string also shows it as a caption. Overrides the built-in date check. */
   error?: boolean | string;
@@ -62,7 +56,7 @@ function display(value: Date | null | undefined, mode: DatePickerMode, pattern: 
 }
 
 /**
- * A date field with a calendar dropdown. The date can be typed (digits only, masked to the format)
+ * A date field with a calendar dropdown. The date can be typed (digits only, masked to US `MM/DD/YYYY`)
  * or picked in the calendar: a day, a week or a month.
  */
 export function DatePicker({
@@ -70,7 +64,6 @@ export function DatePicker({
   value: valueProp,
   defaultValue = null,
   onChange,
-  format = 'MM/DD/YYYY',
   weekStartsOn = 1,
   min,
   max,
@@ -85,7 +78,7 @@ export function DatePicker({
 }: DatePickerProps) {
   const autoId = useId();
   const id = idProp ?? autoId;
-  const pattern = patternFor(format, mode);
+  const pattern = patternFor(mode);
   const [inner, setInner] = useState<Date | null>(defaultValue ? normalize(defaultValue, mode, weekStartsOn) : null);
   const value = valueProp !== undefined ? valueProp : inner;
   const [text, setText] = useState(() => display(value, mode, pattern));

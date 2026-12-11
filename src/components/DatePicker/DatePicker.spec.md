@@ -23,7 +23,7 @@ The field accepts dates only:
 - On leaving the field: an empty field clears the value; an incomplete or impossible date (`02/30/2026`) shows "Enter a valid date"; a date outside `min`/`max` shows "Enter a date in the allowed range". The value stays as it was until a valid date is typed.
 - In `week` mode the field shows the first day of the week while editing and the range when it loses focus.
 
-Formats (`format`): `MM/DD/YYYY` (default), `DD/MM/YYYY`, `DD.MM.YYYY`, `YYYY-MM-DD`. Month mode drops the day part (`MM/YYYY`, `MM.YYYY`, `YYYY-MM`). The placeholder is the format in lower case (`mm/dd/yyyy`).
+One format only, the US one: `MM/DD/YYYY` for days and weeks, `MM/YYYY` for months. There is no format option. The placeholder is the format in lower case (`mm/dd/yyyy`, `mm/yyyy`).
 
 ## Anatomy
 
@@ -64,6 +64,6 @@ The field has the `Input` sizes: `s` 24px, `m` 32px (default), `l` 48px. The cal
 ## Rules
 
 - Labels are sentence case ("Lease start date"); button labels (tooltips) are Title Case ("Previous Month", "Choose Date").
-- Use one format across a product; pick it once, don't mix formats on a page.
+- Dates are always US `MM/DD/YYYY`, in the field and anywhere else a date is shown.
 - Use `week` and `month` for reporting periods instead of asking for a start and end date.
 - Use regular icons only: `calendar`, `expand-left`, `expand-right`.

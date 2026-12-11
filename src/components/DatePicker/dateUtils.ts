@@ -6,9 +6,9 @@ export const datePickerModes: DatePickerMode[] = ['day', 'week', 'month'];
 /** First day of the week: `0` Sunday, `1` Monday. */
 export type WeekStart = 0 | 1;
 
-/** Patterns for typing a day. The month mode drops the `DD` part (`MM/YYYY`, `MM.YYYY`, `YYYY-MM`). */
-export type DateFormat = 'MM/DD/YYYY' | 'DD/MM/YYYY' | 'DD.MM.YYYY' | 'YYYY-MM-DD';
-export const dateFormats: DateFormat[] = ['MM/DD/YYYY', 'DD/MM/YYYY', 'DD.MM.YYYY', 'YYYY-MM-DD'];
+/** The one date format (US): `MM/DD/YYYY` for days and weeks, `MM/YYYY` for months. */
+export const DAY_FORMAT = 'MM/DD/YYYY';
+export const MONTH_FORMAT = 'MM/YYYY';
 
 export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 export const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
@@ -45,11 +45,8 @@ export function monthGrid(month: Date, weekStart: WeekStart): Date[][] {
 
 const pad = (n: number, len = 2) => String(n).padStart(len, '0');
 
-/** The typing pattern of a mode: the date format, without `DD` for months. */
-export function patternFor(format: DateFormat, mode: DatePickerMode) {
-  if (mode !== 'month') return format;
-  return format.replace(/DD[^A-Z]?|[^A-Z]?DD/, '');
-}
+/** The typing pattern of a mode: `MM/DD/YYYY`, or `MM/YYYY` for months. */
+export const patternFor = (mode: DatePickerMode) => (mode === 'month' ? MONTH_FORMAT : DAY_FORMAT);
 
 /** Formats a date with a pattern made of `DD`, `MM`, `YYYY` and separators. */
 export function formatDate(d: Date, pattern: string) {
