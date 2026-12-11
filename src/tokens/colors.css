@@ -289,5 +289,6 @@
   --color-line-danger: var(--color-cs-red-050);
   --color-line-success: var(--color-cs-green-050);
   --color-line-inverse: var(--color-cs-primary-070);
+  --color-line-selected: var(--color-cs-neutral-100);
   --color-backdrop: var(--color-alpha-50);
 }

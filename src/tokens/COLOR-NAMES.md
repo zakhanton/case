@@ -84,6 +84,7 @@ These are not in Figma yet (`src/tokens/colors.additions.json`). Create them in 
 - `on-in-use-muted-hover` = `cs-teal-100`
 - `on-in-use-muted-pressed` = `cs-teal-100`
 - `line-inverse` = `cs-primary-070`
+- `line-selected` = `cs-neutral-100`
 - `backdrop` = `alpha-50`
 
 ## Changed in code
@@ -284,4 +285,5 @@ These are still in the Figma export but no longer part of the design system. Del
 | `cs-border-danger` | `line-danger` | `border-line-danger` | `cs-red-050` |
 | `cs-border-success` | `line-success` | `border-line-success` | `cs-green-050` |
 | _add in Figma_ | `line-inverse` | `border-line-inverse` | `cs-primary-070` |
+| _add in Figma_ | `line-selected` | `border-line-selected` | `cs-neutral-100` |
 | _add in Figma_ | `backdrop` | `bg-backdrop` | `alpha-50` |

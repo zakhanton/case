@@ -968,6 +968,13 @@
       "group": "line"
     },
     {
+      "name": "line-selected",
+      "figma": null,
+      "ref": "cs-neutral-100",
+      "hex": "#1a2225",
+      "group": "line"
+    },
+    {
       "name": "backdrop",
       "figma": null,
       "ref": "alpha-50",
