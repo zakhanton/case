@@ -16,11 +16,13 @@ export interface PanelHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   closeLabel?: string;
   /** Optional ghost `s` icon button, placed before the close button. Not shown in a confirmation modal. */
   action?: ReactNode;
+  /** Adds a 1px `line` bottom stroke. Off by default (the body's scroll shade marks hidden content); ignored in a confirmation modal. */
+  divider?: boolean;
 }
 
 /**
- * Header of a modal or a drawer: title, optional subtitle, close button, `line` bottom stroke.
- * In a confirmation modal: one centered title line (no subtitle), no icon buttons, no stroke.
+ * Header of a modal or a drawer: title, optional subtitle, close button. No stroke unless `divider` is set.
+ * In a confirmation modal: one centered title line (no subtitle), no icon buttons, never a stroke.
  */
 export function PanelHeader({
   title,
@@ -29,6 +31,7 @@ export function PanelHeader({
   onClose,
   closeLabel = 'Close',
   action,
+  divider,
   className,
   ...rest
 }: PanelHeaderProps) {
@@ -40,7 +43,7 @@ export function PanelHeader({
       {...rest}
       className={clsx(
         'flex shrink-0 items-center gap-xxl px-xxl',
-        confirmation ? 'text-center' : 'border-b border-line',
+        confirmation ? 'text-center' : divider && 'border-b border-line',
         subtitle ? 'h-height4' : 'h-height3',
         className,
       )}

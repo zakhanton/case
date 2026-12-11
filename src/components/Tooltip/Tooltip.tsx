@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import clsx from 'clsx';
+import { ScrollShade, useScrollShades } from '../../lib/scrollShades';
 
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 export const tooltipPlacements: TooltipPlacement[] = ['top', 'bottom', 'left', 'right'];
@@ -69,53 +70,16 @@ function Pointer({ placement }: { placement: TooltipPlacement }) {
   );
 }
 
-/** Which edges of a scrolling box have content hidden past them. */
-function useScrollShades<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [shades, setShades] = useState({ top: false, bottom: false });
-  const update = () => {
-    const el = ref.current;
-    if (!el) return;
-    const top = el.scrollTop > 0;
-    const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
-    setShades((s) => (s.top === top && s.bottom === bottom ? s : { top, bottom }));
-  };
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    Array.from(el.children).forEach((child) => observer.observe(child));
-    return () => observer.disconnect();
-  });
-  return { ref, shades, update };
-}
-
-/** Shade over one edge of the body: `primary` fading to transparent, `height1-5` (24px) tall. */
-function Shade({ edge, show }: { edge: 'top' | 'bottom'; show: boolean }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={clsx(
-        'pointer-events-none absolute inset-x-0 h-height1-5 from-primary to-transparent transition-opacity',
-        edge === 'top' ? 'top-0 bg-linear-to-b' : 'bottom-0 bg-linear-to-t',
-        show ? 'opacity-100' : 'opacity-0',
-      )}
-    />
-  );
-}
-
 /** Body: scrolls past `height40`, with shades on the edges that have more content past them. */
 function ScrollBody({ className, children }: { className: string | string[]; children: ReactNode }) {
-  const { ref, shades, update } = useScrollShades<HTMLDivElement>();
+  const { ref, shades, update } = useScrollShades();
   return (
     <div className="relative flex min-h-0 flex-col">
       <div ref={ref} onScroll={update} className={clsx('max-h-height40 overflow-y-auto px-l text-body-m', className)}>
         {children}
       </div>
-      <Shade edge="top" show={shades.top} />
-      <Shade edge="bottom" show={shades.bottom} />
+      <ScrollShade edge="top" show={shades.start} className="from-primary" />
+      <ScrollShade edge="bottom" show={shades.end} className="from-primary" />
     </div>
   );
 }

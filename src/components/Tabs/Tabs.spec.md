@@ -42,7 +42,7 @@ Label text: `body-m` medium. Text tabs have `px-xl`.
 
 ## Overflow
 
-When the tabs don't fit, the bar scrolls horizontally inside itself. The scrollbar is hidden; a `height1-5` (24px) shade in the bar's background color covers the edge that has hidden tabs. Selecting a tab (by click or keys) scrolls it into view. Labels never wrap or truncate.
+When the tabs don't fit, the bar scrolls horizontally inside itself. The scrollbar is hidden; a `height1-5` (24px) shade in the bar's background color covers the edge that has hidden tabs (the shared scroll shades, as in `Container` and `Tooltip`). Selecting a tab (by click or keys) scrolls it into view. Labels never wrap or truncate.
 
 ## Keyboard
 

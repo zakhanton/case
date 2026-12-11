@@ -1,7 +1,6 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import clsx from 'clsx';
 import { Button } from '../Button';
-import { useConfirmation } from '../Container/Container';
 
 export interface ModalFooterProps extends HTMLAttributes<HTMLDivElement> {
   /** Called by the outline Cancel button at the left side. Without it, no Cancel button. */
@@ -16,19 +15,13 @@ export interface ModalFooterProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Footer of a modal: always visible, a `line` top stroke, Cancel at the left side, the main action at the right side.
- * In a confirmation modal it has no stroke.
+ * Footer of a modal: always visible, no stroke, Cancel at the left side, the main action at the right side.
  */
 export function ModalFooter({ onCancel, cancelLabel = 'Cancel', actions, className, ...rest }: ModalFooterProps) {
-  const confirmation = useConfirmation();
   return (
     <div
       {...rest}
-      className={clsx(
-        'flex h-height4 shrink-0 items-center gap-xl bg-surface px-xxl',
-        !confirmation && 'border-t border-line',
-        className,
-      )}
+      className={clsx('flex h-height4 shrink-0 items-center gap-xl bg-surface px-xxl', className)}
     >
       {onCancel && <Button onClick={onCancel}>{cancelLabel}</Button>}
       <div className="ml-auto flex items-center gap-xl">{actions}</div>

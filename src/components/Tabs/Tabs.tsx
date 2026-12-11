@@ -2,7 +2,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -14,6 +13,7 @@ import {
 } from 'react';
 import clsx from 'clsx';
 import { Icon, type IconName } from '../Icon';
+import { ScrollShade, useScrollShades } from '../../lib/scrollShades';
 
 export type TabsVariant = 'default' | 'line';
 export const tabsVariants: TabsVariant[] = ['default', 'line'];
@@ -68,45 +68,11 @@ export function Tabs({ variant = 'default', value: valueProp, defaultValue, onVa
   );
 }
 
-/** Shows the left and right shades only while tabs are hidden past that edge. */
-function useScrollShades() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [shades, setShades] = useState({ left: false, right: false });
-  const update = useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
-    const left = el.scrollLeft > 1;
-    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
-    setShades((s) => (s.left === left && s.right === right ? s : { left, right }));
-  }, []);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    Array.from(el.children).forEach((child) => observer.observe(child));
-    return () => observer.disconnect();
-  }, [update]);
-  return { ref, shades, update };
-}
-
-/** Shade over one edge of the tab bar: the bar's background fading to transparent, `height1-5` (24px) wide. */
-function Shade({ edge, show, variant }: { edge: 'left' | 'right'; show: boolean; variant: TabsVariant }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={clsx(
-        'pointer-events-none absolute top-0 z-10 w-height1-5 to-transparent transition-opacity',
-        // line: stops above the 1px base line, so the line runs to the edge
-        variant === 'default' ? 'bottom-0 from-surface-muted' : 'bottom-px from-surface',
-        edge === 'left' ? 'left-0 bg-linear-to-r' : 'right-0 bg-linear-to-l',
-        variant === 'default' && (edge === 'left' ? 'rounded-l-lg' : 'rounded-r-lg'),
-        show ? 'opacity-100' : 'opacity-0',
-      )}
-    />
-  );
-}
+/** Shade color per variant: the bar's background. `line` stops above the 1px base line, so the line runs to the edge. */
+const shadeLooks: Record<TabsVariant, Record<'left' | 'right', string>> = {
+  default: { left: 'from-surface-muted rounded-l-lg', right: 'from-surface-muted rounded-r-lg' },
+  line: { left: 'from-surface mb-px', right: 'from-surface mb-px' },
+};
 
 export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
   /** Accessible name of the tab bar, when no visible heading names it. */
@@ -130,7 +96,7 @@ const lists: Record<TabsVariant, { outer: string; scroller: string }> = {
  */
 export function TabsList({ className, children, ...rest }: TabsListProps) {
   const { variant } = useTabs('TabsList');
-  const { ref, shades, update } = useScrollShades();
+  const { ref, shades, update } = useScrollShades('x');
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const tabs = Array.from(
@@ -168,8 +134,8 @@ export function TabsList({ className, children, ...rest }: TabsListProps) {
         >
           {children}
         </div>
-        <Shade edge="left" show={shades.left} variant={variant} />
-        <Shade edge="right" show={shades.right} variant={variant} />
+        <ScrollShade edge="left" show={shades.start} className={shadeLooks[variant].left} />
+        <ScrollShade edge="right" show={shades.end} className={shadeLooks[variant].right} />
       </div>
     </>
   );

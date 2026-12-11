@@ -125,6 +125,18 @@ export const PanelWithAction: Story = {
   ),
 };
 
+/** Header stroke: off by default, added only when explicitly specified with `divider`. */
+export const WithDivider: Story = {
+  render: () => (
+    <div className="flex w-width30 flex-col gap-xxl bg-surface-muted p-xxl">
+      <div className="bg-surface">
+        <PanelHeader title="Report Settings" onClose={() => {}} divider />
+      </div>
+      <PopupHeader title="Notifications" divider />
+    </div>
+  ),
+};
+
 /** Popup and dropdown header: title only, and with xs ghost icon buttons. */
 export const Popup: Story = {
   render: () => (
