@@ -1,6 +1,6 @@
 # Tabs
 
-Switches between views of the same subject inside one page, modal or drawer: a tab bar (`TabsList`) and one panel per tab. Based on [shadcn/ui Tabs](https://ui.shadcn.com/docs/components/base/tabs), with sRE tokens. Horizontal only (no vertical tabs), one size per variant.
+Switches between views of the same subject inside a page or a container: a tab bar (`TabsList`) and one panel per tab. Based on [shadcn/ui Tabs](https://ui.shadcn.com/docs/components/base/tabs), with sRE tokens. Horizontal only (no vertical tabs), one size per variant.
 
 ## Parts
 
@@ -15,8 +15,8 @@ Switches between views of the same subject inside one page, modal or drawer: a t
 
 | `variant` (on `Tabs`) | Look | Height | Width | Use |
 | --- | --- | --- | --- | --- |
-| `default` | Segmented: `surface-muted` track, `rounded-lg`, `p-xs`; selected tab is a `surface` pill with `shadow-xs`, `rounded-md` | `height2` (32px) | fits the tabs | Switching views of one block: chart and table, month and year |
-| `line` | Underline: 1px `line` under the whole bar; selected tab has a 2px `line-accent` underline | `height3` (48px) | full width of the container | Sections of a page, modal or drawer |
+| `default` | Segmented: `surface-muted` track, `rounded-lg`, `p-s`; selected tab is a `surface` pill with `shadow-xs`, `rounded-md` | `height2` (32px) | fits the tabs | Containers (popup, dropdown, modal, drawer) and blocks inside a page: chart and table, month and year |
+| `line` | Underline: 1px `line` under the whole bar; selected tab has a 2px `line-accent` underline | `height3` (48px) | full width of the container | Pages: sections of a page, under the page header |
 
 ## Tab Content
 
@@ -35,8 +35,7 @@ Label text: `body-m` medium. Text tabs have `px-xl`.
 | State | `default` | `line` |
 | --- | --- | --- |
 | Unselected | `on-surface-muted` text | `on-surface-muted` text, no underline |
-| Hover | `ghost-hover` background, `on-surface` text | `line-strong` underline, `on-surface` text |
-| Pressed | `ghost-pressed` background | as hover |
+| Hover | `on-surface` text and icon; background doesn't change | `line-strong` underline, `on-surface` text |
 | Selected | `surface` pill, `on-surface` text | `line-accent` underline, `on-surface` text |
 | Disabled | `on-surface-disabled` text, no hover; skipped by the arrow keys | same |
 | Focus | 2px `line-accent` outline inside the tab | same |
@@ -53,4 +52,5 @@ Tab moves focus to the selected tab and then into the panel. Left and Right arro
 
 - At least two tabs. Keep labels short (one or two words).
 - Tabs switch content in place; to go to another page use links or buttons.
+- `line` on pages, `default` in containers.
 - One bar per area; don't nest tab bars of the same variant.

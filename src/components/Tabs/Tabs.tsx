@@ -39,7 +39,7 @@ export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'default
   defaultValue?: string;
   /** Called with the `value` of the tab the user selects. */
   onValueChange?: (value: string) => void;
-  /** Tab bar look. `default`: segmented pill bar. `line`: underline bar. One size each. */
+  /** Tab bar look. `default`: segmented pill bar, for containers and blocks. `line`: underline bar, for pages. One size each. */
   variant?: TabsVariant;
 }
 
@@ -116,7 +116,7 @@ export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
 const lists: Record<TabsVariant, { outer: string; scroller: string }> = {
   default: {
     outer: 'inline-flex max-w-full self-start rounded-lg bg-surface-muted',
-    scroller: 'h-height2 gap-xs p-xs',
+    scroller: 'h-height2 gap-xs p-s',
   },
   line: {
     outer: 'flex w-full',
@@ -200,7 +200,7 @@ const triggers: Record<TabsVariant, { base: string; text: string; iconOnly: stri
     text: 'px-xl',
     iconOnly: 'aspect-square justify-center',
     on: 'bg-surface text-on-surface shadow-xs',
-    off: 'text-on-surface-muted hover:bg-ghost-hover hover:text-on-surface active:bg-ghost-pressed',
+    off: 'text-on-surface-muted hover:text-on-surface',
   },
   line: {
     base: 'border-b-2',
@@ -250,7 +250,7 @@ export function TabsTrigger({ value, icon, label, disabled, className, children,
       className={clsx(
         'relative inline-flex shrink-0 items-center gap-s whitespace-nowrap text-body-m font-medium transition-colors',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-line-accent',
-        'disabled:cursor-not-allowed disabled:text-on-surface-disabled disabled:hover:bg-transparent',
+        'disabled:cursor-not-allowed disabled:text-on-surface-disabled',
         t.base,
         iconOnly ? t.iconOnly : t.text,
         selected ? t.on : t.off,

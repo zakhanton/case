@@ -83,7 +83,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** `default`: segmented bar, the selected tab is a `surface` pill on the `surface-muted` track. */
+/** `default`: segmented bar for containers; the selected tab is a `surface` pill on the `surface-muted` track. */
 export const DefaultVariant: Story = {
   name: 'Default Variant',
   render: () => (
@@ -95,7 +95,7 @@ export const DefaultVariant: Story = {
   ),
 };
 
-/** `line`: underline bar, the selected tab has a 2px `line-accent` underline. */
+/** `line`: underline bar for pages; the selected tab has a 2px `line-accent` underline. */
 export const LineVariant: Story = {
   name: 'Line Variant',
   render: () => (
@@ -146,13 +146,13 @@ export const Scrolling: Story = {
   ),
 };
 
-/** `line` tabs at the top of a modal body; the bar spans the body width. */
+/** In containers use the `default` variant, at the top of the body. */
 export const InContainer: Story = {
   name: 'In Container',
   render: () => (
     <Container variant="modal" size="m" inline header={<PanelHeader title="Harbor View" onClose={() => {}} />}>
       <div className="px-l">
-        <Example variant="line" />
+        <Example variant="default" />
       </div>
     </Container>
   ),
