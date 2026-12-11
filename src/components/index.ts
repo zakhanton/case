@@ -11,6 +11,7 @@ export * from './Icon';
 export * from './Input';
 export * from './Item';
 export * from './Label';
+export * from './Pagination';
 export * from './RadioButton';
 export * from './Shortcut';
 export * from './Switch';
