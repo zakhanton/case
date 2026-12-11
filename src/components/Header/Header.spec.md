@@ -32,15 +32,15 @@ Structure:
 3. Action (`action`, optional): one `ghost` `IconButton`, size `s`, before the close button.
 4. Close button: `ghost` `IconButton`, size `s`, icon `close-round`, at the right side. Calls `onClose`. Always there, except in a confirmation modal.
 
-In a confirmation modal (`Container` `confirmation`): one centered title line only (no subtitle; `subtitle` is ignored), there are no icon buttons (no close button, no `action`; actions are in the footer only) and no bottom stroke.
+In a confirmation modal (`Container` `confirmation`): one centered title line only (no subtitle; `subtitle` is ignored), there are no icon buttons (no close button, no `action`; actions are in the footer only) and never a bottom stroke, even with `divider`.
 
 | | Title only | Title and subtitle |
 | --- | --- | --- |
 | Height | `h-height3` (48px) | `h-height4` (64px) |
 | Padding X | `px-xxl` | `px-xxl` |
-| Bottom stroke | 1px `line` (none in a confirmation modal) | 1px `line` (never in a confirmation modal) |
+| Bottom stroke | none by default; 1px `line` only with `divider` | none by default; 1px `line` only with `divider` |
 
-The header has the container's `surface` background. Its bottom stroke separates it from the scrolling body. Give the title an id (`titleId`) and name the modal or drawer with `aria-labelledby`.
+The header has the container's `surface` background. By default nothing separates it from the body: while the body is scrolled down, the body's top shade marks the hidden content (see Container). Add the stroke (`divider`) only when a design explicitly asks for it. Give the title an id (`titleId`) and name the modal or drawer with `aria-labelledby`.
 
 ## Popup Header (Popup, Dropdown)
 
@@ -54,13 +54,13 @@ Structure:
 | Height | `h-height3` (48px) |
 | Padding X | `px-xl` |
 | Background | `surface` |
-| Bottom stroke | 1px `line` |
+| Bottom stroke | none by default; 1px `line` only with `divider` (explicit opt-in) |
 
 ## Props
 
 - `PageHeader`: `title`, `onBack`, `backTitle`, `badges`, `actions`, plus native `<header>` attributes. The title renders as `<h1>`.
-- `PanelHeader`: `title`, `subtitle`, `titleId`, `onClose`, `closeLabel` (default "Close"), `action`, plus native `<div>` attributes. The title renders as `<h2>`.
-- `PopupHeader`: `title`, `actions`, plus native `<div>` attributes. The title renders as `<h3>`.
+- `PanelHeader`: `title`, `subtitle`, `titleId`, `onClose`, `closeLabel` (default "Close"), `action`, `divider`, plus native `<div>` attributes. The title renders as `<h2>`.
+- `PopupHeader`: `title`, `actions`, `divider`, plus native `<div>` attributes. The title renders as `<h3>`.
 
 ## Rules
 
@@ -68,4 +68,5 @@ Structure:
 - Long titles are cut with an ellipsis on one line; never wrap a header.
 - Page header: show the back button only when there is a previous page to go back to.
 - Page header: at most 3 action buttons; put the rest behind a "More" icon button.
+- No header stroke by default; set `divider` only when it is explicitly specified.
 - Use only regular-style icons (2px stroke).

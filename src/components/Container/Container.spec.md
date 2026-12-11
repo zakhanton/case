@@ -32,25 +32,35 @@ The surface every floating piece of UI sits on: popups, dropdowns, modals and dr
 | Body padding under a showing `FloatingFooter` | `pb-height5` | none (`ModalFooter`) | `pb-height5` |
 
 - Body content: `Item`s (in an `ItemGroup`) bring their own padding and hover background inside the body's `px-l`. Plain text in a modal or drawer body adds `px-l`, so it lines up with the header title.
-- Header and modal footer strokes: `PanelHeader` and `PopupHeader` have a 1px `line` bottom stroke, `ModalFooter` a 1px `line` top stroke, to separate them from the scrolling body. A confirmation modal has none (see below).
+- No strokes between header, body and footer by default. The scroll shades (see Scroll Shades) show where the body continues. A header stroke is an explicit opt-in (`PanelHeader` / `PopupHeader` `divider`); `ModalFooter` never has one.
 - Backdrop (modal only): `backdrop` (`alpha-50`) over the whole page. A drawer has none.
 - Drawer: `xxl` from the top, right and bottom edges of the page.
 - Modal on a short screen: shrinks to fit, `xxl` from the edges.
+
+## Scroll Shades
+
+While the body scrolls, a shade covers each edge that has content hidden past it, so it is clear there is more:
+
+- Top shade: while the body is scrolled down (content hidden above).
+- Bottom shade: while more content is below.
+- Each is `height1-5` (24px) deep, spans the full body width, and fades from `surface` (the container background) to transparent. It fades in and out with the scroll and is gone at either end of the scroll. It doesn't catch clicks.
+
+The same shades are used by the scrolling `Tooltip` body (fading from `primary`) and the scrolling `Tabs` bar (left and right). They come from one shared helper (`src/lib/scrollShades.tsx`).
 
 ## Confirmation Modal
 
 A modal that asks the user to confirm one action ("Delete Property"): `variant="modal"` with `confirmation`, size `s` or `m`. It is short and never scrolls, so:
 
-- No strokes: `PanelHeader` has no bottom stroke and `ModalFooter` no top stroke.
+- No strokes: `PanelHeader` ignores `divider`.
 - The header is one line: the title only, no subtitle. The title and the body content are centered (`text-center`).
 - The header has no icon buttons: no close button, no `action`. Actions live in the footer only (Cancel and the main button). Escape and a click on the backdrop still call `onClose`.
 
-`PanelHeader` and `ModalFooter` pick this up from the `Container`; they have no prop for it.
+`PanelHeader` picks this up from the `Container`; it has no prop for it.
 
 ## Structure
 
 1. Header (`header`, optional): stays at the top. `PanelHeader` for a modal or drawer, `PopupHeader` for a popup or dropdown (see Header).
-2. Body (`children`): scrolls when the container reaches its max height.
+2. Body (`children`): scrolls when the container reaches its max height, with scroll shades on the edges that have hidden content.
 3. Footer (`footer`, optional): `ModalFooter` for a modal, under the body and always visible. `FloatingFooter` for a popup, dropdown or drawer: over the body, `xxl` from the container edges, only while items are selected (see Footer). While it shows, the body gets `height5` bottom padding so the last items can scroll out from under it.
 
 ## Behavior
@@ -65,6 +75,7 @@ A modal that asks the user to confirm one action ("Delete Property"): `variant="
 ## Rules
 
 - Floating UI always sits in a `Container`; never rebuild the surface with your own border, radius or shadow.
+- Don't add strokes to mark a scrolling body; the shades do that. Use a header `divider` only when it is explicitly specified.
 - Headers are always `PanelHeader` (modal, drawer) or `PopupHeader` (popup, dropdown); never build your own.
 - Rows in a body are `Item`s in an `ItemGroup` (one variant per list); never build your own rows.
 - A modal that only confirms one action is a confirmation modal (`confirmation`): one title line in the header (no subtitle), no header icon buttons, actions in the footer only.

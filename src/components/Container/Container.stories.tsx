@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { Avatar } from '../Avatar';
@@ -196,6 +196,61 @@ export const MaxHeight: Story = {
   render: () => <SelectablePopup title="Properties" count={30} prefix="Property" initial={[0, 1]} />,
 };
 
+/** Shows its container with the body scrolled to `at` (0 top … 1 end), so a story can show each shade state. */
+function ScrolledTo({ at, children }: { at: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const body = ref.current?.querySelector<HTMLElement>('.overflow-y-auto');
+    if (body) body.scrollTop = (body.scrollHeight - body.clientHeight) * at;
+  }, [at]);
+  return <div ref={ref}>{children}</div>;
+}
+
+/**
+ * Scroll shades: while the body has content hidden above or below, a 24px (height1-5) shade fades from `surface` to
+ * transparent over that edge. At the top only the bottom shade shows, in the middle both, at the end only the top one.
+ * No strokes separate the header from the body.
+ */
+export const ScrollShades: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-start gap-xxxl">
+      {[
+        { at: 0, title: 'Scrolled to Top' },
+        { at: 0.5, title: 'Scrolled Halfway' },
+        { at: 1, title: 'Scrolled to End' },
+      ].map(({ at, title }) => (
+        <ScrolledTo key={title} at={at}>
+          <Container size="s" header={<PopupHeader title={title} />}>
+            <Lines count={30} prefix="Property" />
+          </Container>
+        </ScrolledTo>
+      ))}
+    </div>
+  ),
+};
+
+/**
+ * Header stroke is off by default. Add it only when it is explicitly specified, with `divider` on `PopupHeader` or
+ * `PanelHeader`. The modal footer never has a stroke.
+ */
+export const HeaderDivider: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-xxxl bg-backdrop p-xxxl">
+      <Container header={<PopupHeader title="With Divider" divider />}>
+        <Lines count={3} prefix="Report" />
+      </Container>
+      <Container
+        variant="modal"
+        inline
+        header={<PanelHeader title="With Divider" onClose={() => {}} divider />}
+        footer={<ModalFooter onCancel={() => {}} actions={<Button variant="success">Save</Button>} />}
+      >
+        <Text>The header has a 1px line bottom stroke; the footer has none.</Text>
+      </Container>
+    </div>
+  ),
+};
+
 /**
  * Header, body and footer: `PopupHeader` and `FloatingFooter` on a popup or dropdown (select rows to show the footer),
  * `PanelHeader` and `ModalFooter` on a modal.
@@ -391,8 +446,8 @@ function OpenButton({ label, children }: { label: string; children: (close: () =
 }
 
 /**
- * Confirmation modal (`confirmation`) over the darkening backdrop. It never scrolls, so the header and footer have no
- * strokes; one centered title line (no subtitle) and a centered body; the header has no icon buttons, only the footer has actions.
+ * Confirmation modal (`confirmation`) over the darkening backdrop: no strokes (a header `divider` is ignored), one centered
+ * title line (no subtitle) and a centered body; the header has no icon buttons, only the footer has actions.
  * Escape or a click on the backdrop closes it.
  */
 export const ConfirmationModal: Story = {
@@ -423,7 +478,7 @@ export const ConfirmationModal: Story = {
   ),
 };
 
-/** Confirmation modal in place, to compare with a regular modal: no strokes, one centered title line (no subtitle), centered body, no header icon buttons. */
+/** Confirmation modal in place, to compare with a regular modal: one centered title line (no subtitle), centered body, no header icon buttons. */
 export const ConfirmationModalInline: Story = {
   name: 'Confirmation Modal (In Place)',
   render: () => (

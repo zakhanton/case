@@ -1,6 +1,7 @@
 import { createContext, isValidElement, useContext, useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
+import { ScrollShade, useScrollShades } from '../../lib/scrollShades';
 
 export type ContainerVariant = 'popup' | 'dropdown' | 'modal' | 'drawer';
 export type ContainerSize = 's' | 'm' | 'l';
@@ -33,8 +34,8 @@ export interface ContainerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
   /** Modal and drawer only: render in place, without the backdrop or fixed position, for previews and docs. */
   inline?: boolean;
   /**
-   * Modal only: a confirmation modal. It never scrolls, so its `PanelHeader` and `ModalFooter` drop their strokes;
-   * the header title and the body are centered, and the header has no icon buttons (actions live in the footer only).
+   * Modal only: a confirmation modal. The header title and the body are centered, the header has one line
+   * and no icon buttons (actions live in the footer only), and it never shows a header stroke.
    */
   confirmation?: boolean;
 }
@@ -68,6 +69,23 @@ const bodyPadding: Record<ContainerVariant, string> = {
   modal: 'px-l py-l',
   drawer: 'px-l py-l',
 };
+
+/**
+ * The body: scrolls when the container reaches its max height. While content is hidden above or below,
+ * a `height1-5` shade fades from `surface` to transparent over that edge.
+ */
+function ScrollBody({ className, children }: { className?: string; children: ReactNode }) {
+  const { ref, shades, update } = useScrollShades();
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div ref={ref} onScroll={update} className={clsx('min-h-0 flex-1 overflow-y-auto', className)}>
+        {children}
+      </div>
+      <ScrollShade edge="top" show={shades.start} className="from-surface" />
+      <ScrollShade edge="bottom" show={shades.end} className="from-surface" />
+    </div>
+  );
+}
 
 /** Whether the footer is a `FloatingFooter` that is showing (it marks itself with `floating`). */
 function isFloatingFooterShown(footer: ReactNode) {
@@ -142,16 +160,11 @@ export function Container({
     >
       <ConfirmationContext.Provider value={confirmation}>
         {header && <div className="shrink-0">{header}</div>}
-        <div
-          className={clsx(
-            'min-h-0 flex-1 overflow-y-auto',
-            bodyPadding[variant],
-            floatingFooter && 'pb-height5',
-            confirmation && 'text-center',
-          )}
+        <ScrollBody
+          className={clsx(bodyPadding[variant], floatingFooter && 'pb-height5', confirmation && 'text-center')}
         >
           {children}
-        </div>
+        </ScrollBody>
         {footer}
       </ConfirmationContext.Provider>
     </div>

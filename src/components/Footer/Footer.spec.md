@@ -46,7 +46,7 @@ Structure:
 | Height | `h-height4` (64px) |
 | Padding X | `px-xxl` |
 | Background | `surface` |
-| Top stroke | 1px `line`, separates it from the scrolling body; none in a confirmation modal (`Container` `confirmation`), which never scrolls |
+| Top stroke | none: while more of the body is below, the body's bottom shade marks it (see Container) |
 
 In a confirmation modal the footer holds all the actions: the header has no icon buttons.
 
