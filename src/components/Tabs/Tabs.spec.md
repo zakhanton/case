@@ -15,7 +15,7 @@ Switches between views of the same subject inside a page or a container: a tab b
 
 | `variant` (on `Tabs`) | Look | Height | Width | Use |
 | --- | --- | --- | --- | --- |
-| `default` | Segmented: `surface-muted` track, `rounded-lg`, `p-s`; selected tab is a `surface` pill with `shadow-xs`, `rounded-md` | `height2` (32px) | fits the tabs | Containers (popup, dropdown, modal, drawer) and blocks inside a page: chart and table, month and year |
+| `default` | Segmented: `surface-muted` track, `rounded-lg`, `p-s`; selected tab is a `surface` pill with `shadow-xs`, `rounded-md` | `height2` (32px) | full width of the container; tabs share it equally | Containers: popup, dropdown, modal, drawer |
 | `line` | Underline: 1px `line` under the whole bar; selected tab has a 2px `line-accent` underline | `height3` (48px) | full width of the container | Pages: sections of a page, under the page header |
 
 ## Tab Content
@@ -24,7 +24,7 @@ Switches between views of the same subject inside a page or a container: a tab b
 | --- | --- | --- |
 | Text | `children` | Title Case label: "Overview", "Rent Roll". |
 | Icon + text | `icon`, `children` | 16px icon before the label, `gap-s`. |
-| Icon only | `icon`, `label` | `label` is required: it is the accessible name and the native tooltip. Square tab in `default`, `px-l` in `line`. |
+| Icon only | `icon`, `label` | `label` is required: it is the accessible name and the native tooltip. `px-l` padding. |
 
 Use regular icons only (2px stroke), and don't mix text, icon + text and icon-only tabs in one bar.
 

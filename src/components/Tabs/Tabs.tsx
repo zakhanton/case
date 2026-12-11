@@ -39,7 +39,7 @@ export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'default
   defaultValue?: string;
   /** Called with the `value` of the tab the user selects. */
   onValueChange?: (value: string) => void;
-  /** Tab bar look. `default`: segmented pill bar, for containers and blocks. `line`: underline bar, for pages. One size each. */
+  /** Tab bar look. `default`: segmented pill bar filling the width, for containers. `line`: underline bar, for pages. One size each. */
   variant?: TabsVariant;
 }
 
@@ -115,7 +115,7 @@ export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
 
 const lists: Record<TabsVariant, { outer: string; scroller: string }> = {
   default: {
-    outer: 'inline-flex max-w-full self-start rounded-lg bg-surface-muted',
+    outer: 'flex w-full rounded-lg bg-surface-muted',
     scroller: 'h-height2 gap-xs p-s',
   },
   line: {
@@ -196,9 +196,10 @@ export type TabsTriggerProps = TabsTriggerWithText | TabsTriggerIconOnly;
 
 const triggers: Record<TabsVariant, { base: string; text: string; iconOnly: string; on: string; off: string }> = {
   default: {
-    base: 'rounded-md',
+    // tabs share the full width equally; past that the bar scrolls
+    base: 'flex-1 justify-center rounded-md',
     text: 'px-xl',
-    iconOnly: 'aspect-square justify-center',
+    iconOnly: 'px-l',
     on: 'bg-surface text-on-surface shadow-xs',
     off: 'text-on-surface-muted hover:text-on-surface',
   },
