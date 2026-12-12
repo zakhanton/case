@@ -1,9 +1,10 @@
 # Input
 
-A one-line text field. Two parts:
+A text field. Three parts:
 
-- **`Input`**: text input with optional leading and trailing icons.
+- **`Input`**: one-line text input with optional leading and trailing icons.
 - **`SelectInput`**: an input with a trailing arrow (`expand-down`). Clicking it opens a list of options to pick one.
+- **`TextArea`**: a multi-line text input, like an `m` input with a height reserved for 3 lines of text (more when set).
 
 ## Structure
 
@@ -48,8 +49,16 @@ Inputs fill their container (`w-full`). Set the width on the container (`max-w-w
 - Clicking opens a list of `options` under the input, in a `Container` dropdown (width23, or the width of the input when it is wider, 640px max height); picking one closes it. Escape or a click outside also closes it. The selected option has a `done` check in `on-surface-accent`.
 - The list is a placeholder (`surface`, `line` stroke, `height2` rows, no shadow) until the Popup and Dropdown components are specified.
 
+## TextArea
+
+- Same box as an `m` input: `surface`, 1px stroke, `rounded-md`, `px-l`, Body M text, `s` label, the same states and error caption. No icons.
+- Reserves the height of `rows` text lines (20px each, Body M line height) plus `py-m` (6px) top and bottom. `rows` is 3 by default; set more only when a field needs it (`rows={5}`). Fewer than 3 is not used.
+- The height is fixed: it does not grow with the text and cannot be resized. Longer text scrolls inside the box.
+- Fills its container like `Input`.
+
 ## Rules
 
 - Labels and placeholders are sentence case: "Search properties", "Lease start date".
+- Use `TextArea` for text that can take more than one line (notes, descriptions, comments), `Input` for everything else.
 - An input with a trailing arrow that opens options is always `SelectInput`, never `Input` with `trailingIcon="expand-down"`.
 - Use regular icons only (no suffix, 2px stroke), e.g. `search`, `calendar`, `user`.

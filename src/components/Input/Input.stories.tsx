@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { Input, inputSizes } from './Input';
 import { SelectInput } from './SelectInput';
+import { TextArea } from './TextArea';
 import spec from './Input.spec.md?raw';
 
 const meta = {
@@ -87,6 +88,36 @@ export const SelectSizes: Story = {
       {inputSizes.map((size) => (
         <SelectInput key={size} size={size} label={`Size ${size}`} placeholder="Select a property" options={properties} />
       ))}
+    </div>
+  ),
+};
+
+/** `TextArea`: the `m` input box with a height reserved for 3 lines of text. Longer text scrolls. */
+export const TextAreaStates: Story = {
+  name: 'Text Area',
+  render: () => (
+    <div className="flex flex-col gap-xl">
+      <TextArea label="Notes" placeholder="Add notes about this property" />
+      <TextArea
+        label="Filled"
+        defaultValue="Roof repairs are scheduled for March. The tenant on the second floor has asked to extend the lease by two years and to add four parking spaces."
+      />
+      <TextArea label="Error" defaultValue="Too short" error />
+      <TextArea label="Error with caption" defaultValue="Too short" error="Enter at least 20 characters" />
+      <TextArea label="Disabled" placeholder="Add notes about this property" disabled />
+      <TextArea label="Disabled, filled" defaultValue="Roof repairs are scheduled for March." disabled />
+    </div>
+  ),
+};
+
+/** 3 lines by default; reserve more with `rows` only when a field needs it. */
+export const TextAreaRows: Story = {
+  name: 'Text Area Rows',
+  render: () => (
+    <div className="flex flex-col gap-xl">
+      <TextArea label="3 lines (default)" placeholder="Add a comment" />
+      <TextArea label="5 lines" rows={5} placeholder="Describe the property" />
+      <TextArea label="8 lines" rows={8} placeholder="Describe the property" />
     </div>
   ),
 };
