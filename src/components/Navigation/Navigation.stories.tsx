@@ -38,7 +38,7 @@ export const Collapsed: Story = {
   render: () => <MainNavigation defaultCollapsed />,
 };
 
-/** A click on a dashboard type opens its submenu beside the menu: add, Show All, dashboard groups with a favorite star. */
+/** A click on a dashboard type opens its submenu beside the menu: add, Show All and dashboard groups. */
 export const DashboardsSubmenu: Story = {
   render: () => <MainNavigation defaultSubmenu="financial" />,
 };
@@ -103,12 +103,12 @@ export const Submenu: Story = {
           </>
         }
       >
-        <NavigationSubmenuGroup label="Leasing" icon="darhboard" favorite>
+        <NavigationSubmenuGroup label="Leasing" icon="darhboard">
           <NavigationSubmenuItem label="Rent Roll" selected />
           <NavigationSubmenuItem label="Occupancy" />
           <NavigationSubmenuItem label="Lease Expirations" />
         </NavigationSubmenuGroup>
-        <NavigationSubmenuGroup label="Operations (custom)" icon="widget-alt" favorite={false}>
+        <NavigationSubmenuGroup label="Operations (custom)" icon="widget-alt">
           <NavigationSubmenuItem label="Work Orders" />
           <NavigationSubmenuItem label="Capital Projects" />
         </NavigationSubmenuGroup>

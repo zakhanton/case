@@ -153,7 +153,6 @@ export function MainNavigation({ defaultCollapsed = false, defaultSubmenu, defau
   const [submenu, setSubmenu] = useState<string | undefined>(defaultSubmenu);
   const [current, setCurrent] = useState(defaultSettings ? 'units' : 'operational');
   const [dashboard, setDashboard] = useState<string>();
-  const [favorites, setFavorites] = useState<Record<string, boolean>>({});
 
   const go = (id: string) => {
     setCurrent(id);
@@ -178,8 +177,6 @@ export function MainNavigation({ defaultCollapsed = false, defaultSubmenu, defau
           key={group.id}
           label={group.label}
           icon={group.icon}
-          favorite={Boolean(favorites[group.id])}
-          onFavoriteChange={(on) => setFavorites((f) => ({ ...f, [group.id]: on }))}
         >
           {group.dashboards.map((name) => {
             const id = `${group.id}/${name}`;

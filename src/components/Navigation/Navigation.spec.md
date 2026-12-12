@@ -22,7 +22,7 @@ The main navigation of the portal: a full-height menu on the left of every page.
 | `NavigationUser` | Signed-in person: `Avatar` `s`, name and role (a `double` `Item`, `height3`). Collapsed: the same item with the avatar only, name as a tooltip. The avatar is centered where item icons are. |
 | `NavigationCollapse` | Last footer item: "Collapse Menu" (`arrow-left-long`) / "Expand Menu" (`arrow-right-long`). |
 | `NavigationSubmenu` | Panel beside the menu for one dashboard type: title (Header 4) and close button, action buttons, groups. |
-| `NavigationSubmenuGroup` | Muted heading (icon, name) with an optional favorite star toggle, then its items. |
+| `NavigationSubmenuGroup` | Muted heading (icon, name), then its items. |
 | `NavigationSubmenuItem` | A dashboard: a `single` `Item` with text only. |
 
 ## Structure
@@ -65,7 +65,7 @@ Expanding or collapsing keeps the vertical layout: every icon, the logo mark and
 - A click on the same type, the close button or Escape closes it. A click on another type switches it.
 - Header: title "<Type> Dashboards" (Header 4), ghost `s` close button, 1px `line` bottom stroke.
 - Actions: primary `IconButton` `add-round` ("Add Dashboard") and outline `Button` "Show All", size `m`.
-- Groups: muted icon and name, a ghost `s` star toggle (on: `ghost-action`), then dashboards. Choosing a dashboard opens it and closes the submenu.
+- Groups: muted icon and name, then dashboards. Choosing a dashboard opens it and closes the submenu.
 - Favorite dashboards (a "Favorite" type) come in a later iteration.
 
 ## Settings Menu

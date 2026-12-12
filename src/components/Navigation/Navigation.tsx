@@ -393,17 +393,12 @@ export interface NavigationSubmenuGroupProps extends HTMLAttributes<HTMLDivEleme
   label: string;
   /** Icon before the name, `on-surface-muted`. */
   icon?: IconName;
-  /** Group is a favorite: star turns `ghost-action`. Shows the star button when set (`true` or `false`). */
-  favorite?: boolean;
-  onFavoriteChange?: (favorite: boolean) => void;
 }
 
-/** A group of dashboards in a submenu: muted heading with an optional star toggle, then `NavigationSubmenuItem`s. */
+/** A group of dashboards in a submenu: muted heading (icon, name), then `NavigationSubmenuItem`s. */
 export function NavigationSubmenuGroup({
   label,
   icon,
-  favorite,
-  onFavoriteChange,
   className,
   children,
   ...rest
@@ -413,16 +408,6 @@ export function NavigationSubmenuGroup({
       <div className="flex h-height2 items-center gap-l px-l text-on-surface-muted">
         {icon && <Icon name={icon} />}
         <span className="min-w-0 flex-1 truncate text-body-m">{label}</span>
-        {favorite !== undefined && (
-          <IconButton
-            icon="star"
-            label={favorite ? 'Remove From Favorites' : 'Add to Favorites'}
-            variant={favorite ? 'ghost-action' : 'ghost'}
-            size="s"
-            aria-pressed={favorite}
-            onClick={() => onFavoriteChange?.(!favorite)}
-          />
-        )}
       </div>
       {children}
     </div>
