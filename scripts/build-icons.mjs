@@ -12,8 +12,8 @@
 //     token of their parent (text-on-surface, text-primary, ...). The light
 //     duotone layer keeps its opacity, so it renders as a tint of the same color.
 //     White cut-out details use the surface color token (var(--color-surface)).
-//   - except the color product logo (Logo.svg -> logo): it keeps its brand colors. Its one-color version
-//     (Logo_mono.svg -> logo-mono) takes the text color like any icon.
+//   - except the color product logo (Logo.svg -> logo) and logo with name (Logo_full.svg -> logo-full):
+//     they keep their brand colors. The one-color mark (Logo_mono.svg -> logo-mono) takes the text color.
 //   - prefixes mask/def ids with the icon name so icons never clash on a page
 //   - rounds coordinates to 2 decimals and strips whitespace to keep it small
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -37,8 +37,8 @@ const kebab = (file) =>
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
 
-/** The color product logo keeps its brand colors; every other icon (logo-mono too) takes the text color. */
-const isLogo = (name) => name === 'logo';
+/** The color product logos keep their brand colors; every other icon (logo-mono too) takes the text color. */
+const isLogo = (name) => name === 'logo' || name === 'logo-full';
 
 const round = (s) => s.replace(/-?\d*\.\d+/g, (n) => String(+(+n).toFixed(2)));
 

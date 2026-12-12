@@ -1,5 +1,5 @@
 // Example main navigation of the portal for the Navigation stories: menu items, dashboard lists and the
-// Settings menu. The product name is a placeholder.
+// Settings menu.
 import { useState, type ReactNode } from 'react';
 import { Button, IconButton } from '../../components/Button';
 import { Icon, type IconName } from '../../components/Icon';
@@ -19,12 +19,17 @@ import {
   NavigationUser,
 } from '../../components/Navigation';
 
-/** The product logo mark from the icon set, height2 (32px). */
+/** The product logo mark, height2 (32px): the collapsed menu. */
 export function LogoMark() {
   return <Icon name="logo" size={32} />;
 }
 
-export const PRODUCT_NAME = 'Estate Portal';
+/** The product logo with its name, height2 (32px) tall: the expanded menu. */
+export function LogoFull() {
+  return <Icon name="logo-full" size={32} />;
+}
+
+export const PRODUCT_NAME = 'symmetRE';
 
 interface MenuItem {
   id: string;
@@ -208,7 +213,7 @@ export function MainNavigation({ defaultCollapsed = false, defaultSubmenu, defau
               }}
             />
           ) : (
-            <NavigationBrand logo={<LogoMark />} name={PRODUCT_NAME} />
+            <NavigationBrand logo={<LogoMark />} fullLogo={<LogoFull />} name={PRODUCT_NAME} />
           )}
         </NavigationHeader>
         <NavigationContent>

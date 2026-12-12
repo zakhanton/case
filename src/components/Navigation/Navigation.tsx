@@ -84,17 +84,23 @@ export function NavigationHeader({ className, ...rest }: HTMLAttributes<HTMLDivE
 export interface NavigationBrandProps extends HTMLAttributes<HTMLDivElement> {
   /** The logo mark, `height2` (32px) square. Shown alone when the menu is collapsed. */
   logo: ReactNode;
-  /** Product name next to the mark: Header 5. Hidden when collapsed. */
+  /** Logo with the product name, `height2` (32px) tall, starting with the same mark. Shown when expanded. */
+  fullLogo?: ReactNode;
+  /** Product name. The accessible name; shown as Header 5 text next to the mark only without `fullLogo`. */
   name: string;
 }
 
-/** Logo mark and product name. */
-export function NavigationBrand({ logo, name, className, ...rest }: NavigationBrandProps) {
+/** Logo: mark and name expanded, the mark alone in the same place collapsed. */
+export function NavigationBrand({ logo, fullLogo, name, className, ...rest }: NavigationBrandProps) {
   const { collapsed } = useNavigation();
   return (
-    <div {...rest} className={clsx('flex min-w-0 items-center gap-l', className)}>
-      <span className="flex size-height2 shrink-0 items-center justify-center">{logo}</span>
-      {collapsed ? <span className="sr-only">{name}</span> : <span className="truncate text-h5 text-on-surface">{name}</span>}
+    <div role="img" aria-label={name} {...rest} className={clsx('flex min-w-0 items-center gap-l', className)}>
+      {!collapsed && fullLogo ? (
+        <span className="flex h-height2 shrink-0 items-center">{fullLogo}</span>
+      ) : (
+        <span className="flex size-height2 shrink-0 items-center justify-center">{logo}</span>
+      )}
+      {!collapsed && !fullLogo && <span className="truncate text-h5 text-on-surface">{name}</span>}
     </div>
   );
 }

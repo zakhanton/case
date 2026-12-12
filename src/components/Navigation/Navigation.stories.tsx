@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
-import { LogoMark, MainNavigation, PRODUCT_NAME } from '../../docs/examples/navigation';
+import { LogoFull, LogoMark, MainNavigation, PRODUCT_NAME } from '../../docs/examples/navigation';
 import { IconButton, Button } from '../Button';
 import {
   Navigation,
@@ -65,7 +65,7 @@ export const ItemStates: Story = {
       {[false, true].map((collapsed) => (
         <Navigation key={String(collapsed)} collapsed={collapsed}>
           <NavigationHeader>
-            <NavigationBrand logo={<LogoMark />} name={PRODUCT_NAME} />
+            <NavigationBrand logo={<LogoMark />} fullLogo={<LogoFull />} name={PRODUCT_NAME} />
           </NavigationHeader>
           <NavigationContent>
             <NavigationGroup label="Item states">

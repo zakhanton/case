@@ -13,7 +13,7 @@ The main navigation of the portal: a full-height menu on the left of every page.
 | --- | --- |
 | `Navigation` | The menu. `collapsed` / `defaultCollapsed` / `onCollapsedChange`; `submenu` slot for a `NavigationSubmenu`. `bg-surface`, 1px `line` right stroke, full height. |
 | `NavigationHeader` | Top, `height4` (64px). Holds a `NavigationBrand`, or a `NavigationBack` in the Settings menu. |
-| `NavigationBrand` | Logo mark (`height2` square) and product name (Header 5). Collapsed: the mark only. |
+| `NavigationBrand` | Expanded: `fullLogo`, the logo with the name (`<Icon name="logo-full" size={32} />`), or the mark with `name` as Header 5 text. Collapsed: the mark only (`<Icon name="logo" size={32} />`), in the same place. |
 | `NavigationBack` | "Back to Menu": outline `s` `Button` with `expand-left`. Collapsed: outline `s` `IconButton` with a tooltip. |
 | `NavigationContent` | The middle. Scrolls, with scroll shades at the edges that have hidden items. |
 | `NavigationGroup` | A section with an optional `label`, sentence case (Body S, `on-surface-muted`) in a `height1-5` (24px) row. Collapsed: a 1px `line` divider in a row of the same height. |
@@ -77,4 +77,4 @@ Expanding or collapsing keeps the vertical layout: every icon, the logo mark and
 
 - One `Navigation` per page, always on the left.
 - Only regular icons; menu items and buttons in Title Case, section labels in sentence case.
-- The logo mark is `<Icon name="logo" size={32} />`. The product name in the examples is a placeholder.
+- Logos come from the icon set: `logo-full` expanded, `logo` collapsed.
