@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { DemoActions, DemoConversation, MyMessage, people, TheirMessage, text } from '../../docs/examples/thread';
 import { Avatar } from '../Avatar';
-import { Button, IconButton } from '../Button';
+import { Button } from '../Button';
 import { Icon } from '../Icon';
 import {
   Bubble,
@@ -14,10 +14,8 @@ import {
   MessageGroup,
   MessageHeader,
   MessageQuote,
-  MessageReactions,
   MessageSeparator,
   messageAligns,
-  Reaction,
   type BubbleVariant,
   type MessageAlign,
 } from './Message';
@@ -68,7 +66,7 @@ type Story = StoryObj<typeof meta>;
 /** One message. Switch the alignment and the bubble look; hover it for the actions. */
 export const Default: Story = {};
 
-/** A conversation: day separators, groups, mentions, a reply quote, attachments, reactions and the unread line. */
+/** A conversation: day separators, groups, mentions, a reply quote, attachments and the unread line. */
 export const Conversation: Story = {
   render: () => (
     <div className="flex w-width40 flex-col gap-xxl">
@@ -166,28 +164,6 @@ export const Reply: Story = {
           Both have signed, I uploaded the copy to the lease documents.
         </Bubble>
       </MyMessage>
-    </div>
-  ),
-};
-
-/** Reactions under the bubble: `outline` badges, `accent-muted` where you reacted, then an add-reaction button. */
-export const Reactions: Story = {
-  render: () => (
-    <div className="flex w-width40 flex-col gap-xxl">
-      <TheirMessage
-        from="david"
-        time="17:30"
-        reactions={
-          <MessageReactions>
-            <Reaction emoji="🎉" count={4} selected onClick={() => {}} />
-            <Reaction emoji="👏" count={2} onClick={() => {}} />
-            <Reaction emoji="🙌" count={1} onClick={() => {}} />
-            <IconButton icon="happy" label="Add reaction" variant="ghost" size="xs" />
-          </MessageReactions>
-        }
-      >
-        <Bubble>Unit 4B is leased: 5 years, starting 1 January.</Bubble>
-      </TheirMessage>
     </div>
   ),
 };

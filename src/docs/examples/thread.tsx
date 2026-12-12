@@ -27,9 +27,7 @@ import {
   MessageGroup,
   MessageHeader,
   MessageQuote,
-  MessageReactions,
   MessageSeparator,
-  Reaction,
 } from '../../components/Message';
 
 export const photos = { asset02, asset05, asset07 };
@@ -49,11 +47,10 @@ export const person = (id: string) => people.find((p) => p.id === id)!;
 /** Message text with mentions; mentions of "me" are highlighted. */
 export const text = (s: string) => withMentions(s, people, 'me');
 
-/** Hover actions every example message gets: react, reply, more. */
+/** Hover actions every example message gets: reply, more. */
 export function DemoActions() {
   return (
     <MessageActions>
-      <IconButton icon="happy" label="Add reaction" variant="ghost" size="xs" />
       <IconButton icon="chat-alt" label="Reply" variant="ghost" size="xs" />
       <IconButton icon="meatballs-menu" label="More actions" variant="ghost" size="xs" />
     </MessageActions>
@@ -102,7 +99,6 @@ export function TheirMessage({
   first = true,
   last = true,
   children,
-  reactions,
   footer,
 }: {
   from: string;
@@ -110,7 +106,6 @@ export function TheirMessage({
   first?: boolean;
   last?: boolean;
   children: ReactNode;
-  reactions?: ReactNode;
   footer?: ReactNode;
 }) {
   const p = person(from);
@@ -120,7 +115,6 @@ export function TheirMessage({
       <MessageContent>
         {first && <MessageHeader name={p.name} time={time} />}
         {children}
-        {reactions}
         {footer}
       </MessageContent>
       <DemoActions />
@@ -133,13 +127,11 @@ export function MyMessage({
   time,
   first = true,
   children,
-  reactions,
   footer,
 }: {
   time?: string;
   first?: boolean;
   children: ReactNode;
-  reactions?: ReactNode;
   footer?: ReactNode;
 }) {
   return (
@@ -147,7 +139,6 @@ export function MyMessage({
       <MessageContent>
         {first && time && <MessageHeader time={time} />}
         {children}
-        {reactions}
         {footer}
       </MessageContent>
       <DemoActions />
@@ -155,7 +146,7 @@ export function MyMessage({
   );
 }
 
-/** A conversation about a lease renewal: separators, groups, mentions, a reply, attachments, reactions. */
+/** A conversation about a lease renewal: separators, groups, mentions, a reply, attachments. */
 export function DemoConversation() {
   return (
     <>
@@ -166,15 +157,7 @@ export function DemoConversation() {
             {text('The anchor tenant at Harbor Point Plaza asked for a 5-year renewal at 4% below the current rent.')}
           </Bubble>
         </TheirMessage>
-        <TheirMessage
-          from="maria"
-          first={false}
-          reactions={
-            <MessageReactions>
-              <Reaction emoji="👀" count={2} />
-            </MessageReactions>
-          }
-        >
+        <TheirMessage from="maria" first={false}>
           <Bubble>{text('@David Chen can you check comparable leases nearby before we reply?')}</Bubble>
         </TheirMessage>
       </MessageGroup>
@@ -189,16 +172,7 @@ export function DemoConversation() {
         </Bubble>
       </TheirMessage>
       <MessageSeparator>Today</MessageSeparator>
-      <MyMessage
-        time="09:12"
-        reactions={
-          <MessageReactions>
-            <Reaction emoji="👍" count={3} selected onClick={() => {}} />
-            <Reaction emoji="✅" count={1} onClick={() => {}} />
-          </MessageReactions>
-        }
-        footer={<MessageFooter>Seen by Maria Lopez, David Chen</MessageFooter>}
-      >
+      <MyMessage time="09:12" footer={<MessageFooter>Seen by Maria Lopez, David Chen</MessageFooter>}>
         <Bubble>
           <MessageQuote name="David Chen">I would offer 2% with a 3-year term.</MessageQuote>
           {text('Agreed. @Maria Lopez please send the counter offer, and @Lena Fischer review the amendment.')}

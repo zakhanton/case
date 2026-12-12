@@ -8,7 +8,6 @@ import {
   type ReactNode,
 } from 'react';
 import clsx from 'clsx';
-import { Badge } from '../Badge';
 import { Mention } from '../Mention';
 
 /** `start`: someone else's message (left, with avatar). `end`: your own message (right, no avatar). */
@@ -23,7 +22,7 @@ export interface MessageProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * One message row: avatar, then the content column (header, bubble, reactions, footer), then the hover actions.
+ * One message row: avatar, then the content column (header, bubble, footer), then the hover actions.
  * Own messages (`align="end"`) are mirrored to the right. Based on shadcn/ui Message.
  */
 export function Message({ align = 'start', className, children, ...rest }: MessageProps) {
@@ -40,7 +39,7 @@ export function Message({ align = 'start', className, children, ...rest }: Messa
 }
 
 /**
- * Avatar slot, at the bottom of the message (lined up with the bubble, above a footer or reactions).
+ * Avatar slot, at the bottom of the message (lined up with the bubble, above a footer).
  * Holds an `Avatar` size `m`. Leave it empty on earlier messages of a group so their bubbles line up.
  * Own messages have no avatar slot.
  */
@@ -51,15 +50,15 @@ export function MessageAvatar({ className, ...rest }: HTMLAttributes<HTMLDivElem
       {...rest}
       className={clsx(
         'flex w-height2 shrink-0',
-        // Line up with the bubble, not with the reactions or footer under it (their line + gap-s).
-        'group-has-[[data-slot=message-reactions]]/message:mb-height1-5 group-has-[[data-slot=message-footer]]/message:mb-height1-25',
+        // Line up with the bubble, not with the footer under it (its line + gap-s).
+        'group-has-[[data-slot=message-footer]]/message:mb-height1-25',
         className,
       )}
     />
   );
 }
 
-/** Column with the header, bubble, reactions and footer. Fits its content, up to 80% of the row. */
+/** Column with the header, bubble and footer. Fits its content, up to 80% of the row. */
 export function MessageContent({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   const align = useContext(AlignContext);
   return (
@@ -105,7 +104,7 @@ export function MessageFooter({ className, ...rest }: HTMLAttributes<HTMLDivElem
 }
 
 /**
- * Hover actions next to the bubble: ghost `xs` `IconButton`s (react, reply, more) in an outlined pill.
+ * Hover actions next to the bubble: ghost `xs` `IconButton`s (reply, more) in an outlined pill.
  * Hidden until the message is hovered or one of the buttons has focus.
  */
 export function MessageActions({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
@@ -225,47 +224,6 @@ export function MessageQuote({ name, className, children, ...rest }: MessageQuot
       <span className="font-medium text-on-surface">{name}</span>
       <span className="truncate text-on-surface-muted">{children}</span>
     </div>
-  );
-}
-
-/** Row of `Reaction`s under the bubble, with an optional add-reaction ghost `xs` `IconButton` at the end. */
-export function MessageReactions({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      data-slot="message-reactions"
-      role="group"
-      aria-label="Reactions"
-      {...rest}
-      className={clsx('flex flex-wrap items-center gap-s', className)}
-    />
-  );
-}
-
-export interface ReactionProps {
-  /** The emoji. */
-  emoji: string;
-  /** How many people reacted with it. */
-  count: number;
-  /** You reacted with it: `accent-muted`; otherwise `outline`. */
-  selected?: boolean;
-  /** Toggles your reaction. */
-  onClick?: () => void;
-  className?: string;
-}
-
-/** One reaction: an `xs` `Badge` with the emoji and the count. `accent-muted` when you reacted, `outline` otherwise. */
-export function Reaction({ emoji, count, selected = false, onClick, className }: ReactionProps) {
-  return (
-    <Badge
-      size="xs"
-      label={`${emoji} ${count}`}
-      variant={selected ? 'accent-muted' : 'outline'}
-      interactive={Boolean(onClick)}
-      onClick={onClick}
-      aria-pressed={onClick ? selected : undefined}
-      aria-label={`${emoji} ${count}${selected ? ', including you' : ''}`}
-      className={className}
-    />
   );
 }
 
