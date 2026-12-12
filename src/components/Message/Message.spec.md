@@ -28,13 +28,12 @@ One message in a thread of comments between people: who wrote it, when, the text
 | --- | --- | --- |
 | `muted` | `surface-muted` | Messages from others (default on `start`) |
 | `accent` | `surface-accent` | Your own messages (default on `end`) |
-| `outline` | `surface`, `line` stroke | Rich content: attachments, a shared record |
-| `danger` | `surface-danger`, `line-danger` stroke | Your message that failed to send |
+| `danger` | `surface-danger`, `line-danger` stroke | Your message that was not delivered |
 
 - Body M, `on-surface`, `px-xl py-l`, content `gap-l` (text, quote, attachments stack inside).
 - `rounded-xl`, with a `rounded-sm` corner towards the sender: bottom left on `start`, bottom right on `end`.
 - Text wraps and keeps line breaks. Each run of text and mentions is one paragraph. Mentions inside are `Mention` chips (see Mention).
-- Images sent without text go straight in `MessageContent` as an `AttachmentGroup` (`wrap`), without a bubble. Files sent with text go inside an `outline` bubble, under the text.
+- Images sent without text go straight in `MessageContent` as an `AttachmentGroup` (`wrap`), without a bubble. Files sent with text go inside the sender's bubble (`muted` or `accent`), under the text. There is no separate look for rich content: the bubble color always tells whose message it is.
 
 ## Layout
 

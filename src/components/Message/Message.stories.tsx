@@ -89,13 +89,13 @@ export const Alignment: Story = {
   ),
 };
 
-/** Bubble looks: `muted` (others), `accent` (yours), `outline` (rich content), `danger` (failed to send). */
+/** Bubble looks: `muted` (others), `accent` (yours), `danger` (yours, not delivered). Attachments sit inside these too. */
 export const BubbleVariants: Story = {
   render: () => (
     <div className="flex w-width40 flex-col gap-xl">
       {bubbleVariants.map((variant) => (
         <Message key={variant} align={variant === 'accent' || variant === 'danger' ? 'end' : 'start'}>
-          {variant !== 'accent' && variant !== 'danger' && <MessageAvatar />}
+          {variant === 'muted' && <MessageAvatar />}
           <MessageContent>
             <Bubble variant={variant}>
               <span>

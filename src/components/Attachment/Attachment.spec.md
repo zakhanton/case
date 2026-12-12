@@ -46,7 +46,7 @@ With an `AttachmentTrigger` the card gets the `ghost-hover` and `ghost-pressed` 
 ## In Context
 
 - Message input: `AttachmentGroup` (row) of `m` horizontal cards or `vertical` image cards, each with a remove action, above the text.
-- Messages: in an `outline` `Bubble`, `AttachmentGroup layout="wrap"`, each card with an `AttachmentTrigger` and a download action.
+- Messages: in the sender's `Bubble` (`muted` or `accent`) under the text, or without a bubble for images sent alone; `AttachmentGroup layout="wrap"`, each card with an `AttachmentTrigger` and a download action.
 
 ## Accessibility
 

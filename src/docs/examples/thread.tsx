@@ -164,7 +164,7 @@ export function DemoConversation() {
         </TheirMessage>
       </MessageGroup>
       <TheirMessage from="david" time="16:40">
-        <Bubble variant="outline">
+        <Bubble>
           {text(
             'Comps attached. Market rent is about 2% under us, so 4% is too much. I would offer 2% with a 3-year term.',
           )}
