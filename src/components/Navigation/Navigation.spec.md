@@ -77,4 +77,4 @@ Expanding or collapsing keeps the vertical layout: every icon, the logo mark and
 
 - One `Navigation` per page, always on the left.
 - Only regular icons; menu items and buttons in Title Case, section labels in sentence case.
-- The logo and product name in the examples are placeholders.
+- The logo mark is `<Icon name="logo" size={32} />`. The product name in the examples is a placeholder.

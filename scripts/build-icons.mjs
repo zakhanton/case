@@ -12,6 +12,8 @@
 //     token of their parent (text-on-surface, text-primary, ...). The light
 //     duotone layer keeps its opacity, so it renders as a tint of the same color.
 //     White cut-out details use the surface color token (var(--color-surface)).
+//   - except the color product logo (Logo.svg -> logo): it keeps its brand colors. Its one-color version
+//     (Logo_mono.svg -> logo-mono) takes the text color like any icon.
 //   - prefixes mask/def ids with the icon name so icons never clash on a page
 //   - rounds coordinates to 2 decimals and strips whitespace to keep it small
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -35,6 +37,9 @@ const kebab = (file) =>
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
 
+/** The color product logo keeps its brand colors; every other icon (logo-mono too) takes the text color. */
+const isLogo = (name) => name === 'logo';
+
 const round = (s) => s.replace(/-?\d*\.\d+/g, (n) => String(+(+n).toFixed(2)));
 
 function convert(name, svg) {
@@ -48,7 +53,7 @@ function convert(name, svg) {
   const parts = body.split(/(<mask[\s\S]*?<\/mask>)/);
   body = parts
     .map((part) => {
-      if (part.startsWith('<mask')) return part;
+      if (part.startsWith('<mask') || isLogo(name)) return part;
       for (const c of INK) part = part.replaceAll(`="${c}"`, '="currentColor"');
       return part
         .replaceAll(`stroke="${TINT}"`, 'stroke="currentColor" stroke-opacity="0.3"')
@@ -103,7 +108,7 @@ for (const file of files) {
   }
 }
 
-const leftover = [...icons].filter(([, i]) => /="(white|#[0-9A-Fa-f]{6})"/.test(i.body.replace(/<mask[\s\S]*?<\/mask>/g, '')));
+const leftover = [...icons].filter(([n, i]) => !isLogo(n) && /="(white|#[0-9A-Fa-f]{6})"/.test(i.body.replace(/<mask[\s\S]*?<\/mask>/g, '')));
 if (leftover.length) console.warn(`Icons with fixed colors left: ${leftover.map(([n]) => n).join(', ')}`);
 
 const names = [...icons.keys()].sort();

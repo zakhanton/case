@@ -1,5 +1,5 @@
 // Example main navigation of the portal for the Navigation stories: menu items, dashboard lists and the
-// Settings menu. The logo and product name are neutral placeholders.
+// Settings menu. The product name is a placeholder.
 import { useState, type ReactNode } from 'react';
 import { Button, IconButton } from '../../components/Button';
 import { Icon, type IconName } from '../../components/Icon';
@@ -19,13 +19,9 @@ import {
   NavigationUser,
 } from '../../components/Navigation';
 
-/** Placeholder logo mark: a `primary` tile with a box icon. */
+/** The product logo mark from the icon set, height2 (32px). */
 export function LogoMark() {
-  return (
-    <span className="flex size-height2 items-center justify-center rounded-lg bg-primary text-on-primary">
-      <Icon name="3d-box" size={20} />
-    </span>
-  );
+  return <Icon name="logo" size={32} />;
 }
 
 export const PRODUCT_NAME = 'Estate Portal';
