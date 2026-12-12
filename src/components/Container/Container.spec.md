@@ -61,6 +61,7 @@ A modal that asks the user to confirm one action ("Delete Property"): `variant="
 
 1. Header (`header`, optional): stays at the top. `PanelHeader` for a modal or drawer, `PopupHeader` for a popup or dropdown (see Header).
 2. Body (`children`): scrolls when the container reaches its max height, with scroll shades on the edges that have hidden content.
+   With `scroll={false}` the body neither scrolls nor gets padding: its content fills it and scrolls itself, with its own shades (a `MessageScroller` in a `ThreadPanel`).
 3. Footer (`footer`, optional): `ModalFooter` for a modal, under the body and always visible. `FloatingFooter` for a popup, dropdown or drawer: over the body, `xxl` from the container edges, only while items are selected (see Footer). While it shows, the body gets `height5` bottom padding so the last items can scroll out from under it.
 
 ## Behavior
