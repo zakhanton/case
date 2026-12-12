@@ -1,5 +1,5 @@
 // Shared example data for the thread components' stories: people and a conversation about an asset.
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import asset02 from '../../assets/photos/asset-02.jpg';
 import asset05 from '../../assets/photos/asset-05.jpg';
 import asset07 from '../../assets/photos/asset-07.jpg';
@@ -47,12 +47,11 @@ export const person = (id: string) => people.find((p) => p.id === id)!;
 /** Message text with mentions; mentions of "me" are highlighted. */
 export const text = (s: string) => withMentions(s, people, 'me');
 
-/** Hover actions every example message gets: reply, more. */
-export function DemoActions() {
+/** Hover action on your own messages: delete. Others' messages have none. */
+export function DemoActions({ onDelete }: { onDelete?: () => void }) {
   return (
     <MessageActions>
-      <IconButton icon="chat-alt" label="Reply" variant="ghost" size="xs" />
-      <IconButton icon="meatballs-menu" label="More actions" variant="ghost" size="xs" />
+      <IconButton icon="trash" label="Delete message" variant="ghost" size="xs" onClick={onDelete} />
     </MessageActions>
   );
 }
@@ -117,7 +116,6 @@ export function TheirMessage({
         {children}
         {footer}
       </MessageContent>
-      <DemoActions />
     </Message>
   );
 }
@@ -128,11 +126,14 @@ export function MyMessage({
   first = true,
   children,
   footer,
+  onDelete,
 }: {
   time?: string;
   first?: boolean;
   children: ReactNode;
   footer?: ReactNode;
+  /** Called by the delete action (only the author can delete). */
+  onDelete?: () => void;
 }) {
   return (
     <Message align="end">
@@ -141,13 +142,14 @@ export function MyMessage({
         {children}
         {footer}
       </MessageContent>
-      <DemoActions />
+      <DemoActions onDelete={onDelete} />
     </Message>
   );
 }
 
 /** A conversation about a lease renewal: separators, groups, mentions, a reply, attachments. */
 export function DemoConversation() {
+  const [deleted, setDeleted] = useState(false);
   return (
     <>
       <MessageSeparator>Yesterday</MessageSeparator>
@@ -172,12 +174,18 @@ export function DemoConversation() {
         </Bubble>
       </TheirMessage>
       <MessageSeparator>Today</MessageSeparator>
-      <MyMessage time="09:12" footer={<MessageFooter>Seen by Maria Lopez, David Chen</MessageFooter>}>
-        <Bubble>
-          <MessageQuote name="David Chen">I would offer 2% with a 3-year term.</MessageQuote>
-          {text('Agreed. @Maria Lopez please send the counter offer, and @Lena Fischer review the amendment.')}
-        </Bubble>
-      </MyMessage>
+      {!deleted && (
+        <MyMessage
+          time="09:12"
+          footer={<MessageFooter>Seen by Maria Lopez, David Chen</MessageFooter>}
+          onDelete={() => setDeleted(true)}
+        >
+          <Bubble>
+            <MessageQuote name="David Chen">I would offer 2% with a 3-year term.</MessageQuote>
+            {text('Agreed. @Maria Lopez please send the counter offer, and @Lena Fischer review the amendment.')}
+          </Bubble>
+        </MyMessage>
+      )}
       <MessageSeparator variant="unread">New messages</MessageSeparator>
       <MessageGroup>
         <TheirMessage from="sarah" time="10:05" last={false}>
@@ -185,7 +193,7 @@ export function DemoConversation() {
             {text('@Alex Morgan photos from this morning’s walkthrough. Roof repair on building B is done.')}
           </Bubble>
         </TheirMessage>
-        <TheirMessage from="sarah" first={false} footer={<MessageFooter>Edited</MessageFooter>}>
+        <TheirMessage from="sarah" first={false}>
           <AttachmentGroup layout="wrap">
             <ImageAttachment src={asset02} name="building-b-roof.jpg" details="JPG · 2.1 MB" />
             <ImageAttachment src={asset05} name="lobby.jpg" details="JPG · 1.8 MB" />

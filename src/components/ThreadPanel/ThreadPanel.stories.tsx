@@ -21,17 +21,19 @@ function LiveThread({
   title?: string;
   subtitle?: string;
 }) {
-  const [sent, setSent] = useState<string[]>([]);
+  const [sent, setSent] = useState<(string | null)[]>([]);
   const scroller = useRef<MessageScrollerHandle>(null);
-  const empty = !initial && sent.length === 0;
+  const empty = !initial && sent.every((m) => m === null);
   let body: ReactNode = (
     <>
       {initial && <DemoConversation />}
-      {sent.map((s, i) => (
-        <MyMessage key={i} time="Now">
-          <Bubble>{text(s)}</Bubble>
-        </MyMessage>
-      ))}
+      {sent.map((s, i) =>
+        s === null ? null : (
+          <MyMessage key={i} time="Now" onDelete={() => setSent((all) => all.map((m, j) => (j === i ? null : m)))}>
+            <Bubble>{text(s)}</Bubble>
+          </MyMessage>
+        ),
+      )}
     </>
   );
   if (empty) {
@@ -83,7 +85,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A discussion about an asset. Send a message, type @ to mention, hover a message for its actions. */
+/** A discussion about an asset. Send a message, type @ to mention, hover your own message to delete it. */
 export const Default: Story = {};
 
 /** No messages yet: an `Empty` state fills the body. */

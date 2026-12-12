@@ -17,8 +17,8 @@ One message in a thread of comments between people: who wrote it, when, the text
 | `MessageHeader` | `name` (Body S medium) and `time` (Body S, `on-surface-muted`). First message of a group only; your own messages show only the time. |
 | `Bubble` | The message surface, see Bubble. |
 | `MessageQuote` | The message this one replies to, first in the bubble: author and one truncated line, 2px `line-strong` bar on the left. |
-| `MessageFooter` | Body S, `on-surface-muted` line under the bubble: "Edited", "Seen by …", or a send error. |
-| `MessageActions` | Hover toolbar beside the bubble: ghost `xs` `IconButton`s (reply `chat-alt`, more `meatballs-menu`) in a `surface` pill with a `line` stroke and `shadow-sm`. Shows on hover or keyboard focus. |
+| `MessageFooter` | Body S, `on-surface-muted` line under the bubble: "Seen by …", or a send error. |
+| `MessageActions` | Hover toolbar beside your own message (`end`) only: one ghost `xs` `IconButton`, delete (`trash`, "Delete message"), in a `surface` pill with a `line` stroke and `shadow-sm`. Shows on hover or keyboard focus. Others' messages have no actions. |
 | `MessageGroup` | Consecutive messages from one sender, `gap-s` apart. |
 | `MessageSeparator` | A centered Body S label between two lines: a day, or `variant="unread"` where new messages start. |
 
@@ -56,7 +56,6 @@ One message in a thread of comments between people: who wrote it, when, the text
 | State | How |
 | --- | --- |
 | Sent | Default |
-| Edited | `MessageFooter` "Edited" |
 | Seen | `MessageFooter` "Seen by Maria Lopez, David Chen" (own messages) |
 | Failed | `danger` bubble; `MessageFooter` in `on-surface-danger` with an `info` icon, the reason and a ghost-action `s` "Retry" `Button` |
 
@@ -64,11 +63,10 @@ One message in a thread of comments between people: who wrote it, when, the text
 
 - Text in sentence case. Time as "10:24" today, "Yesterday 16:02", or the date in a separator.
 - No AI patterns: no typing streams, roles or model output styling.
-- No emoji reactions: a business portal answers with a reply.
-- Hover actions are a shortcut; every action must also be reachable from the "More actions" menu.
+- The only message action is delete, and only the author can delete a message: show `MessageActions` on your own messages only. No reply, edit, more menu or emoji reactions.
 
 ## Accessibility
 
 - `MessageActions` is a `toolbar`; it becomes visible when a button in it gets focus.
-- Icon buttons have a `label` ("Reply", "More actions").
+- The delete button has a `label` ("Delete message").
 - Status is never told by color alone: a failed message says why in the footer.

@@ -53,7 +53,7 @@ const meta = {
             <MessageHeader name={align === 'start' ? maria.name : undefined} time="10:24" />
             <Bubble variant={variant}>{body}</Bubble>
           </MessageContent>
-          <DemoActions />
+          {align === 'end' && <DemoActions />}
         </Message>
       </div>
     );
@@ -63,7 +63,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One message. Switch the alignment and the bubble look; hover it for the actions. */
+/** One message. Switch the alignment and the bubble look; hover your own message (`end`) for the delete action. */
 export const Default: Story = {};
 
 /** A conversation: day separators, groups, mentions, a reply quote, attachments and the unread line. */
@@ -168,13 +168,10 @@ export const Reply: Story = {
   ),
 };
 
-/** Footers: edited, seen by, and a message that failed to send (`danger` bubble, reason and a retry action). */
+/** Footers: seen by, and a message that failed to send (`danger` bubble, reason and a retry action). */
 export const Footers: Story = {
   render: () => (
     <div className="flex w-width40 flex-col gap-xxl">
-      <TheirMessage from="maria" time="09:30" footer={<MessageFooter>Edited</MessageFooter>}>
-        <Bubble>Updated: the inspection moved to Thursday.</Bubble>
-      </TheirMessage>
       <MyMessage time="09:34" footer={<MessageFooter>Seen by Maria Lopez</MessageFooter>}>
         <Bubble>Works for me.</Bubble>
       </MyMessage>

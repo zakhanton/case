@@ -92,7 +92,7 @@ export function MessageHeader({ name, time, className, children, ...rest }: Mess
   );
 }
 
-/** Line under the bubble: Body S, `on-surface-muted`. "Edited", "Seen by 3", or a send error with a retry action. */
+/** Line under the bubble: Body S, `on-surface-muted`. "Seen by 3", or a send error with a retry action. */
 export function MessageFooter({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
@@ -104,8 +104,9 @@ export function MessageFooter({ className, ...rest }: HTMLAttributes<HTMLDivElem
 }
 
 /**
- * Hover actions next to the bubble: ghost `xs` `IconButton`s (reply, more) in an outlined pill.
- * Hidden until the message is hovered or one of the buttons has focus.
+ * Hover action next to your own message: one ghost `xs` delete `IconButton` (`trash`) in an outlined pill.
+ * Only the author can delete a message, so others' messages have no actions.
+ * Hidden until the message is hovered or the button has focus.
  */
 export function MessageActions({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
