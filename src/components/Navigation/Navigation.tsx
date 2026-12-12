@@ -42,8 +42,8 @@ export interface NavigationProps extends HTMLAttributes<HTMLElement> {
 
 /**
  * Main navigation of the portal: a full-height column on the left of the page with a header (logo or
- * "Back to Menu"), a scrolling list of grouped items and a fixed bottom part. Expanded it is `width15`
- * (240px) with labels; collapsed it is an icon-only rail.
+ * "Back to Menu"), a scrolling list of grouped items and a fixed bottom part. Expanded it is `width20`
+ * (320px) with labels; collapsed it is an icon-only rail.
  */
 export function Navigation({
   collapsed: collapsedProp,
@@ -67,7 +67,7 @@ export function Navigation({
         data-collapsed={collapsed || undefined}
         aria-label="Main"
         {...rest}
-        className={clsx('relative flex h-full shrink-0 flex-col border-r border-line bg-surface', !collapsed && 'w-width15', className)}
+        className={clsx('relative flex h-full shrink-0 flex-col border-r border-line bg-surface', !collapsed && 'w-width20', className)}
       >
         {children}
         {submenu && <div className="absolute top-0 left-full z-30 flex h-full">{submenu}</div>}
@@ -359,7 +359,7 @@ export interface NavigationSubmenuProps extends Omit<HTMLAttributes<HTMLDivEleme
 
 /**
  * Panel beside the menu that lists the dashboards of one type. Opens on a click on a dashboard type
- * (an item with `submenu`); `width15` (240px), full height, over the page. No shadow: a 1px `line`
+ * (an item with `submenu`); `width20` (320px), full height, over the page. No shadow: a 1px `line`
  * vertical divider separates it from the menu, another closes its right edge.
  */
 export function NavigationSubmenu({ title, onClose, actions, className, children, ...rest }: NavigationSubmenuProps) {
@@ -376,7 +376,7 @@ export function NavigationSubmenu({ title, onClose, actions, className, children
       aria-label={title}
       data-slot="navigation-submenu"
       {...rest}
-      className={clsx('flex h-full w-width15 flex-col border-x border-line bg-surface', className)}
+      className={clsx('flex h-full w-width20 flex-col border-x border-line bg-surface', className)}
     >
       <div className="flex h-height4 shrink-0 items-center gap-l border-b border-line pr-xl pl-xxl">
         <h2 className="min-w-0 flex-1 truncate text-h4 text-on-surface">{title}</h2>

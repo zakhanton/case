@@ -41,7 +41,7 @@ Top to bottom, as in the portal:
 
 | | Expanded | Collapsed |
 | --- | --- | --- |
-| Width | `width15` (240px) | `height2` items + `px-xl` on each side (56px) |
+| Width | `width20` (320px) | `height2` items + `px-xl` on each side (56px) |
 | Items | Icon, label, count, chevron | Icon only; the label is a tooltip on the right |
 | Counts | `Badge` `xs` by `countVariant`: `default` `secondary` counter (a total), `accent` `accent-muted` (new items, Inbox), `warning` `warning-muted` (Alert Station) | A dot on the icon: `accent` or `warning`; `default` counts show nothing |
 | Section labels | Body S, `on-surface-muted` | 1px `line` dividers |
@@ -61,7 +61,7 @@ Expanding or collapsing keeps the vertical layout: every icon, the logo mark and
 
 ## Dashboards Submenu
 
-- A click on a dashboard type (`submenu` item) opens its `NavigationSubmenu` in the `Navigation` `submenu` slot: beside the menu, full height, `width15` (240px), over the page. No shadow: a 1px `line` vertical divider separates menu and submenu, and another closes the submenu's right edge. Long titles truncate. The item shows `expanded` (selected background, `aria-expanded`).
+- A click on a dashboard type (`submenu` item) opens its `NavigationSubmenu` in the `Navigation` `submenu` slot: beside the menu, full height, `width20` (320px), over the page. No shadow: a 1px `line` vertical divider separates menu and submenu, and another closes the submenu's right edge. Long titles truncate. The item shows `expanded` (selected background, `aria-expanded`).
 - A click on the same type, the close button or Escape closes it. A click on another type switches it.
 - Header: title "<Type> Dashboards" (Header 4), ghost `s` close button, 1px `line` bottom stroke.
 - Actions: primary `IconButton` `add-round` ("Add Dashboard") and outline `Button` "Show All", size `m`.
