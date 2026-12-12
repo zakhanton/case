@@ -65,7 +65,7 @@ Expanding or collapsing keeps the vertical layout: every icon, the logo mark and
 - A click on the same type, the close button or Escape closes it. A click on another type switches it.
 - Header: title "<Type> Dashboards" (Header 4), ghost `s` close button, 1px `line` bottom stroke.
 - Actions: primary `IconButton` `add-round` ("Add Dashboard") and outline `Button` "Show All", size `m`.
-- Groups: muted icon and name, then dashboards. Choosing a dashboard opens it and closes the submenu.
+- Groups: icon and muted name, then dashboards. Standard dashboards use the `logo` icon (brand colors), custom dashboards `darhboard` (`on-surface-muted`). Choosing a dashboard opens it and closes the submenu.
 - Favorite dashboards (a "Favorite" type) come in a later iteration.
 
 ## Settings Menu

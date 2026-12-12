@@ -103,12 +103,12 @@ export const Submenu: Story = {
           </>
         }
       >
-        <NavigationSubmenuGroup label="Leasing" icon="darhboard">
+        <NavigationSubmenuGroup label="Leasing" icon="logo">
           <NavigationSubmenuItem label="Rent Roll" selected />
           <NavigationSubmenuItem label="Occupancy" />
           <NavigationSubmenuItem label="Lease Expirations" />
         </NavigationSubmenuGroup>
-        <NavigationSubmenuGroup label="Operations (custom)" icon="widget-alt">
+        <NavigationSubmenuGroup label="Operations (custom)" icon="darhboard">
           <NavigationSubmenuItem label="Work Orders" />
           <NavigationSubmenuItem label="Capital Projects" />
         </NavigationSubmenuGroup>

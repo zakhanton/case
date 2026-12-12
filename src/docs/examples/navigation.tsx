@@ -128,10 +128,10 @@ export const settingsGroups: { label: string; items: MenuItem[] }[] = [
 
 const dashboardNames = ['Op Budget', 'Summary', 'Detailed', 'Proxy Variance', 'Income Statement', 'Financial Covenant', 'FCF (Detailed)'];
 
-/** Dashboard groups of one type: a standard group and a custom one. */
+/** Dashboard groups of one type: a standard group (product logo icon) and a custom one. */
 export const dashboardGroups = (type: string) => [
-  { id: `${type}-standard`, icon: 'darhboard' as IconName, label: 'Variance', dashboards: dashboardNames },
-  { id: `${type}-custom`, icon: 'widget-alt' as IconName, label: 'Variance (custom)', dashboards: dashboardNames },
+  { id: `${type}-standard`, icon: 'logo' as IconName, label: 'Variance', dashboards: dashboardNames },
+  { id: `${type}-custom`, icon: 'darhboard' as IconName, label: 'Variance (custom)', dashboards: dashboardNames },
 ];
 
 export interface MainNavigationProps {
