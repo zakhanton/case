@@ -21,7 +21,7 @@ The main navigation of the portal: a full-height menu on the left of every page.
 | `NavigationFooter` | The fixed bottom part. Never scrolls; 1px `line` top stroke. |
 | `NavigationUser` | Signed-in person: `Avatar` `s`, name and role (a `double` `Item`, `height3`). Collapsed: the same item with the avatar only, name as a tooltip. The avatar is centered where item icons are. |
 | `NavigationCollapse` | Last footer item: "Collapse Menu" (`arrow-left-long`) / "Expand Menu" (`arrow-right-long`). |
-| `NavigationSubmenu` | Panel beside the menu for one dashboard type: title (Header 4) and close button, action buttons, groups. |
+| `NavigationSubmenu` | Panel beside the menu for one dashboard type: no header; a top row with the action buttons and the close button, then groups. |
 | `NavigationSubmenuGroup` | Muted heading (icon, name), then its items. |
 | `NavigationSubmenuItem` | A dashboard: a `single` `Item` with text only. |
 
@@ -63,8 +63,9 @@ Expanding or collapsing keeps the vertical layout: every icon, the logo mark and
 
 - A click on a dashboard type (`submenu` item) opens its `NavigationSubmenu` in the `Navigation` `submenu` slot: beside the menu, full height, `width20` (320px), over the page. No shadow: a 1px `line` vertical divider separates menu and submenu, and another closes the submenu's right edge. Long titles truncate. The item shows `expanded` (selected background, `aria-expanded`).
 - A click on the same type, the close button or Escape closes it. A click on another type switches it.
-- Header: title "<Type> Dashboards" (Header 4), ghost `s` close button, 1px `line` bottom stroke.
+- No header. A top row, `height4` (64px) like the menu header, holds the actions on the left and a ghost `m` close button (`close-round`) on the right. Only the groups below it scroll.
 - Actions: primary `IconButton` `add-round` ("Add Dashboard") and outline `Button` "Show All", size `m`.
+- `title` ("<Type> Dashboards") is not shown; it names the panel for screen readers.
 - Groups: icon and muted name, then dashboards. Standard dashboards use the `logo` icon (brand colors), custom dashboards `darhboard` (`on-surface-muted`). Choosing a dashboard opens it and closes the submenu.
 - Favorite dashboards (a "Favorite" type) come in a later iteration.
 

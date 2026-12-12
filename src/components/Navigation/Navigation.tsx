@@ -347,11 +347,11 @@ export function NavigationCollapse({ collapseLabel = 'Collapse Menu', expandLabe
 }
 
 export interface NavigationSubmenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
-  /** Panel title, Title Case: "Financial Dashboards". Header 4. */
+  /** Accessible name of the panel, Title Case: "Financial Dashboards". Not shown: the panel has no header. */
   title: string;
   /** Close button and Escape. */
   onClose?: () => void;
-  /** Buttons under the header: primary add `IconButton` and outline "Show All" `Button`, size `m`. */
+  /** Buttons in the top row, left of the close button: primary add `IconButton` and outline "Show All" `Button`, size `m`. */
   actions?: ReactNode;
   /** `NavigationSubmenuGroup`s. */
   children?: ReactNode;
@@ -378,13 +378,13 @@ export function NavigationSubmenu({ title, onClose, actions, className, children
       {...rest}
       className={clsx('flex h-full w-width20 flex-col border-x border-line bg-surface', className)}
     >
-      <div className="flex h-height4 shrink-0 items-center gap-l border-b border-line pr-xl pl-xxl">
-        <h2 className="min-w-0 flex-1 truncate text-h4 text-on-surface">{title}</h2>
-        <IconButton icon="close-round" label="Close" variant="ghost" size="s" onClick={onClose} />
+      {/* No header: one height4 row, level with the menu's logo, holds the actions and the close button. */}
+      <div className="flex h-height4 shrink-0 items-center gap-l px-xl">
+        {actions}
+        <IconButton icon="close-round" label="Close" variant="ghost" className="ml-auto" onClick={onClose} />
       </div>
       <div className="relative flex min-h-0 flex-1 flex-col">
-        <div ref={ref} onScroll={update} className="flex min-h-0 flex-1 flex-col gap-xl overflow-y-auto p-xl">
-          {actions && <div className="flex items-center gap-l">{actions}</div>}
+        <div ref={ref} onScroll={update} className="flex min-h-0 flex-1 flex-col gap-xl overflow-y-auto px-xl pb-xl">
           {children}
         </div>
         <ScrollShade edge="top" show={shades.start} className="from-surface" />
