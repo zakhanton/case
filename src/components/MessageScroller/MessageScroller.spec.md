@@ -5,6 +5,7 @@ The scrolling list of messages in a thread, newest at the bottom. It keeps the r
 ## Structure
 
 - Fills its parent (`flex-1`): put it in a box with a height, such as a `ThreadPanel` or a flex column in a page.
+- In a rounded box (a card with a stroke), give the box `overflow-hidden` so the scroll shades follow its corners. `Container` (and so `ThreadPanel`) already clips.
 - Content: `p-xxl`, `gap-xxl` between `MessageGroup`s, `Message`s and `MessageSeparator`s. Short threads sit at the bottom, next to the input.
 
 ## Behavior

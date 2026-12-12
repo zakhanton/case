@@ -17,7 +17,7 @@ const meta = {
     children: { control: false },
   },
   render: (args) => (
-    <div className="flex h-height40 w-width30 flex-col rounded-xl border border-line">
+    <div className="flex h-height40 w-width30 flex-col overflow-hidden rounded-xl border border-line">
       <MessageScroller {...args}>
         <DemoConversation />
       </MessageScroller>
@@ -47,7 +47,7 @@ export const Live: Story = {
     const [count, setCount] = useState(0);
     return (
       <div className="flex flex-col gap-l">
-        <div className="flex h-height40 w-width30 flex-col rounded-xl border border-line">
+        <div className="flex h-height40 w-width30 flex-col overflow-hidden rounded-xl border border-line">
           <MessageScroller {...args}>
             <DemoConversation />
             {Array.from({ length: count }, (_, i) => (
