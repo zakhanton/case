@@ -40,10 +40,10 @@ interface MenuItem {
 
 /** Dashboard types: each opens a submenu with its dashboards. */
 export const dashboardTypes: MenuItem[] = [
-  { id: 'portfolio', icon: 'bag', label: 'Portfolio', count: 11 },
-  { id: 'asset', icon: '3d-box', label: 'Asset', count: 13 },
-  { id: 'financial', icon: 'money', label: 'Financial', count: 2 },
-  { id: 'compare', icon: 'chart', label: 'Compare', count: 2 },
+  { id: 'portfolio', icon: 'bag', label: 'Portfolio' },
+  { id: 'asset', icon: '3d-box', label: 'Asset' },
+  { id: 'financial', icon: 'money', label: 'Financial' },
+  { id: 'compare', icon: 'chart', label: 'Compare' },
 ];
 
 export const mainGroups: { label: string; items: MenuItem[] }[] = [
@@ -231,7 +231,6 @@ export function MainNavigation({ defaultCollapsed = false, defaultSubmenu, defau
                   key={t.id}
                   icon={t.icon}
                   label={t.label}
-                  count={t.count}
                   submenu
                   expanded={submenu === t.id}
                   selected={current === t.id}
@@ -256,7 +255,7 @@ export function MainNavigation({ defaultCollapsed = false, defaultSubmenu, defau
           ))}
         </NavigationContent>
         <NavigationFooter>
-          <NavigationItem icon="message" label="Inbox" count={4} notify selected={current === 'inbox'} onClick={() => go('inbox')} />
+          <NavigationItem icon="message" label="Inbox" count={4} countVariant="accent" selected={current === 'inbox'} onClick={() => go('inbox')} />
           <NavigationItem icon="done-round" label="Reviews" selected={current === 'reviews'} onClick={() => go('reviews')} />
           <NavigationItem
             icon="bell"
@@ -275,8 +274,8 @@ export function MainNavigation({ defaultCollapsed = false, defaultSubmenu, defau
               go('units');
             }}
           />
-          <NavigationUser name="Jordan Davis" role="Portfolio manager" />
           <NavigationItem icon="question" label="Help Center" />
+          <NavigationUser name="Jordan Davis" role="Portfolio manager" />
           <NavigationCollapse />
         </NavigationFooter>
       </Navigation>

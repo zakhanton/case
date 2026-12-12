@@ -14,7 +14,7 @@ import { Badge } from '../Badge';
 import { Button, IconButton } from '../Button';
 import { dotBase, dotClasses } from '../Button/buttonStyles';
 import { Icon, type IconName } from '../Icon';
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '../Item';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '../Item';
 import { Tooltip } from '../Tooltip';
 
 interface NavigationContextValue {
@@ -148,7 +148,10 @@ export function NavigationContent({ className, children, ...rest }: HTMLAttribut
 }
 
 export interface NavigationGroupProps extends HTMLAttributes<HTMLDivElement> {
-  /** Section name, sentence case (Body S, `on-surface-muted`). Collapsed, a 1px `line` divider takes its place. */
+  /**
+   * Section name, sentence case (Body S, `on-surface-muted`), in a `height1-5` (24px) row.
+   * Collapsed, a 1px `line` divider takes its place in a row of the same height.
+   */
   label?: string;
 }
 
@@ -157,14 +160,16 @@ export function NavigationGroup({ label, className, children, ...rest }: Navigat
   const { collapsed } = useNavigation();
   return (
     <div role="group" aria-label={label} {...rest} className={clsx('flex flex-col', className)}>
-      {label &&
-        (collapsed ? (
-          <div aria-hidden className="mb-xl h-px w-height2 bg-line" />
-        ) : (
-          <div aria-hidden className="truncate px-l pb-s text-body-s text-on-surface-muted">
-            {label}
-          </div>
-        ))}
+      {label && (
+        // Same height1-5 (24px) row in both states, so expanding keeps every item where it was.
+        <div aria-hidden className="flex h-height1-5 shrink-0 items-center px-l">
+          {collapsed ? (
+            <span className="h-px w-height1 bg-line" />
+          ) : (
+            <span className="truncate text-body-s text-on-surface-muted">{label}</span>
+          )}
+        </div>
+      )}
       {children}
     </div>
   );
@@ -175,12 +180,14 @@ export interface NavigationItemProps {
   icon: IconName;
   /** Item name, Title Case. Collapsed, it shows as a tooltip on the right. */
   label: string;
-  /** Number on the right: a `secondary` counter, or `warning-muted` with `countVariant="warning"`. */
+  /** Number on the right, a `Badge` `xs`. */
   count?: number;
-  /** `warning` for counts that need attention (Alert Station): collapsed, a `warning` dot. Default `default`. */
-  countVariant?: 'default' | 'warning';
-  /** The count is new or unread items (Inbox): collapsed, an `accent` dot. Totals (dashboards) leave it off. */
-  notify?: boolean;
+  /**
+   * `default`: `secondary` counter, a plain total (no dot when collapsed).
+   * `accent`: `accent-muted`, new or unread items (Inbox); collapsed, an `accent` dot.
+   * `warning`: `warning-muted`, needs attention (Alert Station); collapsed, a `warning` dot.
+   */
+  countVariant?: 'default' | 'accent' | 'warning';
   /** Small `secondary` badge right after the label, e.g. "Legacy". Hidden when collapsed. */
   tag?: string;
   /** The item opens a `NavigationSubmenu`: shows a chevron and sets `aria-expanded`. */
@@ -201,7 +208,6 @@ export function NavigationItem({
   label,
   count,
   countVariant = 'default',
-  notify,
   tag,
   submenu,
   expanded,
@@ -212,7 +218,7 @@ export function NavigationItem({
 }: NavigationItemProps) {
   const { collapsed } = useNavigation();
   const hasCount = count !== undefined && count > 0;
-  const dot = hasCount && (countVariant === 'warning' ? 'warning' : notify ? 'accent' : undefined);
+  const dot = hasCount && countVariant !== 'default' ? countVariant : undefined;
   const common = {
     as: href ? ('a' as const) : ('button' as const),
     href,
@@ -249,10 +255,10 @@ export function NavigationItem({
       {(hasCount || submenu) && (
         <ItemActions>
           {hasCount &&
-            (countVariant === 'warning' ? (
-              <Badge label={count} variant="warning-muted" size="xs" />
-            ) : (
+            (countVariant === 'default' ? (
               <Badge label={count} counter size="xs" />
+            ) : (
+              <Badge label={count} variant={`${countVariant}-muted`} size="xs" />
             ))}
           {submenu && <Icon name="expand-right" className="text-on-surface-muted" />}
         </ItemActions>
@@ -283,28 +289,30 @@ export interface NavigationUserProps {
   onClick?: MouseEventHandler<HTMLElement>;
 }
 
-/** The signed-in person: `Avatar` `m`, name and role (`double` item). Collapsed, an `s` avatar alone with the name as a tooltip. */
+/**
+ * The signed-in person: `Avatar` `s`, name and role, in a `double` item (`height3`). Collapsed, the avatar
+ * alone in the same place, with the name as a tooltip. The avatar is centered where item icons are.
+ */
 export function NavigationUser({ name, role, src, onClick }: NavigationUserProps) {
   const { collapsed } = useNavigation();
+  // -mx-s: the 24px avatar takes a 16px icon's place, centered on it, so the text lines up with item labels.
+  const avatar = (
+    <span className="-mx-s flex shrink-0">
+      <Avatar name={name} src={src} size="s" />
+    </span>
+  );
   if (collapsed) {
     return (
       <Tooltip content={name} placement="right" portal>
-        <button
-          type="button"
-          onClick={onClick}
-          aria-label={name}
-          className="flex size-height2 cursor-pointer items-center justify-center rounded-md outline-none hover:bg-ghost-hover focus-visible:outline-2 focus-visible:outline-line-accent active:bg-ghost-pressed"
-        >
-          <Avatar name={name} size="s" src={src} />
-        </button>
+        <Item as="button" variant="double" onClick={onClick} aria-label={name}>
+          {avatar}
+        </Item>
       </Tooltip>
     );
   }
   return (
     <Item as="button" variant="double" onClick={onClick}>
-      <ItemMedia variant="avatar">
-        <Avatar name={name} src={src} size="m" />
-      </ItemMedia>
+      {avatar}
       <ItemContent>
         <ItemTitle>{name}</ItemTitle>
         {role && <ItemDescription>{role}</ItemDescription>}

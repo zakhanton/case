@@ -33,7 +33,7 @@ type Story = StoryObj<typeof meta>;
 /** The working menu: click a dashboard type for its submenu, Settings for the Settings menu, Collapse Menu for the rail. */
 export const Default: Story = {};
 
-/** Collapsed: an icon-only rail. Labels show as tooltips on the right; new and warning counts become dots; section names become dividers. */
+/** Collapsed: an icon-only rail. Labels show as tooltips on the right; accent and warning counts become dots; section labels become dividers of the same height, so every icon stays in place; */
 export const Collapsed: Story = {
   render: () => <MainNavigation defaultCollapsed />,
 };
@@ -58,7 +58,7 @@ export const SettingsCollapsed: Story = {
   render: () => <MainNavigation defaultSettings defaultCollapsed />,
 };
 
-/** Item states, expanded and collapsed: default, selected, counter, warning count, tag, submenu closed and open, disabled. */
+/** Item states, expanded and collapsed: default, selected, counter, accent and warning counts, tag, submenu closed and open, disabled. */
 export const ItemStates: Story = {
   render: () => (
     <div className="flex h-height40 gap-xxxl bg-surface-muted p-xxl">
@@ -71,11 +71,12 @@ export const ItemStates: Story = {
             <NavigationGroup label="Item states">
               <NavigationItem icon="search" label="Default" />
               <NavigationItem icon="table" label="Selected" selected />
-              <NavigationItem icon="e-mail" label="Counter" count={4} notify />
+              <NavigationItem icon="e-mail" label="Counter" count={7} />
+              <NavigationItem icon="message" label="New Items" count={4} countVariant="accent" />
               <NavigationItem icon="bell" label="Warning Count" count={15} countVariant="warning" />
               <NavigationItem icon="table" label="Tag" tag="Legacy" />
-              <NavigationItem icon="bag" label="Submenu" submenu count={11} />
-              <NavigationItem icon="money" label="Submenu Open" submenu expanded count={2} />
+              <NavigationItem icon="bag" label="Submenu" submenu />
+              <NavigationItem icon="money" label="Submenu Open" submenu expanded />
               <NavigationItem icon="file" label="Disabled" disabled />
             </NavigationGroup>
           </NavigationContent>

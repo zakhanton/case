@@ -16,10 +16,10 @@ The main navigation of the portal: a full-height menu on the left of every page.
 | `NavigationBrand` | Logo mark (`height2` square) and product name (Header 5). Collapsed: the mark only. |
 | `NavigationBack` | "Back to Menu": outline `s` `Button` with `expand-left`. Collapsed: outline `s` `IconButton` with a tooltip. |
 | `NavigationContent` | The middle. Scrolls, with scroll shades at the edges that have hidden items. |
-| `NavigationGroup` | A section with an optional `label`, sentence case (Body S, `on-surface-muted`). Collapsed: a 1px `line` divider instead of the label. |
-| `NavigationItem` | One row (an `Item`, `single`, `height2`): icon, label, optional `count` (`countVariant`, `notify`), `tag` or submenu chevron. |
+| `NavigationGroup` | A section with an optional `label`, sentence case (Body S, `on-surface-muted`) in a `height1-5` (24px) row. Collapsed: a 1px `line` divider in a row of the same height. |
+| `NavigationItem` | One row (an `Item`, `single`, `height2`): icon, label, optional `count` (`countVariant`), `tag` or submenu chevron. |
 | `NavigationFooter` | The fixed bottom part. Never scrolls; 1px `line` top stroke. |
-| `NavigationUser` | Signed-in person: `Avatar` `m`, name and role (a `double` `Item`). Collapsed: `Avatar` `s` with the name as a tooltip. |
+| `NavigationUser` | Signed-in person: `Avatar` `s`, name and role (a `double` `Item`, `height3`). Collapsed: the same item with the avatar only, name as a tooltip. The avatar is centered where item icons are. |
 | `NavigationCollapse` | Last footer item: "Collapse Menu" (`arrow-left-long`) / "Expand Menu" (`arrow-right-long`). |
 | `NavigationSubmenu` | Panel beside the menu for one dashboard type: title (Header 4) and close button, action buttons, groups. |
 | `NavigationSubmenuGroup` | Muted heading (icon, name) with an optional favorite star toggle, then its items. |
@@ -31,11 +31,11 @@ Top to bottom, as in the portal:
 
 1. Header: logo and product name.
 2. Search (no section label). Its behavior is specified later; for now it is a plain item.
-3. Dashboards: Portfolio, Asset, Financial, Compare. Each has a counter and a chevron, and opens a submenu.
+3. Dashboards: Portfolio, Asset, Financial, Compare. Each has a chevron (no counter) and opens a submenu.
 4. Reports: Workspaces, Templates.
 5. Budgets & forecasts: Development, Underwriting, Operational, Forecasting.
 6. Partner portal: Assets, Funds, Capital, Documents.
-7. Fixed bottom part: Inbox, Reviews, Alert Station (warning count), Settings, user, Help Center, Collapse Menu.
+7. Fixed bottom part: Inbox (`accent` count), Reviews, Alert Station (`warning` count), Settings, Help Center, user, Collapse Menu.
 
 ## Expanded and Collapsed
 
@@ -43,11 +43,13 @@ Top to bottom, as in the portal:
 | --- | --- | --- |
 | Width | `width15` (240px) | `height2` items + `px-xl` on each side (56px) |
 | Items | Icon, label, count, chevron | Icon only; the label is a tooltip on the right |
-| Counts | `Badge` `xs`: counter (`secondary`), or `warning-muted` | A dot on the icon: `accent` for new items (`notify`, Inbox), `warning` for `countVariant="warning"`; totals (dashboard counts) show nothing |
+| Counts | `Badge` `xs` by `countVariant`: `default` `secondary` counter (a total), `accent` `accent-muted` (new items, Inbox), `warning` `warning-muted` (Alert Station) | A dot on the icon: `accent` or `warning`; `default` counts show nothing |
 | Section labels | Body S, `on-surface-muted` | 1px `line` dividers |
 | Content | Scrolls with shades | Scrolls with shades; tooltips are portaled (`Tooltip` `portal`), so they are not clipped |
 
 The bottom part is fixed in both: only the middle scrolls.
+
+Expanding or collapsing keeps the vertical layout: every icon, the logo mark and the avatar stay in the same place, and section label rows and divider rows have the same height. Expanding only adds the labels, counts, tags and chevrons to the right of the icons.
 
 ## Items
 
