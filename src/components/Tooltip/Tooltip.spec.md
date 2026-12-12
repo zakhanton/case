@@ -32,6 +32,8 @@ The pointer sits on the edge facing the trigger, centered: a 24 × 10px bell cur
 
 `placement`: `top` (default), `bottom`, `left`, `right` of the trigger, centered on it. Choose the side with room; `top` unless the trigger is at the top of the page.
 
+`portal`: renders the tooltip in `document.body` at a fixed position next to the trigger, so a scrolling or `overflow-hidden` parent does not clip it. Used by the collapsed `Navigation` rail. A portaled tooltip closes when anything scrolls.
+
 ## Behavior
 
 - Hover opens it after `delay` (default 300ms); focus opens it at once.
@@ -42,7 +44,7 @@ The pointer sits on the edge facing the trigger, centered: a 24 × 10px bell cur
 
 ## Props
 
-`children` (one trigger element), `content`, `title`, `actions`, `placement` (`top` | `bottom` | `left` | `right`, default `top`), `open`, `defaultOpen`, `onOpenChange`, `delay` (ms, default 300), `disabled`, plus native `<div>` attributes for the box. The box has `role="tooltip"` and the trigger gets `aria-describedby` while it is open.
+`children` (one trigger element), `content`, `title`, `actions`, `placement` (`top` | `bottom` | `left` | `right`, default `top`), `open`, `defaultOpen`, `onOpenChange`, `delay` (ms, default 300), `disabled`, `portal`, plus native `<div>` attributes for the box. The box has `role="tooltip"` and the trigger gets `aria-describedby` while it is open.
 
 ## Rules
 

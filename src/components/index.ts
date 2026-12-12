@@ -18,6 +18,7 @@ export * from './Mention';
 export * from './Message';
 export * from './MessageInput';
 export * from './MessageScroller';
+export * from './Navigation';
 export * from './Pagination';
 export * from './RadioButton';
 export * from './Shortcut';

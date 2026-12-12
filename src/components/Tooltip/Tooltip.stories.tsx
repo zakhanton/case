@@ -206,3 +206,25 @@ export const AutoHighlight: Story = {
 export const Disabled: Story = {
   args: { disabled: true },
 };
+
+/** `portal`: inside a scrolling list the tooltip is not clipped by the list's edge. Hover the icon buttons. */
+export const Portal: Story = {
+  render: () => (
+    <div className="flex h-height40 items-center p-xxl">
+      <div className="flex max-h-height40 flex-col gap-s overflow-y-auto rounded-md border border-line p-s">
+        {(
+          [
+            ['search', 'Search'],
+            ['bell', 'Notifications'],
+            ['setting-line', 'Settings'],
+            ['refresh', 'Refresh data'],
+          ] as const
+        ).map(([icon, label]) => (
+          <Tooltip key={icon} portal placement="right" content={label}>
+            <IconButton icon={icon} label={label} variant="ghost" />
+          </Tooltip>
+        ))}
+      </div>
+    </div>
+  ),
+};

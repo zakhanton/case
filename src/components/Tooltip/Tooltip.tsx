@@ -2,12 +2,14 @@ import {
   cloneElement,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import { ScrollShade, useScrollShades } from '../../lib/scrollShades';
 
@@ -40,6 +42,11 @@ export interface TooltipProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   delay?: number;
   /** Turns the tooltip off; the trigger stays as it is. */
   disabled?: boolean;
+  /**
+   * Render in `document.body` at a fixed position next to the trigger, so a scrolling or `overflow-hidden`
+   * parent does not clip it (the collapsed `Navigation` rail). Closes when anything scrolls. Default `false`.
+   */
+  portal?: boolean;
 }
 
 /** Where the tooltip sits around the trigger, and the order of box and pointer in it. */
@@ -49,6 +56,24 @@ const sides: Record<TooltipPlacement, { position: string; layout: string }> = {
   left: { position: 'right-full top-1/2 -translate-y-1/2 pr-xs', layout: 'flex-row' },
   right: { position: 'left-full top-1/2 -translate-y-1/2 pl-xs', layout: 'flex-row-reverse' },
 };
+
+/** `portal`: fixed box at the trigger edge point, shifted so the pointer touches that point. */
+const portalSides: Record<TooltipPlacement, string> = {
+  top: '-translate-x-1/2 -translate-y-full pb-xs',
+  bottom: '-translate-x-1/2 pt-xs',
+  left: '-translate-x-full -translate-y-1/2 pr-xs',
+  right: '-translate-y-1/2 pl-xs',
+};
+
+/** Middle of the trigger edge the tooltip opens on, in viewport coordinates. */
+function anchor(rect: DOMRect, placement: TooltipPlacement) {
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  if (placement === 'top') return { left: cx, top: rect.top };
+  if (placement === 'bottom') return { left: cx, top: rect.bottom };
+  if (placement === 'left') return { left: rect.left, top: cy };
+  return { left: rect.right, top: cy };
+}
 
 /**
  * Smooth pointer: a bell curve with a rounded tip that flows out of the box edge, so the two read as one shape.
@@ -99,9 +124,12 @@ export function Tooltip({
   onOpenChange,
   delay = TOOLTIP_DELAY,
   disabled,
+  portal = false,
   className,
   ...rest
 }: TooltipProps) {
+  const triggerRef = useRef<HTMLSpanElement>(null);
+  const [point, setPoint] = useState<{ left: number; top: number }>();
   const [openState, setOpenState] = useState(defaultOpen);
   const controlled = openProp !== undefined;
   const open = !disabled && (controlled ? openProp : openState);
@@ -126,11 +154,23 @@ export function Tooltip({
     return () => document.removeEventListener('keydown', onKey);
   });
 
+  // A portaled tooltip is placed from the trigger's box when it opens, and closes on any scroll.
+  useLayoutEffect(() => {
+    if (!portal || !open || !triggerRef.current) return;
+    setPoint(anchor(triggerRef.current.getBoundingClientRect(), placement));
+    const onScroll = () => set(false);
+    window.addEventListener('scroll', onScroll, true);
+    return () => window.removeEventListener('scroll', onScroll, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [portal, open, placement]);
+
   const { position, layout } = sides[placement];
   const rich = Boolean(title || actions);
+  const place = (node: ReactNode) => (portal ? createPortal(node, document.body) : node);
 
   return (
     <span
+      ref={triggerRef}
       className="relative inline-flex"
       onPointerEnter={() => !disabled && schedule(true, delay)}
       onPointerLeave={() => schedule(false, CLOSE_DELAY)}
@@ -139,8 +179,12 @@ export function Tooltip({
     >
       {/* The tooltip replaces the trigger's native `title` (IconButton sets one from its label). */}
       {cloneElement(children, { title: undefined, 'aria-describedby': open ? id : undefined })}
-      {open && (
-        <span className={clsx('absolute z-20 flex items-center', position, layout)}>
+      {open && (!portal || point) && place(
+        <span
+          className={clsx('flex items-center', layout, portal ? ['fixed z-50', portalSides[placement]] : ['absolute z-20', position])}
+          // Computed viewport coordinates of the trigger edge, not a visual value.
+          style={portal ? point : undefined}
+        >
           <div
             id={id}
             role="tooltip"
@@ -161,7 +205,7 @@ export function Tooltip({
             )}
           </div>
           <Pointer placement={placement} />
-        </span>
+        </span>,
       )}
     </span>
   );
