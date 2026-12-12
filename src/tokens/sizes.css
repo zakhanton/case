@@ -19,6 +19,7 @@
   --spacing-height5: 5rem; /* 80px: Larger headers and items */
   /* Width: Widths of menus, panels and modals. */
   --spacing-width15: 15rem; /* 240px: Small popup menu */
+  --spacing-width20: 20rem; /* 320px: Main navigation (expanded) and its submenus */
   --spacing-width23: 23rem; /* 368px: Default popup menu, default panel with a list of options, small confirmation modal */
   --spacing-width30: 30rem; /* 480px: Default confirmation modal, default side panel with a list of items, large popup menu */
   --spacing-width40: 40rem; /* 640px: Large side panel, modal with settings */

@@ -40,6 +40,8 @@ Names end with the style. **Regular is the default style:** use the name without
 
 Every stroke and fill is `currentColor`; the duotone layer is the same color at lower opacity. Set color with a text token on the icon or its parent: `text-on-surface`, `text-on-surface-muted`, `text-on-surface-accent`, `text-on-surface-danger`, `text-on-primary`. White cut-outs inside solid icons use `surface`. Never pass a hex color.
 
+The exceptions are the product logos: `logo` (the mark) and `logo-full` (mark and name, a wide icon: `size` sets its height, the width follows). They keep their brand colors and ignore the text color. The `Navigation` header uses `logo-full` expanded and `logo` collapsed. `logo-mono` is the one-color version: it takes the text color like any icon (`text-on-surface-muted` for the grey logo).
+
 ## Props
 
 | Prop        | Type        | Default | Notes                                                        |

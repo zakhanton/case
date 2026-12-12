@@ -29,6 +29,7 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 
 - `src/icons/svg/` is the original icon export (Free Icon Pack, 1800+ icons, 24px grid) and the source of truth for icons.
 - `npm run icons` regenerates `src/components/Icon/icons.generated.ts` from it: kebab-case names, colors turned into `currentColor`, duplicates dropped. Never edit the generated file by hand.
+- The product logos keep their own colors: `logo` (mark, `src/icons/svg/Logo.svg`) and `logo-full` (mark and name, `Logo_full.svg`, wide: `size` is its height). They are the only icons that do. The one-color mark `logo-mono` takes the text color like any icon.
 - Use icons only through `<Icon name="..." />` (16px by default). Color them with text tokens, never hex.
 - Use the regular style (2px stroke, `#33363F` in the source SVG) everywhere, stories and examples included. Never mix icon styles. A missing suffix does not guarantee regular: some unsuffixed source icons are light or filled (`map` is light, use `map-1`; `add` is filled, use `add-round`), so check the SVG.
 

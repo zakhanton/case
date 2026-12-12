@@ -167,6 +167,11 @@
           "use": "Small popup menu"
         },
         {
+          "token": "width20",
+          "rem": 20,
+          "use": "Main navigation (expanded) and its submenus"
+        },
+        {
           "token": "width23",
           "rem": 23,
           "use": "Default popup menu, default panel with a list of options, small confirmation modal"

@@ -1,0 +1,81 @@
+# Navigation
+
+The main navigation of the portal: a full-height menu on the left of every page. A header with the logo, a scrolling list of grouped items, and a fixed bottom part. It can be expanded (labels) or collapsed (icon-only rail). Dashboard types open a submenu panel beside it; Settings replaces it with its own menu.
+
+## When to Use
+
+- Once per page, on the left, for moving between the portal's sections.
+- Not for navigation inside a page: use `Tabs`.
+
+## Parts
+
+| Part | Use |
+| --- | --- |
+| `Navigation` | The menu. `collapsed` / `defaultCollapsed` / `onCollapsedChange`; `submenu` slot for a `NavigationSubmenu`. `bg-surface`, 1px `line` right stroke, full height. |
+| `NavigationHeader` | Top, `height4` (64px). Holds a `NavigationBrand`, or a `NavigationBack` in the Settings menu. |
+| `NavigationBrand` | Expanded: `fullLogo`, the logo with the name (`<Icon name="logo-full" size={32} />`), or the mark with `name` as Header 5 text. Collapsed: the mark only (`<Icon name="logo" size={32} />`), in the same place. |
+| `NavigationBack` | "Back to Menu": outline `s` `Button` with `expand-left`. Collapsed: outline `s` `IconButton` with a tooltip. |
+| `NavigationContent` | The middle. Scrolls, with scroll shades at the edges that have hidden items. |
+| `NavigationGroup` | A section with an optional `label`, sentence case (Body S, `on-surface-muted`) in a `height1-5` (24px) row. Collapsed: a 1px `line` divider in a row of the same height. |
+| `NavigationItem` | One row (an `Item`, `single`, `height2`): icon, label, optional `count` (`countVariant`), `tag` or submenu chevron. |
+| `NavigationFooter` | The fixed bottom part. Never scrolls; 1px `line` top stroke. |
+| `NavigationUser` | Signed-in person: `Avatar` `s`, name and role (a `double` `Item`, `height3`). Collapsed: the same item with the avatar only, name as a tooltip. The avatar is centered where item icons are. |
+| `NavigationCollapse` | Last footer item: "Collapse Menu" (`arrow-left-long`) / "Expand Menu" (`arrow-right-long`). |
+| `NavigationSubmenu` | Panel beside the menu for one dashboard type: no header; a top row with the action buttons and the close button, then groups. |
+| `NavigationSubmenuGroup` | Muted heading (icon, name), then its items. |
+| `NavigationSubmenuItem` | A dashboard: a `single` `Item` with text only. |
+
+## Structure
+
+Top to bottom, as in the portal:
+
+1. Header: logo and product name.
+2. Search (no section label). Its behavior is specified later; for now it is a plain item.
+3. Dashboards: Portfolio, Object, Financial, Compare. Each has a chevron (no counter) and opens a submenu.
+4. Reports: Workspaces, Templates.
+5. Budgets & forecasts: Development, Underwriting, Operational, Forecasting.
+6. Partner portal: Assets, Funds, Capital, Documents.
+7. Fixed bottom part: Inbox (`accent` count), Reviews, Alert Station (`warning` count), Settings, Help Center, user, Collapse Menu.
+
+## Expanded and Collapsed
+
+| | Expanded | Collapsed |
+| --- | --- | --- |
+| Width | `width20` (320px) | `height2` items + `px-xl` on each side (56px) |
+| Items | Icon, label, count, chevron | Icon only; the label is a tooltip on the right |
+| Counts | `Badge` `xs` by `countVariant`: `default` `secondary` counter (a total), `accent` `accent-muted` (new items, Inbox), `warning` `warning-muted` (Alert Station) | A dot on the icon: `accent` or `warning`; `default` counts show nothing |
+| Section labels | Body S, `on-surface-muted` | 1px `line` dividers |
+| Content | Scrolls with shades | Scrolls with shades; tooltips are portaled (`Tooltip` `portal`), so they are not clipped |
+
+The bottom part is fixed in both: only the middle scrolls.
+
+Expanding or collapsing keeps the vertical layout: every icon, the logo mark and the avatar stay in the same place, and section label rows and divider rows have the same height. Expanding only adds the labels, counts, tags and chevrons to the right of the icons.
+
+## Items
+
+- Icons are 16px, regular style, `on-surface`. Labels are Body M, regular weight, Title Case.
+- Selected (current page): `surface-accent` background. A dashboard type is selected while one of its dashboards is open.
+- Hover and pressed: `ghost-hover` / `ghost-pressed`. Disabled: `on-surface-disabled`, no hover.
+- `href` renders a link; otherwise the item is a button.
+- `tag`: a small `secondary` `Badge` after the label ("Legacy").
+
+## Dashboards Submenu
+
+- A click on a dashboard type (`submenu` item) opens its `NavigationSubmenu` in the `Navigation` `submenu` slot: beside the menu, full height, `width20` (320px), over the page. No shadow: a 1px `line` vertical divider separates menu and submenu, and another closes the submenu's right edge. Long titles truncate. The item shows `expanded` (selected background, `aria-expanded`).
+- A click on the same type, the close button or Escape closes it. A click on another type switches it.
+- No header. A top row, `height4` (64px) like the menu header, holds the actions on the left and a ghost `m` close button (`close-round`) on the right. Only the groups below it scroll.
+- Actions: primary `IconButton` `add-round` ("Add Dashboard") and outline `Button` "Show All", size `m`.
+- `title` ("<Type> Dashboards") is not shown; it names the panel for screen readers.
+- Groups: icon and muted name, then dashboards. Standard dashboards use the `logo` icon (brand colors), custom dashboards `darhboard` (`on-surface-muted`). Choosing a dashboard opens it and closes the submenu.
+- Favorite dashboards (a "Favorite" type) come in a later iteration.
+
+## Settings Menu
+
+- Settings (in the bottom part) replaces the main menu with the Settings menu: header "Back to Menu", groups Mapping, User management, Builders, Data, Features.
+- "Back to Menu" returns to the main menu. The bottom part stays the same, with Settings selected.
+
+## Rules
+
+- One `Navigation` per page, always on the left.
+- Only regular icons; menu items and buttons in Title Case, section labels in sentence case.
+- Logos come from the icon set: `logo-full` expanded, `logo` collapsed.

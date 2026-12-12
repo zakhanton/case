@@ -70,3 +70,19 @@ export const InButton: Story = {
     </div>
   ),
 };
+
+/** Product logo: `logo` and `logo-full` keep their brand colors; `logo-mono` takes the text color (grey with `on-surface-muted`). */
+export const Logo: Story = {
+  render: () => (
+    <div className="flex items-center gap-xxxl">
+      <Icon name="logo-full" size={32} label="Logo with name" />
+      <Icon name="logo" size={32} label="Logo" />
+      <span className="text-on-surface-muted">
+        <Icon name="logo-mono" size={32} label="Logo, grey" />
+      </span>
+      <span className="text-on-surface">
+        <Icon name="logo-mono" size={32} label="Logo, one color" />
+      </span>
+    </div>
+  ),
+};
