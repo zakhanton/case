@@ -42,7 +42,7 @@ interface MenuItem {
 /** Dashboard types: each opens a submenu with its dashboards. */
 export const dashboardTypes: MenuItem[] = [
   { id: 'portfolio', icon: 'bag', label: 'Portfolio' },
-  { id: 'asset', icon: '3d-box', label: 'Asset' },
+  { id: 'object', icon: '3d-box', label: 'Object' },
   { id: 'financial', icon: 'money', label: 'Financial' },
   { id: 'compare', icon: 'chart', label: 'Compare' },
 ];
@@ -137,7 +137,7 @@ export const dashboardGroups = (type: string) => [
 export interface MainNavigationProps {
   /** Start collapsed. */
   defaultCollapsed?: boolean;
-  /** Dashboard type whose submenu starts open: `portfolio`, `asset`, `financial` or `compare`. */
+  /** Dashboard type whose submenu starts open: `portfolio`, `object`, `financial` or `compare`. */
   defaultSubmenu?: string;
   /** Start in the Settings menu. */
   defaultSettings?: boolean;

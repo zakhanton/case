@@ -31,7 +31,7 @@ Top to bottom, as in the portal:
 
 1. Header: logo and product name.
 2. Search (no section label). Its behavior is specified later; for now it is a plain item.
-3. Dashboards: Portfolio, Asset, Financial, Compare. Each has a chevron (no counter) and opens a submenu.
+3. Dashboards: Portfolio, Object, Financial, Compare. Each has a chevron (no counter) and opens a submenu.
 4. Reports: Workspaces, Templates.
 5. Budgets & forecasts: Development, Underwriting, Operational, Forecasting.
 6. Partner portal: Assets, Funds, Capital, Documents.

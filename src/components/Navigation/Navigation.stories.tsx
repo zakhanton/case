@@ -95,7 +95,7 @@ export const Submenu: Story = {
   render: () => (
     <div className="flex h-height40 bg-surface-muted p-xxl">
       <NavigationSubmenu
-        title="Asset Dashboards"
+        title="Object Dashboards"
         actions={
           <>
             <IconButton icon="add-round" label="Add Dashboard" variant="primary" />
