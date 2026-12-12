@@ -28,7 +28,7 @@ One message in a thread of comments between people: who wrote it, when, the text
 | --- | --- | --- |
 | `muted` | `surface-muted` | Messages from others (default on `start`) |
 | `accent` | `surface-accent` | Your own messages (default on `end`) |
-| `danger` | `surface-danger`, `line-danger` stroke | Your message that was not delivered |
+| `danger` | `surface-danger` | Your message that was not delivered |
 
 - Body M, `on-surface`, `px-xl py-l`, content `gap-l` (text, quote, attachments stack inside).
 - `rounded-xl`, with a `rounded-sm` corner towards the sender: bottom left on `start`, bottom right on `end`.

@@ -131,7 +131,7 @@ export function MessageGroup({ className, ...rest }: HTMLAttributes<HTMLDivEleme
 /**
  * `muted` (default): messages from others, `surface-muted`.
  * `accent`: your own messages, `surface-accent`.
- * `danger`: your own message that was not delivered, `surface-danger` with a `line-danger` stroke.
+ * `danger`: your own message that was not delivered, `surface-danger`.
  */
 export type BubbleVariant = 'muted' | 'accent' | 'danger';
 export const bubbleVariants: BubbleVariant[] = ['muted', 'accent', 'danger'];
@@ -139,7 +139,7 @@ export const bubbleVariants: BubbleVariant[] = ['muted', 'accent', 'danger'];
 const bubbleLooks: Record<BubbleVariant, string> = {
   muted: 'bg-surface-muted',
   accent: 'bg-surface-accent',
-  danger: 'border border-line-danger bg-surface-danger',
+  danger: 'bg-surface-danger',
 };
 
 export interface BubbleProps extends HTMLAttributes<HTMLDivElement> {
