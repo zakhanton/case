@@ -1,5 +1,6 @@
 // Public entry point for all library components.
 export * from './Alert';
+export * from './Attachment';
 export * from './Avatar';
 export * from './Badge';
 export * from './Button';
@@ -13,11 +14,16 @@ export * from './Icon';
 export * from './Input';
 export * from './Item';
 export * from './Label';
+export * from './Mention';
+export * from './Message';
+export * from './MessageInput';
+export * from './MessageScroller';
 export * from './Pagination';
 export * from './RadioButton';
 export * from './Shortcut';
 export * from './Switch';
 export * from './Table';
 export * from './Tabs';
+export * from './ThreadPanel';
 export * from './Toast';
 export * from './Tooltip';

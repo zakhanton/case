@@ -38,6 +38,11 @@ export interface ContainerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
    * and no icon buttons (actions live in the footer only), and it never shows a header stroke.
    */
   confirmation?: boolean;
+  /**
+   * `false`: the body neither scrolls nor gets padding; its content fills it and scrolls itself
+   * (a `MessageScroller` in a `ThreadPanel`). Default `true`.
+   */
+  scroll?: boolean;
 }
 
 const ConfirmationContext = createContext(false);
@@ -102,6 +107,7 @@ export function Container({
   onClose,
   inline,
   confirmation: confirmationProp,
+  scroll = true,
   className,
   ...rest
 }: ContainerProps) {
@@ -155,11 +161,13 @@ export function Container({
     >
       <ConfirmationContext.Provider value={confirmation}>
         {header && <div className="shrink-0">{header}</div>}
-        <ScrollBody
-          className={clsx(bodyPadding, floatingFooter && 'pb-height5', confirmation && 'text-center')}
-        >
-          {children}
-        </ScrollBody>
+        {scroll ? (
+          <ScrollBody className={clsx(bodyPadding, floatingFooter && 'pb-height5', confirmation && 'text-center')}>
+            {children}
+          </ScrollBody>
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+        )}
         {footer}
       </ConfirmationContext.Provider>
     </div>
