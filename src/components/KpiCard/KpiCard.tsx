@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import clsx from 'clsx';
 import { Badge } from '../Badge';
+import { Button } from '../Button';
 import { Icon, type IconName } from '../Icon';
 import { Tooltip } from '../Tooltip';
 import { Widget, type WidgetVariant } from '../Widget';
@@ -21,12 +22,19 @@ export interface KpiTarget {
   progress: number;
 }
 
-/** Layout. Draft options: `stacked` (label, value, then details) or `inline` (icon tile left, one row). */
-export type KpiCardLayout = 'stacked' | 'inline';
-
 export interface KpiCardProps extends HTMLAttributes<HTMLElement> {
   /** Metric name, sentence case: "Net operating income". */
   label: string;
+  /**
+   * Short description of the formula or variable behind the metric, sentence case. Required: every KPI has one.
+   * Shown in a `Tooltip` on the `info` icon after the label.
+   */
+  info: ReactNode;
+  /**
+   * Opens the full description of the formula or variable (info drawer, specified later). Called by the `info` icon
+   * and by the tooltip's "More Info" button.
+   */
+  onMoreInfo?: () => void;
   /** Current value, already formatted: "€4.82M", "94.2%". */
   value: string;
   /** Optional unit after the value, smaller: "/ sq m / month", "years". */
@@ -35,16 +43,10 @@ export interface KpiCardProps extends HTMLAttributes<HTMLElement> {
   delta?: KpiDelta;
   /** What the delta compares with, sentence case: "vs Nov 2025". */
   comparison?: string;
-  /** Optional trend values (oldest first), drawn as a sparkline. */
+  /** Setting "With trend": trend values (oldest first), drawn as a sparkline. */
   trend?: number[];
-  /** Optional progress towards a target, drawn as a meter. */
+  /** Setting "With target": progress towards a target, drawn as a meter. */
   target?: KpiTarget;
-  /** Icon of the metric, by name from the Icons tab. Shown in a tile in the `inline` layout. */
-  icon?: IconName;
-  /** Optional explanation of the metric, in a `Tooltip` on an `info` icon after the label. */
-  info?: ReactNode;
-  /** Default `stacked`. */
-  layout?: KpiCardLayout;
   /** Frame look, as in `Widget`. Default `outline`. */
   variant?: WidgetVariant;
 }
@@ -108,17 +110,29 @@ function Meter({ target }: { target: KpiTarget }) {
   );
 }
 
-function Label({ label, info }: { label: string; info?: ReactNode }) {
+/** Metric label with its info icon: hover or focus shows the short description, click opens the full one. */
+function Label({ label, info, onMoreInfo }: { label: string; info: ReactNode; onMoreInfo?: () => void }) {
   return (
     <div className="flex min-w-0 items-center gap-s">
       <span className="truncate text-body-m text-on-surface-muted">{label}</span>
-      {info && (
-        <Tooltip content={info} portal>
-          <span tabIndex={0} aria-label={`About ${label}`} className="inline-flex shrink-0 text-on-surface-muted">
-            <Icon name="info" />
-          </span>
-        </Tooltip>
-      )}
+      <Tooltip
+        portal
+        content={info}
+        actions={
+          <Button size="s" variant="primary" trailingIcon="expand-right" onClick={onMoreInfo}>
+            More Info
+          </Button>
+        }
+      >
+        <button
+          type="button"
+          aria-label={`About ${label}`}
+          onClick={onMoreInfo}
+          className="inline-flex shrink-0 cursor-pointer rounded-xs text-on-surface-muted transition-colors hover:text-on-surface focus-visible:outline-2 focus-visible:outline-line-accent"
+        >
+          <Icon name="info" />
+        </button>
+      </Tooltip>
     </div>
   );
 }
@@ -132,51 +146,34 @@ function Value({ value, unit }: { value: string; unit?: string }) {
   );
 }
 
-/** One headline metric in a widget frame: label, big value, and optional delta, sparkline or target meter. */
+/**
+ * One headline metric in a widget frame: label with info, big value, change, and the optional settings
+ * "With trend" (sparkline) and "With target" (meter), which can be on together.
+ */
 export function KpiCard({
   label,
+  info,
+  onMoreInfo,
   value,
   unit,
   delta,
   comparison,
   trend,
   target,
-  icon,
-  info,
-  layout = 'stacked',
   variant = 'outline',
   className,
   ...rest
 }: KpiCardProps) {
-  const change = (delta || comparison) && (
-    <div className="flex min-w-0 items-center gap-l">
-      {delta && <DeltaBadge delta={delta} />}
-      {comparison && <span className="truncate text-body-s text-on-surface-muted">{comparison}</span>}
-    </div>
-  );
-
-  if (layout === 'inline') {
-    return (
-      <Widget {...rest} variant={variant} className={clsx('flex-row items-center gap-xl p-xxl', className)}>
-        {icon && (
-          <span className="flex size-height3 shrink-0 items-center justify-center rounded-lg bg-accent-muted text-on-accent-muted">
-            <Icon name={icon} size={24} />
-          </span>
-        )}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <Label label={label} info={info} />
-          <Value value={value} unit={unit} />
-        </div>
-        {change && <div className="flex shrink-0 flex-col items-end gap-s">{change}</div>}
-      </Widget>
-    );
-  }
-
   return (
     <Widget {...rest} variant={variant} className={clsx('gap-l p-xxl', className)}>
-      <Label label={label} info={info} />
+      <Label label={label} info={info} onMoreInfo={onMoreInfo} />
       <Value value={value} unit={unit} />
-      {change}
+      {(delta || comparison) && (
+        <div className="flex min-w-0 items-center gap-l">
+          {delta && <DeltaBadge delta={delta} />}
+          {comparison && <span className="truncate text-body-s text-on-surface-muted">{comparison}</span>}
+        </div>
+      )}
       {trend && <Sparkline values={trend} className="mt-s" />}
       {target && (
         <div className="mt-s">

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import clsx from 'clsx';
 import { specDescription } from '../../docs/spec';
-import { ChartWidget, OptionLabel, sampleCharts, widgetActions } from '../../docs/examples/realEstate';
+import { ChartWidget, OptionLabel, kpiInfo, sampleCharts, widgetActions } from '../../docs/examples/realEstate';
 import { Badge } from '../Badge';
 import { Button, ButtonGroup, IconButton } from '../Button';
 import { Chart } from '../Chart';
@@ -55,6 +55,7 @@ export const FrameOptions: Story = {
             <KpiCard
               variant={variant}
               label="Net operating income"
+              info={kpiInfo.noi}
               value="€17.6M"
               delta={{ value: '+3.4%', direction: 'up', good: true }}
               comparison="vs budget"
@@ -62,6 +63,7 @@ export const FrameOptions: Story = {
             <KpiCard
               variant={variant}
               label="Occupancy"
+              info={kpiInfo.occupancy}
               value="94.6%"
               delta={{ value: '+1.2 pp', direction: 'up', good: true }}
               comparison="vs Dec 2025"
@@ -69,6 +71,7 @@ export const FrameOptions: Story = {
             <KpiCard
               variant={variant}
               label="Rent arrears"
+              info={kpiInfo.arrears}
               value="€412K"
               delta={{ value: '+8.5%', direction: 'up', good: false }}
               comparison="vs last month"

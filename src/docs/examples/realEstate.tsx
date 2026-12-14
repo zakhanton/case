@@ -88,6 +88,19 @@ export const arrearsSeries = [
   { key: 'd90plus', name: 'Over 90 days', color: 'chart-sequential-4' as const },
 ];
 
+/** Short descriptions of the KPI formulas and variables, for the info tooltips. */
+export const kpiInfo = {
+  noi: 'Gross rental income minus vacancy, bad debt and non-recoverable operating expenses.',
+  occupancy: 'Let area divided by total lettable area, at month end.',
+  gri: 'Annual contracted rent before vacancy and other losses.',
+  walt: 'Weighted average lease term: remaining lease years, weighted by annual rent.',
+  collected: 'Rent received divided by rent invoiced in the month.',
+  arrears: 'Rent invoiced and past its due date, not yet paid.',
+  rentSqm: 'Contracted monthly rent divided by let area.',
+  opex: 'Operating expenses not recovered from tenants.',
+  capRate: 'Net operating income divided by the latest market value of the portfolio.',
+};
+
 export const formatRentSqm = (v: number) => `€${v.toFixed(2)}`;
 export { formatEuro, formatPercent };
 
