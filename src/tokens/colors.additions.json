@@ -58,5 +58,18 @@
   "on-primary-success": "cs-green-040",
   "on-primary-warning": "cs-yellow-040",
   "on-primary-danger": "cs-red-040",
-  "line-selected": "cs-neutral-100"
+  "line-selected": "cs-neutral-100",
+  "chart-1": "cs-blue-050",
+  "chart-2": "cs-pumpkin-050",
+  "chart-3": "cs-teal-060",
+  "chart-4": "cs-yellow-100",
+  "chart-5": "cs-pink-050",
+  "chart-6": "cs-indigo-050",
+  "chart-7": "cs-violet-030",
+  "chart-8": "cs-green-080",
+  "chart-sequential-1": "cs-blue-030",
+  "chart-sequential-2": "cs-blue-060",
+  "chart-sequential-3": "cs-blue-080",
+  "chart-sequential-4": "cs-blue-100",
+  "chart-comparison": "cs-primary-030"
 }

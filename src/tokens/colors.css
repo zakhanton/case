@@ -291,4 +291,17 @@
   --color-line-inverse: var(--color-cs-primary-070);
   --color-line-selected: var(--color-cs-neutral-100);
   --color-backdrop: var(--color-alpha-50);
+  --color-chart-1: var(--color-cs-blue-050);
+  --color-chart-2: var(--color-cs-pumpkin-050);
+  --color-chart-3: var(--color-cs-teal-060);
+  --color-chart-4: var(--color-cs-yellow-100);
+  --color-chart-5: var(--color-cs-pink-050);
+  --color-chart-6: var(--color-cs-indigo-050);
+  --color-chart-7: var(--color-cs-violet-030);
+  --color-chart-8: var(--color-cs-green-080);
+  --color-chart-sequential-1: var(--color-cs-blue-030);
+  --color-chart-sequential-2: var(--color-cs-blue-060);
+  --color-chart-sequential-3: var(--color-cs-blue-080);
+  --color-chart-sequential-4: var(--color-cs-blue-100);
+  --color-chart-comparison: var(--color-cs-primary-030);
 }
