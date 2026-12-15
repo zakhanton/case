@@ -23,10 +23,12 @@
   --spacing: 0.25rem;
 
   /* ------------------------------------------------------------------
-   * FONT: Noto Sans (loaded from Google Fonts in index.html,
-   * .storybook/preview-head.html and the artifact build).
+   * FONTS: Noto Sans, and Noto Sans Mono for code (ExpressionEditor),
+   * loaded from Google Fonts in index.html, .storybook/preview-head.html
+   * and the artifact build.
    * ------------------------------------------------------------------ */
   --font-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Noto Sans Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* ------------------------------------------------------------------
    * BREAKPOINTS: min-width for sm: md: lg: xl: 2xl: variants.

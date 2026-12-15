@@ -99,6 +99,13 @@ These are not in Figma yet (`src/tokens/colors.additions.json`). Create them in 
 - `chart-sequential-3` = `cs-blue-080`
 - `chart-sequential-4` = `cs-blue-100`
 - `chart-comparison` = `cs-primary-030`
+- `code-selection` = `alpha-10`
+- `on-code-variable` = `cs-blue-070`
+- `on-code-key` = `cs-indigo-060`
+- `on-code-function` = `cs-violet-050`
+- `on-code-number` = `cs-teal-070`
+- `on-code-string` = `cs-pumpkin-070`
+- `on-code-keyword` = `cs-pink-070`
 
 ## Changed in code
 
@@ -313,3 +320,10 @@ These are still in the Figma export but no longer part of the design system. Del
 | _add in Figma_ | `chart-sequential-3` | `bg-chart-sequential-3` | `cs-blue-080` |
 | _add in Figma_ | `chart-sequential-4` | `bg-chart-sequential-4` | `cs-blue-100` |
 | _add in Figma_ | `chart-comparison` | `bg-chart-comparison` | `cs-primary-030` |
+| _add in Figma_ | `code-selection` | `bg-code-selection` | `alpha-10` |
+| _add in Figma_ | `on-code-variable` | `text-on-code-variable` | `cs-blue-070` |
+| _add in Figma_ | `on-code-key` | `text-on-code-key` | `cs-indigo-060` |
+| _add in Figma_ | `on-code-function` | `text-on-code-function` | `cs-violet-050` |
+| _add in Figma_ | `on-code-number` | `text-on-code-number` | `cs-teal-070` |
+| _add in Figma_ | `on-code-string` | `text-on-code-string` | `cs-pumpkin-070` |
+| _add in Figma_ | `on-code-keyword` | `text-on-code-keyword` | `cs-pink-070` |
