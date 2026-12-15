@@ -1,9 +1,13 @@
 // Sample rental real estate data for the dashboard widget stories (KPI cards, charts, widgets).
 // A fictional mixed-use portfolio of 14 properties; names and figures are made up.
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { Badge } from '../../components/Badge';
 import { Button, IconButton } from '../../components/Button';
+import { Checkbox } from '../../components/Checkbox';
+import { Container } from '../../components/Container';
+import { PopupHeader } from '../../components/Header';
+import { Item, ItemContent, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from '../../components/Item';
 import { Table, TableAction, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/Table';
 import { Tooltip } from '../../components/Tooltip';
 import { Chart, formatEuro, formatPercent, type ChartProps } from '../../components/Chart';
@@ -226,9 +230,12 @@ export function OptionLabel({ option, name, children }: { option: string; name: 
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Budget vs actual statement: formulas (subtotals, ratios) and variables (input lines) in rows, nested up to 3 levels.
+// Budget vs actual statement: formulas (subtotals, ratios) and variables (input lines) in rows, nested up to 3 levels;
+// column groups per period (Q1 to Q4, full year), each with Actual, Budget, Variance and Variance %.
 
 type Unit = 'eur' | 'pct' | 'years' | 'eurSqm';
+/** Values per period: Q1, Q2, Q3, Q4, full year. */
+type Periods = [number, number, number, number, number];
 
 interface StatementLine {
   id: string;
@@ -237,8 +244,11 @@ interface StatementLine {
   info: string;
   /** Formulas are calculated from other lines (subtotals, ratios); variables are inputs. */
   kind: 'formula' | 'variable';
+  /** Money inputs: full-year actual and budget, spread over the quarters. */
   actual?: number;
   budget?: number;
+  /** Ratio inputs: values per period. */
+  periods?: { actual: Periods; budget: Periods };
   unit?: Unit;
   /** Which direction is good news. Default `higher`; costs are negative, so higher (less negative) is good too. */
   goodWhen?: 'higher' | 'lower';
@@ -246,14 +256,13 @@ interface StatementLine {
 }
 
 const M = 1e6;
-export const statement: StatementLine[] = [
+const statement: StatementLine[] = [
   {
-    id: 'gri', name: 'Gross rental income', kind: 'formula', actual: 21.65 * M, budget: 21.4 * M,
+    id: 'gri', name: 'Gross rental income', kind: 'formula',
     info: 'Contracted rent of all let units: the sum of the use types below.',
     children: [
       {
-        id: 'office', name: 'Office', kind: 'formula', actual: 9.12 * M, budget: 9.05 * M,
-        info: 'Contracted rent of office units.',
+        id: 'office', name: 'Office', kind: 'formula', info: 'Contracted rent of office units: the sum of the properties below.',
         children: [
           { id: 'riverside', name: 'Riverside Offices', kind: 'variable', actual: 5.1 * M, budget: 5.05 * M, info: 'Contracted rent from the rent roll.' },
           { id: 'station', name: 'Station Square', kind: 'variable', actual: 4.02 * M, budget: 4.0 * M, info: 'Contracted rent from the rent roll.' },
@@ -266,30 +275,107 @@ export const statement: StatementLine[] = [
   },
   { id: 'vacancy', name: 'Vacancy loss', kind: 'variable', actual: -1.02 * M, budget: -1.18 * M, info: 'Market rent of vacant units for the time they were empty.' },
   { id: 'baddebt', name: 'Bad debt', kind: 'variable', actual: -0.2 * M, budget: -0.15 * M, info: 'Rent written off as not collectable.' },
-  { id: 'egi', name: 'Effective gross income', kind: 'formula', actual: 20.43 * M, budget: 20.07 * M, info: 'Gross rental income minus vacancy loss and bad debt.' },
+  { id: 'egi', name: 'Effective gross income', kind: 'formula', info: 'Gross rental income minus vacancy loss and bad debt.' },
   {
-    id: 'opex', name: 'Operating expenses', kind: 'formula', actual: -4.19 * M, budget: -4.04 * M,
+    id: 'opex', name: 'Operating expenses', kind: 'formula',
     info: 'Operating expenses not recovered from tenants: the sum of the cost lines below.',
     children: opexByCategory.map((c) => ({
       id: `opex-${c.category}`, name: c.category, kind: 'variable' as const, actual: -c.actual, budget: -c.budget,
       info: `${c.category} costs from the general ledger, net of tenant recoveries.`,
     })),
   },
-  { id: 'noi', name: 'Net operating income', kind: 'formula', actual: 16.24 * M, budget: 16.03 * M, info: 'Effective gross income minus operating expenses.' },
+  { id: 'noi', name: 'Net operating income', kind: 'formula', info: 'Effective gross income minus operating expenses.' },
   {
     id: 'ratios', name: 'Key ratios', kind: 'formula', info: 'Ratios calculated from the lines above and the rent roll.',
     children: [
-      { id: 'margin', name: 'NOI margin', kind: 'formula', actual: 79.5, budget: 79.9, unit: 'pct', info: 'Net operating income divided by effective gross income.' },
-      { id: 'opexratio', name: 'Opex ratio', kind: 'formula', actual: 20.5, budget: 20.1, unit: 'pct', goodWhen: 'lower', info: 'Operating expenses divided by effective gross income.' },
-      { id: 'occupancy', name: 'Occupancy', kind: 'variable', actual: 94.6, budget: 95.0, unit: 'pct', info: 'Let area divided by total lettable area, at year end.' },
-      { id: 'rentsqm', name: 'Rent per sq m', kind: 'formula', actual: 18.4, budget: 18.2, unit: 'eurSqm', info: 'Contracted monthly rent divided by let area.' },
-      { id: 'walt', name: 'WALT', kind: 'formula', actual: 4.8, budget: 5.0, unit: 'years', info: 'Weighted average lease term: remaining lease years, weighted by annual rent.' },
+      { id: 'margin', name: 'NOI margin', kind: 'formula', unit: 'pct', info: 'Net operating income divided by effective gross income.' },
+      { id: 'opexratio', name: 'Opex ratio', kind: 'formula', unit: 'pct', goodWhen: 'lower', info: 'Operating expenses divided by effective gross income.' },
+      {
+        id: 'occupancy', name: 'Occupancy', kind: 'variable', unit: 'pct', info: 'Let area divided by total lettable area, at period end.',
+        periods: { actual: [93.3, 93.8, 94.2, 94.6, 94.6], budget: [94.5, 94.7, 94.8, 95.0, 95.0] },
+      },
+      {
+        id: 'rentsqm', name: 'Rent per sq m', kind: 'formula', unit: 'eurSqm', info: 'Contracted monthly rent divided by let area.',
+        periods: { actual: [18.2, 18.3, 18.4, 18.4, 18.4], budget: [18.1, 18.15, 18.2, 18.2, 18.2] },
+      },
+      {
+        id: 'walt', name: 'WALT', kind: 'formula', unit: 'years', info: 'Weighted average lease term: remaining lease years, weighted by annual rent.',
+        periods: { actual: [5.1, 5.0, 4.9, 4.8, 4.8], budget: [5.2, 5.1, 5.1, 5.0, 5.0] },
+      },
     ],
   },
 ];
 
+/** Quarter shares of a full-year actual: a slight upward trend, varied per line. Budgets spread evenly. */
+const actualShares = (id: string): number[] => {
+  const seed = [...id].reduce((n, c) => n + c.charCodeAt(0), 0);
+  const raw = [0.244, 0.248, 0.252, 0.256].map((b, q) => b + (((seed * (q + 3)) % 7) - 3) * 0.0015);
+  const total = raw.reduce((a, b) => a + b, 0);
+  return raw.map((r) => r / total);
+};
+
+/** Values of every line per period: inputs spread over quarters, formulas calculated from them. */
+function statementValues() {
+  const values = new Map<string, { actual: Periods; budget: Periods }>();
+  const add = (a: Periods, b: Periods) => a.map((v, i) => v + b[i]) as Periods;
+  const zero = (): Periods => [0, 0, 0, 0, 0];
+  const visit = (line: StatementLine) => {
+    line.children?.forEach(visit);
+    if (line.periods) values.set(line.id, line.periods);
+    else if (line.actual !== undefined && line.budget !== undefined) {
+      const shares = actualShares(line.id);
+      const a = line.actual;
+      const b = line.budget;
+      values.set(line.id, {
+        actual: [...shares.map((sh) => a * sh), a] as Periods,
+        budget: [b / 4, b / 4, b / 4, b / 4, b],
+      });
+    } else if (line.children && line.id !== 'ratios') {
+      const sum = { actual: zero(), budget: zero() };
+      for (const c of line.children) {
+        const v = values.get(c.id)!;
+        sum.actual = add(sum.actual, v.actual);
+        sum.budget = add(sum.budget, v.budget);
+      }
+      values.set(line.id, sum);
+    }
+  };
+  // Top-level order matters: EGI and NOI use the lines above them.
+  for (const line of statement) {
+    if (line.id === 'egi' || line.id === 'noi' || line.id === 'ratios') continue;
+    visit(line);
+  }
+  const v = (id: string) => values.get(id)!;
+  const combine = (f: (...xs: number[]) => number, ...ids: string[]) =>
+    (['actual', 'budget'] as const).reduce(
+      (out, k) => ({ ...out, [k]: [0, 1, 2, 3, 4].map((i) => f(...ids.map((id) => v(id)[k][i]))) as Periods }),
+      {} as { actual: Periods; budget: Periods },
+    );
+  values.set('egi', combine((g, vac, bd) => g + vac + bd, 'gri', 'vacancy', 'baddebt'));
+  values.set('noi', combine((e, o) => e + o, 'egi', 'opex'));
+  values.set('margin', combine((n, e) => (n / e) * 100, 'noi', 'egi'));
+  values.set('opexratio', combine((o, e) => (-o / e) * 100, 'opex', 'egi'));
+  for (const r of statement.find((l) => l.id === 'ratios')!.children!) visit(r);
+  return values;
+}
+const values = statementValues();
+
+export const statementPeriods = [
+  { id: 'q1', name: 'Q1 2026' },
+  { id: 'q2', name: 'Q2 2026' },
+  { id: 'q3', name: 'Q3 2026' },
+  { id: 'q4', name: 'Q4 2026' },
+  { id: 'fy', name: 'Full year 2026' },
+];
+export const statementMeasures = [
+  { id: 'actual', name: 'Actual' },
+  { id: 'budget', name: 'Budget' },
+  { id: 'variance', name: 'Variance' },
+  { id: 'variancePct', name: 'Variance %' },
+];
+
 const minus = '−';
-const sign = (v: number) => (v > 0 ? '+' : v < 0 ? minus : '');
+const sign = (v: number) => (v > 0.0005 ? '+' : v < -0.0005 ? minus : '');
 const formatValue = (v: number, unit: Unit = 'eur', signed = false) => {
   const s = signed ? sign(v) : v < 0 ? minus : '';
   const a = Math.abs(v);
@@ -316,75 +402,211 @@ function LineInfo({ line }: { line: StatementLine }) {
   );
 }
 
-function VarianceBadge({ line }: { line: StatementLine }) {
-  if (line.actual === undefined || line.budget === undefined) return null;
-  const diff = line.actual - line.budget;
+function VarianceBadge({ line, actual, budget }: { line: StatementLine; actual: number; budget: number }) {
+  const diff = actual - budget;
+  const flat = Math.abs(diff) < (line.unit ? 0.05 : 500);
   const good = line.goodWhen === 'lower' ? diff < 0 : diff > 0;
-  const variant = Math.abs(diff) < 1e-9 ? 'secondary' : good ? 'success-muted' : 'danger-muted';
+  const variant = flat ? 'secondary' : good ? 'success-muted' : 'danger-muted';
   return <Badge size="xs" variant={variant} label={formatValue(diff, line.unit, true)} />;
 }
 
-const variancePct = (line: StatementLine) => {
-  if (line.actual === undefined || line.budget === undefined || line.unit) return '';
-  const pct = ((line.actual - line.budget) / Math.abs(line.budget)) * 100;
-  return `${sign(pct)}${Math.abs(pct).toFixed(1)}%`;
+/** Column visibility: which periods and which measures show. */
+export interface StatementColumns {
+  periods: string[];
+  measures: string[];
+}
+export const defaultStatementColumns: StatementColumns = {
+  periods: statementPeriods.map((p) => p.id),
+  measures: ['actual', 'budget', 'variance'],
 };
 
-/** Budget vs actual statement as an unframed tree table, for a `flush` `WidgetBody`. */
-export function StatementTable({ defaultOpen = ['gri', 'office', 'ratios'] }: { defaultOpen?: string[] }) {
+/**
+ * Budget vs actual statement as an unframed tree table with column groups, for a `flush` `WidgetBody`.
+ * The first column is pinned; the table scrolls sideways under it.
+ */
+export function StatementTable({
+  columns = defaultStatementColumns,
+  defaultOpen = ['gri', 'office', 'ratios'],
+}: {
+  columns?: StatementColumns;
+  defaultOpen?: string[];
+}) {
   const [open, setOpen] = useState<Set<string>>(new Set(defaultOpen));
+  const periods = statementPeriods.map((p, i) => ({ ...p, i })).filter((p) => columns.periods.includes(p.id));
+  const measures = statementMeasures.filter((m) => columns.measures.includes(m.id));
+  // Each period group starts with a 1px `line` stroke, so the groups read apart.
+  const groupStart = (j: number) => (j === 0 ? 'border-l border-line' : undefined);
+
   const rows: ReactNode[] = [];
   const walk = (lines: StatementLine[], level: number) => {
     for (const line of lines) {
       const expanded = line.children ? open.has(line.id) : undefined;
       // Formula rows at the top level are subtotals: medium weight.
       const strong = level === 0 && line.kind === 'formula' ? 'font-medium' : undefined;
+      const v = values.get(line.id);
       rows.push(
         <TableRow key={line.id}>
           <TableCell
+            pinned
             level={level}
             expanded={expanded}
-            onExpandedChange={(v) => {
-              const next = new Set(open);
-              if (v) next.add(line.id);
-              else next.delete(line.id);
-              setOpen(next);
+            onExpandedChange={(next) => {
+              const set = new Set(open);
+              if (next) set.add(line.id);
+              else set.delete(line.id);
+              setOpen(set);
             }}
             actions={<LineInfo line={line} />}
-            className={strong}
+            className={clsx('whitespace-nowrap', strong)}
           >
             {line.name}
           </TableCell>
-          <TableCell align="right" className={clsx('tabular-nums', strong)}>
-            {line.actual !== undefined && formatValue(line.actual, line.unit)}
-          </TableCell>
-          <TableCell align="right" className="tabular-nums">
-            {line.budget !== undefined && formatValue(line.budget, line.unit)}
-          </TableCell>
-          <TableCell align="right">
-            <VarianceBadge line={line} />
-          </TableCell>
-          <TableCell align="right" className="tabular-nums">
-            {variancePct(line)}
-          </TableCell>
+          {periods.flatMap((p) =>
+            measures.map((m, j) => {
+              const a = v?.actual[p.i];
+              const b = v?.budget[p.i];
+              let content: ReactNode = null;
+              if (a !== undefined && b !== undefined) {
+                if (m.id === 'actual') content = formatValue(a, line.unit);
+                else if (m.id === 'budget') content = formatValue(b, line.unit);
+                else if (m.id === 'variance') content = <VarianceBadge line={line} actual={a} budget={b} />;
+                else if (!line.unit) {
+                  const pct = ((a - b) / Math.abs(b)) * 100;
+                  content = `${sign(pct)}${Math.abs(pct).toFixed(1)}%`;
+                }
+              }
+              return (
+                <TableCell
+                  key={`${p.id}-${m.id}`}
+                  align="right"
+                  className={clsx('whitespace-nowrap tabular-nums', m.id === 'actual' && strong, groupStart(j))}
+                >
+                  {content}
+                </TableCell>
+              );
+            }),
+          )}
         </TableRow>,
       );
       if (line.children && expanded) walk(line.children, level + 1);
     }
   };
   walk(statement, 0);
+
   return (
     <Table framed={false}>
       <TableHeader>
         <TableRow>
-          <TableHead>Line item</TableHead>
-          <TableHead align="right">Actual 2026</TableHead>
-          <TableHead align="right">Budget 2026</TableHead>
-          <TableHead align="right">Variance</TableHead>
-          <TableHead align="right">Variance %</TableHead>
+          <TableHead pinned rowSpan={2}>
+            Line item
+          </TableHead>
+          {periods.map((p) => (
+            <TableHead key={p.id} colSpan={measures.length} align="center" className="border-l border-line">
+              {p.name}
+            </TableHead>
+          ))}
+        </TableRow>
+        <TableRow>
+          {periods.flatMap((p) =>
+            measures.map((m, j) => (
+              <TableHead key={`${p.id}-${m.id}`} align="right" className={groupStart(j)}>
+                {m.name}
+              </TableHead>
+            )),
+          )}
         </TableRow>
       </TableHeader>
       <TableBody>{rows}</TableBody>
     </Table>
+  );
+}
+
+/** Columns popup: periods and measures to show, as checkbox items. */
+function ColumnsMenu({ columns, onChange }: { columns: StatementColumns; onChange: (c: StatementColumns) => void }) {
+  const [openMenu, setOpenMenu] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!openMenu) return;
+    const onDown = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpenMenu(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpenMenu(false);
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [openMenu]);
+
+  const toggle = (key: keyof StatementColumns, id: string, on: boolean) => {
+    const list = on ? [...columns[key], id] : columns[key].filter((x) => x !== id);
+    // Keep at least one period and one measure.
+    if (list.length) onChange({ ...columns, [key]: list });
+  };
+  const group = (title: string, key: keyof StatementColumns, items: { id: string; name: string }[]) => (
+    <>
+      <div className="px-l pt-s pb-xs text-caps text-on-surface-muted">{title}</div>
+      <ItemGroup variant="single">
+        {items.map((it) => {
+          const on = columns[key].includes(it.id);
+          return (
+            <Item key={it.id} as="label" selected={on}>
+              <ItemMedia>
+                <Checkbox checked={on} onChange={(e) => toggle(key, it.id, e.target.checked)} />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle>{it.name}</ItemTitle>
+              </ItemContent>
+            </Item>
+          );
+        })}
+      </ItemGroup>
+    </>
+  );
+
+  return (
+    <div ref={root} className="relative">
+      <IconButton
+        icon="table"
+        label="Columns"
+        variant="ghost"
+        size="s"
+        aria-haspopup="true"
+        aria-expanded={openMenu}
+        onClick={() => setOpenMenu((o) => !o)}
+      />
+      {openMenu && (
+        <div className="absolute top-full right-0 z-20 mt-s">
+          <Container variant="popup" size="s" header={<PopupHeader title="Columns" />}>
+            {group('Periods', 'periods', statementPeriods)}
+            <ItemSeparator />
+            {group('Values', 'measures', statementMeasures)}
+          </Container>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Table widget: budget vs actual statement with a Columns action in the header to show and hide column groups and values. */
+export function StatementWidget({ className, toolbar }: { className?: string; toolbar?: ReactNode }) {
+  const [columns, setColumns] = useState(defaultStatementColumns);
+  return (
+    <Widget className={className}>
+      <WidgetHeader
+        title="Budget vs Actual"
+        info="Portfolio income statement for 2026: actual against budget per quarter and for the full year, with key ratios."
+        actions={
+          <>
+            <ColumnsMenu columns={columns} onChange={setColumns} />
+            <IconButton icon="full" label="Full Screen" variant="ghost" size="s" />
+            <IconButton icon="meatballs-menu" label="More" variant="ghost" size="s" />
+          </>
+        }
+        toolbar={toolbar}
+      />
+      <WidgetBody flush>
+        <StatementTable columns={columns} />
+      </WidgetBody>
+    </Widget>
   );
 }

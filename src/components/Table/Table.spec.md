@@ -10,8 +10,8 @@ Shows records in rows and columns: assets, leases, tenants. Based on the shadcn/
 | `TableHeader` | `thead` | Header rows. Sticky: stays at the top while the body scrolls. |
 | `TableBody` | `tbody` | Data rows. |
 | `TableRow` | `tr` | One row. `selected`, `interactive` (on by default with `onClick`). |
-| `TableHead` | `th` | Column header: title, sort button (`sort`, `onSort`), up to 3 `actions`. |
-| `TableCell` | `td` | Data cell. `align`, `actions`, `actionsVisible`, tree props (`level`, `expanded`, `onExpandedChange`). |
+| `TableHead` | `th` | Column header: title, sort button (`sort`, `onSort`), up to 3 `actions`, `pinned`, `colSpan` / `rowSpan` for column groups. |
+| `TableCell` | `td` | Data cell. `align`, `actions`, `actionsVisible`, `pinned`, tree props (`level`, `expanded`, `onExpandedChange`). |
 | `TableCellContent` | `div` | Complex content: `media` + `title` + `subtitle`. |
 | `TableImage` | `img` | A photo in a cell, sized by the row height. |
 | `TableAction` | `IconButton` | xs `ghost` icon button, `on-surface-muted` icon, for header and cell actions. |
@@ -52,6 +52,14 @@ All cells use `px-xl`.
 - Actions: `TableAction`s at the end of the cell, `gap-xs`. Hidden until the cell is hovered or focused; `actionsVisible` shows them always, only where specified.
 - Complex content (`TableCellContent`): media, then title (Body M, `on-surface`) over subtitle (Body S, `on-surface-muted`), `gap-l`. Media is a `TableImage`, an `Avatar` or an `Icon`.
 - `TableImage`: cropped to fill, `rounded-sm`, `surface-muted` while loading. `s` 20px, `m` 24px, `l` 32px square, `xl` 64 × 48px.
+
+## Pinned first column and column groups
+
+Client tables are often wider than their container: the container scrolls sideways, and the first column stays.
+
+- `pinned` on every cell of the first column (`TableHead` and `TableCell`): sticks to the left edge, above the cells that scroll under it, with a 1px `line` stroke on its right edge. Its background is opaque (`surface`, `surface-accent` when selected; the row's hover and pressed backgrounds lie over it), so nothing shows through. Keep its text on one line (`whitespace-nowrap`).
+- Column groups: a second header row. The group header (a period: "Q1 2026", "Full year 2026") spans its columns (`colSpan`), centered; the pinned header spans both rows (`rowSpan={2}`). Each group starts with a 1px `line` stroke on its left edge, in both header rows and the body.
+- Numbers in wide tables stay on one line (`whitespace-nowrap`, tabular figures).
 
 ## Tree rows
 

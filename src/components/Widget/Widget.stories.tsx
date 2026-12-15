@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
-import { ChartWidget, StatementTable, kpiInfo, sampleCharts, widgetActions } from '../../docs/examples/realEstate';
+import { ChartWidget, StatementWidget, kpiInfo, sampleCharts, widgetActions } from '../../docs/examples/realEstate';
 import { Button, ButtonGroup, IconButton } from '../Button';
 import { Chart } from '../Chart';
 import { KpiCard } from '../KpiCard';
@@ -77,23 +77,12 @@ export const ToolbarRow: Story = {
 
 /**
  * A table widget: budget vs actual statement with formulas and variables in rows, nested up to three levels
- * (expand Gross Rental Income, then Office). The table runs edge to edge in a `flush` body with `framed={false}`;
- * hover a line name for its info.
+ * (Gross Rental Income > Office > properties), and a column group per period with Actual, Budget and Variance.
+ * The first column is pinned while the table scrolls sideways. The Columns action in the header shows and hides
+ * periods and values (Variance % is off at first). Hover a line name for its info.
  */
 export const WithTable: Story = {
-  render: () => (
-    <Widget>
-      <WidgetHeader
-        title="Budget vs Actual"
-        info="Portfolio income statement for 2026: actual against budget, with key ratios."
-        actions={widgetActions}
-        toolbar={<PeriodToggle />}
-      />
-      <WidgetBody flush>
-        <StatementTable />
-      </WidgetBody>
-    </Widget>
-  ),
+  render: () => <StatementWidget />,
 };
 
 /** A dashboard: a row of KPI cards, chart widgets with compact or toolbar row headers, and a table widget. Widgets are `gap-xxl` apart. */
@@ -126,12 +115,7 @@ export const Dashboard: Story = {
       <ChartWidget title="Lease Expiry Profile" chart={sampleCharts.leaseExpiry} />
       <ChartWidget title="Operating Expenses" chart={sampleCharts.opex} />
       <ChartWidget title="Rent Arrears by Age" chart={sampleCharts.arrears} />
-      <Widget className="col-span-3">
-        <WidgetHeader title="Budget vs Actual" actions={widgetActions} />
-        <WidgetBody flush>
-          <StatementTable defaultOpen={['gri']} />
-        </WidgetBody>
-      </Widget>
+      <StatementWidget className="col-span-3" />
     </div>
   ),
 };
