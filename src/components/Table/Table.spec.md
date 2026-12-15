@@ -22,6 +22,8 @@ Looks like the other containers: `surface` background, 1px `line` stroke, `round
 
 `Pagination` (with `PaginationPerPage`) goes in the `pagination` prop: under the container, outside it, `gap-l`.
 
+**In a widget** (`framed={false}`): the `Widget` is the frame, so the container has no stroke or radius. The table goes in a `flush` `WidgetBody` and runs edge to edge under the widget header; the first and last columns get `pl-xxl` / `pr-xxl` so their content lines up with the widget title.
+
 ## Sizes (row height)
 
 Pick the size by the tallest content in the rows. The height is a minimum: a cell whose text wraps makes its row taller.

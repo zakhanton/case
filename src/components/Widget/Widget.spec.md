@@ -45,6 +45,8 @@ Structure, left to right:
 
 Padding `px-xxl pb-xxl` (no top padding: the header row height is the space). Holds one `Chart`, `Table` or `EmptyState`.
 
+`flush`: no padding, for a `Table` with `framed={false}`. The table runs edge to edge under the header, its header row is the `surface-muted` band, and its outer columns line up with the widget title (`xxl`). Tree rows show nested lines (groups, subtotals and their parts). In a financial table, each line that is a formula or a variable has an `info` cell action: hover shows its short description with "More Info", like `KpiCard`.
+
 ## Rules
 
 - One subject per widget: one chart or one table. A KPI card is a widget of its own (`KpiCard`).

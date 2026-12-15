@@ -57,13 +57,15 @@ export function WidgetHeader({ title, info, actions, toolbar, className, ...rest
 }
 
 export interface WidgetBodyProps extends HTMLAttributes<HTMLDivElement> {
+  /** No padding: content runs to the frame edges. For a `Table` with `framed={false}`. */
+  flush?: boolean;
   children: ReactNode;
 }
 
-/** Widget content area: `px-xxl pb-xxl` (the header row height is the space above). */
-export function WidgetBody({ className, children, ...rest }: WidgetBodyProps) {
+/** Widget content area: `px-xxl pb-xxl` (the header row height is the space above), or no padding when `flush`. */
+export function WidgetBody({ flush, className, children, ...rest }: WidgetBodyProps) {
   return (
-    <div {...rest} className={clsx('min-h-0 flex-1 px-xxl pb-xxl', className)}>
+    <div {...rest} className={clsx('flex min-h-0 flex-1 flex-col', !flush && 'px-xxl pb-xxl', className)}>
       {children}
     </div>
   );
