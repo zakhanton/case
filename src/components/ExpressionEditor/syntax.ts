@@ -4,13 +4,19 @@ export type ExpressionLanguage = 'formula' | 'json';
 
 /** A variable a formula can use: a portfolio metric or another formula. */
 export interface ExpressionVariable {
-  /** Name used in the formula: capitals, digits and `_` (`GRI`, `VACANCY_LOSS`). */
+  /**
+   * Reference used in expressions: a namespace, a dot and a key, lowercase letters, digits and `_` only
+   * (`rentroll.noi`, `operational.current_physical_occupancy`).
+   */
+  reference: string;
+  /** Display name, sentence case ("Net operating income"). Shown in suggestions, never in the expression. */
   name: string;
-  /** What it is, sentence case ("Gross rental income"). */
-  label: string;
-  /** Unit, shown after the label in suggestions ("€", "%", "m²"). */
+  /** Unit, shown after the name in suggestions ("€", "%", "m²"). */
   unit?: string;
 }
+
+/** Shape of a reference: `namespace.key`, lowercase. */
+export const referencePattern = /^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/;
 
 /** A function a formula can call. */
 export interface ExpressionFunction {
@@ -67,7 +73,8 @@ const formulaRules: [TokenType, RegExp][] = [
   ['comment', /\/\/[^\n]*/y],
   ['number', /\d+(?:\.\d+)?%?|\.\d+%?/y],
   ['string', /"[^"\n]*"?/y],
-  ['variable', /[A-Za-z_][A-Za-z0-9_]*/y],
+  // Words and references; a reference being typed may end in its dot (`rentroll.`).
+  ['variable', /[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]*)*/y],
   ['operator', /<=|>=|<>|!=|==|&&|\|\||[-+*/^=<>!]/y],
   ['punctuation', /[(),]/y],
 ];
@@ -122,7 +129,7 @@ export function tokenize(
       if (t.type === 'string' && nextSolid(tokens, i + 1)?.text === ':') t.type = 'key';
       return;
     }
-    if (t.type !== 'variable') return;
+    if (t.type !== 'variable' || t.text.includes('.')) return;
     const upper = t.text.toUpperCase();
     if (formulaKeywords.includes(upper)) t.type = 'keyword';
     else if (fnNames.has(upper) || nextSolid(tokens, i + 1)?.text === '(') t.type = 'function';
@@ -151,8 +158,20 @@ const isValue = (t: Token) =>
   t.text === ')';
 const isUnary = (t: Token) => unary.has(t.text.toUpperCase());
 
+/** Why a word isn't a known reference: wrong shape first, then not in the list. */
+function unknownReference(word: string, known: Set<string> | undefined) {
+  if (!word.includes('.')) return `${word} is not a reference: use namespace.key, e.g. rentroll.noi`;
+  if (word !== word.toLowerCase()) {
+    const lower = word.toLowerCase();
+    return known?.has(lower) ? `References are lowercase: ${lower}` : `References are lowercase: ${word}`;
+  }
+  if (!referencePattern.test(word)) return `Incomplete reference ${word}`;
+  return `Unknown variable ${word}`;
+}
+
 /**
- * Checks a formula: unknown characters, variables and functions (when `variables` is given), brackets,
+ * Checks a formula: unknown characters, references (their shape, and that they exist when `variables` is given),
+ * functions, brackets,
  * and missing values or operators. Returns every problem found, in text order.
  */
 export function checkFormula(
@@ -162,7 +181,7 @@ export function checkFormula(
 ): Diagnostic[] {
   const tokens = tokenize(text, 'formula', functions).filter((t) => t.type !== 'space' && t.type !== 'comment');
   const out: Diagnostic[] = [];
-  const known = variables ? new Set(variables.map((v) => v.name)) : undefined;
+  const known = variables ? new Set(variables.map((v) => v.reference)) : undefined;
   const fnNames = new Set(functions.map((f) => f.name));
   const open: Token[] = [];
   let prev: Token | undefined;
@@ -172,8 +191,8 @@ export function checkFormula(
     if (t.type === 'invalid') out.push(diag(text, `Unexpected character "${t.text}"`, t.start));
     if (t.type === 'string' && (t.text.length < 2 || !t.text.endsWith('"')))
       out.push(diag(text, 'Text is missing its closing quote', t.start, end));
-    if (t.type === 'variable' && known && !known.has(t.text))
-      out.push(diag(text, `Unknown variable ${t.text}`, t.start, end));
+    if (t.type === 'variable' && (known ? !known.has(t.text) : !referencePattern.test(t.text)))
+      out.push(diag(text, unknownReference(t.text, known), t.start, end));
     if (t.type === 'function' && !fnNames.has(t.text)) out.push(diag(text, `Unknown function ${t.text}`, t.start, end));
     if (t.text === '(') open.push(t);
     if (t.text === ')') {

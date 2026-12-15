@@ -40,8 +40,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * A KPI formula built from portfolio variables. Variables and functions are suggested while typing (try `VA` or
- * Ctrl+Space); the status bar shows the result for the current period while the formula is valid.
+ * A KPI formula built from variable references (`namespace.key`, lowercase). Variables are suggested by reference
+ * or name while typing (try `noi`, `occupancy` or `rentroll.`), functions by name; Ctrl+Space opens the list. The
+ * status bar shows the result for the current period while the formula is valid.
  */
 export const Formula: Story = {};
 
@@ -80,7 +81,7 @@ export const AlertThreshold: Story = {
 
 /**
  * Problems are checked after a short pause in typing. Each one is underlined, its line is tinted
- * `surface-danger`, and the status bar shows the first with its line number. Here: an unknown variable and a
+ * `surface-danger`, and the status bar shows the first with its line number. Here: an unknown reference and a
  * bracket that is never closed.
  */
 export const WithErrors: Story = {
@@ -95,7 +96,7 @@ export const WithErrors: Story = {
 /** An error from outside the editor, e.g. the server rejected the formula. It replaces the editor's own check. */
 export const ExternalError: Story = {
   args: {
-    defaultValue: 'NOI / LETTABLE_AREA',
+    defaultValue: sampleFormulas.perArea,
     title: 'NOI per Square Meter',
     error: 'Lettable area is 0 for 2 properties: the formula divides by zero',
     hint: undefined,
@@ -159,7 +160,7 @@ export const Empty: Story = {
   args: {
     defaultValue: '',
     title: undefined,
-    placeholder: 'Enter a formula, e.g. EGI - OPEX',
+    placeholder: 'Enter a formula, e.g. operational.egi - operational.opex',
     hint: undefined,
   },
 };

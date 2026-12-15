@@ -1,42 +1,41 @@
 // Sample formulas, variables and a widget configuration for the ExpressionEditor stories.
 // Rental real estate metrics for the fictional portfolio in realEstate.tsx; names and figures are made up.
+// Expressions use references (namespace.key, lowercase); names are only shown in suggestions.
 import type { ExpressionVariable } from '../../components/ExpressionEditor';
 
 /** Portfolio variables a KPI formula can use. */
 export const portfolioVariables: ExpressionVariable[] = [
-  { name: 'GRI', label: 'Gross rental income', unit: '€' },
-  { name: 'VACANCY_LOSS', label: 'Vacancy loss', unit: '€' },
-  { name: 'BAD_DEBT', label: 'Bad debt', unit: '€' },
-  { name: 'OTHER_INCOME', label: 'Other income', unit: '€' },
-  { name: 'EGI', label: 'Effective gross income', unit: '€' },
-  { name: 'OPEX', label: 'Operating expenses', unit: '€' },
-  {
-    name: 'RECOVERABLE_OPEX',
-    label: 'Recoverable operating expenses',
-    unit: '€',
-  },
-  { name: 'NOI', label: 'Net operating income', unit: '€' },
-  { name: 'NOI_BUDGET', label: 'Net operating income, budget', unit: '€' },
-  { name: 'CAPEX', label: 'Capital expenditure', unit: '€' },
-  { name: 'MARKET_VALUE', label: 'Market value', unit: '€' },
-  { name: 'LETTABLE_AREA', label: 'Lettable area', unit: 'm²' },
-  { name: 'LET_AREA', label: 'Let area', unit: 'm²' },
-  { name: 'ERV', label: 'Estimated rental value', unit: '€' },
-  { name: 'WALT', label: 'Weighted average lease term', unit: 'years' },
+  { reference: 'rentroll.gri', name: 'Gross rental income', unit: '€' },
+  { reference: 'rentroll.vacancy_loss', name: 'Vacancy loss', unit: '€' },
+  { reference: 'rentroll.bad_debt', name: 'Bad debt', unit: '€' },
+  { reference: 'rentroll.noi', name: 'Net operating income', unit: '€' },
+  { reference: 'rentroll.lettable_area', name: 'Lettable area', unit: 'm²' },
+  { reference: 'rentroll.let_area', name: 'Let area', unit: 'm²' },
+  { reference: 'rentroll.erv', name: 'Estimated rental value', unit: '€' },
+  { reference: 'rentroll.walt', name: 'Weighted average lease term', unit: 'years' },
+  { reference: 'operational.other_income', name: 'Other income', unit: '€' },
+  { reference: 'operational.egi', name: 'Effective gross income', unit: '€' },
+  { reference: 'operational.opex', name: 'Operating expenses', unit: '€' },
+  { reference: 'operational.recoverable_opex', name: 'Recoverable operating expenses', unit: '€' },
+  { reference: 'operational.current_physical_occupancy', name: 'Current physical occupancy', unit: '%' },
+  { reference: 'operational.avg_rent_per_unit', name: 'Average rent per unit', unit: '€' },
+  { reference: 'budget.noi', name: 'Net operating income, budget', unit: '€' },
+  { reference: 'valuation.market_value', name: 'Market value', unit: '€' },
 ];
 
 export const sampleFormulas = {
-  noi: 'EGI - (OPEX - RECOVERABLE_OPEX)',
-  occupancy: 'ROUND(LET_AREA / LETTABLE_AREA * 100, 1)',
+  noi: 'operational.egi - (operational.opex - operational.recoverable_opex)',
+  occupancy: 'ROUND(rentroll.let_area / rentroll.lettable_area * 100, 1)',
   egi: `// Effective gross income
-GRI
-  - VACANCY_LOSS
-  - BAD_DEBT
-  + OTHER_INCOME`,
+rentroll.gri
+  - rentroll.vacancy_loss
+  - rentroll.bad_debt
+  + operational.other_income`,
   opexAlert: `// Alert when operating expenses grow more than 10% year on year
-(OPEX - PREV(OPEX, 12)) / PREV(OPEX, 12) * 100 > 10`,
+(operational.opex - PREV(operational.opex, 12)) / PREV(operational.opex, 12) * 100 > 10`,
   withErrors: `// Net initial yield
-ROUND((NOI - VACANCY) / MARKET_VALUE * 100, 2`,
+ROUND((rentroll.noi - rentroll.vacancy) / valuation.market_value * 100, 2`,
+  perArea: 'rentroll.noi / rentroll.lettable_area',
 };
 
 /** A dashboard chart widget configuration, as customer success edits it. */
@@ -46,8 +45,8 @@ export const widgetConfig = `{
   "chart": "column",
   "period": { "preset": "ytd", "granularity": "month" },
   "series": [
-    { "metric": "NOI", "name": "Actual", "color": "chart-1" },
-    { "metric": "NOI_BUDGET", "name": "Budget", "color": "chart-comparison" }
+    { "metric": "rentroll.noi", "name": "Actual", "color": "chart-1" },
+    { "metric": "budget.noi", "name": "Budget", "color": "chart-comparison" }
   ],
   "filters": { "useType": ["office", "retail"], "properties": "all" },
   "showLegend": true,

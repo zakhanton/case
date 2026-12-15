@@ -49,8 +49,9 @@ export interface ExpressionEditorProps {
   /** Label above the editor, sentence case, like `Input`. Also its accessible name. */
   label?: ReactNode;
   /**
-   * Variables a formula can use. They are suggested while typing, and any other name is marked
-   * "Unknown variable". Without them, names are not checked.
+   * Variables and formulas a formula can use, by reference (`rentroll.noi`). They are suggested while typing (by
+   * reference or name), and any other reference is marked "Unknown variable". Without them, only the
+   * `namespace.key` shape is checked.
    */
   variables?: ExpressionVariable[];
   /** Functions a formula can call. Defaults to ABS, AVG, IF, MAX, MIN, PREV, ROUND, SUM. */
@@ -149,30 +150,34 @@ const MAX_SUGGESTIONS = 6;
 
 type Suggestion = { kind: 'variable'; item: ExpressionVariable } | { kind: 'function'; item: ExpressionFunction };
 
+/** What a suggestion puts in the expression: the reference, or the function name. */
+const insertOf = (s: Suggestion) => (s.kind === 'variable' ? s.item.reference : s.item.name);
+
 function findSuggestions(
   query: string,
   variables: ExpressionVariable[],
   functions: ExpressionFunction[],
 ): Suggestion[] {
-  const q = query.toUpperCase();
-  const lower = query.toLowerCase();
+  const q = query.toLowerCase();
+  // A reference matches from its start, its key (after the dot) or a part after `_`; its name by any word.
   const vars = variables.filter(
     (v) =>
       !q ||
-      v.name.startsWith(q) ||
-      v.name.includes(`_${q}`) ||
-      v.label
+      v.reference.startsWith(q) ||
+      v.reference.split('.')[1]?.startsWith(q) ||
+      v.reference.includes(`_${q}`) ||
+      v.name
         .toLowerCase()
         .split(/\s+/)
-        .some((w) => w.startsWith(lower)),
+        .some((w) => w.startsWith(q)),
   );
-  const fns = functions.filter((f) => !q || f.name.startsWith(q));
+  const fns = q.includes('.') ? [] : functions.filter((f) => !q || f.name.startsWith(q.toUpperCase()));
   const all: Suggestion[] = [
     ...vars.map((item) => ({ kind: 'variable' as const, item })),
     ...fns.map((item) => ({ kind: 'function' as const, item })),
   ];
   // Nothing to offer when the word already is the only match.
-  if (all.length === 1 && all[0].item.name === query) return [];
+  if (all.length === 1 && insertOf(all[0]) === query) return [];
   return all.slice(0, MAX_SUGGESTIONS);
 }
 
@@ -318,7 +323,7 @@ export function ExpressionEditor({
     [value, language, functions, diagnostics, disabled, caretAt, anchorAt],
   );
   const badLines = new Set(diagnostics.map((d) => d.line));
-  const knownVariables = useMemo(() => new Set(variables?.map((v) => v.name)), [variables]);
+  const knownVariables = useMemo(() => new Set(variables?.map((v) => v.reference)), [variables]);
 
   const suggestions =
     suggest && variables && language === 'formula' ? findSuggestions(suggest.query, variables, functions) : [];
@@ -371,6 +376,14 @@ export function ExpressionEditor({
     };
   }, [menuOpen, caret, value, anchorAt]);
 
+  // Keep the list inside the window: a word near the right edge shifts it left.
+  useLayoutEffect(() => {
+    if (!menuAt) return;
+    const menu = document.querySelector(`[data-menu="${listId}"]`);
+    const over = menu ? menu.getBoundingClientRect().right - window.innerWidth : 0;
+    if (over > 0) setMenuAt({ ...menuAt, left: Math.max(0, menuAt.left - over) });
+  }, [menuAt, listId]);
+
   /** Word before the caret, if the caret ends one and isn't inside a comment or text. */
   const syncSuggest = (text: string, at: number, force = false) => {
     if (language !== 'formula' || !variables || readOnly) return setSuggest(null);
@@ -378,9 +391,9 @@ export function ExpressionEditor({
     const lineStart = before.lastIndexOf('\n') + 1;
     const lineBefore = before.slice(lineStart);
     if (lineBefore.includes('//') || (lineBefore.split('"').length - 1) % 2 === 1) return setSuggest(null);
-    const match = /[A-Za-z_][A-Za-z0-9_]*$/.exec(before);
+    const match = /[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]*)*$/.exec(before);
     const after = text.slice(at, at + 1);
-    if (/[A-Za-z0-9_]/.test(after)) return setSuggest(null);
+    if (/[A-Za-z0-9_.]/.test(after)) return setSuggest(null);
     const next = match ? { start: at - match[0].length, query: match[0] } : force ? { start: at, query: '' } : null;
     if (next?.query !== suggest?.query) setActive(0);
     setSuggest(next);
@@ -405,8 +418,9 @@ export function ExpressionEditor({
   const pick = (s: Suggestion) => {
     if (!suggest) return;
     const end = field.current?.selectionEnd ?? suggest.start + suggest.query.length;
-    const insert = s.kind === 'function' ? `${s.item.name}()` : s.item.name;
-    replaceRange(suggest.start, end, insert, suggest.start + s.item.name.length + (s.kind === 'function' ? 1 : 0));
+    const word = insertOf(s);
+    const insert = s.kind === 'function' ? `${word}()` : word;
+    replaceRange(suggest.start, end, insert, suggest.start + word.length + (s.kind === 'function' ? 1 : 0));
     setSuggest(null);
   };
 
@@ -689,7 +703,7 @@ export function ExpressionEditor({
               </>
             ) : (
               <span className="min-w-0 truncate text-on-surface-muted">
-                {language === 'formula' && variables ? 'Type a variable name or press Ctrl+Space' : ''}
+                {language === 'formula' && variables ? 'Type a variable name or reference, or press Ctrl+Space' : ''}
               </span>
             )}
           </div>
@@ -703,11 +717,12 @@ export function ExpressionEditor({
               size="m"
               className={clsx('fixed z-50', menuAt.top !== undefined ? 'mt-s' : 'mb-s')}
               style={menuAt}
+              data-menu={listId}
             >
               <ItemGroup variant="double" id={listId} role="listbox" aria-label="Variables and functions">
                 {suggestions.map((s, i) => (
                   <Item
-                    key={`${s.kind}-${s.item.name}`}
+                    key={`${s.kind}-${insertOf(s)}`}
                     as="button"
                     role="option"
                     id={`${listId}-${i}`}
@@ -724,12 +739,20 @@ export function ExpressionEditor({
                       <Icon name={s.kind === 'function' ? 'code' : 'database'} />
                     </ItemMedia>
                     <ItemContent>
-                      <ItemTitle className="font-mono">{s.item.name}</ItemTitle>
-                      <ItemDescription>
-                        {s.kind === 'function'
-                          ? s.item.signature
-                          : `${s.item.label}${s.item.unit ? `, ${s.item.unit}` : ''}`}
-                      </ItemDescription>
+                      {s.kind === 'variable' ? (
+                        <>
+                          <ItemTitle>
+                            {s.item.name}
+                            {s.item.unit && <span className="text-on-surface-muted">, {s.item.unit}</span>}
+                          </ItemTitle>
+                          <ItemDescription className="font-mono">{s.item.reference}</ItemDescription>
+                        </>
+                      ) : (
+                        <>
+                          <ItemTitle className="font-mono">{s.item.name}</ItemTitle>
+                          <ItemDescription className="font-mono">{s.item.signature}</ItemDescription>
+                        </>
+                      )}
                     </ItemContent>
                   </Item>
                 ))}

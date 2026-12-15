@@ -2,7 +2,7 @@
 
 A code editor for two jobs:
 
-- **Formulas**: KPI formulas on the Formulas & Variables page, built from portfolio variables and functions (`EGI - (OPEX - RECOVERABLE_OPEX)`). Alert thresholds are formulas that compare (`… > 10`).
+- **Formulas**: KPI formulas on the Formulas & Variables page, built from variable references and functions (`operational.egi - (operational.opex - operational.recoverable_opex)`). Alert thresholds are formulas that compare (`… > 10`).
 - **JSON**: widget configurations, edited by customer success and advanced clients.
 
 Based on shadcn/ui Code Block (header, title, copy button, line numbers, wrapping, highlighted lines), made editable, with suggestions and checks.
@@ -12,7 +12,7 @@ Based on shadcn/ui Code Block (header, title, copy button, line numbers, wrappin
 1. **Header** (always): title (optional), language badge, actions.
 2. **Code area**: colored text, optional line number gutter. Scrolls between `rows` and `maxRows` lines.
 3. **Status bar** (editable editors only): the first problem, or "Valid formula" / "Valid JSON" and a hint.
-4. **Suggestions** (formulas with `variables`): a dropdown under the caret.
+4. **Suggestions** (formulas with `variables`): a dropdown under the word being typed.
 
 ## Frame
 
@@ -52,7 +52,7 @@ In a form, give the editor a `label` (shown above it like an `Input` label, `s` 
 
 | Token              | Formula                                | JSON                     |
 | ------------------ | -------------------------------------- | ------------------------ |
-| `on-code-variable` | Variables (`NOI`)                      |                          |
+| `on-code-variable` | References (`rentroll.noi`)            |                          |
 | `on-code-function` | Functions (`ROUND`)                    |                          |
 | `on-code-key`      |                                        | Keys (`"title"`)         |
 | `on-code-string`   | Text (`"office"`)                      | String values            |
@@ -65,22 +65,26 @@ In a form, give the editor a `label` (shown above it like an `Input` label, `s` 
 
 Two options, pick one:
 
-- **A, `text`** (default): variables are colored text.
-- **B, `pill`**: variables are colored text on an `accent-muted` background, `rounded-xs`. Only known variables get the background.
+- **A, `text`** (default): references are colored text.
+- **B, `pill`**: references are colored text on an `accent-muted` background, `rounded-xs`. Only known references get the background.
 
 ## Formula language
 
-- Variables: capitals, digits and `_` (`VACANCY_LOSS`). Only the ones in `variables` are allowed; others are "Unknown variable".
-- Functions: `ABS`, `AVG`, `IF`, `MAX`, `MIN`, `PREV` (value some periods back), `ROUND`, `SUM`, or your own `functions`.
+- Variables and other formulas are used by **reference**, never by name: a namespace, a dot and a key, lowercase letters, digits and `_` only (`rentroll.noi`, `operational.current_physical_occupancy`, `operational.avg_rent_per_unit`). Each also has a display name ("Net operating income"), shown only in suggestions.
+- Only references in `variables` are allowed; others are "Unknown variable". A word without a namespace, capitals, or a reference ending in its dot get their own message. Without `variables`, only the shape is checked.
+- Functions, in capitals: `ABS`, `AVG`, `IF`, `MAX`, `MIN`, `PREV` (value some periods back), `ROUND`, `SUM`, or your own `functions`.
 - Operators: `+ - * / ^`, comparisons `= <> != < > <= >=`, `AND`, `OR`, `NOT`. Numbers can end in `%`.
 - A formula can span lines; `//` starts a comment to the end of the line.
 
 ## Suggestions
 
-Formulas with `variables` suggest while a name is typed, or on Ctrl+Space:
+Formulas with `variables` suggest while a word is typed, or on Ctrl+Space:
 
-- A `dropdown` `Container`, size `m`, under the caret, with `double` `Item`s: an `icon` media tile (`database` for variables, `code` for functions), the name in `font-mono`, and the label and unit or the function's call shape.
-- Variables first (matching the start of the name, a part after `_`, or a word of the label), then functions. At most 6.
+- A `dropdown` `Container`, size `m`, under the start of the word (above it near the bottom of the window), with `double` `Item`s and an `icon` media tile:
+  - Variable (`database`): display name and unit, then the reference in `font-mono`.
+  - Function (`code`): name, then call shape, both in `font-mono`.
+- Variables first, matched by the start of the reference (`rentroll.` lists a namespace), its key (`noi`), a part after `_` (`occupancy`) or a word of the name (`net`); then functions by name. At most 6.
+- Picking inserts the reference, never the name.
 - Up and Down move, Enter or Tab inserts, Escape closes. A function is inserted with `()` and the caret between them.
 
 ## Problems
@@ -100,7 +104,7 @@ Checked 400ms after typing stops, so half-typed text isn't flagged at every key.
 | Height | At least `h-height1-5` (24px), `px-l`, 1px `line` top stroke                                                                        |
 | Text   | `text-body-s`                                                                                                                       |
 | Valid  | `check-ring` and "Valid formula" / "Valid JSON" in `on-surface-success`, then `hint` in `on-surface-muted` (e.g. "Q4 2026: €1.58M") |
-| Empty  | "Type a variable name or press Ctrl+Space" (formulas with variables)                                                                |
+| Empty  | "Type a variable name or reference, or press Ctrl+Space" (formulas with variables)                                                  |
 
 Read-only editors have no status bar.
 
