@@ -22,6 +22,7 @@ export * from './MessageInput';
 export * from './MessageScroller';
 export * from './Navigation';
 export * from './Pagination';
+export * from './PeriodPicker';
 export * from './RadioButton';
 export * from './Shortcut';
 export * from './Switch';

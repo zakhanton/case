@@ -11,6 +11,7 @@ import { Item, ItemContent, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } fro
 import { Table, TableAction, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/Table';
 import { Tooltip } from '../../components/Tooltip';
 import { Chart, formatEuro, formatPercent, type ChartProps } from '../../components/Chart';
+import { PeriodPicker, type PeriodPreset, type PeriodValue } from '../../components/PeriodPicker';
 import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -191,6 +192,99 @@ export const widgetActions = (
     <IconButton icon="meatballs-menu" label="More" variant="ghost" size="s" />
   </>
 );
+
+/** "Today" in the examples, so presets and calendars look the same whenever they are viewed. */
+export const exampleToday = new Date(2026, 11, 15);
+
+/** Toolbar row presets: the current month, quarter and year. Custom periods are ranges of months. */
+export const periodPresets: PeriodPreset[] = [
+  { id: 'month', label: 'Month', range: { start: new Date(2026, 11, 1), end: new Date(2026, 11, 1) } },
+  { id: 'quarter', label: 'Quarter', range: { start: new Date(2026, 9, 1), end: new Date(2026, 11, 1) } },
+  { id: 'year', label: 'Year', range: { start: new Date(2026, 0, 1), end: new Date(2026, 11, 1) } },
+];
+
+/** Dropdown presets: periods to date and rolling periods. Custom periods are ranges of days. */
+export const periodToDatePresets: PeriodPreset[] = [
+  { id: 'mtd', label: 'Month to date', range: { start: new Date(2026, 11, 1), end: exampleToday } },
+  { id: 'qtd', label: 'Quarter to date', range: { start: new Date(2026, 9, 1), end: exampleToday } },
+  { id: 'ytd', label: 'Year to date', range: { start: new Date(2026, 0, 1), end: exampleToday } },
+  { id: 'l12m', label: 'Last 12 months', range: { start: new Date(2025, 11, 16), end: exampleToday } },
+  { id: 'last-year', label: 'Last year', range: { start: new Date(2025, 0, 1), end: new Date(2025, 11, 31) } },
+];
+
+/** Period picker for a toolbar row: Month, Quarter, Year and a custom range of months. */
+export function ToolbarPeriod({ defaultValue = 'year' }: { defaultValue?: PeriodValue }) {
+  const [period, setPeriod] = useState<PeriodValue>(defaultValue);
+  return <PeriodPicker presets={periodPresets} value={period} onChange={setPeriod} max={exampleToday} today={exampleToday} />;
+}
+
+/**
+ * Period picker for a compact header (`align="end"`) or a narrow widget's toolbar row (`align="start"`): a dropdown with
+ * periods to date, rolling periods and a custom range of days.
+ */
+export function HeaderPeriod({ defaultValue = 'ytd', align = 'end' }: { defaultValue?: PeriodValue; align?: 'start' | 'end' }) {
+  const [period, setPeriod] = useState<PeriodValue>(defaultValue);
+  return (
+    <PeriodPicker
+      variant="dropdown"
+      align={align}
+      unit="day"
+      presets={periodToDatePresets}
+      value={period}
+      onChange={setPeriod}
+      max={exampleToday}
+      today={exampleToday}
+    />
+  );
+}
+
+/** "As of" presets for snapshot widgets (rent roll, lease expiry, arrears). Custom is one day. */
+export const asOfPresets: PeriodPreset[] = [
+  { id: 'today', label: 'Today', range: { start: exampleToday, end: exampleToday } },
+  { id: 'month-end', label: 'End of last month', range: { start: new Date(2026, 10, 30), end: new Date(2026, 10, 30) } },
+  { id: 'quarter-end', label: 'End of last quarter', range: { start: new Date(2026, 8, 30), end: new Date(2026, 8, 30) } },
+  { id: 'year-end', label: 'End of last year', range: { start: new Date(2025, 11, 31), end: new Date(2025, 11, 31) } },
+];
+
+/** Date picker for a snapshot widget, in its toolbar row: "as of" presets or a custom day. */
+export function AsOfDate({ defaultValue = 'today' }: { defaultValue?: PeriodValue }) {
+  const [date, setDate] = useState<PeriodValue>(defaultValue);
+  return (
+    <PeriodPicker
+      variant="dropdown"
+      selection="single"
+      unit="day"
+      label="Date"
+      presets={asOfPresets}
+      value={date}
+      onChange={setDate}
+      max={exampleToday}
+      today={exampleToday}
+    />
+  );
+}
+
+/** Fiscal years for the statement table; custom is a range of months. */
+export const fiscalYearPresets: PeriodPreset[] = [2026, 2025, 2024].map((y) => ({
+  id: `fy${y}`,
+  label: `Fiscal year ${y}`,
+  range: { start: new Date(y, 0, 1), end: new Date(y, 11, 1) },
+}));
+
+function StatementPeriod() {
+  const [period, setPeriod] = useState<PeriodValue>('fy2026');
+  return (
+    <PeriodPicker
+      variant="dropdown"
+      align="end"
+      presets={fiscalYearPresets}
+      value={period}
+      onChange={setPeriod}
+      max={exampleToday}
+      today={exampleToday}
+    />
+  );
+}
 
 /** A chart in a widget frame with a compact header, or a toolbar row header when `toolbar` is set. */
 export function ChartWidget({
@@ -598,6 +692,7 @@ export function StatementWidget({ className, toolbar }: { className?: string; to
         info="Portfolio income statement for 2026: actual against budget per quarter and for the full year, with key ratios."
         actions={
           <>
+            <StatementPeriod />
             <ColumnsMenu columns={columns} onChange={setColumns} />
             <IconButton icon="full" label="Full Screen" variant="ghost" size="s" />
             <IconButton icon="meatballs-menu" label="More" variant="ghost" size="s" />

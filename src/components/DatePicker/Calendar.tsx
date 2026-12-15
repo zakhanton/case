@@ -6,12 +6,14 @@ import {
   addMonths,
   monthGrid,
   normalize,
+  orderRange,
   outOfRange,
   sameDay,
   sameMonth,
   startOfDay,
   startOfMonth,
   type DatePickerMode,
+  type DateRange,
   type WeekStart,
 } from './dateUtils';
 
@@ -22,6 +24,13 @@ export interface CalendarProps {
   value?: Date | null;
   /** Called with the picked period, normalized like `value`. */
   onChange?: (value: Date) => void;
+  /** Range selection (`day` and `month` modes): the picked range, shown with its ends selected and a band between. */
+  range?: DateRange | null;
+  /**
+   * Turns range selection on. The first pick starts a range (hovering or moving the focus previews it), the second
+   * ends it; then this is called with the range, earlier end first. `onChange` is not called.
+   */
+  onRangeChange?: (range: DateRange) => void;
   /** Shown month (`day`, `week`) or year (`month`), controlled. Any date inside it. */
   month?: Date;
   /** Called when the shown month or year changes (arrows, keyboard). */
@@ -60,6 +69,31 @@ const ghost = (muted = false) =>
     muted ? 'text-on-surface-muted' : 'text-on-ghost',
   );
 
+/** Where a cell sits in the shown range: an end (`start`, `end`, or both for a one-cell range), inside it, or outside. */
+type RangePosition = 'start' | 'end' | 'both' | 'inside' | null;
+
+function rangePosition(d: Date, range: DateRange | null, same: (a: Date, b: Date) => boolean): RangePosition {
+  if (!range) return null;
+  const isStart = same(d, range.start);
+  const isEnd = same(d, range.end);
+  if (isStart && isEnd) return 'both';
+  if (isStart) return 'start';
+  if (isEnd) return 'end';
+  return d > range.start && d < range.end ? 'inside' : null;
+}
+
+/** The `surface-accent` band behind a range: full under inside cells, from the middle of an end cell inwards. */
+const band: Record<Exclude<RangePosition, null>, string | undefined> = {
+  start: 'bg-linear-to-r from-transparent from-50% to-surface-accent to-50%',
+  end: 'bg-linear-to-l from-transparent from-50% to-surface-accent to-50%',
+  both: undefined,
+  inside: 'bg-surface-accent',
+};
+
+/** A cell inside a range: no own background (the band shows through), ghost hover and pressed. */
+const inside = (muted = false) =>
+  clsx('hover:bg-ghost-hover active:bg-ghost-pressed', muted ? 'text-on-surface-muted' : 'text-on-surface-accent');
+
 /**
  * A month of days (or a year of months) to pick from. Used inside `DatePicker`; can also stand alone,
  * e.g. inline in a panel.
@@ -68,6 +102,8 @@ export function Calendar({
   mode = 'day',
   value,
   onChange,
+  range,
+  onRangeChange,
   month: monthProp,
   onMonthChange,
   weekStartsOn = 1,
@@ -78,9 +114,17 @@ export function Calendar({
   className,
 }: CalendarProps) {
   const today = startOfDay(todayProp ?? new Date());
-  const [innerMonth, setInnerMonth] = useState(() => startOfMonth(value ?? today));
+  const ranged = onRangeChange !== undefined && mode !== 'week';
+  // Opens on the selected day, the end of the range, or today.
+  const initial = value ?? (ranged ? range?.end : undefined) ?? today;
+  const [innerMonth, setInnerMonth] = useState(() => startOfMonth(initial));
   const view = startOfMonth(monthProp ?? innerMonth);
-  const [focus, setFocus] = useState(() => normalize(value ?? today, mode, weekStartsOn));
+  const [focus, setFocus] = useState(() => normalize(initial, mode, weekStartsOn));
+  // Range selection: the first pick, and the cell the pointer or focus is on while the second is pending.
+  const [anchor, setAnchor] = useState<Date | null>(null);
+  const [hover, setHover] = useState<Date | null>(null);
+  const shown = ranged ? (anchor ? orderRange(anchor, hover ?? anchor) : (range ?? null)) : null;
+  const preview = (d: Date) => anchor && setHover(normalize(d, mode, weekStartsOn));
   const grid = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(Boolean(autoFocus));
 
@@ -113,7 +157,15 @@ export function Calendar({
     const next = normalize(d, mode, weekStartsOn);
     setFocus(next);
     if (mode === 'day' && !sameMonth(d, view)) setView(d);
-    onChange?.(next);
+    if (!ranged) return onChange?.(next);
+    if (!anchor) {
+      setAnchor(next);
+      setHover(next);
+      return;
+    }
+    setAnchor(null);
+    setHover(null);
+    onRangeChange?.(orderRange(anchor, next));
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -155,7 +207,16 @@ export function Calendar({
 
       <div ref={grid} role="grid" aria-label={title} onKeyDown={onKeyDown} className="flex flex-col gap-xs">
         {mode === 'month' ? (
-          <MonthGrid year={view.getFullYear()} value={value} focus={focusDate} today={today} disabled={(d) => outOfRange(d, mode, weekStartsOn, min, max)} onPick={pick} />
+          <MonthGrid
+            year={view.getFullYear()}
+            value={value}
+            range={ranged ? shown : undefined}
+            focus={focusDate}
+            today={today}
+            disabled={(d) => outOfRange(d, mode, weekStartsOn, min, max)}
+            onPick={pick}
+            onPreview={preview}
+          />
         ) : (
           <>
             <div role="row" className="grid grid-cols-7">
@@ -171,10 +232,18 @@ export function Calendar({
               ) : (
                 <div key={key(week[0])} role="row" className="grid grid-cols-7">
                   {week.map((d) => {
-                    const selected = sameDay(d, value);
+                    const pos = rangePosition(d, shown, sameDay);
+                    const end = pos === 'start' || pos === 'end' || pos === 'both';
+                    const selected = ranged ? end : sameDay(d, value);
                     const disabled = outOfRange(d, mode, weekStartsOn, min, max);
+                    const muted = !sameMonth(d, view);
                     return (
-                      <span key={key(d)} role="gridcell" aria-selected={selected} className="flex justify-center">
+                      <span
+                        key={key(d)}
+                        role="gridcell"
+                        aria-selected={ranged ? pos !== null : selected}
+                        className={clsx('flex justify-center', pos && band[pos])}
+                      >
                         <button
                           type="button"
                           tabIndex={sameDay(d, focusDate) ? 0 : -1}
@@ -182,10 +251,12 @@ export function Calendar({
                           aria-label={d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
                           aria-current={sameDay(d, today) ? 'date' : undefined}
                           onClick={() => pick(d)}
+                          onPointerEnter={ranged ? () => preview(d) : undefined}
+                          onFocus={ranged ? () => preview(d) : undefined}
                           className={clsx(
                             cell,
                             'size-height2',
-                            selected ? primary : ghost(!sameMonth(d, view)),
+                            selected ? primary : pos === 'inside' ? inside(muted) : ghost(muted),
                             !selected && sameDay(d, today) && 'border border-line',
                           )}
                         >
@@ -258,27 +329,40 @@ function WeekRow({
 function MonthGrid({
   year,
   value,
+  range,
   focus,
   today,
   disabled,
   onPick,
+  onPreview,
 }: {
   year: number;
   value?: Date | null;
+  /** Range selection: the shown range (`null` while none); `undefined` picks single months. */
+  range?: DateRange | null;
   focus: Date;
   today: Date;
   disabled: (d: Date) => boolean;
   onPick: (d: Date) => void;
+  onPreview: (d: Date) => void;
 }) {
   const months = Array.from({ length: 12 }, (_, i) => new Date(year, i, 1));
+  const ranged = range !== undefined;
   return (
     <>
       {[0, 3, 6, 9].map((row) => (
-        <div key={row} role="row" className="grid grid-cols-3 gap-xs">
+        // A range band runs across the row, so range selection has no gap between months.
+        <div key={row} role="row" className={clsx('grid grid-cols-3', !ranged && 'gap-xs')}>
           {months.slice(row, row + 3).map((m) => {
-            const selected = sameMonth(m, value);
+            const pos = ranged ? rangePosition(m, range, sameMonth) : null;
+            const selected = ranged ? pos === 'start' || pos === 'end' || pos === 'both' : sameMonth(m, value);
             return (
-              <span key={m.getMonth()} role="gridcell" aria-selected={selected} className="flex">
+              <span
+                key={m.getMonth()}
+                role="gridcell"
+                aria-selected={ranged ? pos !== null : selected}
+                className={clsx('flex', pos && band[pos])}
+              >
                 <button
                   type="button"
                   tabIndex={sameMonth(m, focus) ? 0 : -1}
@@ -286,7 +370,14 @@ function MonthGrid({
                   aria-label={`${monthName(m, 'long')} ${year}`}
                   aria-current={sameMonth(m, today) ? 'date' : undefined}
                   onClick={() => onPick(m)}
-                  className={clsx(cell, 'h-height2 w-full', selected ? primary : ghost(), !selected && sameMonth(m, today) && 'border border-line')}
+                  onPointerEnter={ranged ? () => onPreview(m) : undefined}
+                  onFocus={ranged ? () => onPreview(m) : undefined}
+                  className={clsx(
+                    cell,
+                    'h-height2 w-full',
+                    selected ? primary : pos === 'inside' ? inside() : ghost(),
+                    !selected && sameMonth(m, today) && 'border border-line',
+                  )}
                 >
                   {monthName(m, 'short')}
                 </button>

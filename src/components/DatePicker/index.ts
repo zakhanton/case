@@ -8,6 +8,8 @@ export {
   maskDate,
   parseDate,
   patternFor,
+  orderRange,
   type DatePickerMode,
+  type DateRange,
   type WeekStart,
 } from './dateUtils';

@@ -1,8 +1,16 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
-import { ChartWidget, StatementWidget, kpiInfo, sampleCharts, widgetActions } from '../../docs/examples/realEstate';
-import { Button, ButtonGroup, IconButton } from '../Button';
+import {
+  AsOfDate,
+  ChartWidget,
+  HeaderPeriod,
+  StatementWidget,
+  ToolbarPeriod,
+  kpiInfo,
+  sampleCharts,
+  widgetActions,
+} from '../../docs/examples/realEstate';
+import { IconButton } from '../Button';
 import { Chart } from '../Chart';
 import { KpiCard } from '../KpiCard';
 import { Widget, WidgetBody, WidgetHeader } from './Widget';
@@ -20,7 +28,12 @@ const meta = {
         <WidgetHeader
           title="Net Operating Income"
           info="Gross rental income minus vacancy, bad debt and non-recoverable operating expenses."
-          actions={widgetActions}
+          actions={
+            <>
+              <HeaderPeriod />
+              {widgetActions}
+            </>
+          }
         />
         <WidgetBody>
           <Chart {...sampleCharts.noi} />
@@ -33,25 +46,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Compact header: title, info icon and ghost actions in one 48px row. */
+/**
+ * Compact header: title, info icon and actions in one 48px row. The period is a dropdown `PeriodPicker`, first in the
+ * actions: periods to date, rolling periods, or a custom range of days.
+ */
 export const Default: Story = {};
-
-function PeriodToggle() {
-  const [period, setPeriod] = useState('Month');
-  return (
-    <ButtonGroup size="s" label="Period">
-      {['Month', 'Quarter', 'Year'].map((p) => (
-        <Button key={p} pressed={period === p} onClick={() => setPeriod(p)}>
-          {p}
-        </Button>
-      ))}
-    </ButtonGroup>
-  );
-}
 
 const filterAction = <IconButton icon="filter" label="Filter" variant="ghost" size="s" />;
 
-/** Toolbar row header: a second row for the widget's own controls, here a period toggle. */
+/**
+ * Toolbar row header: a second row for the widget's own controls, here a segmented `PeriodPicker`: Month, Quarter,
+ * Year, or Custom (a range of months).
+ */
 export const ToolbarRow: Story = {
   render: () => (
     <div className="max-w-width40">
@@ -65,7 +71,7 @@ export const ToolbarRow: Story = {
               {widgetActions}
             </>
           }
-          toolbar={<PeriodToggle />}
+          toolbar={<ToolbarPeriod />}
         />
         <WidgetBody>
           <Chart {...sampleCharts.noi} />
@@ -85,7 +91,12 @@ export const WithTable: Story = {
   render: () => <StatementWidget />,
 };
 
-/** A dashboard: a row of KPI cards, chart widgets with compact or toolbar row headers, and a table widget. Widgets are `gap-xxl` apart. */
+/**
+ * A dashboard: a row of KPI cards, chart widgets and a table widget, each with its own period. Wide widgets use the
+ * segmented picker in the toolbar row (Net Operating Income) or the dropdown in the compact header (Budget vs Actual);
+ * narrow widgets put the dropdown in the toolbar row so the title keeps its room. Snapshot widgets pick one date
+ * ("as of"). Widgets are `gap-xxl` apart.
+ */
 export const Dashboard: Story = {
   render: () => (
     <div className="grid grid-cols-3 gap-xxl">
@@ -110,11 +121,11 @@ export const Dashboard: Story = {
         delta={{ value: '+8.5%', direction: 'up', good: false }}
         comparison="vs last month"
       />
-      <ChartWidget className="col-span-2" title="Net Operating Income" toolbar={<PeriodToggle />} chart={sampleCharts.noi} />
-      <ChartWidget title="Rent by Use Type" chart={{ ...sampleCharts.rentByUse, size: 's' }} />
-      <ChartWidget title="Lease Expiry Profile" chart={sampleCharts.leaseExpiry} />
-      <ChartWidget title="Operating Expenses" chart={sampleCharts.opex} />
-      <ChartWidget title="Rent Arrears by Age" chart={sampleCharts.arrears} />
+      <ChartWidget className="col-span-2" title="Net Operating Income" toolbar={<ToolbarPeriod />} chart={sampleCharts.noi} />
+      <ChartWidget title="Rent by Use Type" toolbar={<AsOfDate />} chart={{ ...sampleCharts.rentByUse, size: 's' }} />
+      <ChartWidget title="Lease Expiry Profile" toolbar={<AsOfDate />} chart={sampleCharts.leaseExpiry} />
+      <ChartWidget title="Operating Expenses" toolbar={<HeaderPeriod align="start" />} chart={sampleCharts.opex} />
+      <ChartWidget title="Rent Arrears by Age" toolbar={<AsOfDate defaultValue="month-end" />} chart={sampleCharts.arrears} />
       <StatementWidget className="col-span-3" />
     </div>
   ),

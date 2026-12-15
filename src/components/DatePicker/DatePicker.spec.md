@@ -61,6 +61,15 @@ The field has the `Input` sizes: `s` 24px, `m` 32px (default), `l` 48px. The cal
 
 `Calendar` is exported on its own (same `mode`, `value`, `onChange`, `weekStartsOn`, `min`, `max`), for a calendar shown inline, for example in a panel. Put it in a `Container` or give it its own padding.
 
+### Range
+
+`Calendar` also picks a range of days or months (`day` and `month` modes; `week` has no range). Pass `onRangeChange` (and the current `range`, `{ start, end }`, both included; months as their first day):
+
+- The first pick starts the range; hovering or moving the focus previews it; the second pick ends it and calls `onRangeChange` with the earlier end first. Picking the same cell twice gives a one-day (one-month) range.
+- The ends are selected (`primary`). The cells between sit on a `surface-accent` band (`on-surface-accent` text), which runs from the middle of each end cell, across the row. Hover and pressed on cells inside are `ghost-hover` / `ghost-pressed` over the band.
+- In range selection the month grid has no gap between months, so the band is continuous.
+- `PeriodPicker` uses it for custom periods.
+
 ## Rules
 
 - Labels are sentence case ("Lease start date"); button labels (tooltips) are Title Case ("Previous Month", "Choose Date").

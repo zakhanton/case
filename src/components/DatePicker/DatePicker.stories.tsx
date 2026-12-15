@@ -4,7 +4,7 @@ import { specDescription } from '../../docs/spec';
 import { Container } from '../Container';
 import { Calendar } from './Calendar';
 import { DatePicker, type DatePickerProps } from './DatePicker';
-import { formatDate, type DatePickerMode } from './dateUtils';
+import { formatDate, type DatePickerMode, type DateRange } from './dateUtils';
 import spec from './DatePicker.spec.md?raw';
 
 /** A fixed "today" so previews look the same every day. */
@@ -70,6 +70,36 @@ export const CalendarModes: Story = {
         <Inline mode="day" initial={new Date(2026, 11, 15)} />
         <Inline mode="week" initial={new Date(2026, 11, 7)} />
         <Inline mode="month" initial={new Date(2026, 10, 1)} />
+      </div>
+    );
+  },
+};
+
+/**
+ * Range selection (`onRangeChange`), days and months: the first pick starts the range, hovering previews it, the
+ * second pick ends it. The ends are selected (`primary`), the cells between sit on a `surface-accent` band.
+ */
+export const CalendarRange: Story = {
+  name: 'Calendar Range',
+  render: () => {
+    const Inline = ({ mode, initial }: { mode: 'day' | 'month'; initial: DateRange }) => {
+      const [range, setRange] = useState<DateRange>(initial);
+      const pattern = mode === 'month' ? 'MM/YYYY' : 'MM/DD/YYYY';
+      return (
+        <div className="flex flex-col gap-s">
+          <Container variant="dropdown" size="s">
+            <Calendar mode={mode} range={range} onRangeChange={setRange} today={today} />
+          </Container>
+          <p className="text-caption text-on-surface-muted">
+            Range: {formatDate(range.start, pattern)} – {formatDate(range.end, pattern)}
+          </p>
+        </div>
+      );
+    };
+    return (
+      <div className="flex flex-wrap items-start gap-xxxl">
+        <Inline mode="day" initial={{ start: new Date(2026, 11, 3), end: new Date(2026, 11, 18) }} />
+        <Inline mode="month" initial={{ start: new Date(2026, 1, 1), end: new Date(2026, 6, 1) }} />
       </div>
     );
   },

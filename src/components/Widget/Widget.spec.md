@@ -32,8 +32,18 @@ Structure, left to right:
 
 1. Title (`title`): `text-h5`, `on-surface`, Title Case, one line (truncates).
 2. Info (`info`, optional): `info` icon right after the title, `on-surface-muted`, `gap-s`. Hover or focus shows a `Tooltip` with what the metric means and how it is calculated.
-3. Actions (`actions`, optional): `ghost` `IconButton`s, size `s`, `gap-s`, at the right side. Usual set: Filter (`filter`) or Columns (`table`, for tables), Download (`download`), Full Screen (`full`), More (`meatballs-menu`). No more than 3 visible plus More; the rest go in the More popup.
-4. Toolbar (`toolbar`, optional): a second row under the title for the widget's own controls, such as a size `s` period `ButtonGroup` (Month, Quarter, Year). `gap-l`, `pb-xl`.
+3. Actions (`actions`, optional), at the right side, `gap-s`: first the period (a `dropdown` `PeriodPicker`) in a compact header, then `ghost` `IconButton`s, size `s`. Usual set: Filter (`filter`) or Columns (`table`, for tables), Download (`download`), Full Screen (`full`), More (`meatballs-menu`). No more than 3 visible icon buttons plus More; the rest go in the More popup.
+4. Toolbar (`toolbar`, optional): a second row under the title for the widget's own controls, starting with the period (a `segmented` `PeriodPicker`: Month, Quarter, Year, Custom). `gap-l`, `pb-xl`.
+
+### Period
+
+Every widget whose data depends on time shows its period in the header, with a `PeriodPicker`: predefined periods plus a custom period, or one date for a snapshot ("as of", `selection="single"`). Where it goes:
+
+- Wide widget, toolbar row: `segmented` at the start of the row (Month, Quarter, Year, Custom).
+- Wide widget, compact header: `dropdown`, first in the actions, `align="end"`.
+- Narrow widget (one grid column): `dropdown` at the start of the toolbar row, so the title keeps its room.
+
+Which presets a widget offers comes from its widget settings (specified later).
 
 | | |
 | --- | --- |
@@ -53,4 +63,4 @@ Wide tables (periods as column groups of Actual, Budget, Variance) scroll sidewa
 
 - One subject per widget: one chart or one table. A KPI card is a widget of its own (`KpiCard`).
 - Widget titles name the metric ("Net Operating Income"), not the chart type.
-- The period and scope that apply to the whole dashboard go in the page's filter bar, not in each widget. A widget's toolbar only holds controls that change that widget alone.
+- Each widget has its own period, set in its header. Scope that applies to the whole dashboard (properties, use types) goes in the page's filter bar. A widget's toolbar only holds controls that change that widget alone.
