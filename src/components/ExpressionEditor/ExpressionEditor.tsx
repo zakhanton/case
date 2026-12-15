@@ -16,8 +16,8 @@ import { IconButton } from '../Button';
 import { Container } from '../Container';
 import { Icon } from '../Icon';
 import { Field } from '../Input/Field';
-import { boxState } from '../Input/inputStyles';
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '../Item';
+import { ScrollShade, useScrollShades } from '../../lib/scrollShades';
 import {
   checkFormula,
   checkJson,
@@ -129,15 +129,16 @@ const maxHeights: Record<ExpressionEditorSize, Record<ExpressionEditorRows, stri
   },
 };
 
+/** Syntax colors, all from the existing text tokens: no code-only colors. */
 const tokenColors: Record<TokenType, string> = {
   space: '',
   comment: 'text-on-surface-muted',
-  number: 'text-on-code-number',
-  string: 'text-on-code-string',
-  variable: 'text-on-code-variable',
-  function: 'text-on-code-function',
-  keyword: 'text-on-code-keyword',
-  key: 'text-on-code-key',
+  number: 'text-on-success-muted',
+  string: 'text-on-warning-muted',
+  variable: 'text-on-surface-accent',
+  function: 'text-on-discovery-muted',
+  keyword: 'text-on-danger-muted',
+  key: 'text-on-accent-muted',
   operator: 'text-on-surface',
   punctuation: 'text-on-surface-muted',
   invalid: 'text-on-surface-danger',
@@ -277,7 +278,7 @@ export function ExpressionEditor({
   const [checked, setChecked] = useState(value);
   const field = useRef<HTMLTextAreaElement>(null);
   const root = useRef<HTMLDivElement>(null);
-  const scroller = useRef<HTMLDivElement>(null);
+  const { ref: scroller, shades, update: updateShades } = useScrollShades('y');
   const marker = useRef<HTMLSpanElement>(null);
   const anchor = useRef<HTMLSpanElement>(null);
   const tabLeaves = useRef(false);
@@ -490,17 +491,22 @@ export function ExpressionEditor({
   const frameError = Boolean(error) || checkedDiagnostics.length > 0;
   const gutterWidth = 'w-10';
 
-  const gutterBg = (bad: boolean) => (disabled ? 'bg-surface-disabled' : bad ? 'bg-surface-danger' : 'bg-surface');
-  const segmentClass = (s: Segment) =>
-    clsx(
-      !disabled && tokenColors[s.type],
-      !disabled &&
-        s.type === 'variable' &&
-        variableStyle === 'pill' &&
-        (!variables || knownVariables.has(s.text)) &&
-        'rounded-xs bg-accent-muted box-decoration-clone',
-      !disabled && s.bad && errorMark,
+  const gutterBg = (bad: boolean) =>
+    disabled ? 'bg-surface-disabled' : bad ? 'bg-surface-danger' : 'bg-surface-muted';
+  // Frame stroke by state, as `Input`, on a `surface-muted` fill.
+  const frameState = disabled
+    ? 'cursor-not-allowed border-line-disabled bg-surface-disabled'
+    : frameError
+      ? 'border-line-danger bg-surface-muted'
+      : 'border-line bg-surface-muted hover:not-focus-within:border-line-strong focus-within:border-line-accent';
+  const segmentClass = (s: Segment) => {
+    if (disabled) return undefined;
+    const pill = s.type === 'variable' && variableStyle === 'pill' && (!variables || knownVariables.has(s.text));
+    return clsx(
+      pill ? 'rounded-xs bg-accent-muted text-on-accent-muted box-decoration-clone' : tokenColors[s.type],
+      s.bad && errorMark,
     );
+  };
 
   // Zero-width spans at the caret (keeps it in view) and at the start of the suggested word (places the list).
   const marks = (at: number) => (
@@ -517,12 +523,9 @@ export function ExpressionEditor({
       <div
         ref={root}
         data-slot="expression-editor"
-        className={clsx(
-          'relative flex w-full flex-col rounded-lg border transition-colors',
-          boxState({ error: frameError, disabled }),
-        )}
+        className={clsx('relative flex w-full flex-col rounded-lg border transition-colors', frameState)}
       >
-        <div className="flex h-height2 shrink-0 items-center gap-l rounded-t-lg border-b border-line bg-surface-muted pr-s pl-l">
+        <div className="flex h-height2 shrink-0 items-center gap-l pr-s pl-l">
           <div className="flex min-w-0 flex-1 items-center gap-l">
             {title && <span className="truncate text-body-s font-medium text-on-surface">{title}</span>}
             <Badge label={languageNames[language]} variant="secondary" size="xs" interactive={false} />
@@ -562,113 +565,118 @@ export function ExpressionEditor({
           </div>
         </div>
 
-        <div
-          ref={scroller}
-          className={clsx(
-            'flex flex-col overflow-auto',
-            minHeights[size][rows],
-            maxHeights[size][Math.max(rows, maxRows) as ExpressionEditorRows],
-          )}
-        >
-          <div className={clsx('relative shrink-0 grow', !wrap && 'w-max min-w-full', fontClasses[size])}>
-            <div aria-hidden className="pointer-events-none py-l">
-              {lines.map((segments, i) => {
-                const lineNo = i + 1;
-                const bad = badLines.has(lineNo);
-                offset += segments.reduce((n, s) => n + s.text.length, 0) + 1;
-                const end = offset - 1;
-                return (
-                  <div key={i} className={clsx('flex', bad && !disabled && 'bg-surface-danger')}>
-                    {lineNumbers && (
+        <div className="relative flex min-h-0 flex-col">
+          <ScrollShade edge="top" show={shades.start} className="from-surface-muted" />
+          <ScrollShade edge="bottom" show={shades.end} className="from-surface-muted" />
+          <div
+            ref={scroller}
+            onScroll={updateShades}
+            className={clsx(
+              'flex flex-col overflow-auto',
+              minHeights[size][rows],
+              maxHeights[size][Math.max(rows, maxRows) as ExpressionEditorRows],
+            )}
+          >
+            <div className={clsx('relative shrink-0 grow', !wrap && 'w-max min-w-full', fontClasses[size])}>
+              <div aria-hidden className="pointer-events-none py-l">
+                {lines.map((segments, i) => {
+                  const lineNo = i + 1;
+                  const bad = badLines.has(lineNo);
+                  offset += segments.reduce((n, s) => n + s.text.length, 0) + 1;
+                  const end = offset - 1;
+                  return (
+                    <div key={i} className={clsx('flex', bad && !disabled && 'bg-surface-danger')}>
+                      {lineNumbers && (
+                        <span
+                          data-gutter
+                          className={clsx(
+                            'sticky left-0 z-10 shrink-0 pr-l text-right select-none',
+                            gutterWidth,
+                            gutterBg(bad),
+                            disabled
+                              ? 'text-on-surface-disabled'
+                              : bad
+                                ? 'text-on-surface-danger'
+                                : 'text-on-surface-muted',
+                          )}
+                        >
+                          {lineNo}
+                        </span>
+                      )}
                       <span
-                        data-gutter
                         className={clsx(
-                          'sticky left-0 z-10 shrink-0 pr-l text-right select-none',
-                          gutterWidth,
-                          gutterBg(bad),
-                          disabled
-                            ? 'text-on-surface-disabled'
-                            : bad
-                              ? 'text-on-surface-danger'
-                              : 'text-on-surface-muted',
+                          'min-w-0 flex-1 px-l',
+                          disabled ? 'text-on-surface-disabled' : 'text-on-surface',
+                          wrap ? 'wrap-break-word whitespace-pre-wrap' : 'whitespace-pre',
                         )}
                       >
-                        {lineNo}
+                        {segments.map((s) => (
+                          <Fragment key={s.start}>
+                            {marks(s.start)}
+                            <span className={segmentClass(s)}>{s.text}</span>
+                          </Fragment>
+                        ))}
+                        {marks(end)}
+                        {'​'}
                       </span>
-                    )}
-                    <span
-                      className={clsx(
-                        'min-w-0 flex-1 px-l',
-                        disabled ? 'text-on-surface-disabled' : 'text-on-surface',
-                        wrap ? 'wrap-break-word whitespace-pre-wrap' : 'whitespace-pre',
-                      )}
-                    >
-                      {segments.map((s) => (
-                        <Fragment key={s.start}>
-                          {marks(s.start)}
-                          <span className={segmentClass(s)}>{s.text}</span>
-                        </Fragment>
-                      ))}
-                      {marks(end)}
-                      {'​'}
-                    </span>
-                  </div>
-                );
-              })}
+                    </div>
+                  );
+                })}
+              </div>
+              <textarea
+                ref={field}
+                id={id}
+                value={value}
+                placeholder={placeholder}
+                readOnly={readOnly}
+                disabled={disabled}
+                spellCheck={false}
+                autoCapitalize="off"
+                autoComplete="off"
+                autoCorrect="off"
+                wrap={wrap ? 'soft' : 'off'}
+                aria-label={typeof label === 'string' ? undefined : (title ?? languageNames[language])}
+                aria-invalid={frameError || undefined}
+                aria-describedby={showStatus ? statusId : undefined}
+                role={variables && language === 'formula' ? 'combobox' : undefined}
+                aria-multiline={variables && language === 'formula' ? true : undefined}
+                aria-expanded={variables && language === 'formula' ? menuOpen : undefined}
+                aria-controls={menuOpen ? listId : undefined}
+                aria-autocomplete={variables && language === 'formula' ? 'list' : undefined}
+                aria-activedescendant={menuOpen ? `${listId}-${active}` : undefined}
+                onChange={(e) => {
+                  setValue(e.target.value);
+                  setCaret(e.target.selectionEnd);
+                  syncSuggest(e.target.value, e.target.selectionEnd);
+                }}
+                onSelect={(e) => {
+                  const el = e.currentTarget;
+                  setCaret(el.selectionEnd);
+                  if (suggest) syncSuggest(el.value, el.selectionEnd);
+                }}
+                onFocus={(e) => {
+                  setFocused(true);
+                  setCaret(e.currentTarget.selectionEnd);
+                }}
+                onBlur={() => {
+                  setFocused(false);
+                  setSuggest(null);
+                }}
+                onKeyDown={onKeyDown}
+                // The text area never scrolls itself: the area around it does, so the colored text stays aligned.
+                onScroll={(e) => {
+                  e.currentTarget.scrollTop = 0;
+                  e.currentTarget.scrollLeft = 0;
+                }}
+                className={clsx(
+                  'absolute inset-y-0 right-0 resize-none overflow-hidden bg-transparent px-l py-l text-transparent outline-none',
+                  'caret-on-surface selection:bg-secondary-hover placeholder:text-on-surface-muted',
+                  'disabled:cursor-not-allowed read-only:cursor-text',
+                  lineNumbers ? 'left-10' : 'left-0',
+                  wrap ? 'wrap-break-word whitespace-pre-wrap' : 'whitespace-pre',
+                )}
+              />
             </div>
-            <textarea
-              ref={field}
-              id={id}
-              value={value}
-              placeholder={placeholder}
-              readOnly={readOnly}
-              disabled={disabled}
-              spellCheck={false}
-              autoCapitalize="off"
-              autoComplete="off"
-              autoCorrect="off"
-              wrap={wrap ? 'soft' : 'off'}
-              aria-label={typeof label === 'string' ? undefined : (title ?? languageNames[language])}
-              aria-invalid={frameError || undefined}
-              aria-describedby={showStatus ? statusId : undefined}
-              role={variables && language === 'formula' ? 'combobox' : undefined}
-              aria-multiline={variables && language === 'formula' ? true : undefined}
-              aria-expanded={variables && language === 'formula' ? menuOpen : undefined}
-              aria-controls={menuOpen ? listId : undefined}
-              aria-autocomplete={variables && language === 'formula' ? 'list' : undefined}
-              aria-activedescendant={menuOpen ? `${listId}-${active}` : undefined}
-              onChange={(e) => {
-                setValue(e.target.value);
-                setCaret(e.target.selectionEnd);
-                syncSuggest(e.target.value, e.target.selectionEnd);
-              }}
-              onSelect={(e) => {
-                const el = e.currentTarget;
-                setCaret(el.selectionEnd);
-                if (suggest) syncSuggest(el.value, el.selectionEnd);
-              }}
-              onFocus={(e) => {
-                setFocused(true);
-                setCaret(e.currentTarget.selectionEnd);
-              }}
-              onBlur={() => {
-                setFocused(false);
-                setSuggest(null);
-              }}
-              onKeyDown={onKeyDown}
-              // The text area never scrolls itself: the area around it does, so the colored text stays aligned.
-              onScroll={(e) => {
-                e.currentTarget.scrollTop = 0;
-                e.currentTarget.scrollLeft = 0;
-              }}
-              className={clsx(
-                'absolute inset-y-0 right-0 resize-none overflow-hidden bg-transparent px-l py-l text-transparent outline-none',
-                'caret-on-surface selection:bg-code-selection placeholder:text-on-surface-muted',
-                'disabled:cursor-not-allowed read-only:cursor-text',
-                lineNumbers ? 'left-10' : 'left-0',
-                wrap ? 'wrap-break-word whitespace-pre-wrap' : 'whitespace-pre',
-              )}
-            />
           </div>
         </div>
 
@@ -676,7 +684,7 @@ export function ExpressionEditor({
           <div
             id={statusId}
             aria-live="polite"
-            className="flex min-h-height1-5 shrink-0 items-center gap-s rounded-b-lg border-t border-line px-l py-xs text-body-s"
+            className="flex min-h-height1-5 shrink-0 items-center gap-s px-l py-xs text-body-s"
           >
             {error ? (
               <>

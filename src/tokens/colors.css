@@ -304,11 +304,4 @@
   --color-chart-sequential-3: var(--color-cs-blue-080);
   --color-chart-sequential-4: var(--color-cs-blue-100);
   --color-chart-comparison: var(--color-cs-primary-030);
-  --color-code-selection: var(--color-alpha-10);
-  --color-on-code-variable: var(--color-cs-blue-070);
-  --color-on-code-key: var(--color-cs-indigo-060);
-  --color-on-code-function: var(--color-cs-violet-050);
-  --color-on-code-number: var(--color-cs-teal-070);
-  --color-on-code-string: var(--color-cs-pumpkin-070);
-  --color-on-code-keyword: var(--color-cs-pink-070);
 }

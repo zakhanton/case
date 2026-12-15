@@ -1071,55 +1071,6 @@
       "ref": "cs-primary-030",
       "hex": "#9ea4b1",
       "group": "chart"
-    },
-    {
-      "name": "code-selection",
-      "figma": null,
-      "ref": "alpha-10",
-      "hex": "#000000 10%",
-      "group": "code"
-    },
-    {
-      "name": "on-code-variable",
-      "figma": null,
-      "ref": "cs-blue-070",
-      "hex": "#1481cd",
-      "group": "code"
-    },
-    {
-      "name": "on-code-key",
-      "figma": null,
-      "ref": "cs-indigo-060",
-      "hex": "#3853a9",
-      "group": "code"
-    },
-    {
-      "name": "on-code-function",
-      "figma": null,
-      "ref": "cs-violet-050",
-      "hex": "#6645b0",
-      "group": "code"
-    },
-    {
-      "name": "on-code-number",
-      "figma": null,
-      "ref": "cs-teal-070",
-      "hex": "#118068",
-      "group": "code"
-    },
-    {
-      "name": "on-code-string",
-      "figma": null,
-      "ref": "cs-pumpkin-070",
-      "hex": "#e64821",
-      "group": "code"
-    },
-    {
-      "name": "on-code-keyword",
-      "figma": null,
-      "ref": "cs-pink-070",
-      "hex": "#bc2055",
-      "group": "code"
     }
   ],
   "primitives": [

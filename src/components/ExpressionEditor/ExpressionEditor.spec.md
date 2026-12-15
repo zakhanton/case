@@ -10,7 +10,7 @@ Based on shadcn/ui Code Block (header, title, copy button, line numbers, wrappin
 ## Anatomy
 
 1. **Header** (always): title (optional), language badge, actions.
-2. **Code area**: colored text, optional line number gutter. Scrolls between `rows` and `maxRows` lines.
+2. **Code area**: colored text, optional line number gutter. Scrolls between `rows` and `maxRows` lines; while it scrolls, `surface-muted` scroll shades (as in `Container`) mark the top and bottom edges, since there are no strokes.
 3. **Status bar** (editable editors only): the first problem, or "Valid formula" / "Valid JSON" and a hint.
 4. **Suggestions** (formulas with `variables`): a dropdown under the word being typed.
 
@@ -18,7 +18,7 @@ Based on shadcn/ui Code Block (header, title, copy button, line numbers, wrappin
 
 |            |                                                                                                                                                 |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Background | `surface`                                                                                                                                       |
+| Background | `surface-muted`, the whole frame (header, code, status bar), with no strokes between them                                                       |
 | Stroke     | 1px, states as `Input`: `line`, hover `line-strong`, focus `line-accent`, problem `line-danger`, disabled `line-disabled` on `surface-disabled` |
 | Radius     | `rounded-lg`                                                                                                                                    |
 | Width      | Fills its parent                                                                                                                                |
@@ -28,7 +28,7 @@ Based on shadcn/ui Code Block (header, title, copy button, line numbers, wrappin
 |            |                                                                                                                                                                                                                   |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Height     | `h-height2` (32px)                                                                                                                                                                                                |
-| Background | `surface-muted`, 1px `line` bottom stroke                                                                                                                                                                         |
+| Background | None: on the frame fill, no bottom stroke                                                                                                                                                                         |
 | Padding    | `pl-l pr-s`, `gap-l`                                                                                                                                                                                              |
 | Title      | `title`, `text-body-s font-medium`, `on-surface`, Title Case, truncates                                                                                                                                           |
 | Language   | `secondary` `Badge`, size `xs`, static: "Formula" or "JSON"                                                                                                                                                       |
@@ -38,35 +38,37 @@ In a form, give the editor a `label` (shown above it like an `Input` label, `s` 
 
 ## Code
 
-|              |                                                                                                                                  |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Font         | Noto Sans Mono (`font-mono`)                                                                                                     |
-| Text style   | `m`: Body M (14/20). `s`: Body S (12/16)                                                                                         |
-| Padding      | `px-l py-l`                                                                                                                      |
-| Line numbers | `w-10` gutter, right aligned, `on-surface-muted`, stays in place while scrolling sideways. Default on for JSON, off for formulas |
-| Wrapping     | Default on for formulas, off for JSON (scrolls sideways)                                                                         |
-| Height       | At least `rows` lines (default 3 formula, 10 JSON), scrolls after `maxRows` (default 6 formula, 20 JSON)                         |
-| Selection    | `code-selection`                                                                                                                 |
+|              |                                                                                                                                                     |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Font         | Noto Sans Mono (`font-mono`)                                                                                                                        |
+| Text style   | `m`: Body M (14/20). `s`: Body S (12/16)                                                                                                            |
+| Padding      | `px-l py-l`                                                                                                                                         |
+| Line numbers | `w-10` gutter, right aligned, `on-surface-muted` on `surface-muted`, stays in place while scrolling sideways. Default on for JSON, off for formulas |
+| Wrapping     | Default on for formulas, off for JSON (scrolls sideways)                                                                                            |
+| Height       | At least `rows` lines (default 3 formula, 10 JSON), scrolls after `maxRows` (default 6 formula, 20 JSON)                                            |
+| Selection    | `secondary-hover` (translucent, so the colors show through)                                                                                         |
 
 ### Colors
 
-| Token              | Formula                                | JSON                     |
-| ------------------ | -------------------------------------- | ------------------------ |
-| `on-code-variable` | References (`rentroll.noi`)            |                          |
-| `on-code-function` | Functions (`ROUND`)                    |                          |
-| `on-code-key`      |                                        | Keys (`"title"`)         |
-| `on-code-string`   | Text (`"office"`)                      | String values            |
-| `on-code-number`   | Numbers (`100`, `10%`)                 | Numbers                  |
-| `on-code-keyword`  | `AND`, `OR`, `NOT`, `TRUE`, `FALSE`    | `true`, `false`, `null`  |
-| `on-surface`       | Operators (`+ - * / ^ = <> < > <= >=`) |                          |
-| `on-surface-muted` | Brackets, commas, `//` comments        | Brackets, commas, colons |
+Only existing text tokens; there are no code-only colors.
+
+| Token                | Formula                                | JSON                     |
+| -------------------- | -------------------------------------- | ------------------------ |
+| `on-surface-accent`  | References (`rentroll.noi`)            |                          |
+| `on-discovery-muted` | Functions (`ROUND`)                    |                          |
+| `on-accent-muted`    |                                        | Keys (`"title"`)         |
+| `on-warning-muted`   | Text (`"office"`)                      | String values            |
+| `on-success-muted`   | Numbers (`100`, `10%`)                 | Numbers                  |
+| `on-danger-muted`    | `AND`, `OR`, `NOT`, `TRUE`, `FALSE`    | `true`, `false`, `null`  |
+| `on-surface`         | Operators (`+ - * / ^ = <> < > <= >=`) |                          |
+| `on-surface-muted`   | Brackets, commas, `//` comments        | Brackets, commas, colons |
 
 ### Variable look
 
 Two options, pick one:
 
 - **A, `text`** (default): references are colored text.
-- **B, `pill`**: references are colored text on an `accent-muted` background, `rounded-xs`. Only known references get the background.
+- **B, `pill`**: references in `on-accent-muted` on an `accent-muted` background, `rounded-xs`. Only known references get the background.
 
 ## Formula language
 
@@ -101,7 +103,7 @@ Checked 400ms after typing stops, so half-typed text isn't flagged at every key.
 
 |        |                                                                                                                                     |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Height | At least `h-height1-5` (24px), `px-l`, 1px `line` top stroke                                                                        |
+| Height | At least `h-height1-5` (24px), `px-l`, no top stroke                                                                                |
 | Text   | `text-body-s`                                                                                                                       |
 | Valid  | `check-ring` and "Valid formula" / "Valid JSON" in `on-surface-success`, then `hint` in `on-surface-muted` (e.g. "Q4 2026: €1.58M") |
 | Empty  | "Type a variable name or reference, or press Ctrl+Space" (formulas with variables)                                                  |

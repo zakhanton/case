@@ -71,12 +71,5 @@
   "chart-sequential-2": "cs-blue-060",
   "chart-sequential-3": "cs-blue-080",
   "chart-sequential-4": "cs-blue-100",
-  "chart-comparison": "cs-primary-030",
-  "code-selection": "alpha-10",
-  "on-code-variable": "cs-blue-070",
-  "on-code-key": "cs-indigo-060",
-  "on-code-function": "cs-violet-050",
-  "on-code-number": "cs-teal-070",
-  "on-code-string": "cs-pumpkin-070",
-  "on-code-keyword": "cs-pink-070"
+  "chart-comparison": "cs-primary-030"
 }
