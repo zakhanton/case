@@ -434,8 +434,9 @@ export function StatementTable({
   const [open, setOpen] = useState<Set<string>>(new Set(defaultOpen));
   const periods = statementPeriods.map((p, i) => ({ ...p, i })).filter((p) => columns.periods.includes(p.id));
   const measures = statementMeasures.filter((m) => columns.measures.includes(m.id));
-  // Each period group starts with a 1px `line` stroke, so the groups read apart.
-  const groupStart = (j: number) => (j === 0 ? 'border-l border-line' : undefined);
+  // Each period group after the first starts with a 1px `line` stroke, so the groups read apart. The first group
+  // has none: the pinned column's stroke divides it.
+  const groupStart = (g: number, j = 0) => (g > 0 && j === 0 ? 'border-l border-line' : undefined);
 
   const rows: ReactNode[] = [];
   const walk = (lines: StatementLine[], level: number) => {
@@ -461,7 +462,7 @@ export function StatementTable({
           >
             {line.name}
           </TableCell>
-          {periods.flatMap((p) =>
+          {periods.flatMap((p, g) =>
             measures.map((m, j) => {
               const a = v?.actual[p.i];
               const b = v?.budget[p.i];
@@ -479,7 +480,7 @@ export function StatementTable({
                 <TableCell
                   key={`${p.id}-${m.id}`}
                   align="right"
-                  className={clsx('whitespace-nowrap tabular-nums', m.id === 'actual' && strong, groupStart(j))}
+                  className={clsx('whitespace-nowrap tabular-nums', m.id === 'actual' && strong, groupStart(g, j))}
                 >
                   {content}
                 </TableCell>
@@ -500,16 +501,16 @@ export function StatementTable({
           <TableHead pinned rowSpan={2}>
             Line item
           </TableHead>
-          {periods.map((p) => (
-            <TableHead key={p.id} colSpan={measures.length} align="center" className="border-l border-line">
+          {periods.map((p, g) => (
+            <TableHead key={p.id} colSpan={measures.length} align="center" className={groupStart(g)}>
               {p.name}
             </TableHead>
           ))}
         </TableRow>
         <TableRow>
-          {periods.flatMap((p) =>
+          {periods.flatMap((p, g) =>
             measures.map((m, j) => (
-              <TableHead key={`${p.id}-${m.id}`} align="right" className={groupStart(j)}>
+              <TableHead key={`${p.id}-${m.id}`} align="right" className={groupStart(g, j)}>
                 {m.name}
               </TableHead>
             )),

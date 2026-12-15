@@ -25,9 +25,18 @@ const TableFramedContext = createContext(true);
 
 /**
  * Pinned first column: stays at the left edge while the table scrolls sideways, above the scrolling cells
- * (under the sticky header), with a 1px `line` stroke on its right edge.
+ * (under the sticky header).
  */
-const pinnedBase = 'sticky left-0 z-1 border-r border-line';
+const pinnedBase = 'sticky left-0 z-1';
+
+/**
+ * The pinned column's 1px `line` stroke. It lies just outside the cell, over the first pixel of the scrolling
+ * columns, so a stroke in the scrolling columns that meets it (at the left edge, or while it scrolls under)
+ * is covered instead of doubling it.
+ */
+function PinnedStroke() {
+  return <span aria-hidden className="pointer-events-none absolute inset-y-0 left-full w-px bg-line" />;
+}
 
 /** Outer cells of an unframed table: `xxl` side padding, in line with the content of the widget around it. */
 const unframedEdges = 'first:pl-xxl last:pr-xxl';
@@ -218,6 +227,7 @@ export function TableHead({
           </span>
         )}
       </div>
+      {pinned && <PinnedStroke />}
     </th>
   );
 }
@@ -315,6 +325,7 @@ export function TableCell({
           </div>
         )}
       </div>
+      {pinned && <PinnedStroke />}
     </td>
   );
 }
