@@ -20,6 +20,26 @@ export const tableSizes: TableSize[] = ['s', 'm', 'l', 'xl'];
 export type TableAlign = 'left' | 'right' | 'center';
 
 const TableSizeContext = createContext<TableSize>('m');
+/** `false` inside a frame that already has one (a `Widget`): no own border, outer columns line up with the frame's content. */
+const TableFramedContext = createContext(true);
+
+/**
+ * Pinned first column: stays at the left edge while the table scrolls sideways, above the scrolling cells
+ * (under the sticky header).
+ */
+const pinnedBase = 'sticky left-0 z-1';
+
+/**
+ * The pinned column's 1px `line` stroke. It lies just outside the cell, over the first pixel of the scrolling
+ * columns, so a stroke in the scrolling columns that meets it (at the left edge, or while it scrolls under)
+ * is covered instead of doubling it.
+ */
+function PinnedStroke() {
+  return <span aria-hidden className="pointer-events-none absolute inset-y-0 left-full w-px bg-line" />;
+}
+
+/** Outer cells of an unframed table: `xxl` side padding, in line with the content of the widget around it. */
+const unframedEdges = 'first:pl-xxl last:pr-xxl';
 
 /** Row height of the table around it. */
 export function useTableSize() {
@@ -60,6 +80,11 @@ export interface TableProps extends HTMLAttributes<HTMLDivElement> {
    * set one here only where it is specified (`max-h-height40`).
    */
   containerClassName?: string;
+  /**
+   * Own container frame (`line` stroke, `rounded-xl`). Default `true`. Set `false` for a table inside a `Widget`
+   * (in a `flush` `WidgetBody`): the widget is the frame, and the outer columns get `xxl` padding to line up with it.
+   */
+  framed?: boolean;
   /** `TableHeader` and `TableBody`. */
   children?: ReactNode;
 }
@@ -69,21 +94,32 @@ export interface TableProps extends HTMLAttributes<HTMLDivElement> {
  * scroll shades or min/max sizes: it fills the width and height of its parent and scrolls inside, with the
  * header row stuck to the top. Pagination goes under it.
  */
-export function Table({ size = 'm', pagination, containerClassName, className, children, ...rest }: TableProps) {
+export function Table({
+  size = 'm',
+  pagination,
+  containerClassName,
+  framed = true,
+  className,
+  children,
+  ...rest
+}: TableProps) {
   return (
     <TableSizeContext.Provider value={size}>
-      <div data-slot="table" {...rest} className={clsx('flex min-h-0 w-full flex-1 flex-col gap-l', className)}>
-        <div
-          data-slot="table-container"
-          className={clsx(
-            'min-h-0 w-full flex-1 overflow-auto rounded-xl border border-line bg-surface',
-            containerClassName,
-          )}
-        >
-          <table className="w-full border-separate border-spacing-0 text-body-m text-on-surface">{children}</table>
+      <TableFramedContext.Provider value={framed}>
+        <div data-slot="table" {...rest} className={clsx('flex min-h-0 w-full flex-1 flex-col gap-l', className)}>
+          <div
+            data-slot="table-container"
+            className={clsx(
+              'min-h-0 w-full flex-1 overflow-auto bg-surface',
+              framed && 'rounded-xl border border-line',
+              containerClassName,
+            )}
+          >
+            <table className="w-full border-separate border-spacing-0 text-body-m text-on-surface">{children}</table>
+          </div>
+          {pagination}
         </div>
-        {pagination}
-      </div>
+      </TableFramedContext.Provider>
     </TableSizeContext.Provider>
   );
 }
@@ -105,21 +141,26 @@ export interface TableRowProps extends HTMLAttributes<HTMLTableRowElement> {
   interactive?: boolean;
 }
 
+/** Row state for pinned cells, which need an opaque background of their own. */
+const TableRowContext = createContext({ selected: false, clickable: false });
+
 /** One row (`tr`). Body rows are separated by a 1px `line` stroke. */
 export function TableRow({ selected = false, interactive, className, ...rest }: TableRowProps) {
   const clickable = interactive ?? rest.onClick !== undefined;
   return (
-    <tr
-      data-slot="table-row"
-      aria-selected={selected || undefined}
-      {...rest}
-      className={clsx(
-        'group/row transition-colors',
-        selected && 'bg-surface-accent',
-        clickable && !selected && 'cursor-pointer hover:bg-ghost-hover active:bg-ghost-pressed',
-        className,
-      )}
-    />
+    <TableRowContext.Provider value={{ selected, clickable }}>
+      <tr
+        data-slot="table-row"
+        aria-selected={selected || undefined}
+        {...rest}
+        className={clsx(
+          'group/row transition-colors',
+          selected && 'bg-surface-accent',
+          clickable && !selected && 'cursor-pointer hover:bg-ghost-hover active:bg-ghost-pressed',
+          className,
+        )}
+      />
+    </TableRowContext.Provider>
   );
 }
 
@@ -134,13 +175,25 @@ export interface TableHeadProps extends Omit<ThHTMLAttributes<HTMLTableCellEleme
   onSort?: () => void;
   /** Up to 3 `TableAction`s after the title (sort comes first and counts as one): filter, column menu. Always visible. */
   actions?: ReactNode;
+  /** First column only: pinned to the left edge while the table scrolls sideways. Set it on every cell of the column. */
+  pinned?: boolean;
 }
 
 const sortIcons = { asc: 'sort-up', desc: 'sort-down', none: 'sort' } as const;
 
 /** Column header cell (`th`): CAPS title, then up to 3 xs icon buttons. `surface-muted` background, `line` stroke under it. */
-export function TableHead({ align = 'left', sort, onSort, actions, className, children, ...rest }: TableHeadProps) {
+export function TableHead({
+  align = 'left',
+  sort,
+  onSort,
+  actions,
+  pinned,
+  className,
+  children,
+  ...rest
+}: TableHeadProps) {
   const size = useTableSize();
+  const framed = useContext(TableFramedContext);
   const sortButton = onSort && (
     <TableAction
       icon={sortIcons[sort || 'none']}
@@ -156,9 +209,11 @@ export function TableHead({ align = 'left', sort, onSort, actions, className, ch
       aria-sort={sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : undefined}
       {...rest}
       className={clsx(
-        'relative bg-surface-muted px-xl align-middle text-caps whitespace-nowrap text-on-surface-muted',
+        'bg-surface-muted px-xl align-middle text-caps whitespace-nowrap text-on-surface-muted',
+        pinned ? pinnedBase : 'relative',
         stroke,
         headHeights[size],
+        !framed && unframedEdges,
         aligns[align].text,
         className,
       )}
@@ -172,6 +227,7 @@ export function TableHead({ align = 'left', sort, onSort, actions, className, ch
           </span>
         )}
       </div>
+      {pinned && <PinnedStroke />}
     </th>
   );
 }
@@ -192,6 +248,8 @@ export interface TableCellProps extends Omit<TdHTMLAttributes<HTMLTableCellEleme
   expanded?: boolean;
   /** Called by the toggle with the new `expanded` value. */
   onExpandedChange?: (expanded: boolean) => void;
+  /** First column only: pinned to the left edge while the table scrolls sideways. Set it on every cell of the column. */
+  pinned?: boolean;
 }
 
 /**
@@ -205,20 +263,34 @@ export function TableCell({
   level,
   expanded,
   onExpandedChange,
+  pinned,
   className,
   children,
   ...rest
 }: TableCellProps) {
   const size = useTableSize();
+  const row = useContext(TableRowContext);
+  const framed = useContext(TableFramedContext);
   const tree = level !== undefined;
   return (
     <td
       data-slot="table-cell"
       {...rest}
       className={clsx(
-        'group/cell relative px-xl align-middle group-last/row:after:hidden',
+        'group/cell px-xl align-middle group-last/row:after:hidden',
+        pinned
+          ? [
+              pinnedBase,
+              row.selected ? 'bg-surface-accent' : 'bg-surface',
+              // The row's hover and pressed backgrounds are see-through: lay them over the opaque cell.
+              row.clickable &&
+                !row.selected &&
+                'before:pointer-events-none before:absolute before:inset-0 group-hover/row:before:bg-ghost-hover group-active/row:before:bg-ghost-pressed',
+            ]
+          : 'relative',
         stroke,
         rowHeights[size],
+        !framed && unframedEdges,
         aligns[align].text,
         className,
       )}
@@ -253,6 +325,7 @@ export function TableCell({
           </div>
         )}
       </div>
+      {pinned && <PinnedStroke />}
     </td>
   );
 }

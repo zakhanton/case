@@ -3,6 +3,18 @@
 export type DatePickerMode = 'day' | 'week' | 'month';
 export const datePickerModes: DatePickerMode[] = ['day', 'week', 'month'];
 
+/**
+ * A period from `start` to `end`, both included. In `day` mode they are days; in `month` mode the first days
+ * of the first and the last month.
+ */
+export interface DateRange {
+  start: Date;
+  end: Date;
+}
+
+/** The range between two picks, earlier one first. */
+export const orderRange = (a: Date, b: Date): DateRange => (a <= b ? { start: a, end: b } : { start: b, end: a });
+
 /** First day of the week: `0` Sunday, `1` Monday. */
 export type WeekStart = 0 | 1;
 

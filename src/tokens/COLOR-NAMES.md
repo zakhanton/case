@@ -86,6 +86,19 @@ These are not in Figma yet (`src/tokens/colors.additions.json`). Create them in 
 - `line-inverse` = `cs-primary-070`
 - `line-selected` = `cs-neutral-100`
 - `backdrop` = `alpha-50`
+- `chart-1` = `cs-blue-050`
+- `chart-2` = `cs-pumpkin-050`
+- `chart-3` = `cs-teal-060`
+- `chart-4` = `cs-yellow-100`
+- `chart-5` = `cs-pink-050`
+- `chart-6` = `cs-indigo-050`
+- `chart-7` = `cs-violet-030`
+- `chart-8` = `cs-green-080`
+- `chart-sequential-1` = `cs-blue-030`
+- `chart-sequential-2` = `cs-blue-060`
+- `chart-sequential-3` = `cs-blue-080`
+- `chart-sequential-4` = `cs-blue-100`
+- `chart-comparison` = `cs-primary-030`
 
 ## Changed in code
 
@@ -287,3 +300,16 @@ These are still in the Figma export but no longer part of the design system. Del
 | _add in Figma_ | `line-inverse` | `border-line-inverse` | `cs-primary-070` |
 | _add in Figma_ | `line-selected` | `border-line-selected` | `cs-neutral-100` |
 | _add in Figma_ | `backdrop` | `bg-backdrop` | `alpha-50` |
+| _add in Figma_ | `chart-1` | `bg-chart-1` | `cs-blue-050` |
+| _add in Figma_ | `chart-2` | `bg-chart-2` | `cs-pumpkin-050` |
+| _add in Figma_ | `chart-3` | `bg-chart-3` | `cs-teal-060` |
+| _add in Figma_ | `chart-4` | `bg-chart-4` | `cs-yellow-100` |
+| _add in Figma_ | `chart-5` | `bg-chart-5` | `cs-pink-050` |
+| _add in Figma_ | `chart-6` | `bg-chart-6` | `cs-indigo-050` |
+| _add in Figma_ | `chart-7` | `bg-chart-7` | `cs-violet-030` |
+| _add in Figma_ | `chart-8` | `bg-chart-8` | `cs-green-080` |
+| _add in Figma_ | `chart-sequential-1` | `bg-chart-sequential-1` | `cs-blue-030` |
+| _add in Figma_ | `chart-sequential-2` | `bg-chart-sequential-2` | `cs-blue-060` |
+| _add in Figma_ | `chart-sequential-3` | `bg-chart-sequential-3` | `cs-blue-080` |
+| _add in Figma_ | `chart-sequential-4` | `bg-chart-sequential-4` | `cs-blue-100` |
+| _add in Figma_ | `chart-comparison` | `bg-chart-comparison` | `cs-primary-030` |

@@ -10,8 +10,8 @@ Shows records in rows and columns: assets, leases, tenants. Based on the shadcn/
 | `TableHeader` | `thead` | Header rows. Sticky: stays at the top while the body scrolls. |
 | `TableBody` | `tbody` | Data rows. |
 | `TableRow` | `tr` | One row. `selected`, `interactive` (on by default with `onClick`). |
-| `TableHead` | `th` | Column header: title, sort button (`sort`, `onSort`), up to 3 `actions`. |
-| `TableCell` | `td` | Data cell. `align`, `actions`, `actionsVisible`, tree props (`level`, `expanded`, `onExpandedChange`). |
+| `TableHead` | `th` | Column header: title, sort button (`sort`, `onSort`), up to 3 `actions`, `pinned`, `colSpan` / `rowSpan` for column groups. |
+| `TableCell` | `td` | Data cell. `align`, `actions`, `actionsVisible`, `pinned`, tree props (`level`, `expanded`, `onExpandedChange`). |
 | `TableCellContent` | `div` | Complex content: `media` + `title` + `subtitle`. |
 | `TableImage` | `img` | A photo in a cell, sized by the row height. |
 | `TableAction` | `IconButton` | xs `ghost` icon button, `on-surface-muted` icon, for header and cell actions. |
@@ -21,6 +21,8 @@ Shows records in rows and columns: assets, leases, tenants. Based on the shadcn/
 Looks like the other containers: `surface` background, 1px `line` stroke, `rounded-xl`. It has **no scroll shades, no shadow and no min or max size**: the root fills the width of its parent and, in a flex column (a page), the height left over (`flex-1`); the container scrolls inside it (both directions) with the header row stuck to the top. Set a min or max size only where it is specified, with `containerClassName` (e.g. `max-h-height40`).
 
 `Pagination` (with `PaginationPerPage`) goes in the `pagination` prop: under the container, outside it, `gap-l`.
+
+**In a widget** (`framed={false}`): the `Widget` is the frame, so the container has no stroke or radius. The table goes in a `flush` `WidgetBody` and runs edge to edge under the widget header; the first and last columns get `pl-xxl` / `pr-xxl` so their content lines up with the widget title.
 
 ## Sizes (row height)
 
@@ -50,6 +52,14 @@ All cells use `px-xl`.
 - Actions: `TableAction`s at the end of the cell, `gap-xs`. Hidden until the cell is hovered or focused; `actionsVisible` shows them always, only where specified.
 - Complex content (`TableCellContent`): media, then title (Body M, `on-surface`) over subtitle (Body S, `on-surface-muted`), `gap-l`. Media is a `TableImage`, an `Avatar` or an `Icon`.
 - `TableImage`: cropped to fill, `rounded-sm`, `surface-muted` while loading. `s` 20px, `m` 24px, `l` 32px square, `xl` 64 × 48px.
+
+## Pinned first column and column groups
+
+Client tables are often wider than their container: the container scrolls sideways, and the first column stays.
+
+- `pinned` on every cell of the first column (`TableHead` and `TableCell`): sticks to the left edge, above the cells that scroll under it, with a 1px `line` stroke on its right edge. The stroke lies over the first pixel of the scrolling columns, so a stroke there (at the left edge, or one scrolling under) is covered and the divider stays 1px. Its background is opaque (`surface`, `surface-accent` when selected; the row's hover and pressed backgrounds lie over it), so nothing shows through. Keep its text on one line (`whitespace-nowrap`).
+- Column groups: a second header row. The group header (a period: "Q1 2026", "Full year 2026") spans its columns (`colSpan`), centered; the pinned header spans both rows (`rowSpan={2}`). Each group after the first starts with a 1px `line` stroke on its left edge, in both header rows and the body. The first group gets none: the pinned column's stroke already divides it, and two strokes side by side would read as one thick line.
+- Numbers in wide tables stay on one line (`whitespace-nowrap`, tabular figures).
 
 ## Tree rows
 
