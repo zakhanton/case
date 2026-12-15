@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { IconButton } from '../../components/Button';
 import { Chart, formatEuro, formatPercent, type ChartProps } from '../../components/Chart';
-import { Widget, WidgetBody, WidgetHeader, type WidgetVariant } from '../../components/Widget';
+import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -184,25 +184,23 @@ export const widgetActions = (
   </>
 );
 
-/** A chart in a widget frame with a compact header. */
+/** A chart in a widget frame with a compact header, or a toolbar row header when `toolbar` is set. */
 export function ChartWidget({
   title,
-  subtitle,
   info,
+  toolbar,
   chart,
-  variant,
   className,
 }: {
   title: string;
-  subtitle?: string;
   info?: ReactNode;
+  toolbar?: ReactNode;
   chart: ChartProps;
-  variant?: WidgetVariant;
   className?: string;
 }) {
   return (
-    <Widget variant={variant} className={className}>
-      <WidgetHeader title={title} subtitle={subtitle} info={info} actions={widgetActions} />
+    <Widget className={className}>
+      <WidgetHeader title={title} info={info} actions={widgetActions} toolbar={toolbar} />
       <WidgetBody>
         <Chart {...chart} />
       </WidgetBody>

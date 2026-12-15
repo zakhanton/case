@@ -4,7 +4,7 @@ import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { Icon, type IconName } from '../Icon';
 import { Tooltip } from '../Tooltip';
-import { Widget, type WidgetVariant } from '../Widget';
+import { Widget } from '../Widget';
 
 export interface KpiDelta {
   /** Signed change, already formatted: "+4.2%", "−0.8 pp", "+€12K". */
@@ -47,8 +47,6 @@ export interface KpiCardProps extends HTMLAttributes<HTMLElement> {
   trend?: number[];
   /** Setting "With target": progress towards a target, drawn as a meter. */
   target?: KpiTarget;
-  /** Frame look, as in `Widget`. Default `outline`. */
-  variant?: WidgetVariant;
 }
 
 const arrows: Record<KpiDelta['direction'], IconName> = {
@@ -160,12 +158,11 @@ export function KpiCard({
   comparison,
   trend,
   target,
-  variant = 'outline',
   className,
   ...rest
 }: KpiCardProps) {
   return (
-    <Widget {...rest} variant={variant} className={clsx('gap-l p-xxl', className)}>
+    <Widget {...rest} className={clsx('gap-l p-xxl', className)}>
       <Label label={label} info={info} onMoreInfo={onMoreInfo} />
       <Value value={value} unit={unit} />
       {(delta || comparison) && (

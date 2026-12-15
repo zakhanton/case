@@ -199,6 +199,7 @@ function readTheme(host: HTMLElement) {
     padS: probe('p-s').padding,
     padL: probe('p-l').padding,
     padXl: probe('p-xl').padding,
+    padXxl: probe('p-xxl').padding,
     barMax: probe('h-height1-5').height,
   };
 }
@@ -328,7 +329,8 @@ function build(
       paddingLeft: minimal && !columns ? t.padXl : 0,
       paddingRight: minimal && (!columns || horizontal) ? t.padXl * 6 : t.padXl * 2,
       paddingTop: minimal ? t.padXl * 2 : t.padXl,
-      paddingBottom: 0,
+      // Room under the axis labels for the amCharts logo (free license), so it never covers a label.
+      paddingBottom: t.padXxl,
     }),
   );
   chart.zoomOutButton.set('forceHidden', true);
@@ -343,6 +345,11 @@ function build(
     ? chart.yAxes.push(am5xy.CategoryAxis.new(root, { categoryField: category, renderer: catRenderer as am5xy.AxisRendererY }))
     : chart.xAxes.push(am5xy.CategoryAxis.new(root, { categoryField: category, renderer: catRenderer as am5xy.AxisRendererX }));
   catAxis.data.setAll(data);
+  // Category labels never overlap: under columns each fits its slot and ends in an ellipsis; the tooltip has the full name.
+  if (!horizontal) {
+    catRenderer.labels.template.setAll({ oversizedBehavior: 'truncate', ellipsis: '…' });
+    catAxis.onPrivate('cellWidth', (width) => catRenderer.labels.template.set('maxWidth', width));
+  }
   // Lines start and end on the first and last category, not half a cell in.
   if (!columns) catAxis.setAll({ startLocation: 0.5, endLocation: 0.5 });
 
@@ -604,7 +611,8 @@ export function Chart({
                 aria-pressed={!hidden.has(i)}
                 onClick={() => toggle(i)}
                 className={clsx(
-                  'inline-flex items-center gap-m rounded-sm text-body-s transition-opacity',
+                  // Block-level flex: an inline-flex button would sit on the baseline of its swatch, which differs for a dot and a dash.
+                  'flex items-center gap-m rounded-sm text-body-s transition-opacity',
                   hidden.has(i) ? 'text-on-surface-disabled' : 'text-on-surface',
                 )}
               >

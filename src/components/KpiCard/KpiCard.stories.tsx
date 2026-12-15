@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { specDescription } from '../../docs/spec';
 import { kpiInfo } from '../../docs/examples/realEstate';
-import { widgetVariants } from '../Widget';
 import { KpiCard } from './KpiCard';
 import spec from './KpiCard.spec.md?raw';
 
@@ -16,10 +15,8 @@ const meta = {
     value: '€17.6M',
     delta: { value: '+3.4%', direction: 'up', good: true },
     comparison: 'vs budget',
-    variant: 'outline',
   },
   argTypes: {
-    variant: { control: 'inline-radio', options: widgetVariants },
     info: { control: 'text' },
     onMoreInfo: { control: false },
   },

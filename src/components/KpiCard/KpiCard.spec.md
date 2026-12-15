@@ -26,7 +26,7 @@ One layout. Trend and target are settings of a card, and both can be on at once.
 
 | | |
 | --- | --- |
-| Frame | `Widget` (`variant` as in Widget) |
+| Frame | `Widget` (outline) |
 | Padding | `p-xxl` |
 | Gap | `gap-l` |
 
