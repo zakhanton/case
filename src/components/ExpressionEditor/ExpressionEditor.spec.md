@@ -16,12 +16,12 @@ Based on shadcn/ui Code Block (header, title, copy button, line numbers, wrappin
 
 ## Frame
 
-|            |                                                                                                                                                 |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Background | `surface-muted`, the whole frame (header, code, status bar), with no strokes between them                                                       |
-| Stroke     | 1px, states as `Input`: `line`, hover `line-strong`, focus `line-accent`, problem `line-danger`, disabled `line-disabled` on `surface-disabled` |
-| Radius     | `rounded-lg`                                                                                                                                    |
-| Width      | Fills its parent                                                                                                                                |
+|            |                                                                                                                   |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- |
+| Background | `surface-muted`, the whole frame (header, code, status bar), with no strokes between them                         |
+| Stroke     | None, in any state: the fill is the frame. Problems show in the text and the status bar; focus shows as the caret |
+| Radius     | `rounded-lg`                                                                                                      |
+| Width      | Fills its parent                                                                                                  |
 
 ## Header
 
@@ -93,7 +93,7 @@ Formulas with `variables` suggest while a word is typed, or on Ctrl+Space:
 
 Checked 400ms after typing stops, so half-typed text isn't flagged at every key.
 
-- The problem is underlined (wavy, `line-danger`), its line is `surface-danger`, its line number `on-surface-danger`, the frame stroke `line-danger`.
+- The problem is underlined (wavy, `line-danger`), its line is `surface-danger`, its line number `on-surface-danger`.
 - The status bar shows `close-ring` and "Line N: message" in `on-surface-danger`, plus "+N more" when there are others.
 - Formula checks: unknown characters, variables and functions, brackets, missing values or operators, a formula that starts or ends with an operator, unclosed text.
 - JSON: the browser's parser message and the position it points at.
@@ -125,7 +125,7 @@ Undo works for typing, suggestions and Format JSON.
 
 | State                 | Look                                                                       |
 | --------------------- | -------------------------------------------------------------------------- |
-| Default, hover, focus | Frame stroke as `Input`                                                    |
+| Default, hover, focus | No change to the frame; focus shows the caret                              |
 | Problem               | See Problems                                                               |
 | Read-only             | Can be selected and copied; no status bar, no Format JSON                  |
 | Disabled              | `surface-disabled`, all text `on-surface-disabled`, no colors, actions off |

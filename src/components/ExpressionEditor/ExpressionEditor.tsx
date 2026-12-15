@@ -493,12 +493,8 @@ export function ExpressionEditor({
 
   const gutterBg = (bad: boolean) =>
     disabled ? 'bg-surface-disabled' : bad ? 'bg-surface-danger' : 'bg-surface-muted';
-  // Frame stroke by state, as `Input`, on a `surface-muted` fill.
-  const frameState = disabled
-    ? 'cursor-not-allowed border-line-disabled bg-surface-disabled'
-    : frameError
-      ? 'border-line-danger bg-surface-muted'
-      : 'border-line bg-surface-muted hover:not-focus-within:border-line-strong focus-within:border-line-accent';
+  // No stroke: the fill is the frame. Problems show in the text and the status bar.
+  const frameState = disabled ? 'cursor-not-allowed bg-surface-disabled' : 'bg-surface-muted';
   const segmentClass = (s: Segment) => {
     if (disabled) return undefined;
     const pill = s.type === 'variable' && variableStyle === 'pill' && (!variables || knownVariables.has(s.text));
@@ -523,7 +519,7 @@ export function ExpressionEditor({
       <div
         ref={root}
         data-slot="expression-editor"
-        className={clsx('relative flex w-full flex-col rounded-lg border transition-colors', frameState)}
+        className={clsx('relative flex w-full flex-col rounded-lg', frameState)}
       >
         <div className="flex h-height2 shrink-0 items-center gap-l pr-s pl-l">
           <div className="flex min-w-0 flex-1 items-center gap-l">
