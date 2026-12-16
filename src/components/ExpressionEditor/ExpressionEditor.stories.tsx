@@ -182,10 +182,10 @@ function FormulaModal() {
       header={<PanelHeader title="Edit Formula" />}
       footer={<ModalFooter onCancel={() => {}} actions={<Button variant="success">Save Formula</Button>} />}
     >
-      <div className="flex flex-col gap-xxl">
+      <div className="flex flex-col gap-xxl px-l">
         <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} />
         <ExpressionEditor
-          label="Formula"
+          label="Expression"
           defaultValue={sampleFormulas.noi}
           variables={portfolioVariables}
           hint="Q4 2026: €1.58M"
@@ -196,7 +196,11 @@ function FormulaModal() {
   );
 }
 
-/** In a form: the editor takes a label above it, like `Input`, and no title in its header. */
+/**
+ * In a form, here a modal: the editor takes a label above it, like `Input`, and no title in its header. The label is
+ * "Expression": the header badge already says "Formula". The body content is `px-l`, like every modal body, so it lines
+ * up with the header title.
+ */
 export const InForm: Story = {
   render: () => <FormulaModal />,
 };

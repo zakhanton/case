@@ -34,7 +34,7 @@ Based on shadcn/ui Code Block (header, title, copy button, line numbers, wrappin
 | Language   | `secondary` `Badge`, size `xs`, static: "Formula" or "JSON"                                                                                                                                                       |
 | Actions    | `ghost` `IconButton`s, size `s`, `gap-s`: your `actions`, then Format JSON (`sort-list`, JSON only, off while the JSON is invalid), Wrap Lines (`return`), Copy (`copy`, shows `done` and "Copied" for 2 seconds) |
 
-In a form, give the editor a `label` (shown above it like an `Input` label, `s` size) and leave out `title`.
+In a form, give the editor a `label` (shown above it like an `Input` label, `s` size) and leave out `title`. Label it "Expression", not "Formula" or "JSON": the badge already names the language.
 
 ## Code
 
