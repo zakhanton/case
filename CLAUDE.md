@@ -10,7 +10,8 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 2. **Never hardcode colors or sizes.** No hex/rgb values, no arbitrary Tailwind values like `bg-[#123456]`, `p-[13px]` or `w-[250px]`, no inline `style` for visual values. If a value is missing, add a token first.
 3. **Use semantic sizes.** `src/tokens/sizes.json` defines spacing (`xs` … `xxxl`, shared by padding, margin and gap: `p-m`, `gap-xl`), heights (`h-height2`, `size-height1`) and widths (`w-width23`). Use them in components. The primitive 4px scale (`--spacing: 0.25rem`, `p-4` = 16px) stays underneath for layout the semantic sizes don't cover; never arbitrary values. Breakpoints, radius and shadow are primitives in `src/tokens/tokens.css`.
 4. **Capitalization: Title Case for button text and titles, sentence case for everything else** ("Save Changes", "Portfolio Overview", but "Lease start date"), in components, stories, specs and pages. Full rules: `src/docs/guidelines/capitalization.md` (shown on the homepage, Text Styles tab).
-5. **Only library components in pages.** Pages under `src/pages` compose components from `src/components`. If a page needs something new, add it to the library (code, story, spec) first, then use it.
+5. **Only library components in pages.** Pages under `src/pages` compose components from `src/components` and templates from `src/templates`. If a page needs something new, add it to the library (code, story, spec) first, then use it.
+6. **Templates are page layouts.** `src/templates/<Name>/` (same files as a component: code, stories, spec, index) composes library components into a page layout (`AppShell`). Templates use only library components, have their own Storybook section (`Templates/<Name>`) and sidebar section in the artifact, and are exported from `src/templates/index.ts`. While content loads, templates show `Skeleton`s shaped like it.
 
 ## Colors pipeline
 

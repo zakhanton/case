@@ -8,15 +8,21 @@ import clsx from "clsx";
 import "../../styles/index.css";
 import { Homepage } from "../home/Homepage";
 import { artifactHref } from "../home/registry";
+import type { ComponentDoc, DocSection } from "./ComponentPage";
 import { ComponentPage, componentDocs } from "./ComponentPage";
 
 const source = __ARTIFACT_SOURCE__;
 
-/** The component named by the hash (#/components/badge), or undefined for the homepage. */
+/** Hash route of a page: #/components/badge, #/templates/app-shell. */
+const docHref = (d: ComponentDoc) =>
+  artifactHref(d.name).replace("#/components/", `#/${d.section.toLowerCase()}/`);
+const sections: DocSection[] = ["Components", "Templates"];
+
+/** The page named by the hash (#/components/badge), or undefined for the homepage. */
 function useRoute() {
   const read = () => {
     const h = window.location.hash;
-    return componentDocs.find((d) => artifactHref(d.name) === h);
+    return componentDocs.find((d) => docHref(d) === h);
   };
   const [doc, setDoc] = useState(read);
   useEffect(() => {
@@ -73,17 +79,19 @@ function App() {
           <NavLink href="#" active={!doc}>
             Introduction
           </NavLink>
-          <p className="mt-4 mb-1 px-l text-caps text-on-surface-muted">
-            Components
-          </p>
-          {componentDocs.map((d) => (
-            <NavLink
-              key={d.name}
-              href={artifactHref(d.name)}
-              active={d === doc}
-            >
-              {d.name}
-            </NavLink>
+          {sections.map((section) => (
+            <div key={section}>
+              <p className="mt-4 mb-1 px-l text-caps text-on-surface-muted">
+                {section}
+              </p>
+              {componentDocs
+                .filter((d) => d.section === section)
+                .map((d) => (
+                  <NavLink key={d.name} href={docHref(d)} active={d === doc}>
+                    {d.name}
+                  </NavLink>
+                ))}
+            </div>
           ))}
         </nav>
         <main className="min-w-0 flex-1 px-4 py-10 sm:px-8">

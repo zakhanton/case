@@ -34,10 +34,13 @@ const source = {
 
 // Props of every library component, for the props table on its page (what
 // Storybook's Controls block shows). Only props declared in src, like Storybook.
-const COMPONENTS = new URL('../src/components/', import.meta.url).pathname;
-const componentFiles = readdirSync(COMPONENTS, { withFileTypes: true })
-  .filter((d) => d.isDirectory())
-  .map((d) => `${COMPONENTS}${d.name}/${d.name}.tsx`);
+// Page templates (src/templates) get the same pages, in their own sidebar section.
+const componentFiles = ['components', 'templates'].flatMap((dir) => {
+  const root = new URL(`../src/${dir}/`, import.meta.url).pathname;
+  return readdirSync(root, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => `${root}${d.name}/${d.name}.tsx`);
+});
 const parser = docgen.withCustomConfig(new URL('../tsconfig.json', import.meta.url).pathname, {
   savePropValueAsString: true,
   shouldExtractLiteralValuesFromEnum: true,

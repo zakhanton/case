@@ -26,6 +26,7 @@ export * from './Pagination';
 export * from './PeriodPicker';
 export * from './RadioButton';
 export * from './Shortcut';
+export * from './Skeleton';
 export * from './Switch';
 export * from './Table';
 export * from './Tabs';
