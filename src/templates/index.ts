@@ -1,0 +1,2 @@
+// Public entry point for page templates: layouts that compose library components.
+export * from './AppShell';

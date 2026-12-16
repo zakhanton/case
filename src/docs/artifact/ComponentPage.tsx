@@ -21,10 +21,10 @@ interface Story {
 }
 type StoriesModule = { default: StoryMeta } & Record<string, unknown>;
 
-const storyModules = import.meta.glob("../../components/*/*.stories.tsx", {
+const storyModules = import.meta.glob(["../../components/*/*.stories.tsx", "../../templates/*/*.stories.tsx"], {
   eager: true,
 }) as Record<string, StoriesModule>;
-const specs = import.meta.glob("../../components/*/*.spec.md", {
+const specs = import.meta.glob(["../../components/*/*.spec.md", "../../templates/*/*.spec.md"], {
   query: "?raw",
   import: "default",
   eager: true,
@@ -32,7 +32,7 @@ const specs = import.meta.glob("../../components/*/*.spec.md", {
 
 // Story export names in source order, as Storybook lists them (module
 // namespace objects are sorted alphabetically).
-const storySources = import.meta.glob("../../components/*/*.stories.tsx", {
+const storySources = import.meta.glob(["../../components/*/*.stories.tsx", "../../templates/*/*.stories.tsx"], {
   query: "?raw",
   import: "default",
   eager: true,
@@ -45,8 +45,15 @@ const exportOrder = (path: string) =>
 /** Folder name of a component file path. */
 const folder = (path: string) => path.split("/").at(-2) ?? path;
 
+/** Sidebar section of a file path: library components or page templates. */
+const sectionOf = (path: string): DocSection =>
+  path.includes("/templates/") ? "Templates" : "Components";
+
+export type DocSection = "Components" | "Templates";
+
 export interface ComponentDoc {
   name: string;
+  section: DocSection;
   meta: StoryMeta;
   stories: { id: string; name: string; story: Story }[];
   spec: string;
@@ -61,6 +68,7 @@ export const componentDocs: ComponentDoc[] = Object.entries(storyModules)
     const specPath = Object.keys(specs).find((p) => folder(p) === name);
     return {
       name,
+      section: sectionOf(path),
       meta: mod.default,
       stories: Object.entries(mod)
         .filter(([key]) => key !== "default" && key !== "__namedExportsOrder")

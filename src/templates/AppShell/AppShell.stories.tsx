@@ -10,10 +10,10 @@ import {
   kpiInfo,
   sampleCharts,
 } from '../../docs/examples/realEstate';
-import { Badge } from '../Badge';
-import { Button, IconButton } from '../Button';
-import { PageHeader } from '../Header';
-import { KpiCard } from '../KpiCard';
+import { Badge } from '../../components/Badge';
+import { Button, IconButton } from '../../components/Button';
+import { PageHeader } from '../../components/Header';
+import { KpiCard } from '../../components/KpiCard';
 import { AppShell } from './AppShell';
 import spec from './AppShell.spec.md?raw';
 
@@ -90,6 +90,17 @@ export const CollapsedNavigation: Story = {
   render: () => (
     <div className="h-height50">
       <AppShell navigation={<PortalNavigation defaultCollapsed />} header={header}>
+        {dashboard}
+      </AppShell>
+    </div>
+  ),
+};
+
+/** Loading: the content area shows `Skeleton`s shaped like the dashboard, inside real `Widget` frames. The menu and page header are already there. */
+export const Loading: Story = {
+  render: () => (
+    <div className="h-height50">
+      <AppShell navigation={<PortalNavigation />} header={header} loading>
         {dashboard}
       </AppShell>
     </div>

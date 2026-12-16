@@ -8,7 +8,7 @@ const preview: Preview = {
   parameters: {
     controls: { matchers: { color: /(background|color)$/i } },
     options: {
-      storySort: { order: ['Introduction', 'Components'] },
+      storySort: { order: ['Introduction', 'Components', 'Templates'] },
     },
     docs: {
       // Component page: title, live playground, the spec (*.spec.md), then every story.

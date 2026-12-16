@@ -1,6 +1,6 @@
 # AppShell
 
-Page template of the portal: the main `Navigation` on the left, the `PageHeader` on top of the page, and the content area below it. Every portal page starts from it.
+Page template of the portal: the main `Navigation` on the left, the `PageHeader` on top of the page, and the content area below it. Every portal page starts from it. A template, not a library component: it lives in `src/templates` and has its own Templates section.
 
 ## When to Use
 
@@ -14,6 +14,8 @@ Page template of the portal: the main `Navigation` on the left, the `PageHeader`
 | `navigation` | The main menu: a `Navigation`. Full height, left. Its submenus open over the page. |
 | `header` | A `PageHeader`: `height4` (64px), `px-xxl`. Never scrolls. |
 | `children` | The content area. The only part that scrolls. |
+| `loading` | Content is loading: the content area shows `skeleton` instead of `children` and gets `aria-busy`. Menu and page header stay. |
+| `skeleton` | Placeholder while `loading`, shaped like the page (`Skeleton`, `SkeletonText` inside real frames). Default `AppShellSkeleton`: three KPI cards and two chart widgets. |
 
 ## Layout
 

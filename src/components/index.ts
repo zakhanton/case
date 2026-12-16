@@ -1,6 +1,5 @@
 // Public entry point for all library components.
 export * from './Alert';
-export * from './AppShell';
 export * from './Attachment';
 export * from './Avatar';
 export * from './Badge';
@@ -27,6 +26,7 @@ export * from './Pagination';
 export * from './PeriodPicker';
 export * from './RadioButton';
 export * from './Shortcut';
+export * from './Skeleton';
 export * from './Switch';
 export * from './Table';
 export * from './Tabs';
