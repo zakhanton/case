@@ -1,5 +1,6 @@
 // Public entry point for all library components.
 export * from './Alert';
+export * from './AppShell';
 export * from './Attachment';
 export * from './Avatar';
 export * from './Badge';

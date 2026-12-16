@@ -134,13 +134,16 @@ export const dashboardGroups = (type: string) => [
   { id: `${type}-custom`, icon: 'darhboard' as IconName, label: 'Variance (custom)', dashboards: dashboardNames },
 ];
 
-export interface MainNavigationProps {
+export interface PortalNavigationProps {
   /** Start collapsed. */
   defaultCollapsed?: boolean;
   /** Dashboard type whose submenu starts open: `portfolio`, `object`, `financial` or `compare`. */
   defaultSubmenu?: string;
   /** Start in the Settings menu. */
   defaultSettings?: boolean;
+}
+
+export interface MainNavigationProps extends PortalNavigationProps {
   /** Page next to the menu. */
   children?: ReactNode;
 }
@@ -149,7 +152,17 @@ export interface MainNavigationProps {
  * The portal's main navigation, working: collapse and expand, dashboard submenus, the Settings menu with
  * "Back to Menu", current page highlight.
  */
-export function MainNavigation({ defaultCollapsed = false, defaultSubmenu, defaultSettings = false, children }: MainNavigationProps) {
+export function MainNavigation({ children, ...rest }: MainNavigationProps) {
+  return (
+    <div className="flex h-height50 w-full bg-surface-muted">
+      <PortalNavigation {...rest} />
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
+/** The menu alone, for an `AppShell` `navigation` slot. */
+export function PortalNavigation({ defaultCollapsed = false, defaultSubmenu, defaultSettings = false }: PortalNavigationProps) {
   const [settings, setSettings] = useState(defaultSettings);
   const [submenu, setSubmenu] = useState<string | undefined>(defaultSubmenu);
   const [current, setCurrent] = useState(defaultSettings ? 'units' : 'operational');
@@ -202,82 +215,79 @@ export function MainNavigation({ defaultCollapsed = false, defaultSubmenu, defau
   const groups = settings ? settingsGroups : mainGroups;
 
   return (
-    <div className="flex h-height50 w-full bg-surface-muted">
-      <Navigation defaultCollapsed={defaultCollapsed} submenu={!settings && panel}>
-        <NavigationHeader>
-          {settings ? (
-            <NavigationBack
-              onClick={() => {
-                setSettings(false);
-                setCurrent('operational');
-              }}
-            />
-          ) : (
-            <NavigationBrand logo={<LogoMark />} fullLogo={<LogoFull />} name={PRODUCT_NAME} />
-          )}
-        </NavigationHeader>
-        <NavigationContent>
-          {!settings && (
-            <NavigationGroup>
-              <NavigationItem icon="search" label="Search" />
-            </NavigationGroup>
-          )}
-          {!settings && (
-            <NavigationGroup label="Dashboards">
-              {dashboardTypes.map((t) => (
-                <NavigationItem
-                  key={t.id}
-                  icon={t.icon}
-                  label={t.label}
-                  submenu
-                  expanded={submenu === t.id}
-                  selected={current === t.id}
-                  onClick={() => setSubmenu(submenu === t.id ? undefined : t.id)}
-                />
-              ))}
-            </NavigationGroup>
-          )}
-          {groups.map((group) => (
-            <NavigationGroup key={group.label} label={group.label}>
-              {group.items.map((item) => (
-                <NavigationItem
-                  key={item.id}
-                  icon={item.icon}
-                  label={item.label}
-                  tag={item.tag}
-                  selected={current === item.id}
-                  onClick={() => go(item.id)}
-                />
-              ))}
-            </NavigationGroup>
-          ))}
-        </NavigationContent>
-        <NavigationFooter>
-          <NavigationItem icon="message" label="Inbox" count={4} countVariant="accent" selected={current === 'inbox'} onClick={() => go('inbox')} />
-          <NavigationItem icon="done-round" label="Reviews" selected={current === 'reviews'} onClick={() => go('reviews')} />
-          <NavigationItem
-            icon="bell"
-            label="Alert Station"
-            count={15}
-            countVariant="warning"
-            selected={current === 'alerts'}
-            onClick={() => go('alerts')}
-          />
-          <NavigationItem
-            icon="setting-line"
-            label="Settings"
-            selected={settings}
+    <Navigation defaultCollapsed={defaultCollapsed} submenu={!settings && panel}>
+      <NavigationHeader>
+        {settings ? (
+          <NavigationBack
             onClick={() => {
-              setSettings(true);
-              go('units');
+              setSettings(false);
+              setCurrent('operational');
             }}
           />
-          <NavigationItem icon="question" label="Help Center" />
-          <NavigationUser name="Jordan Davis" role="Portfolio manager" />
-          <NavigationCollapse />
-        </NavigationFooter>
-      </Navigation>
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
+        ) : (
+          <NavigationBrand logo={<LogoMark />} fullLogo={<LogoFull />} name={PRODUCT_NAME} />
+        )}
+      </NavigationHeader>
+      <NavigationContent>
+        {!settings && (
+          <NavigationGroup>
+            <NavigationItem icon="search" label="Search" />
+          </NavigationGroup>
+        )}
+        {!settings && (
+          <NavigationGroup label="Dashboards">
+            {dashboardTypes.map((t) => (
+              <NavigationItem
+                key={t.id}
+                icon={t.icon}
+                label={t.label}
+                submenu
+                expanded={submenu === t.id}
+                selected={current === t.id}
+                onClick={() => setSubmenu(submenu === t.id ? undefined : t.id)}
+              />
+            ))}
+          </NavigationGroup>
+        )}
+        {groups.map((group) => (
+          <NavigationGroup key={group.label} label={group.label}>
+            {group.items.map((item) => (
+              <NavigationItem
+                key={item.id}
+                icon={item.icon}
+                label={item.label}
+                tag={item.tag}
+                selected={current === item.id}
+                onClick={() => go(item.id)}
+              />
+            ))}
+          </NavigationGroup>
+        ))}
+      </NavigationContent>
+      <NavigationFooter>
+        <NavigationItem icon="message" label="Inbox" count={4} countVariant="accent" selected={current === 'inbox'} onClick={() => go('inbox')} />
+        <NavigationItem icon="done-round" label="Reviews" selected={current === 'reviews'} onClick={() => go('reviews')} />
+        <NavigationItem
+          icon="bell"
+          label="Alert Station"
+          count={15}
+          countVariant="warning"
+          selected={current === 'alerts'}
+          onClick={() => go('alerts')}
+        />
+        <NavigationItem
+          icon="setting-line"
+          label="Settings"
+          selected={settings}
+          onClick={() => {
+            setSettings(true);
+            go('units');
+          }}
+        />
+        <NavigationItem icon="question" label="Help Center" />
+        <NavigationUser name="Jordan Davis" role="Portfolio manager" />
+        <NavigationCollapse />
+      </NavigationFooter>
+    </Navigation>
   );
 }
