@@ -51,7 +51,7 @@ export const text = (s: string) => withMentions(s, people, 'me');
 export function DemoActions({ onDelete }: { onDelete?: () => void }) {
   return (
     <MessageActions>
-      <IconButton icon="trash" label="Delete message" variant="ghost" size="xs" onClick={onDelete} />
+      <IconButton icon="trash" label="Delete Message" variant="ghost" size="xs" onClick={onDelete} />
     </MessageActions>
   );
 }

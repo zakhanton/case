@@ -19,7 +19,7 @@ const meta = {
     content: 'Edit asset',
     placement: 'top',
     delay: 300,
-    children: <IconButton icon="edit-alt" label="Edit asset" />,
+    children: <IconButton icon="edit-alt" label="Edit Asset" />,
   },
   argTypes: {
     placement: { control: 'inline-radio', options: tooltipPlacements },
@@ -69,16 +69,16 @@ export const IconButtons: Story = {
     <Stage>
       <div className="flex gap-l">
         <Tooltip content="Edit asset">
-          <IconButton icon="edit-alt" label="Edit asset" />
+          <IconButton icon="edit-alt" label="Edit Asset" />
         </Tooltip>
         <Tooltip content="Refresh data">
-          <IconButton icon="refresh" label="Refresh data" />
+          <IconButton icon="refresh" label="Refresh Data" />
         </Tooltip>
         <Tooltip content="Notifications">
           <IconButton icon="bell" label="Notifications" dot />
         </Tooltip>
         <Tooltip content="Delete asset">
-          <IconButton icon="trash" label="Delete asset" />
+          <IconButton icon="trash" label="Delete Asset" />
         </Tooltip>
       </div>
     </Stage>
@@ -102,7 +102,7 @@ export const WithHeader: Story = {
     open: true,
     title: 'Net Operating Income',
     content: 'Rental income minus operating expenses, before debt service and capital expenditure.',
-    children: <IconButton icon="chart" label="Net operating income" />,
+    children: <IconButton icon="chart" label="Net Operating Income" />,
   },
 };
 
@@ -116,7 +116,7 @@ export const WithFooter: Story = {
         View Changes
       </Button>
     ),
-    children: <IconButton icon="table" label="Rent roll" />,
+    children: <IconButton icon="table" label="Rent Roll" />,
   },
 };
 
@@ -136,7 +136,7 @@ export const WithHeaderAndFooter: Story = {
         </Button>
       </>
     ),
-    children: <IconButton icon="bell" label="Lease alerts" dot />,
+    children: <IconButton icon="bell" label="Lease Alerts" dot />,
   },
 };
 
@@ -159,7 +159,7 @@ export const ScrollingBody: Story = {
         Got It
       </Button>
     ),
-    children: <IconButton icon="setting-line" label="Service charge rules" />,
+    children: <IconButton icon="setting-line" label="Service Charge Rules" />,
   },
   render: (args) => (
     <div className="flex min-h-height50 items-center p-16">
@@ -217,7 +217,7 @@ export const Portal: Story = {
             ['search', 'Search'],
             ['bell', 'Notifications'],
             ['setting-line', 'Settings'],
-            ['refresh', 'Refresh data'],
+            ['refresh', 'Refresh Data'],
           ] as const
         ).map(([icon, label]) => (
           <Tooltip key={icon} portal placement="right" content={label}>

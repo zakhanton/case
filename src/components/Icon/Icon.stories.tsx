@@ -66,7 +66,7 @@ export const InButton: Story = {
     <div className="flex items-center gap-4">
       <Button variant="primary" leadingIcon="add-round">Add Asset</Button>
       <Button trailingIcon="expand-down">Portfolio</Button>
-      <IconButton variant="ghost" icon="trash" label="Delete asset" />
+      <IconButton variant="ghost" icon="trash" label="Delete Asset" />
     </div>
   ),
 };

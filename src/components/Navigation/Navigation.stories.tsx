@@ -48,7 +48,7 @@ export const DashboardsSubmenuCollapsed: Story = {
   render: () => <MainNavigation defaultCollapsed defaultSubmenu="financial" />,
 };
 
-/** Settings replaces the main menu with its own; "Back to Menu" returns. The bottom part stays. */
+/** Settings replaces the main menu with its own, without the bottom part; "Back to Menu" returns. */
 export const Settings: Story = {
   render: () => <MainNavigation defaultSettings />,
 };
@@ -68,7 +68,7 @@ export const ItemStates: Story = {
             <NavigationBrand logo={<LogoMark />} fullLogo={<LogoFull />} name={PRODUCT_NAME} />
           </NavigationHeader>
           <NavigationContent>
-            <NavigationGroup label="Item states">
+            <NavigationGroup label="Item States">
               <NavigationItem icon="search" label="Default" />
               <NavigationItem icon="table" label="Selected" selected />
               <NavigationItem icon="e-mail" label="Counter" count={7} />
