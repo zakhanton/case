@@ -364,7 +364,7 @@ export const PopupHeaders: Story = {
             actions={
               <>
                 <IconButton size="s" variant="ghost" icon="refresh" label="Refresh" />
-                <IconButton size="s" variant="ghost" icon="setting-line" label="Notification settings" />
+                <IconButton size="s" variant="ghost" icon="setting-line" label="Notification Settings" />
               </>
             }
           />
@@ -403,7 +403,7 @@ export const PanelHeaders: Story = {
             title="Harbor View"
             subtitle="12 units, 3 leases expiring"
             onClose={() => {}}
-            action={<IconButton size="s" variant="ghost" icon="edit-alt" label="Edit property" />}
+            action={<IconButton size="s" variant="ghost" icon="edit-alt" label="Edit Property" />}
           />
         }
       >
@@ -558,7 +558,7 @@ function DrawerDemo({ close }: { close: () => void }) {
           subtitle="12 units, 3 leases expiring"
           titleId="property-details-title"
           onClose={close}
-          action={<IconButton size="s" variant="ghost" icon="edit-alt" label="Edit property" />}
+          action={<IconButton size="s" variant="ghost" icon="edit-alt" label="Edit Property" />}
         />
       }
       footer={

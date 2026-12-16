@@ -8,6 +8,7 @@ Use for:
 
 - **Button text**: `Button`, `IconButton` labels, segmented and toggle buttons: "Save Changes", "Add to Portfolio".
 - **Titles**: page, section, card, table, modal, side panel and popover titles, and tab labels: "Portfolio Overview", "Net Operating Income by Property".
+- **Navigation**: section titles and items of the main navigation, and group titles in its submenus, because they name sections and pages: "Budgets & Forecasts", "Partner Portal", "Move Out Reasons".
 
 How to write it:
 
@@ -18,7 +19,7 @@ How to write it:
 
 ## Sentence Case
 
-Use for all other text: body and descriptions, form labels, placeholders, helper and error messages, badges, tooltips, menu and list items, table cells, captions and notifications. Capitalize only the first word and proper nouns: "Last updated 2 hours ago", "Select a property".
+Use for all other text: body and descriptions, form labels, placeholders, helper and error messages, badges, tooltips, items of popup menus and lists, table cells, captions and notifications. Capitalize only the first word and proper nouns: "Last updated 2 hours ago", "Select a property".
 
 ## Always
 
@@ -34,6 +35,7 @@ Use for all other text: body and descriptions, form labels, placeholders, helper
 | Page title | Title | Portfolio Overview | Portfolio overview |
 | Modal title | Title | Edit Lease Terms | Edit lease terms |
 | Tab | Title | Rent Roll | Rent roll |
+| Navigation section | Title | Partner Portal | Partner portal |
 | Form label | Sentence | Lease start date | Lease Start Date |
 | Badge | Sentence | In review | In Review |
 | Message | Sentence | Changes saved | Changes Saved |

@@ -103,7 +103,7 @@ export const Minimal: Story = {
 /** Extra toolbar buttons go in `actions` (ghost `s` icon buttons). */
 export const ExtraActions: Story = {
   args: {
-    actions: <IconButton icon="link" label="Link a record" variant="ghost" size="s" />,
+    actions: <IconButton icon="link" label="Link a Record" variant="ghost" size="s" />,
   },
 };
 

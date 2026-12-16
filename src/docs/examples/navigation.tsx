@@ -56,7 +56,7 @@ export const mainGroups: { label: string; items: MenuItem[] }[] = [
     ],
   },
   {
-    label: 'Budgets & forecasts',
+    label: 'Budgets & Forecasts',
     items: [
       { id: 'development', icon: 'tie', label: 'Development' },
       { id: 'underwriting', icon: 'book-check', label: 'Underwriting' },
@@ -65,7 +65,7 @@ export const mainGroups: { label: string; items: MenuItem[] }[] = [
     ],
   },
   {
-    label: 'Partner portal',
+    label: 'Partner Portal',
     items: [
       { id: 'partner-assets', icon: 'home', label: 'Assets' },
       { id: 'funds', icon: 'wallet', label: 'Funds' },
@@ -88,7 +88,7 @@ export const settingsGroups: { label: string; items: MenuItem[] }[] = [
     ],
   },
   {
-    label: 'User management',
+    label: 'User Management',
     items: [
       { id: 'members', icon: 'group', label: 'Members' },
       { id: 'tags', icon: 'lable', label: 'Tags' },
@@ -131,7 +131,7 @@ const dashboardNames = ['Op Budget', 'Summary', 'Detailed', 'Proxy Variance', 'I
 /** Dashboard groups of one type: a standard group (product logo icon) and a custom one. */
 export const dashboardGroups = (type: string) => [
   { id: `${type}-standard`, icon: 'logo' as IconName, label: 'Variance', dashboards: dashboardNames },
-  { id: `${type}-custom`, icon: 'darhboard' as IconName, label: 'Variance (custom)', dashboards: dashboardNames },
+  { id: `${type}-custom`, icon: 'darhboard' as IconName, label: 'Variance (Custom)', dashboards: dashboardNames },
 ];
 
 export interface PortalNavigationProps {
@@ -264,30 +264,32 @@ export function PortalNavigation({ defaultCollapsed = false, defaultSubmenu, def
           </NavigationGroup>
         ))}
       </NavigationContent>
-      <NavigationFooter>
-        <NavigationItem icon="message" label="Inbox" count={4} countVariant="accent" selected={current === 'inbox'} onClick={() => go('inbox')} />
-        <NavigationItem icon="done-round" label="Reviews" selected={current === 'reviews'} onClick={() => go('reviews')} />
-        <NavigationItem
-          icon="bell"
-          label="Alert Station"
-          count={15}
-          countVariant="warning"
-          selected={current === 'alerts'}
-          onClick={() => go('alerts')}
-        />
-        <NavigationItem
-          icon="setting-line"
-          label="Settings"
-          selected={settings}
-          onClick={() => {
-            setSettings(true);
-            go('units');
-          }}
-        />
-        <NavigationItem icon="question" label="Help Center" />
-        <NavigationUser name="Jordan Davis" role="Portfolio manager" />
-        <NavigationCollapse />
-      </NavigationFooter>
+      {/* The bottom part belongs to the main menu only; "Back to Menu" brings it back. */}
+      {!settings && (
+        <NavigationFooter>
+          <NavigationItem icon="message" label="Inbox" count={4} countVariant="accent" selected={current === 'inbox'} onClick={() => go('inbox')} />
+          <NavigationItem icon="done-round" label="Reviews" selected={current === 'reviews'} onClick={() => go('reviews')} />
+          <NavigationItem
+            icon="bell"
+            label="Alert Station"
+            count={15}
+            countVariant="warning"
+            selected={current === 'alerts'}
+            onClick={() => go('alerts')}
+          />
+          <NavigationItem
+            icon="setting-line"
+            label="Settings"
+            onClick={() => {
+              setSettings(true);
+              go('units');
+            }}
+          />
+          <NavigationItem icon="question" label="Help Center" />
+          <NavigationUser name="Jordan Davis" role="Portfolio manager" />
+          <NavigationCollapse />
+        </NavigationFooter>
+      )}
     </Navigation>
   );
 }

@@ -16,9 +16,9 @@ The main navigation of the portal: a full-height menu on the left of every page.
 | `NavigationBrand` | Expanded: `fullLogo`, the logo with the name (`<Icon name="logo-full" size={32} />`), or the mark with `name` as Header 5 text. Collapsed: the mark only (`<Icon name="logo" size={32} />`), in the same place. |
 | `NavigationBack` | "Back to Menu": outline `s` `Button` with `expand-left`. Collapsed: outline `s` `IconButton` with a tooltip. |
 | `NavigationContent` | The middle. Scrolls, with scroll shades at the edges that have hidden items. |
-| `NavigationGroup` | A section with an optional `label`, sentence case (Body S, `on-surface-muted`) in a `height1-5` (24px) row. Collapsed: a 1px `line` divider in a row of the same height. |
+| `NavigationGroup` | A section with an optional `label`, a title in Title Case (Body S, `on-surface-muted`) in a `height1-5` (24px) row. Collapsed: a 1px `line` divider in a row of the same height. |
 | `NavigationItem` | One row (an `Item`, `single`, `height2`): icon, label, optional `count` (`countVariant`), `tag` or submenu chevron. |
-| `NavigationFooter` | The fixed bottom part. Never scrolls; 1px `line` top stroke. |
+| `NavigationFooter` | The fixed bottom part of the main menu. Never scrolls; 1px `line` top stroke. Not shown in the Settings menu. |
 | `NavigationUser` | Signed-in person: `Avatar` `s`, name and role (a `double` `Item`, `height3`). Collapsed: the same item with the avatar only, name as a tooltip. The avatar is centered where item icons are. |
 | `NavigationCollapse` | Last footer item: "Collapse Menu" (`arrow-left-long`) / "Expand Menu" (`arrow-right-long`). |
 | `NavigationSubmenu` | Panel beside the menu for one dashboard type: no header; a top row with the action buttons and the close button, then groups. |
@@ -33,8 +33,8 @@ Top to bottom, as in the portal:
 2. Search (no section label). Its behavior is specified later; for now it is a plain item.
 3. Dashboards: Portfolio, Object, Financial, Compare. Each has a chevron (no counter) and opens a submenu.
 4. Reports: Workspaces, Templates.
-5. Budgets & forecasts: Development, Underwriting, Operational, Forecasting.
-6. Partner portal: Assets, Funds, Capital, Documents.
+5. Budgets & Forecasts: Development, Underwriting, Operational, Forecasting.
+6. Partner Portal: Assets, Funds, Capital, Documents.
 7. Fixed bottom part: Inbox (`accent` count), Reviews, Alert Station (`warning` count), Settings, Help Center, user, Collapse Menu.
 
 ## Expanded and Collapsed
@@ -71,11 +71,11 @@ Expanding or collapsing keeps the vertical layout: every icon, the logo mark and
 
 ## Settings Menu
 
-- Settings (in the bottom part) replaces the main menu with the Settings menu: header "Back to Menu", groups Mapping, User management, Builders, Data, Features.
-- "Back to Menu" returns to the main menu. The bottom part stays the same, with Settings selected.
+- Settings (in the bottom part) replaces the main menu with the Settings menu: header "Back to Menu", groups Mapping, User Management, Builders, Data, Features.
+- The Settings menu has no bottom part (no `NavigationFooter`): its groups fill the menu down to the bottom. "Back to Menu" returns to the main menu and brings the bottom part back.
 
 ## Rules
 
 - One `Navigation` per page, always on the left.
-- Only regular icons; menu items and buttons in Title Case, section labels in sentence case.
+- Only regular icons; section titles, submenu group titles, menu items and buttons in Title Case ("Budgets & Forecasts", "Partner Portal", "Variance (Custom)").
 - Logos come from the icon set: `logo-full` expanded, `logo` collapsed.

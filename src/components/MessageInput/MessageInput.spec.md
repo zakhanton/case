@@ -41,4 +41,4 @@ The box for writing a message in a thread: attachments being added, a text field
 ## Accessibility
 
 - The text field is named by `label` (default "Message"). With `people` it is a `combobox` controlling the suggestions.
-- Every icon button has a label: "Attach files", "Mention someone", "Send (Enter)".
+- Every icon button has a label: "Attach Files", "Mention Someone", "Send (Enter)".

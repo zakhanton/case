@@ -155,7 +155,7 @@ export function NavigationContent({ className, children, ...rest }: HTMLAttribut
 
 export interface NavigationGroupProps extends HTMLAttributes<HTMLDivElement> {
   /**
-   * Section name, sentence case (Body S, `on-surface-muted`), in a `height1-5` (24px) row.
+   * Section title, Title Case (Body S, `on-surface-muted`), in a `height1-5` (24px) row.
    * Collapsed, a 1px `line` divider takes its place in a row of the same height.
    */
   label?: string;
@@ -273,7 +273,7 @@ export function NavigationItem({
   );
 }
 
-/** The fixed bottom part: never scrolls, separated from the content by a 1px `line` stroke. */
+/** The fixed bottom part of the main menu: never scrolls, separated from the content by a 1px `line` stroke. Leave it out of section menus (Settings). */
 export function NavigationFooter({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
@@ -395,7 +395,7 @@ export function NavigationSubmenu({ title, onClose, actions, className, children
 }
 
 export interface NavigationSubmenuGroupProps extends HTMLAttributes<HTMLDivElement> {
-  /** Group name: Body M, `on-surface-muted`. */
+  /** Group title, Title Case: Body M, `on-surface-muted`. */
   label: string;
   /** Icon before the name, `on-surface-muted`. */
   icon?: IconName;

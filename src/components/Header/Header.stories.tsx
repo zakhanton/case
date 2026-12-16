@@ -75,7 +75,7 @@ export const PageWithMoreActions: Story = {
         <Button variant="primary" leadingIcon="add-round">
           Add Lease
         </Button>
-        <IconButton icon="meatballs-menu" label="More actions" />
+        <IconButton icon="meatballs-menu" label="More Actions" />
       </>
     ),
   },
@@ -118,7 +118,7 @@ export const PanelWithAction: Story = {
           title="Harbor View"
           subtitle="12 units, 3 leases expiring"
           onClose={() => {}}
-          action={<IconButton size="s" variant="ghost" icon="edit-alt" label="Edit property" />}
+          action={<IconButton size="s" variant="ghost" icon="edit-alt" label="Edit Property" />}
         />
       </div>
     </div>
@@ -147,7 +147,7 @@ export const Popup: Story = {
         actions={
           <>
             <IconButton size="s" variant="ghost" icon="refresh" label="Refresh" />
-            <IconButton size="s" variant="ghost" icon="setting-line" label="Notification settings" />
+            <IconButton size="s" variant="ghost" icon="setting-line" label="Notification Settings" />
           </>
         }
       />

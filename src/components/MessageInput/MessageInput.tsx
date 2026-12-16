@@ -205,7 +205,7 @@ export function MessageInput({
           {onAttach && (
             <IconButton
               icon="paper-clip"
-              label="Attach files"
+              label="Attach Files"
               variant="ghost"
               size="s"
               disabled={disabled}
@@ -215,7 +215,7 @@ export function MessageInput({
           {people && people.length > 0 && (
             <IconButton
               icon="user"
-              label="Mention someone"
+              label="Mention Someone"
               variant="ghost"
               size="s"
               disabled={disabled}

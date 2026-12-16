@@ -56,7 +56,7 @@ function LiveThread({
         title={title}
         subtitle={subtitle}
         scrollerRef={scroller}
-        action={<IconButton icon="meatballs-menu" label="More actions" variant="ghost" size="s" />}
+        action={<IconButton icon="meatballs-menu" label="More Actions" variant="ghost" size="s" />}
         input={
           <MessageInput
             people={people}
