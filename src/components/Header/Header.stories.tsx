@@ -104,6 +104,38 @@ export const PageLongTitle: Story = {
   ),
 };
 
+/**
+ * Narrow (phone): under `sm` (640px) of its own width the page header stacks. The first line holds the back button
+ * and the title, with the list or previous page name as a small line above it; badges and actions move to a second
+ * line (badges left, actions right). In an `AppShell` on a narrow screen a menu button comes first.
+ */
+export const PageNarrow: Story = {
+  render: () => (
+    <div className="flex w-96 max-w-full flex-col gap-xxl bg-surface-muted p-xxl">
+      <PageHeader
+        title="Harbor View"
+        backTitle="Properties"
+        onBack={() => {}}
+        badges={<Badge variant="success-muted" label="Leased" />}
+        actions={pageActions}
+      />
+      <PageHeader
+        title="Internal · 2027"
+        backTitle="Operational Budgets"
+        titleAction={<IconButton icon="expand-down" label="Change Stage and Year" variant="ghost" size="s" />}
+        badges={
+          <>
+            <Badge variant="outline" interactive={false} leadingIcon="table" label="22 of 22" />
+            <Badge variant="secondary" interactive={false} label="27% published" />
+          </>
+        }
+        actions={<IconButton icon="meatballs-menu" label="More Actions" variant="outline" size="m" />}
+      />
+      <PageHeader title="Portfolio Overview" />
+    </div>
+  ),
+};
+
 /** Modal and drawer header: title only (height3) and title with subtitle (height4). */
 export const Panel: Story = {
   render: () => (

@@ -9,6 +9,7 @@ import {
 } from 'react';
 import clsx from 'clsx';
 import { ScrollShade, useScrollShades } from '../../lib/scrollShades';
+import { useShellLayout } from '../../lib/shellLayout';
 import { Avatar } from '../Avatar';
 import { Badge } from '../Badge';
 import { Button, IconButton } from '../Button';
@@ -20,11 +21,13 @@ import { Tooltip } from '../Tooltip';
 interface NavigationContextValue {
   collapsed: boolean;
   setCollapsed: (next: boolean) => void;
+  /** The menu is a drawer over the page (an `AppShell` narrower than `lg`). */
+  drawer: boolean;
 }
 
-const NavigationContext = createContext<NavigationContextValue>({ collapsed: false, setCollapsed: () => {} });
+const NavigationContext = createContext<NavigationContextValue>({ collapsed: false, setCollapsed: () => {}, drawer: false });
 
-/** `collapsed` state of the closest `Navigation`, and a setter that goes through its `onCollapsedChange`. */
+/** `collapsed` state of the closest `Navigation`, a setter that goes through its `onCollapsedChange`, and whether it is a drawer. */
 export const useNavigation = () => useContext(NavigationContext);
 
 export interface NavigationProps extends HTMLAttributes<HTMLElement> {
@@ -44,6 +47,9 @@ export interface NavigationProps extends HTMLAttributes<HTMLElement> {
  * Main navigation of the portal: a full-height column on the left of the page with a header (logo or
  * "Back to Menu"), a scrolling list of grouped items and a fixed bottom part. Expanded it is `width20`
  * (320px) with labels; collapsed it is an icon-only rail.
+ *
+ * In an `AppShell` narrower than `lg` (1024px) it is a drawer instead: hidden until the page header's menu button
+ * opens it over the page, always expanded, with a close button in its header and no Collapse Menu.
  */
 export function Navigation({
   collapsed: collapsedProp,
@@ -55,30 +61,86 @@ export function Navigation({
   ...rest
 }: NavigationProps) {
   const [own, setOwn] = useState(defaultCollapsed);
-  const collapsed = collapsedProp ?? own;
+  const { drawer, menuOpen } = useShellLayout();
+  // A drawer is always expanded; the rail state is kept for when the page is wide again.
+  const collapsed = drawer ? false : (collapsedProp ?? own);
   const setCollapsed = (next: boolean) => {
     if (collapsedProp === undefined) setOwn(next);
     onCollapsedChange?.(next);
   };
   return (
-    <NavigationContext.Provider value={{ collapsed, setCollapsed }}>
+    <NavigationContext.Provider value={{ collapsed, setCollapsed, drawer }}>
       <nav
         data-slot="navigation"
         data-collapsed={collapsed || undefined}
+        data-drawer={drawer || undefined}
         aria-label="Main"
         {...rest}
-        className={clsx('relative flex h-full shrink-0 flex-col border-r border-line bg-surface', !collapsed && 'w-width20', className)}
+        className={clsx(
+          'flex h-full shrink-0 flex-col border-r border-line bg-surface',
+          drawer
+            ? ['absolute inset-y-0 left-0 z-40 w-width20 max-w-full transition-all', !menuOpen && 'invisible -translate-x-full']
+            : ['relative', !collapsed && 'w-width20'],
+          className,
+        )}
       >
         {children}
-        {submenu && <div className="absolute top-0 left-full z-30 flex h-full">{submenu}</div>}
+        {submenu && (
+          // In a drawer there is no room beside the menu: the submenu covers it, with Back to Menu.
+          <div className={clsx('absolute z-30 flex', drawer ? 'inset-0' : 'top-0 left-full h-full')}>{submenu}</div>
+        )}
       </nav>
     </NavigationContext.Provider>
   );
 }
 
-/** Top of the menu, `height4` (64px) tall: a `NavigationBrand`, or a `NavigationBack` in a section menu such as Settings. */
-export function NavigationHeader({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div data-slot="navigation-header" {...rest} className={clsx('flex h-height4 shrink-0 items-center px-xl', className)} />;
+/**
+ * Top of the menu, `height4` (64px) tall: a `NavigationBrand`, or a `NavigationBack` in a section menu such as Settings.
+ * In a drawer it adds a ghost `m` close button at the right ("Close Menu"), which gets the focus when the drawer opens.
+ */
+export function NavigationHeader({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  const { drawer, setMenuOpen } = useShellLayout();
+  return (
+    <div data-slot="navigation-header" {...rest} className={clsx('flex h-height4 shrink-0 items-center gap-l px-xl', className)}>
+      {children}
+      {drawer && (
+        <IconButton
+          data-slot="navigation-close"
+          icon="close-round"
+          label="Close Menu"
+          variant="ghost"
+          className="ml-auto"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+export interface NavigationMenuButtonProps {
+  /** Default "Open Menu". */
+  label?: string;
+  className?: string;
+}
+
+/**
+ * Opens the menu drawer: a ghost `m` icon button with the `menu` icon. It takes the logo's place on narrow layouts,
+ * first in the `PageHeader` (which adds it by itself). Renders nothing unless the closest `AppShell` is in drawer mode.
+ */
+export function NavigationMenuButton({ label = 'Open Menu', className }: NavigationMenuButtonProps) {
+  const { drawer, menuOpen, setMenuOpen } = useShellLayout();
+  if (!drawer) return null;
+  return (
+    <IconButton
+      icon="menu"
+      label={label}
+      variant="ghost"
+      aria-expanded={menuOpen}
+      aria-haspopup="dialog"
+      className={className}
+      onClick={() => setMenuOpen(!menuOpen)}
+    />
+  );
 }
 
 export interface NavigationBrandProps extends HTMLAttributes<HTMLDivElement> {
@@ -336,7 +398,9 @@ export interface NavigationCollapseProps {
 
 /** Last item of the footer: collapses the menu to the rail, or expands it back. */
 export function NavigationCollapse({ collapseLabel = 'Collapse Menu', expandLabel = 'Expand Menu' }: NavigationCollapseProps) {
-  const { collapsed, setCollapsed } = useNavigation();
+  const { collapsed, setCollapsed, drawer } = useNavigation();
+  // A drawer has no rail.
+  if (drawer) return null;
   return (
     <NavigationItem
       icon={collapsed ? 'arrow-right-long' : 'arrow-left-long'}
@@ -364,6 +428,7 @@ export interface NavigationSubmenuProps extends Omit<HTMLAttributes<HTMLDivEleme
  */
 export function NavigationSubmenu({ title, onClose, actions, className, children, ...rest }: NavigationSubmenuProps) {
   const { ref, shades, update } = useScrollShades();
+  const { drawer } = useNavigation();
   useEffect(() => {
     if (!onClose) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -376,13 +441,21 @@ export function NavigationSubmenu({ title, onClose, actions, className, children
       aria-label={title}
       data-slot="navigation-submenu"
       {...rest}
-      className={clsx('flex h-full w-width20 flex-col border-x border-line bg-surface', className)}
+      className={clsx('flex h-full flex-col bg-surface', drawer ? 'w-full' : 'w-width20 border-x border-line', className)}
     >
       {/* No header: one height4 row, level with the menu's logo, holds the actions and the close button. */}
-      <div className="flex h-height4 shrink-0 items-center gap-l px-xl">
-        {actions}
-        <IconButton icon="close-round" label="Close" variant="ghost" className="ml-auto" onClick={onClose} />
-      </div>
+      {drawer ? (
+        // In a drawer the submenu covers the menu: Back to Menu on the left returns to it, the actions move right.
+        <div className="flex h-height4 shrink-0 items-center gap-l px-xl">
+          <NavigationBack onClick={onClose} />
+          <div className="ml-auto flex items-center gap-l">{actions}</div>
+        </div>
+      ) : (
+        <div className="flex h-height4 shrink-0 items-center gap-l px-xl">
+          {actions}
+          <IconButton icon="close-round" label="Close" variant="ghost" className="ml-auto" onClick={onClose} />
+        </div>
+      )}
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div ref={ref} onScroll={update} className="flex min-h-0 flex-1 flex-col gap-xl overflow-y-auto px-xl pb-xl">
           {children}

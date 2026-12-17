@@ -300,7 +300,7 @@ export const unitsSelectionActions = (
 export const unitsHeader = <PageHeader backTitle="Mapping" title="Units" />;
 
 export const unitsSearch = (
-  <Input className="w-width15" leadingIcon="search" placeholder="Search by asset" aria-label="Search by asset" />
+  <Input leadingIcon="search" placeholder="Search by asset" aria-label="Search by asset" />
 );
 
 export const filterButton = <Button trailingIcon="filter-alt-2">Filter</Button>;
@@ -641,7 +641,6 @@ export const budgetsHeader = (
 
 export const budgetsSearch = (
   <Input
-    className="w-width15"
     leadingIcon="search"
     placeholder="Search assets, entities, PMCs"
     aria-label="Search budgets"

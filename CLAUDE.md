@@ -12,6 +12,7 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 4. **Capitalization: Title Case for button text and titles, sentence case for everything else** ("Save Changes", "Portfolio Overview", but "Lease start date"), in components, stories, specs and pages. Full rules: `src/docs/guidelines/capitalization.md` (shown on the homepage, Text Styles tab).
 5. **Only library components in pages.** Pages under `src/pages` compose components from `src/components` and templates from `src/templates`. If a page needs something new, add it to the library (code, story, spec) first, then use it.
 6. **Templates are page layouts.** `src/templates/<Name>/` (same files as a component: code, stories, spec, index) composes library components into a page layout (`AppShell`). Templates use only library components, have their own Storybook section (`Templates/<Name>`) and sidebar section in the artifact, and are exported from `src/templates/index.ts`. While content loads, templates show `Skeleton`s shaped like it.
+7. **Narrow screens rearrange, never hide.** Layouts measure their own width (container queries, `cq-*` variants, or `useNarrowerThan` in `src/lib/shellLayout.ts`), not the window, against the breakpoint tokens. Below `lg` the `AppShell` menu becomes a drawer behind a menu button in the page header; below `sm` headers and toolbars stack. Templates get `Mobile` stories in a `deviceFrame('phone')` (`src/docs/deviceFrame.tsx`).
 
 ## Colors pipeline
 

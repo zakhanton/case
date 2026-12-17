@@ -29,6 +29,8 @@ The grid measures its own width (the content area: screen minus menu minus `xxl`
 | `md` (768px) to `lg` (1024px) | 2 | 376 to 504px |
 | From `lg` (1024px) | 3 | 331px and wider |
 
+Below `lg` (1024px: phones, tablets in portrait) the menu is a drawer (see `AppShell`), so the content area gets the whole screen: a 768px tablet has 2 columns, a phone 1.
+
 Typical screens: 1280px with the menu open gives a 928px content area (2 columns), with the menu collapsed about 1180px (3 columns); 1440px and wider give 3 columns either way. A column is never narrower than about 330px, the width a KPI card and a widget toolbar with a period picker need.
 
 ## Item Widths

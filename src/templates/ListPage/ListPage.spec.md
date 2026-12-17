@@ -13,7 +13,7 @@ Page template for lists of records: units, budgets, members, legal entities. An 
 | --- | --- |
 | `navigation` | The main menu: a `Navigation` (as in `AppShell`). |
 | `header` | A `PageHeader`: two text layers (the list in `on-surface-disabled`, then the current view: "Operational Budgets" + "Internal · 2027", "Mapping" + "Units"), an optional ghost arrow `IconButton` attached to the title (`titleAction`) that switches the view, then size `s` badges for the whole list (record count, published share), and at the right side up to 3 size `m` actions or a More icon button. |
-| `search` | An `Input` with the `search` leading icon, `w-width15` (240px), sentence case placeholder ("Search by asset"). First in the toolbar. |
+| `search` | An `Input` with the `search` leading icon, sentence case placeholder ("Search by asset"). First in the toolbar, which sizes it: `w-width15` (240px), full width when narrow. |
 | `filters` | Right after the search: a "Filter" outline `Button` with the `filter-alt-2` (funnel) trailing icon, `SelectInput`s, badges of active filters. |
 | `actions` | Actions for the whole list at the right end of the toolbar: size `m` buttons (up to 3), or a ghost `IconButton` with a hint next to it in Body S `on-surface-muted` (import: `upload`, "Import xlsx or xlsm files up to 25 MB each"). |
 | `children` | One `Table`, with its `pagination`. |
@@ -27,11 +27,12 @@ Page template for lists of records: units, budgets, members, legal entities. An 
 | | Value |
 | --- | --- |
 | Shell | `AppShell`: menu, page header, content area clipped `xxl` left and right, `pb-xxl` |
-| Toolbar | One row, `gap-l`: search, filters, then actions pushed to the right end |
+| Toolbar | One row, `gap-l`: search, filters, then actions pushed to the right end. Narrow (content area under `sm`, 640px): two lines, the search across the whole width, then filters with the actions at the right end (an action hint wraps) |
 | Toolbar to table | `gap-xl` |
 | Table | Fills the width and the height left under the toolbar (`flex-1`); scrolls inside its own container, header row stuck. The page itself never scrolls, so the toolbar and page header stay in view. |
 | Pagination | Under the table container (`Table` `pagination`) |
-| Floating footer | Over the bottom of the content area, `xxl` from its edge, while rows are selected; `pb-height5` under the table meanwhile |
+| Floating footer | Over the bottom of the content area, `xxl` from its edge, while rows are selected; `pb-height5` under the table meanwhile. On a phone it stacks into a full-width card (see the Footer spec) |
+| Narrow screens | The table keeps every column and scrolls sideways; its pinned first column starts at no more than half the table's width and can be resized by dragging its edge |
 
 ## Table Variants
 

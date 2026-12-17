@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { templateFrame } from '../../docs/templateFrame';
+import { deviceFrame } from '../../docs/deviceFrame';
 import { PortalNavigation } from '../../docs/examples/navigation';
 import {
   AsOfDate,
@@ -15,6 +16,7 @@ import { Badge } from '../../components/Badge';
 import { Button, IconButton } from '../../components/Button';
 import { PageHeader } from '../../components/Header';
 import { KpiCard } from '../../components/KpiCard';
+import { DashboardGrid, DashboardItem, DashboardRow } from '../DashboardPage';
 import { AppShell } from './AppShell';
 import spec from './AppShell.spec.md?raw';
 
@@ -31,36 +33,47 @@ const header = (
   />
 );
 
+/** Dashboard content: the `DashboardPage` grid, so it follows the content area width (1 to 3 columns). */
 const dashboard = (
-  <div className="grid grid-cols-3 gap-xxl">
-    <KpiCard
-      label="Net operating income"
-      info={kpiInfo.noi}
-      value="€17.6M"
-      delta={{ value: '+3.4%', direction: 'up', good: true }}
-      comparison="vs budget"
-    />
-    <KpiCard
-      label="Occupancy"
-      info={kpiInfo.occupancy}
-      value="94.6%"
-      delta={{ value: '+1.2 pp', direction: 'up', good: true }}
-      comparison="vs Dec 2025"
-    />
-    <KpiCard
-      label="Rent arrears"
-      info={kpiInfo.arrears}
-      value="€412K"
-      delta={{ value: '+8.5%', direction: 'up', good: false }}
-      comparison="vs last month"
-    />
-    <ChartWidget className="col-span-2" title="Net Operating Income" toolbar={<ToolbarPeriod />} chart={sampleCharts.noi} />
-    <ChartWidget title="Rent by Use Type" toolbar={<AsOfDate />} chart={{ ...sampleCharts.rentByUse, size: 's' }} />
-    <ChartWidget title="Lease Expiry Profile" toolbar={<AsOfDate />} chart={sampleCharts.leaseExpiry} />
-    <ChartWidget title="Operating Expenses" toolbar={<HeaderPeriod align="start" />} chart={sampleCharts.opex} />
-    <ChartWidget title="Rent Arrears by Age" toolbar={<AsOfDate defaultValue="month-end" />} chart={sampleCharts.arrears} />
-    <StatementWidget className="col-span-3" />
-  </div>
+  <DashboardGrid>
+    <DashboardRow>
+      <KpiCard
+        label="Net operating income"
+        info={kpiInfo.noi}
+        value="€17.6M"
+        delta={{ value: '+3.4%', direction: 'up', good: true }}
+        comparison="vs budget"
+      />
+      <KpiCard
+        label="Occupancy"
+        info={kpiInfo.occupancy}
+        value="94.6%"
+        delta={{ value: '+1.2 pp', direction: 'up', good: true }}
+        comparison="vs Dec 2025"
+      />
+      <KpiCard
+        label="Rent arrears"
+        info={kpiInfo.arrears}
+        value="€412K"
+        delta={{ value: '+8.5%', direction: 'up', good: false }}
+        comparison="vs last month"
+      />
+    </DashboardRow>
+    <DashboardRow>
+      <DashboardItem width="two-thirds">
+        <ChartWidget title="Net Operating Income" toolbar={<ToolbarPeriod />} chart={sampleCharts.noi} />
+      </DashboardItem>
+      <ChartWidget title="Rent by Use Type" toolbar={<AsOfDate />} chart={{ ...sampleCharts.rentByUse, size: 's' }} />
+    </DashboardRow>
+    <DashboardRow>
+      <ChartWidget title="Lease Expiry Profile" toolbar={<AsOfDate />} chart={sampleCharts.leaseExpiry} />
+      <ChartWidget title="Operating Expenses" toolbar={<HeaderPeriod align="start" />} chart={sampleCharts.opex} />
+      <ChartWidget title="Rent Arrears by Age" toolbar={<AsOfDate defaultValue="month-end" />} chart={sampleCharts.arrears} />
+    </DashboardRow>
+    <DashboardRow>
+      <StatementWidget />
+    </DashboardRow>
+  </DashboardGrid>
 );
 
 /** Shows where the content area ends: a muted block filling it. */
@@ -130,4 +143,31 @@ export const ContentArea: Story = {
       {placeholder}
     </AppShell>
   ),
+};
+
+/**
+ * Phone (384px): narrower than `lg`, so the menu leaves the page and a menu button takes the logo's place in the
+ * page header. The header stacks: title on the first line, badges and actions on the second. The widgets take the
+ * whole width, one under another.
+ */
+export const Mobile: Story = {
+  decorators: [deviceFrame('phone')],
+};
+
+/**
+ * Phone with the menu open: the drawer slides in over the page (`width20`, the logo and a close button on top) with
+ * a backdrop; a tap on the backdrop, Escape, the close button or opening a page closes it.
+ */
+export const MobileMenuOpen: Story = {
+  decorators: [deviceFrame('phone')],
+  render: () => (
+    <AppShell navigation={<PortalNavigation />} header={header} defaultMenuOpen>
+      {dashboard}
+    </AppShell>
+  ),
+};
+
+/** Tablet in portrait (768px): still under `lg`, so the menu is a drawer and the content gets the whole width. The header fits on one line. */
+export const Tablet: Story = {
+  decorators: [deviceFrame('tablet')],
 };

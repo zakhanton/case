@@ -434,6 +434,64 @@ function ComplexTable() {
   );
 }
 
+/**
+ * Pinned first column, resizable: it stays at the left while the table scrolls sideways. Drag the grip on its edge
+ * in the header (mouse, touch or pen) between 120px and 480px; arrow keys resize it from the keyboard, a double
+ * click returns it to its content width. Sized by its content it never takes more than half the table's width.
+ */
+export const PinnedColumn: Story = {
+  render: () => <PinnedTable />,
+};
+
+function PinnedTable() {
+  const [width, setWidth] = useState<number>();
+  return (
+    <div className="flex w-full flex-col gap-l">
+      <span className="text-body-s text-on-surface-muted">
+        Pinned column: {width === undefined ? 'content width' : `${width}px`}
+      </span>
+      <div className="h-height40 w-width40 max-w-full">
+        <Table size="l" onPinnedWidthChange={setWidth}>
+          <TableHeader>
+            <TableRow>
+              <TableHead pinned>Asset</TableHead>
+              <TableHead>City</TableHead>
+              <TableHead>Manager</TableHead>
+              <TableHead align="right">Units</TableHead>
+              <TableHead align="right">Occupancy</TableHead>
+              <TableHead align="right">Avg rent</TableHead>
+              <TableHead>Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {assets.slice(0, 12).map((a) => (
+              <TableRow key={a.id} onClick={() => {}}>
+                <TableCell pinned>
+                  <TableCellContent media={<TableImage src={a.photo} alt="" />} title={a.name} subtitle={a.address} />
+                </TableCell>
+                <TableCell className="whitespace-nowrap">{a.city}</TableCell>
+                <TableCell className="whitespace-nowrap">{a.manager}</TableCell>
+                <TableCell align="right" className="tabular-nums">
+                  {a.units}
+                </TableCell>
+                <TableCell align="right" className="tabular-nums">
+                  {a.occupancy}%
+                </TableCell>
+                <TableCell align="right" className="tabular-nums">
+                  {money(a.rent)}
+                </TableCell>
+                <TableCell>
+                  <Badge size="xs" variant={statusColors[a.status]} label={a.status} />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}
+
 /** `l` rows: a 32px photo with a title and subtitle. */
 export const ImageCellsL: Story = {
   name: 'Image Cells (L)',

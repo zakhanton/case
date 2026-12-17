@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
-import { LogoFull, LogoMark, MainNavigation, PRODUCT_NAME } from '../../docs/examples/navigation';
+import { LogoFull, LogoMark, MainNavigation, PRODUCT_NAME, PortalNavigation } from '../../docs/examples/navigation';
+import { AppShell } from '../../templates/AppShell';
+import { PageHeader } from '../Header';
 import { IconButton, Button } from '../Button';
 import {
   Navigation,
@@ -115,4 +117,40 @@ export const Submenu: Story = {
       </NavigationSubmenu>
     </div>
   ),
+};
+
+/** A phone-sized page (384px) with the drawer open: the AppShell turns the menu into a drawer under `lg` (1024px). */
+function DrawerPage({ submenu, settings }: { submenu?: string; settings?: boolean }) {
+  return (
+    <div className="flex h-height50 justify-center bg-surface-muted p-xxl">
+      <div className="h-full w-96 max-w-full overflow-hidden rounded-2xl border border-line">
+        <AppShell
+          defaultMenuOpen
+          navigation={<PortalNavigation defaultSubmenu={submenu} defaultSettings={settings} />}
+          header={<PageHeader title={settings ? 'Units' : 'Portfolio Overview'} backTitle={settings ? 'Mapping' : undefined} />}
+        >
+          <div className="h-height40 rounded-xl bg-surface-muted" />
+        </AppShell>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Drawer (narrow screens): in an `AppShell` under `lg` (1024px) the menu leaves the page and the page header shows a
+ * menu button in place of the logo. The button opens the menu as a drawer over the page with a backdrop: the logo
+ * and a close button on top, the menu always expanded, no Collapse Menu. Opening a page closes it.
+ */
+export const Drawer: Story = {
+  render: () => <DrawerPage />,
+};
+
+/** In the drawer a dashboard submenu covers the menu instead of opening beside it; Back to Menu returns. */
+export const DrawerSubmenu: Story = {
+  render: () => <DrawerPage submenu="financial" />,
+};
+
+/** The Settings menu in the drawer: Back to Menu on the left, the close button on the right. */
+export const DrawerSettings: Story = {
+  render: () => <DrawerPage settings />,
 };

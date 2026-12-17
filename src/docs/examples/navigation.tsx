@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { Button, IconButton } from '../../components/Button';
 import { Icon, type IconName } from '../../components/Icon';
+import { useShellLayout } from '../../lib/shellLayout';
 import {
   Navigation,
   NavigationBack,
@@ -167,11 +168,14 @@ export function PortalNavigation({ defaultCollapsed = false, defaultSubmenu, def
   const [submenu, setSubmenu] = useState<string | undefined>(defaultSubmenu);
   const [current, setCurrent] = useState(defaultSettings ? 'units' : 'operational');
   const [dashboard, setDashboard] = useState<string>();
+  // In drawer mode (narrow AppShell), opening a page closes the drawer.
+  const { setMenuOpen } = useShellLayout();
 
   const go = (id: string) => {
     setCurrent(id);
     setDashboard(undefined);
     setSubmenu(undefined);
+    setMenuOpen(false);
   };
   const type = dashboardTypes.find((t) => t.id === submenu);
 
@@ -203,6 +207,7 @@ export function PortalNavigation({ defaultCollapsed = false, defaultSubmenu, def
                   setDashboard(id);
                   setCurrent(type.id);
                   setSubmenu(undefined);
+                  setMenuOpen(false);
                 }}
               />
             );
@@ -281,8 +286,10 @@ export function PortalNavigation({ defaultCollapsed = false, defaultSubmenu, def
             icon="setting-line"
             label="Settings"
             onClick={() => {
+              // Switches the menu to Settings; a drawer stays open on it.
               setSettings(true);
-              go('units');
+              setCurrent('units');
+              setSubmenu(undefined);
             }}
           />
           <NavigationItem icon="question" label="Help Center" />
