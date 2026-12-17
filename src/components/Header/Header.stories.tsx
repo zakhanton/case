@@ -52,7 +52,7 @@ export const PageWithBack: Story = {
 
 /**
  * Every part on its own: title only, back without a previous page name, two text layers without a back button
- * (the section the page belongs to, then the page), badges only, actions only.
+ * (the section the page belongs to, then the page), a title control, badges only, actions only.
  */
 export const PageParts: Story = {
   render: () => (
@@ -60,6 +60,11 @@ export const PageParts: Story = {
       <PageHeader title="Portfolio Overview" />
       <PageHeader title="Harbor View" onBack={() => {}} />
       <PageHeader title="Units" backTitle="Mapping" />
+      <PageHeader
+        title="Internal · 2027"
+        backTitle="Operational Budgets"
+        titleAction={<IconButton icon="expand-down" label="Change Stage and Year" variant="ghost" size="s" />}
+      />
       <PageHeader title="Leases" badges={<Badge variant="warning-muted" label="3 expiring" />} />
       <PageHeader title="Reports" actions={pageActions} />
     </div>

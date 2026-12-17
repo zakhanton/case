@@ -12,7 +12,7 @@ Page template for lists of records: units, budgets, members, legal entities. An 
 | Part | Use |
 | --- | --- |
 | `navigation` | The main menu: a `Navigation` (as in `AppShell`). |
-| `header` | A `PageHeader`: two text layers (the list in `on-surface-disabled`, then the current view: "Operational Budgets" + "Internal · 2027", "Mapping" + "Units"), then in `badges` an optional ghost arrow `IconButton` that switches the view and size `s` badges for the whole list (record count, published share), and at the right side up to 3 size `m` actions or a More icon button. |
+| `header` | A `PageHeader`: two text layers (the list in `on-surface-disabled`, then the current view: "Operational Budgets" + "Internal · 2027", "Mapping" + "Units"), an optional ghost arrow `IconButton` attached to the title (`titleAction`) that switches the view, then size `s` badges for the whole list (record count, published share), and at the right side up to 3 size `m` actions or a More icon button. |
 | `search` | An `Input` with the `search` leading icon, `w-width15` (240px), sentence case placeholder ("Search by asset"). First in the toolbar. |
 | `filters` | Right after the search: a "Filter" outline `Button` with the `filter-alt-2` (funnel) trailing icon, `SelectInput`s, badges of active filters. |
 | `actions` | Actions for the whole list at the right end of the toolbar: size `m` buttons (up to 3), or a ghost `IconButton` with a hint next to it in Body S `on-surface-muted` (import: `upload`, "Import xlsx or xlsm files up to 25 MB each"). |

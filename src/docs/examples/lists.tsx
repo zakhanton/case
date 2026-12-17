@@ -628,9 +628,9 @@ export const budgetsHeader = (
   <PageHeader
     backTitle="Operational Budgets"
     title="Internal · 2027"
+    titleAction={<IconButton icon="expand-down" label="Change Stage and Year" variant="ghost" size="s" />}
     badges={
       <>
-        <IconButton icon="expand-down" label="Change Stage and Year" variant="ghost" size="m" />
         <Badge variant="outline" interactive={false} leadingIcon="table" label="22 of 22" />
         <PublishedBadge percent={27} />
       </>
