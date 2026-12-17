@@ -297,13 +297,13 @@ export const unitsSelectionActions = (
   </>
 );
 
-export const unitsHeader = <PageHeader title="Units" />;
+export const unitsHeader = <PageHeader backTitle="Mapping" title="Units" />;
 
 export const unitsSearch = (
   <Input className="w-width15" leadingIcon="search" placeholder="Search by asset" aria-label="Search by asset" />
 );
 
-export const filterButton = <Button trailingIcon="filter">Filter</Button>;
+export const filterButton = <Button trailingIcon="filter-alt-2">Filter</Button>;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Complex table: Operational budgets
@@ -556,7 +556,7 @@ export function BudgetsTable({ rows = budgets }: { rows?: Budget[] }) {
               <TableCell>
                 <Badge
                   size="s"
-                  variant="ghost-action"
+                  variant="ghost"
                   label={`V${b.version}`}
                   trailingIcon="expand-down"
                   aria-label={`Version ${b.version}, change version`}
@@ -574,7 +574,7 @@ export function BudgetsTable({ rows = budgets }: { rows?: Budget[] }) {
                   <div className="flex items-center gap-s">
                     <Badge
                       size="s"
-                      variant="ghost-action"
+                      variant="ghost"
                       leadingIcon="chat"
                       label={b.threads.open}
                       aria-label={`${b.threads.open} open threads`}
@@ -582,7 +582,7 @@ export function BudgetsTable({ rows = budgets }: { rows?: Budget[] }) {
                     />
                     <Badge
                       size="s"
-                      variant="ghost-action"
+                      variant="ghost"
                       leadingIcon="bell"
                       label={b.threads.unread}
                       aria-label={`${b.threads.unread} unread`}
@@ -608,22 +608,34 @@ export function BudgetsTable({ rows = budgets }: { rows?: Budget[] }) {
   );
 }
 
+/**
+ * Share of published budgets: a `secondary` badge, in success colors only once every budget is published.
+ */
+export function PublishedBadge({ percent }: { percent: number }) {
+  return percent === 100 ? (
+    <Badge variant="success-muted" label="100% published" />
+  ) : (
+    <Badge variant="secondary" interactive={false} label={`${percent}% published`} />
+  );
+}
+
+/**
+ * Budgets page header: the list ("Operational Budgets", disabled color) and the current stage and year, a ghost
+ * arrow button to pick another stage and year (its menu is specified with the Operational budget pages), the
+ * budget count with the menu's Operational icon, the published share, and More.
+ */
 export const budgetsHeader = (
   <PageHeader
-    title="Operational Budgets"
+    backTitle="Operational Budgets"
+    title="Internal · 2027"
     badges={
       <>
-        <Badge variant="ghost-action" label="Internal · 2027" trailingIcon="expand-down" onClick={() => {}} />
-        <Badge variant="secondary" interactive={false} leadingIcon="file-dock" label="22 of 22" />
-        <Badge variant="success-muted" label="27% published" />
+        <IconButton icon="expand-down" label="Change Stage and Year" variant="ghost" size="m" />
+        <Badge variant="outline" interactive={false} leadingIcon="table" label="22 of 22" />
+        <PublishedBadge percent={27} />
       </>
     }
-    actions={
-      <>
-        <IconButton icon="setting-line" label="Budget Settings" variant="outline" size="m" />
-        <Button leadingIcon="upload">Import Budgets</Button>
-      </>
-    }
+    actions={<IconButton icon="meatballs-menu" label="More Actions" variant="outline" size="m" />}
   />
 );
 
@@ -636,11 +648,12 @@ export const budgetsSearch = (
   />
 );
 
+/** Import at the right end of the toolbar: a ghost upload icon button and the accepted files. */
 export const budgetsActions = (
-  <>
-    <Button variant="warning" leadingIcon="time-progress" trailingIcon="expand-down" counter={4}>
-      Importing
-    </Button>
-    <Button leadingIcon="folder">Connect SharePoint</Button>
-  </>
+  <div className="flex items-center gap-s">
+    <IconButton icon="upload" label="Import Budgets" variant="ghost" size="m" aria-describedby="budgets-import-hint" />
+    <span id="budgets-import-hint" className="text-body-s text-on-surface-muted">
+      Import xlsx or xlsm files up to 25 MB each
+    </span>
+  </div>
 );

@@ -50,12 +50,16 @@ export const PageWithBack: Story = {
   },
 };
 
-/** Every part on its own: title only, back without a previous page name, badges only, actions only. */
+/**
+ * Every part on its own: title only, back without a previous page name, two text layers without a back button
+ * (the section the page belongs to, then the page), badges only, actions only.
+ */
 export const PageParts: Story = {
   render: () => (
     <div className="flex flex-col gap-xxl bg-surface-muted p-xxl">
       <PageHeader title="Portfolio Overview" />
       <PageHeader title="Harbor View" onBack={() => {}} />
+      <PageHeader title="Units" backTitle="Mapping" />
       <PageHeader title="Leases" badges={<Badge variant="warning-muted" label="3 expiring" />} />
       <PageHeader title="Reports" actions={pageActions} />
     </div>

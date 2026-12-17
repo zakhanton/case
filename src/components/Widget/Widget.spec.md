@@ -32,7 +32,7 @@ Structure, left to right:
 
 1. Title (`title`): `text-h5`, `on-surface`, Title Case, one line (truncates).
 2. Info (`info`, optional): `info` icon right after the title, `on-surface-muted`, `gap-s`. Hover or focus shows a `Tooltip` with what the metric means and how it is calculated.
-3. Actions (`actions`, optional), at the right side, `gap-s`: first the period (a `dropdown` `PeriodPicker`) in a compact header, then `ghost` `IconButton`s, size `s`. Usual set: Filter (`filter`) or Columns (`table`, for tables), Download (`download`), Full Screen (`full`), More (`meatballs-menu`). No more than 3 visible icon buttons plus More; the rest go in the More popup.
+3. Actions (`actions`, optional), at the right side, `gap-s`: first the period (a `dropdown` `PeriodPicker`) in a compact header, then `ghost` `IconButton`s, size `s`. Usual set: Filter (`filter-alt-2`, a funnel) or Columns (`table`, for tables), Download (`download`), Full Screen (`full`), More (`meatballs-menu`). No more than 3 visible icon buttons plus More; the rest go in the More popup.
 4. Toolbar (`toolbar`, optional): a second row under the title for the widget's own controls, starting with the period (a `segmented` `PeriodPicker`: Month, Quarter, Year, Custom). `gap-l`, `pb-xl`.
 
 ### Period

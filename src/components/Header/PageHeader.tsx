@@ -10,7 +10,10 @@ export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
    * Called when the back button is clicked.
    */
   onBack?: () => void;
-  /** Previous page name: first text layer, before the title, in `on-surface-disabled`. Only shown with `onBack`. */
+  /**
+   * First text layer, before the title, in `on-surface-disabled`: the previous page name (with `onBack`), or the
+   * section or list the page belongs to (without it: "Operational Budgets" before "Internal · 2027").
+   */
   backTitle?: string;
   /** Size `s` badges for actions or more information, right after the title. */
   badges?: ReactNode;
@@ -32,7 +35,7 @@ export function PageHeader({ title, onBack, backTitle, badges, actions, classNam
         />
       )}
       <h1 className="flex min-w-0 items-center gap-l text-h3">
-        {onBack && backTitle && <span className="shrink-0 text-on-surface-disabled">{backTitle}</span>}
+        {backTitle && <span className="shrink-0 text-on-surface-disabled">{backTitle}</span>}
         <span className="truncate text-on-surface">{title}</span>
       </h1>
       {badges && <div className="flex shrink-0 items-center gap-xl">{badges}</div>}

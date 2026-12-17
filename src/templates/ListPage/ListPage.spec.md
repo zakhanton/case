@@ -12,10 +12,10 @@ Page template for lists of records: units, budgets, members, legal entities. An 
 | Part | Use |
 | --- | --- |
 | `navigation` | The main menu: a `Navigation` (as in `AppShell`). |
-| `header` | A `PageHeader`: title, size `s` badges for the whole list (current budget set, counts), up to 3 size `m` actions. |
+| `header` | A `PageHeader`: two text layers (the list in `on-surface-disabled`, then the current view: "Operational Budgets" + "Internal · 2027", "Mapping" + "Units"), then in `badges` an optional ghost arrow `IconButton` that switches the view and size `s` badges for the whole list (record count, published share), and at the right side up to 3 size `m` actions or a More icon button. |
 | `search` | An `Input` with the `search` leading icon, `w-width15` (240px), sentence case placeholder ("Search by asset"). First in the toolbar. |
-| `filters` | Right after the search: a "Filter" outline `Button` with the `filter` trailing icon, `SelectInput`s, badges of active filters. |
-| `actions` | Size `m` buttons for the whole list at the right end of the toolbar (import status, connect, add). Up to 3. |
+| `filters` | Right after the search: a "Filter" outline `Button` with the `filter-alt-2` (funnel) trailing icon, `SelectInput`s, badges of active filters. |
+| `actions` | Actions for the whole list at the right end of the toolbar: size `m` buttons (up to 3), or a ghost `IconButton` with a hint next to it in Body S `on-surface-muted` (import: `upload`, "Import xlsx or xlsm files up to 25 MB each"). |
 | `children` | One `Table`, with its `pagination`. |
 | `footer` | A `FloatingFooter` for selected rows. While it shows (`count` above 0) the page keeps `height5` free under the table, so the footer never covers the last row or the pagination. |
 | `empty` | An `Empty` (`outline`) shown in place of the table: no records yet, or no search results. The toolbar stays. |
@@ -40,7 +40,7 @@ Pick the table by the content of the rows (see the Table spec for every part).
 | Variant | Example | Table |
 | --- | --- | --- |
 | Simple | Settings > Mapping > Units | Size `m` (32px rows), text only. A checkbox column first (`Checkbox`, header checkbox selects all, `indeterminate` while some are selected). Records grouped in tree rows: the group row (asset) has the toggle, the name and a `counter` `Badge` (xs) with its record count, and spans the other columns; its checkbox selects the group. Status values are xs `-muted` badges, empty values show "–". |
-| Complex | Operational budgets | Size `xl` (64px rows). First column pinned, with `TableCellContent`: `TableImage` (64 × 48 photo; an asset without a photo shows the image's empty `surface-muted` frame), name, and a subtitle joining two values with " · " ("Legal entity · PMC"). Interactive values are size `s` `ghost-action` badges (version picker with `expand-down`, thread counts with `chat` and `bell`); status is an xs `-muted` badge followed by the assignee's xs `Avatar`. The row menu is an always visible `TableAction` (`meatballs-menu`) in the last column. |
+| Complex | Operational budgets | Size `xl` (64px rows). First column pinned, with `TableCellContent`: `TableImage` (64 × 48 photo; an asset without a photo shows the image's empty `surface-muted` frame), name, and a subtitle joining two values with " · " ("Legal entity · PMC"). Interactive values are size `s` `ghost` badges, never `ghost-action` in a table (version picker with `expand-down`, thread counts with `chat` and `bell`); status is an xs `-muted` badge followed by the assignee's xs `Avatar`. The row menu is an always visible `TableAction` (`meatballs-menu`) in the last column. |
 
 ## Rules
 

@@ -48,7 +48,7 @@ All cells use `px-xl`.
 
 - Default data: Body M regular (`text-body-m`), `on-surface`. Text wraps; numbers align right (`align="right"`) with tabular figures.
 - Rows are separated by a 1px `line` stroke, drawn inside the row so the row keeps its exact height; the last row has none.
-- Badges: interactive content (a lease, a document, a count that opens a list) is a size `s` `ghost-action` `Badge` with `onClick`. Every other badge in a table (status values: `-muted` status badges) is size `xs`.
+- Badges: interactive content (a lease, a document, a count that opens a list) is a size `s` `ghost` `Badge` with `onClick` (never `ghost-action` in a table). Every other badge in a table (status values: `-muted` status badges) is size `xs`.
 - Actions: `TableAction`s at the end of the cell, `gap-xs`. Hidden until the cell is hovered or focused; `actionsVisible` shows them always, only where specified.
 - Complex content (`TableCellContent`): media, then title (Body M, `on-surface`) over subtitle (Body S, `on-surface-muted`), `gap-l`. Media is a `TableImage`, an `Avatar` or an `Icon`.
 - `TableImage`: cropped to fill, `rounded-sm`, `surface-muted` while loading. `s` 20px, `m` 24px, `l` 32px square, `xl` 64 × 48px.
@@ -84,5 +84,5 @@ Rows nest in the first column only. Pass `level` (0 = top) to the first cell of 
 - Header titles and body text are sentence case; button tooltips (`label`) and badge actions follow the capitalization rules.
 - One table uses one row height.
 - No more than 3 header actions per column.
-- Use regular icons only (`sort`, `sort-up`, `sort-down`, `filter`, `meatballs-menu`, `copy`, `external`, `expand-right`, `expand-down`).
+- Use regular icons only (`sort`, `sort-up`, `sort-down`, `filter-alt-2` (funnel), `meatballs-menu`, `copy`, `external`, `expand-right`, `expand-down`).
 - Pagination always sits under the container, never inside it.
