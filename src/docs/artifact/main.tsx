@@ -20,7 +20,7 @@ const source = __ARTIFACT_SOURCE__;
 
 /** Hash route of a page: #/components/badge, #/templates/app-shell. */
 const docHref = (d: ComponentDoc) =>
-  artifactHref(d.name).replace("#/components/", `#/${d.section.toLowerCase()}/`);
+  artifactHref(d.name, d.section === "Templates" ? "templates" : "components");
 const sections: DocSection[] = ["Components", "Templates"];
 
 /** A story opened fullscreen in its own tab (#templates-app-shell--default). */
@@ -94,7 +94,7 @@ function App() {
           className="shrink-0 border-b border-line p-4 md:sticky md:top-0 md:h-screen md:w-56 md:overflow-y-auto md:border-r md:border-b-0"
         >
           <NavLink href="#" active={!doc}>
-            Introduction
+            Home
           </NavLink>
           {sections.map((section) => (
             <div key={section}>

@@ -1,12 +1,20 @@
 import { useMemo, useState } from 'react';
-import { components, docsHref } from './registry';
+import { components, docsHref, type ComponentEntry } from './registry';
 
-export function ComponentSearch() {
+/** Full-text search over specs: library components by default, or the `entries` given (templates). */
+export function ComponentSearch({
+  entries = components,
+  noun = 'component',
+}: {
+  entries?: ComponentEntry[];
+  /** Singular, for the placeholder and empty text: "component", "template". */
+  noun?: string;
+}) {
   const [query, setQuery] = useState('');
   const results = useMemo(() => {
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-    if (!terms.length) return components;
-    return components
+    if (!terms.length) return entries;
+    return entries
       .filter((c) => terms.every((t) => c.haystack.includes(t)))
       .sort((a, b) => {
         // Name matches first.
@@ -14,17 +22,17 @@ export function ComponentSearch() {
         const bn = terms.some((t) => b.name.toLowerCase().includes(t)) ? 0 : 1;
         return an - bn || a.name.localeCompare(b.name);
       });
-  }, [query]);
+  }, [query, entries]);
 
   return (
     <div>
       <label className="block">
-        <span className="sr-only">Search components</span>
+        <span className="sr-only">Search {noun}s</span>
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Search ${components.length} component${components.length === 1 ? '' : 's'} by name, variant, prop or rule`}
+          placeholder={`Search ${entries.length} ${noun}${entries.length === 1 ? '' : 's'} by name, ${noun === 'component' ? 'variant, prop' : 'part, layout'} or rule`}
           className="h-12 w-full rounded-lg border border-line bg-surface px-4 text-body-l text-on-surface placeholder:text-on-surface-muted focus:border-line-accent focus:outline-2 focus:outline-line-accent"
         />
       </label>
@@ -46,7 +54,7 @@ export function ComponentSearch() {
         </ul>
       ) : (
         <p className="mt-4 text-body-m text-on-surface-muted">
-          No component matches “{query}”. New components appear here once their folder has a{' '}
+          No {noun} matches “{query}”. New {noun}s appear here once their folder has a{' '}
           <code className="font-mono">*.spec.md</code>.
         </p>
       )}

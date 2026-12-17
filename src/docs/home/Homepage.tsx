@@ -3,7 +3,7 @@ import { iconNames } from '../../components';
 import { ColorTokens, colorCounts } from './ColorTokens';
 import { ComponentSearch } from './ComponentSearch';
 import { IconGallery } from './IconGallery';
-import { components } from './registry';
+import { components, templates } from './registry';
 import { Code, Section } from './Section';
 import { SizeTokens } from './SizeTokens';
 import { TextStyles } from './TextStyles';
@@ -15,6 +15,7 @@ const TABS = [
   { id: 'sizes', label: 'Sizes' },
   { id: 'text', label: 'Text Styles' },
   { id: 'components', label: 'Components' },
+  { id: 'templates', label: 'Templates' },
   { id: 'icons', label: 'Icons' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
@@ -44,6 +45,7 @@ export function Homepage() {
   const [tab, setTab] = useTab();
   const stats = [
     { value: components.length, label: components.length === 1 ? 'component' : 'components' },
+    { value: templates.length, label: templates.length === 1 ? 'template' : 'templates' },
     { value: colorCounts.semantic, label: 'semantic colors' },
     { value: colorCounts.primitives, label: 'primitive colors' },
     { value: iconNames.length.toLocaleString('en'), label: 'icons' },
@@ -103,6 +105,15 @@ export function Homepage() {
         <ComponentSearch />
       </Section>
     ),
+    templates: (
+      <Section
+        id="templates"
+        title="Templates"
+        intro="Page layouts that compose library components: every portal page starts from one. Search by name or by anything in a template's spec. Each result opens the template's own page with every example; open an example fullscreen from there."
+      >
+        <ComponentSearch entries={templates} noun="template" />
+      </Section>
+    ),
     icons: (
       <Section
         id="icons"
@@ -126,7 +137,7 @@ export function Homepage() {
         <p className="text-body-m font-medium text-on-surface-muted">sRE Design System</p>
         <h1 className="mt-2 text-h1">Design System for Real Estate Asset Management</h1>
         <p className="mt-4 max-w-2xl text-body-l text-on-surface-muted">
-          Tokens, components and icons for the asset management and reporting portal. Every value
+          Tokens, components, page templates and icons for the asset management and reporting portal. Every value
           here comes from <Code>src/tokens</Code>, and every component page shows its spec, live
           examples and props. Click a token or an icon to copy its name.
         </p>
