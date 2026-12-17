@@ -1,0 +1,158 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { specDescription } from '../../docs/spec';
+import { templateFrame } from '../../docs/templateFrame';
+import { PortalNavigation } from '../../docs/examples/navigation';
+import {
+  AsOfDate,
+  ChartWidget,
+  HeaderPeriod,
+  StatementWidget,
+  ToolbarPeriod,
+  kpiInfo,
+  sampleCharts,
+} from '../../docs/examples/realEstate';
+import { Badge } from '../../components/Badge';
+import { Button, IconButton } from '../../components/Button';
+import { PageHeader } from '../../components/Header';
+import { KpiCard } from '../../components/KpiCard';
+import { DashboardGrid, DashboardItem, DashboardPage, DashboardRow } from './DashboardPage';
+import spec from './DashboardPage.spec.md?raw';
+
+const header = (
+  <PageHeader
+    title="Portfolio Overview"
+    badges={<Badge variant="outline" leadingIcon="star" label="Favorite" onClick={() => {}} />}
+    actions={
+      <>
+        <Button leadingIcon="download">Export Report</Button>
+        <IconButton icon="meatballs-menu" label="More" variant="outline" size="m" />
+      </>
+    }
+  />
+);
+
+/** KPI cards with different settings: the plain one stretches to the height of the one with a trend and a target. */
+const kpiRow = (
+  <DashboardRow>
+    <KpiCard
+      label="Net operating income"
+      info={kpiInfo.noi}
+      value="€17.6M"
+      delta={{ value: '+3.4%', direction: 'up', good: true }}
+      comparison="vs budget"
+    />
+    <KpiCard
+      label="Occupancy"
+      info={kpiInfo.occupancy}
+      value="94.6%"
+      delta={{ value: '+1.2 pp', direction: 'up', good: true }}
+      comparison="vs Dec 2025"
+      trend={[92.1, 92.4, 92.2, 92.9, 93.3, 93.1, 93.6, 93.8, 94.0, 94.1, 94.4, 94.6]}
+      target={{ label: 'Target 95%', progress: 94.6 / 95 }}
+    />
+    <KpiCard
+      label="Rent arrears"
+      info={kpiInfo.arrears}
+      value="€412K"
+      delta={{ value: '+8.5%', direction: 'up', good: false }}
+      comparison="vs last month"
+      trend={[380, 371, 395, 402, 388, 391, 399, 405, 398, 401, 380, 412]}
+    />
+  </DashboardRow>
+);
+
+const rows = (
+  <>
+    {kpiRow}
+    <DashboardRow>
+      <DashboardItem width="two-thirds">
+        <ChartWidget title="Net Operating Income" toolbar={<ToolbarPeriod />} chart={sampleCharts.noi} />
+      </DashboardItem>
+      <ChartWidget title="Rent by Use Type" toolbar={<AsOfDate />} chart={{ ...sampleCharts.rentByUse, size: 's' }} />
+    </DashboardRow>
+    <DashboardRow>
+      <ChartWidget title="Lease Expiry Profile" toolbar={<AsOfDate />} chart={sampleCharts.leaseExpiry} />
+      <ChartWidget title="Operating Expenses" toolbar={<HeaderPeriod align="start" />} chart={sampleCharts.opex} />
+      <ChartWidget title="Rent Arrears by Age" toolbar={<AsOfDate defaultValue="month-end" />} chart={sampleCharts.arrears} />
+    </DashboardRow>
+    <DashboardRow>
+      <ChartWidget title="Occupancy" toolbar={<ToolbarPeriod />} chart={sampleCharts.occupancy} />
+      <ChartWidget title="Gross and Effective Income" toolbar={<ToolbarPeriod />} chart={sampleCharts.griEgi} />
+    </DashboardRow>
+    <DashboardRow>
+      <StatementWidget />
+    </DashboardRow>
+  </>
+);
+
+const meta = {
+  title: 'Templates/DashboardPage',
+  component: DashboardPage,
+  decorators: [templateFrame],
+  parameters: { layout: 'fullscreen', docs: { description: { component: specDescription(spec) } } },
+  args: { navigation: null },
+  render: () => (
+    <DashboardPage navigation={<PortalNavigation />} header={header}>
+      {rows}
+    </DashboardPage>
+  ),
+} satisfies Meta<typeof DashboardPage>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/**
+ * A portfolio dashboard with every row shape: three KPI cards (thirds), a two-thirds chart next to a one-third chart,
+ * three charts, two halves, and a full-width table widget. Items in a row have the same height. Collapse the menu:
+ * on a 1280px screen the content area passes 1024px and the grid goes from 2 to 3 columns.
+ */
+export const Default: Story = {};
+
+/** The same dashboard with the menu collapsed: more room for the content area, so more columns at the same screen width. */
+export const CollapsedNavigation: Story = {
+  render: () => (
+    <DashboardPage navigation={<PortalNavigation defaultCollapsed />} header={header}>
+      {rows}
+    </DashboardPage>
+  ),
+};
+
+/** The grid alone in a box you can resize (drag its bottom-right corner): the label shows its width and column count. */
+function ResizableGrid() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const columns = width >= 1024 ? 3 : width >= 768 ? 2 : 1;
+  return (
+    <div className="flex h-full flex-col gap-l overflow-auto bg-surface p-xxl">
+      <span className="text-body-s text-on-surface-muted">
+        Grid width {width}px · {columns} {columns === 1 ? 'column' : 'columns'} (1 below 768, 2 from 768, 3 from 1024)
+      </span>
+      <div className="max-w-full min-w-width15 resize-x overflow-hidden rounded-xl border border-dashed border-line p-xxl">
+        <div ref={ref}>
+          <DashboardGrid>{rows}</DashboardGrid>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Breakpoints: the grid alone in a resizable box. Narrow it to see each row rearrange inside itself: on 2 columns
+ * items pair up and a row of three becomes a pair and one full-width item; on 1 column every item takes the whole line.
+ */
+export const Breakpoints: Story = {
+  render: () => <ResizableGrid />,
+};
+
+/** Loading: a `DashboardPageSkeleton` (KPI row and chart row) in the same grid, so nothing moves when the data arrives. */
+export const Loading: Story = {
+  render: () => <DashboardPage navigation={<PortalNavigation />} header={header} loading />,
+};
