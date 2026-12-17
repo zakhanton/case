@@ -58,3 +58,18 @@
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 }
+
+/* --------------------------------------------------------------------
+ * CONTAINER BREAKPOINTS: the same five widths as the breakpoints above,
+ * measured on the closest `@container` ancestor instead of the viewport.
+ * cq-sm: cq-md: cq-lg: cq-xl: cq-2xl: (min-width). Used where a layout
+ * depends on the space it gets, not on the screen: the dashboard grid
+ * sits next to a navigation that collapses, so it follows the content
+ * area width. Keep these values equal to --breakpoint-* (CSS can't read
+ * a variable inside @container).
+ * -------------------------------------------------------------------- */
+@custom-variant cq-sm (@container (width >= 40rem));
+@custom-variant cq-md (@container (width >= 48rem));
+@custom-variant cq-lg (@container (width >= 64rem));
+@custom-variant cq-xl (@container (width >= 80rem));
+@custom-variant cq-2xl (@container (width >= 96rem));
