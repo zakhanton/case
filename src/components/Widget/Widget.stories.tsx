@@ -52,7 +52,7 @@ type Story = StoryObj<typeof meta>;
  */
 export const Default: Story = {};
 
-const filterAction = <IconButton icon="filter" label="Filter" variant="ghost" size="s" />;
+const filterAction = <IconButton icon="filter-alt-2" label="Filter" variant="ghost" size="s" />;
 
 /**
  * Toolbar row header: a second row for the widget's own controls, here a segmented `PeriodPicker`: Month, Quarter,

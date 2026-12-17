@@ -75,7 +75,7 @@ export const AllSlots: Story = {
           <Button
             {...args}
             size={size}
-            leadingIcon="filter"
+            leadingIcon="filter-alt-2"
             shortcut="F"
             counter={3}
             trailingIcon="expand-down"

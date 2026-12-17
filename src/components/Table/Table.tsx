@@ -244,7 +244,10 @@ export interface TableCellProps extends Omit<TdHTMLAttributes<HTMLTableCellEleme
    * A row at a level without `expanded` is a leaf: a blank space keeps its text in line with its siblings.
    */
   level?: number;
-  /** Tree rows: the row has children; `true` while they show. Shows the expand/collapse toggle. */
+  /**
+   * Tree rows: the row has children; `true` while they show. Shows the expand/collapse toggle, and the cell text
+   * becomes Body M medium so rows with nested rows stand out from their children.
+   */
   expanded?: boolean;
   /** Called by the toggle with the new `expanded` value. */
   onExpandedChange?: (expanded: boolean) => void;
@@ -254,7 +257,7 @@ export interface TableCellProps extends Omit<TdHTMLAttributes<HTMLTableCellEleme
 
 /**
  * Data cell (`td`): Body M regular, `on-surface`. Text wraps and the row grows; numbers align right.
- * Interactive content is a size `s` `ghost-action` `Badge`; every other badge in a table is size `xs`.
+ * Interactive content is a size `s` `ghost` `Badge`; every other badge in a table is size `xs`.
  */
 export function TableCell({
   align = 'left',
@@ -312,7 +315,9 @@ export function TableCell({
               }}
             />
           ))}
-        <div className={clsx('min-w-0', align === 'left' && 'flex-1')}>{children}</div>
+        <div className={clsx('min-w-0', align === 'left' && 'flex-1', tree && expanded !== undefined && 'font-medium')}>
+          {children}
+        </div>
         {actions && (
           <div
             className={clsx(

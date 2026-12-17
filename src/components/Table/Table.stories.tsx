@@ -167,7 +167,7 @@ function AssetTable({ size = 'm', withPagination = true }: { size?: TableSize; w
       <TableHeader>
         <TableRow>
           <TableHead {...head('name')}>Asset</TableHead>
-          <TableHead actions={<TableAction icon="filter" label="Filter" />}>City</TableHead>
+          <TableHead actions={<TableAction icon="filter-alt-2" label="Filter" />}>City</TableHead>
           <TableHead align="right" {...head('units')}>
             Units
           </TableHead>
@@ -264,7 +264,7 @@ export const HeaderActions: Story = {
             onSort={() => {}}
             actions={
               <>
-                <TableAction icon="filter" label="Filter" />
+                <TableAction icon="filter-alt-2" label="Filter" />
                 <TableAction icon="meatballs-menu" label="Column Options" />
               </>
             }
@@ -274,7 +274,7 @@ export const HeaderActions: Story = {
           <TableHead sort={false} onSort={() => {}}>
             City
           </TableHead>
-          <TableHead actions={<TableAction icon="filter" label="Filter" />}>Status</TableHead>
+          <TableHead actions={<TableAction icon="filter-alt-2" label="Filter" />}>Status</TableHead>
           <TableHead align="right">Units</TableHead>
         </TableRow>
       </TableHeader>
@@ -332,7 +332,7 @@ export const CellActions: Story = {
   ),
 };
 
-/** Interactive content in cells is a size `s` `ghost-action` badge (it behaves like a small button). */
+/** Interactive content in cells is a size `s` `ghost` badge (it behaves like a small button). */
 export const InteractiveCells: Story = {
   render: () => (
     <Table className="w-full">
@@ -349,16 +349,16 @@ export const InteractiveCells: Story = {
           <TableRow key={a.id}>
             <TableCell>{a.name}</TableCell>
             <TableCell>
-              <Badge size="s" variant="ghost-action" label={`L-${2040 + i}`} onClick={() => {}} />
+              <Badge size="s" variant="ghost" label={`L-${2040 + i}`} onClick={() => {}} />
             </TableCell>
             <TableCell>
               <div className="flex flex-wrap gap-s">
-                <Badge size="s" variant="ghost-action" leadingIcon="file" label="Rent roll" onClick={() => {}} />
-                <Badge size="s" variant="ghost-action" leadingIcon="file" label="Insurance" onClick={() => {}} />
+                <Badge size="s" variant="ghost" leadingIcon="file" label="Rent roll" onClick={() => {}} />
+                <Badge size="s" variant="ghost" leadingIcon="file" label="Insurance" onClick={() => {}} />
               </div>
             </TableCell>
             <TableCell align="right">
-              <Badge size="s" variant="ghost-action" label={String(i + 2)} onClick={() => {}} />
+              <Badge size="s" variant="ghost" label={String(i + 2)} onClick={() => {}} />
             </TableCell>
           </TableRow>
         ))}
@@ -383,7 +383,7 @@ function ComplexTable() {
       <Table size="xl" pagination={pagination}>
         <TableHeader>
           <TableRow>
-            <TableHead {...head('name')} actions={<TableAction icon="filter" label="Filter" />}>
+            <TableHead {...head('name')} actions={<TableAction icon="filter-alt-2" label="Filter" />}>
               Asset
             </TableHead>
             <TableHead>Manager</TableHead>
@@ -509,7 +509,10 @@ const tree: Node[] = [
   { id: 'a6', name: 'Oak Hollow', type: 'Asset', units: 96, rent: 1290 },
 ];
 
-/** Nested rows in the first column: expand and collapse a portfolio → asset → building tree; each level indents. */
+/**
+ * Nested rows in the first column: expand and collapse a portfolio → asset → building tree; each level indents.
+ * Rows with nested rows show their name in medium weight.
+ */
 export const TreeRows: Story = {
   render: () => <TreeTable />,
 };

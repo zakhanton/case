@@ -1,0 +1,128 @@
+import { useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { specDescription } from '../../docs/spec';
+import { templateFrame } from '../../docs/templateFrame';
+import { PortalNavigation } from '../../docs/examples/navigation';
+import {
+  BudgetsTable,
+  UnitsTable,
+  budgetsActions,
+  budgetsHeader,
+  budgetsSearch,
+  filterButton,
+  unitsHeader,
+  unitsSearch,
+  unitsSelectionActions,
+} from '../../docs/examples/lists';
+import { Button } from '../../components/Button';
+import { FloatingFooter } from '../../components/Footer';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../../components/Empty';
+import { Icon } from '../../components/Icon';
+import { Input } from '../../components/Input';
+import { ListPage, ListPageSkeleton } from './ListPage';
+import spec from './ListPage.spec.md?raw';
+
+/** The units list with its selection: select units and the floating footer appears. */
+function UnitsPage() {
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  return (
+    <ListPage
+      navigation={<PortalNavigation defaultSettings />}
+      header={unitsHeader}
+      search={unitsSearch}
+      filters={filterButton}
+      footer={
+        <FloatingFooter
+          count={selected.size}
+          countLabel={`${selected.size} ${selected.size === 1 ? 'unit' : 'units'} selected`}
+          actions={unitsSelectionActions}
+          onClose={() => setSelected(new Set())}
+        />
+      }
+    >
+      <UnitsTable selected={selected} onSelectedChange={setSelected} />
+    </ListPage>
+  );
+}
+
+const meta = {
+  title: 'Templates/ListPage',
+  component: ListPage,
+  decorators: [templateFrame],
+  parameters: {
+    layout: 'fullscreen',
+    docs: { description: { component: specDescription(spec) } },
+  },
+  args: { navigation: null },
+  render: () => <UnitsPage />,
+} satisfies Meta<typeof ListPage>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/**
+ * Simple table (Settings > Mapping > Units): dense `m` rows of text, a checkbox column, units grouped by asset
+ * in tree rows (counter badge with the asset's unit count), sortable columns, status badges, pagination under the
+ * table. Select units: the floating footer appears.
+ */
+export const SimpleTable: Story = {};
+
+/**
+ * Complex table (Operational budgets): `xl` rows with the asset photo (empty frame where an asset has none), the
+ * asset name and "Legal entity · PMC" in the pinned first column, a version picker, status with the assignee,
+ * thread counts and a row menu. Header badges and toolbar actions for the whole list.
+ */
+export const ComplexTable: Story = {
+  render: () => (
+    <ListPage
+      navigation={<PortalNavigation defaultCollapsed />}
+      header={budgetsHeader}
+      search={budgetsSearch}
+      filters={filterButton}
+      actions={budgetsActions}
+    >
+      <BudgetsTable />
+    </ListPage>
+  ),
+};
+
+/** Loading: the page header and toolbar are there, the table area shows a `ListPageSkeleton` shaped like the budgets table. */
+export const Loading: Story = {
+  render: () => (
+    <ListPage
+      navigation={<PortalNavigation defaultCollapsed />}
+      header={budgetsHeader}
+      search={budgetsSearch}
+      filters={filterButton}
+      actions={budgetsActions}
+      loading
+      skeleton={<ListPageSkeleton size="xl" columns={6} rows={8} media />}
+    />
+  ),
+};
+
+/** No search results: an `Empty` in place of the table; the toolbar stays so the search can be changed. */
+export const NoResults: Story = {
+  render: () => (
+    <ListPage
+      navigation={<PortalNavigation defaultSettings />}
+      header={unitsHeader}
+      search={<Input className="w-width15" leadingIcon="search" defaultValue="Bayside" aria-label="Search by asset" />}
+      filters={filterButton}
+      empty={
+        <Empty outline>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Icon name="search" size={24} />
+            </EmptyMedia>
+            <EmptyTitle>No Units Found</EmptyTitle>
+            <EmptyDescription>No asset matches "Bayside". Check the spelling or clear the search.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button>Clear Search</Button>
+          </EmptyContent>
+        </Empty>
+      }
+    />
+  ),
+};
