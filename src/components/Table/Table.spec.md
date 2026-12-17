@@ -66,6 +66,7 @@ Client tables are often wider than their container: the container scrolls sidewa
 Rows nest in the first column only. Pass `level` (0 = top) to the first cell of every row in a tree table:
 
 - A row with children has `expanded` and `onExpandedChange`: an xs ghost toggle, `expand-right` collapsed, `expand-down` expanded (`aria-expanded`).
+- A row with children shows its name in Body M **medium** (`font-medium`, set by the cell), so it stands out from the rows nested in it. Rows without children stay regular, and so do the other cells of the row.
 - A row without children leaves a blank toggle-wide space, so its text lines up with its siblings.
 - Each level indents the content by one toggle width (20px) plus `gap-l`.
 - The table renders only the rows you pass: show children right after their parent while it is expanded.

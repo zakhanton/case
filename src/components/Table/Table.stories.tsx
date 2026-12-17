@@ -509,7 +509,10 @@ const tree: Node[] = [
   { id: 'a6', name: 'Oak Hollow', type: 'Asset', units: 96, rent: 1290 },
 ];
 
-/** Nested rows in the first column: expand and collapse a portfolio → asset → building tree; each level indents. */
+/**
+ * Nested rows in the first column: expand and collapse a portfolio → asset → building tree; each level indents.
+ * Rows with nested rows show their name in medium weight.
+ */
 export const TreeRows: Story = {
   render: () => <TreeTable />,
 };
