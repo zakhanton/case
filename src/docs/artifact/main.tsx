@@ -9,20 +9,33 @@ import "../../styles/index.css";
 import { Homepage } from "../home/Homepage";
 import { artifactHref } from "../home/registry";
 import type { ComponentDoc, DocSection } from "./ComponentPage";
-import { ComponentPage, componentDocs } from "./ComponentPage";
+import {
+  ComponentPage,
+  FullscreenStory,
+  componentDocs,
+  storyHash,
+} from "./ComponentPage";
 
 const source = __ARTIFACT_SOURCE__;
 
 /** Hash route of a page: #/components/badge, #/templates/app-shell. */
 const docHref = (d: ComponentDoc) =>
-  artifactHref(d.name).replace("#/components/", `#/${d.section.toLowerCase()}/`);
+  artifactHref(d.name, d.section === "Templates" ? "templates" : "components");
 const sections: DocSection[] = ["Components", "Templates"];
+
+/** A story opened fullscreen in its own tab (#templates-app-shell--default). */
+const fullscreenStory = (h: string) => {
+  for (const doc of componentDocs)
+    for (const s of doc.stories)
+      if (storyHash(doc, s.id) === h) return { doc, story: s.story };
+  return undefined;
+};
 
 /** The page named by the hash (#/components/badge), or undefined for the homepage. */
 function useRoute() {
   const read = () => {
     const h = window.location.hash;
-    return componentDocs.find((d) => docHref(d) === h);
+    return componentDocs.find((d) => docHref(d) === h) ?? fullscreenStory(h);
   };
   const [doc, setDoc] = useState(read);
   useEffect(() => {
@@ -62,7 +75,11 @@ function NavLink({
 }
 
 function App() {
-  const doc = useRoute();
+  const route = useRoute();
+  // Fullscreen tab: only the story, filling the viewport, no artifact chrome.
+  if (route && "story" in route)
+    return <FullscreenStory doc={route.doc} story={route.story} />;
+  const doc = route;
   return (
     <div className="min-h-screen bg-surface font-sans text-on-surface">
       <p className="border-b border-line bg-surface-muted px-4 py-2 text-body-s text-on-surface-muted sm:px-8">
@@ -77,7 +94,7 @@ function App() {
           className="shrink-0 border-b border-line p-4 md:sticky md:top-0 md:h-screen md:w-56 md:overflow-y-auto md:border-r md:border-b-0"
         >
           <NavLink href="#" active={!doc}>
-            Introduction
+            Home
           </NavLink>
           {sections.map((section) => (
             <div key={section}>

@@ -55,7 +55,7 @@ import spec from './Button.spec.md?raw';
 parameters: { docs: { description: { component: specDescription(spec) } } },
 ```
 
-The Storybook homepage (`src/docs/Introduction.mdx`, the Introduction page) has tabs for colors, sizes, text styles (with the capitalization rules from `src/docs/guidelines/`), components (search) and icons (search, click to copy a name). It reads tokens from `src/tokens` and components from their `*.spec.md` files, so it updates itself; edit `src/docs/home/` only to change its layout or add a token category.
+The Storybook homepage (`src/docs/Home.mdx`, the Home page) has tabs for colors, sizes, text styles (with the capitalization rules from `src/docs/guidelines/`), components (search), templates (search) and icons (search, click to copy a name). It reads tokens from `src/tokens` and components and templates from their `*.spec.md` files, so it updates itself; edit `src/docs/home/` only to change its layout or add a token category.
 
 Export every component from `src/components/index.ts`.
 
