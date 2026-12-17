@@ -74,6 +74,34 @@ export const MoreActions: Story = {
   },
 };
 
+/**
+ * Narrow (a phone, 384px): the pill would not fit, so it stacks into a full-width card: the count and a small
+ * close button on top, the actions sharing the line below.
+ */
+export const Narrow: Story = {
+  args: {
+    count: 3,
+    countLabel: '3 units selected',
+    actions: (
+      <>
+        <Button variant="primary" leadingIcon="edit-alt">
+          Edit Unit Type
+        </Button>
+        <Button variant="primary" leadingIcon="download">
+          Export
+        </Button>
+      </>
+    ),
+  },
+  render: (args) => (
+    <div className="w-96 max-w-full">
+      <Body>
+        <FloatingFooter {...args} />
+      </Body>
+    </div>
+  ),
+};
+
 /** `success` and `danger` actions, only when explicitly asked for. */
 export const SuccessAndDanger: Story = {
   args: {

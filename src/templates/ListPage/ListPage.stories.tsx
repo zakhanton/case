@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { templateFrame } from '../../docs/templateFrame';
+import { deviceFrame } from '../../docs/deviceFrame';
 import { PortalNavigation } from '../../docs/examples/navigation';
 import {
   BudgetsTable,
@@ -107,7 +108,7 @@ export const NoResults: Story = {
     <ListPage
       navigation={<PortalNavigation defaultSettings />}
       header={unitsHeader}
-      search={<Input className="w-width15" leadingIcon="search" defaultValue="Bayside" aria-label="Search by asset" />}
+      search={<Input leadingIcon="search" defaultValue="Bayside" aria-label="Search by asset" />}
       filters={filterButton}
       empty={
         <Empty outline>
@@ -124,5 +125,33 @@ export const NoResults: Story = {
         </Empty>
       }
     />
+  ),
+};
+
+/**
+ * Phone (384px), units list: menu button in place of the logo, the search across the whole toolbar with the filter
+ * under it, and the table scrolling sideways. Select units: the floating footer fits the screen.
+ */
+export const Mobile: Story = {
+  decorators: [deviceFrame('phone')],
+};
+
+/**
+ * Phone (384px), budgets list: the header title stacks under its list name, badges and More move to a second line,
+ * the toolbar wraps. The pinned first column starts at no more than half the table's width; drag its edge (the grip
+ * in the header) to make it wider or narrower.
+ */
+export const MobileComplexTable: Story = {
+  decorators: [deviceFrame('phone')],
+  render: () => (
+    <ListPage
+      navigation={<PortalNavigation />}
+      header={budgetsHeader}
+      search={budgetsSearch}
+      filters={filterButton}
+      actions={budgetsActions}
+    >
+      <BudgetsTable />
+    </ListPage>
   ),
 };

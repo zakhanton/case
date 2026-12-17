@@ -12,7 +12,8 @@ The main navigation of the portal: a full-height menu on the left of every page.
 | Part | Use |
 | --- | --- |
 | `Navigation` | The menu. `collapsed` / `defaultCollapsed` / `onCollapsedChange`; `submenu` slot for a `NavigationSubmenu`. `bg-surface`, 1px `line` right stroke, full height. |
-| `NavigationHeader` | Top, `height4` (64px). Holds a `NavigationBrand`, or a `NavigationBack` in the Settings menu. |
+| `NavigationHeader` | Top, `height4` (64px). Holds a `NavigationBrand`, or a `NavigationBack` in the Settings menu. In a drawer it adds a ghost `m` close button (`close-round`, "Close Menu") at the right. |
+| `NavigationMenuButton` | Opens the drawer on narrow screens: ghost `m` `IconButton` with the `menu` icon, "Open Menu". The `PageHeader` adds it by itself; it renders nothing outside drawer mode. |
 | `NavigationBrand` | Expanded: `fullLogo`, the logo with the name (`<Icon name="logo-full" size={32} />`), or the mark with `name` as Header 5 text. Collapsed: the mark only (`<Icon name="logo" size={32} />`), in the same place. |
 | `NavigationBack` | "Back to Menu": outline `s` `Button` with `expand-left`. Collapsed: outline `s` `IconButton` with a tooltip. |
 | `NavigationContent` | The middle. Scrolls, with scroll shades at the edges that have hidden items. |
@@ -21,7 +22,7 @@ The main navigation of the portal: a full-height menu on the left of every page.
 | `NavigationFooter` | The fixed bottom part of the main menu. Never scrolls; 1px `line` top stroke. Not shown in the Settings menu. |
 | `NavigationUser` | Signed-in person: `Avatar` `s`, name and role (a `double` `Item`, `height3`). Collapsed: the same item with the avatar only, name as a tooltip. The avatar is centered where item icons are. |
 | `NavigationCollapse` | Last footer item: "Collapse Menu" (`arrow-left-long`) / "Expand Menu" (`arrow-right-long`). |
-| `NavigationSubmenu` | Panel beside the menu for one dashboard type: no header; a top row with the action buttons and the close button, then groups. |
+| `NavigationSubmenu` | Panel beside the menu for one dashboard type: no header; a top row with the action buttons and the close button, then groups. In a drawer it covers the menu instead, with "Back to Menu" (`NavigationBack`) on the left of the top row and the actions on the right. |
 | `NavigationSubmenuGroup` | Muted heading (icon, name), then its items. |
 | `NavigationSubmenuItem` | A dashboard: a `single` `Item` with text only. |
 
@@ -50,6 +51,17 @@ Top to bottom, as in the portal:
 The bottom part is fixed in both: only the middle scrolls.
 
 Expanding or collapsing keeps the vertical layout: every icon, the logo mark and the avatar stay in the same place, and section label rows and divider rows have the same height. Expanding only adds the labels, counts, tags and chevrons to the right of the icons.
+
+## Narrow Screens (Drawer)
+
+In an `AppShell` narrower than `lg` (1024px: phones and tablets in portrait) the menu does not take a column of the page: it would leave too little room for dashboards and tables.
+
+- The logo leaves the page. The `PageHeader` starts with the menu button (`NavigationMenuButton`) in its place.
+- The button opens the menu as a drawer over the page from the left: `width20` (320px, never wider than the screen), full height, over a `backdrop` that covers the page. The logo shows again in the drawer's header, with a close button on the right.
+- The drawer is always expanded: no rail and no Collapse Menu. The collapsed state is kept for when the page is wide again.
+- A dashboard type's submenu covers the menu inside the drawer (there is no room beside it); "Back to Menu" returns to the menu.
+- Opening a page closes the drawer. The close button, a tap on the backdrop and Escape close it too; focus goes to the close button when it opens and back to the menu button when it closes. Switching to the Settings menu (or back) keeps it open.
+- The width is the `AppShell`'s own, not the window's, so a narrow preview frame shows the drawer too.
 
 ## Items
 

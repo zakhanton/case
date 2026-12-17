@@ -30,6 +30,8 @@ Structure, left to right, `gap-xl` between the parts:
 | Shadow | `shadow-lg` |
 | Position | centered, `xxl` above the parent's bottom edge |
 
+Narrow (the pill does not fit on one line, e.g. a phone): it stacks into a full-width card, `rounded-2xl`, padding `l` (`pl-xl`), `gap-l`. First line: the count badge and a size `s` close button at the right. Second line: the actions, sharing the width equally. No dividers. It goes back to the pill as soon as the pill fits.
+
 On the `primary` background, `primary` buttons read like secondary buttons: same color as the footer until hovered. This is an exception for the floating footer only; everywhere else a view has one `primary` button.
 
 ## Modal Footer

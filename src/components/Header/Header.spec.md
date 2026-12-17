@@ -24,6 +24,17 @@ Structure, left to right, `gap-xxl` between the parts:
 | Padding X | `px-xxl` |
 | Background | `surface` |
 
+Menu button: in an `AppShell` on a narrow screen (drawer mode, under `lg`, 1024px) the header starts with the menu button (`NavigationMenuButton`, ghost `m`, `menu` icon) in place of the menu's logo. It opens the menu drawer. Nothing to set: the header adds it.
+
+### Narrow Page Header
+
+When the header itself is narrower than `sm` (640px: phones), measured with a container query, it stacks instead of cutting the title short:
+
+1. First line, `height4`, `gap-l`: menu button, back button, title. `backTitle` moves above the title as a Body S line (`on-surface-disabled`), so the current page keeps the room; the title control sits next to the title line.
+2. Second line, `gap-l`, `pb-xl`: badges on the left, actions on the right. Badges wrap when they don't fit.
+
+The header grows to fit the two lines. Without badges and actions there is no second line.
+
 ## Panel Header (Modal, Drawer)
 
 Structure:

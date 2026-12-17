@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { Badge } from '../Badge';
 import { IconButton } from '../Button';
@@ -67,9 +67,42 @@ function More({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /**
+ * Whether the footer's one-line pill is wider than the space it has (a phone): measured on the pill as it is on one
+ * line, then compared with the space on every resize.
+ */
+function useStacked(shown: boolean) {
+  const space = useRef<HTMLDivElement>(null);
+  const pill = useRef<HTMLDivElement>(null);
+  const [stacked, setStacked] = useState(false);
+  const state = useRef({ stacked: false, natural: 0 });
+  useLayoutEffect(() => {
+    const wrap = space.current;
+    const bar = pill.current;
+    if (!shown || !wrap || !bar) return;
+    const update = () => {
+      if (!state.current.stacked) state.current.natural = bar.scrollWidth;
+      const next = state.current.natural > wrap.clientWidth;
+      if (next !== state.current.stacked) {
+        state.current.stacked = next;
+        setStacked(next);
+      }
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(wrap);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [shown]);
+  return { space, pill, stacked };
+}
+
+/**
  * Footer for pages, popups, dropdowns and drawers. Appears over the body, `xxl` from its bottom edge,
  * only while items are selected: count badge, actions, close button. As wide as its content, never wider
  * than the parent minus `xxl` on each side. Its parent (the `Container`, or the page body) must be `relative`.
+ *
+ * When the pill does not fit on one line (a phone) it stacks into a full-width `rounded-2xl` card: the count badge
+ * and a size `s` close button on the first line, the actions sharing the second line equally, no dividers.
  */
 export function FloatingFooter({
   count,
@@ -82,26 +115,45 @@ export function FloatingFooter({
   className,
   ...rest
 }: FloatingFooterProps) {
+  const { space, pill, stacked } = useStacked(count > 0);
   if (count < 1) return null;
   return (
-    <div className="pointer-events-none absolute inset-x-xxl bottom-xxl z-10 flex justify-center">
+    <div ref={space} className="pointer-events-none absolute inset-x-xxl bottom-xxl z-10 flex justify-center">
       <div
+        ref={pill}
         role="toolbar"
         aria-label="Selection"
+        data-stacked={stacked || undefined}
         {...rest}
         className={clsx(
-          'pointer-events-auto flex h-height3 max-w-full items-center gap-xl rounded-full bg-primary pr-l pl-xl text-on-primary shadow-lg',
+          'pointer-events-auto flex max-w-full items-center bg-primary text-on-primary shadow-lg',
+          stacked
+            ? 'w-full flex-wrap gap-l rounded-2xl p-l pl-xl'
+            : 'h-height3 gap-xl rounded-full pr-l pl-xl',
           className,
         )}
       >
         <Badge variant="outline" size="xs" label={countLabel ?? `${count} selected`} interactive={false} />
-        <Divider />
-        <div className="flex min-w-0 items-center gap-l">
+        {!stacked && <Divider />}
+        <div
+          className={clsx(
+            'flex min-w-0 items-center gap-l',
+            // Stacked: the actions take the whole second line, buttons sharing it equally.
+            stacked && 'order-last basis-full *:flex-1',
+          )}
+        >
           {actions}
           {more && <More label={moreLabel}>{more}</More>}
         </div>
-        <Divider />
-        <IconButton icon="close-round" label={closeLabel} variant="primary" onClick={onClose} />
+        {!stacked && <Divider />}
+        <IconButton
+          icon="close-round"
+          label={closeLabel}
+          variant="primary"
+          size={stacked ? 's' : 'm'}
+          className={clsx(stacked && 'ml-auto')}
+          onClick={onClose}
+        />
       </div>
     </div>
   );

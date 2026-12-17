@@ -29,9 +29,21 @@ Page template of the portal: the main `Navigation` on the left, the `PageHeader`
 | Content bottom | `pb-xxl` after the last block, the same `xxl` |
 | Scroll | Vertical, inside the mask; scroll shades (`height1-5`, `surface` to transparent) at the top and bottom while content is hidden there |
 
+## Narrow Screens
+
+The shell measures its own width (not the window's) against the breakpoint tokens:
+
+| Shell width | Menu | Page header |
+| --- | --- | --- |
+| From `lg` (1024px) | A column on the left, expanded or collapsed (rail) | One line |
+| Below `lg` (phones, tablets in portrait) | Out of the page: a drawer over it (`width20`, `z-40`) with a `backdrop`, opened by the menu button that the page header shows in place of the logo | One line while the header is at least `sm` (640px) wide; below it, two lines (see the Header spec) |
+
+The content area keeps its `xxl` insets on every screen (16px suits a phone too). Content adapts by itself: the dashboard grid drops to 1 column under `md`, list toolbars stack under `sm`, tables scroll sideways under their pinned first column. `defaultMenuOpen` opens the drawer from the start (for previews).
+
 ## Rules
 
 - One `AppShell` per page, with one `Navigation` and one `PageHeader`.
 - Content blocks fill the content area's width; space between them is `gap-xxl`.
 - Wide content (tables) scrolls horizontally inside its own widget, never the content area.
+- Never hide content or actions on narrow screens: rearrange them (stack, wrap, full width) instead.
 - Only library components in the content area.

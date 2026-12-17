@@ -6,7 +6,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type Tab
 import { AppShell, type AppShellProps } from '../AppShell';
 
 export interface ListPageProps extends Omit<AppShellProps, 'children' | 'skeleton'> {
-  /** Search over the list: an `Input` with the `search` leading icon, `w-width15`. First in the toolbar. */
+  /**
+   * Search over the list: an `Input` with the `search` leading icon, first in the toolbar. The toolbar sizes it:
+   * `w-width15`, or the whole toolbar width when the content area is under `sm` (640px), with the filters and
+   * actions on the next line.
+   */
   search?: ReactNode;
   /** Filter controls right after the search: a "Filter" outline `Button`, `SelectInput`s, `Badge`s of active filters. */
   filters?: ReactNode;
@@ -87,6 +91,9 @@ export function ListPageSkeleton({ columns = 6, rows = 12, size = 'm', media = f
  * Page template for lists of records (units, budgets, members): an `AppShell` whose content area holds a
  * toolbar (search, filters, actions) and one `Table` that fills the rest of the page. The table scrolls in its
  * own container with its header stuck, so the toolbar and page header always stay in view.
+ *
+ * Narrow (content area under `sm`, 640px) the search takes the whole first line of the toolbar and the filters and
+ * actions share the line under it; the table keeps its columns and scrolls sideways under its pinned first column.
  */
 export function ListPage({
   search,
@@ -103,12 +110,17 @@ export function ListPage({
   const footerShown = !!footer && footer.props.count > 0;
   return (
     <AppShell {...shell}>
-      <div data-slot="list-page" className={clsx('flex h-full flex-col gap-xl', footerShown && 'pb-height5')}>
+      <div data-slot="list-page" className={clsx('@container flex h-full flex-col gap-xl', footerShown && 'pb-height5')}>
         {toolbar && (
-          <div data-slot="list-page-toolbar" className="flex shrink-0 items-center gap-l">
-            {search}
-            {filters}
-            {actions && <div className="ml-auto flex shrink-0 items-center gap-l">{actions}</div>}
+          // Narrow content area: search takes the first line, filters and actions share the line under it.
+          <div data-slot="list-page-toolbar" className="flex shrink-0 flex-col gap-l cq-sm:flex-row cq-sm:items-center">
+            {search && <div className="w-full shrink-0 cq-sm:w-width15">{search}</div>}
+            {(filters || actions) && (
+              <div className="flex min-w-0 flex-1 items-center gap-l">
+                {filters}
+                {actions && <div className="ml-auto flex min-w-0 items-center gap-l">{actions}</div>}
+              </div>
+            )}
           </div>
         )}
         <div aria-busy={loading || undefined} className="flex min-h-0 flex-1 flex-col">

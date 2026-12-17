@@ -1,6 +1,13 @@
 import {
   createContext,
   useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type RefObject,
   type HTMLAttributes,
   type ImgHTMLAttributes,
   type ReactNode,
@@ -23,6 +30,41 @@ const TableSizeContext = createContext<TableSize>('m');
 /** `false` inside a frame that already has one (a `Widget`): no own border, outer columns line up with the frame's content. */
 const TableFramedContext = createContext(true);
 
+interface TablePinnedValue {
+  /** Width of the pinned column set by dragging its edge, in px; `undefined`: sized by its content. */
+  width?: number;
+  /** `width` without the header cell's side padding: the width of its content wrapper. */
+  contentWidth?: number;
+  setWidth: (width: number | undefined, contentWidth?: number) => void;
+  /** Half the container's width: the most a content-sized pinned column takes. */
+  limit?: number;
+  resizing: boolean;
+  setResizing: (resizing: boolean) => void;
+  container: RefObject<HTMLDivElement | null>;
+}
+
+const TablePinnedContext = createContext<TablePinnedValue>({
+  setWidth: () => {},
+  resizing: false,
+  setResizing: () => {},
+  container: { current: null },
+});
+
+/**
+ * Width of the content wrapper of a pinned cell (runtime values, so inline styles). Sized by dragging: the header
+ * cell's wrapper takes the dragged width, which sets the column, and the body cells' wrappers fill the column
+ * without pushing it wider (`w-0 min-w-full`), clipping what does not fit. Sized by its content: never more than
+ * half the table's visible width, so on a narrow screen the scrolling columns stay in view.
+ */
+function usePinnedContent(pinned: boolean | undefined, head: boolean): { className?: string; style?: CSSProperties } {
+  const { contentWidth, limit } = useContext(TablePinnedContext);
+  if (!pinned) return {};
+  if (contentWidth !== undefined) {
+    return head ? { className: 'overflow-hidden', style: { width: contentWidth } } : { className: 'w-0 min-w-full overflow-hidden' };
+  }
+  return { style: limit ? { maxWidth: limit } : undefined };
+}
+
 /**
  * Pinned first column: stays at the left edge while the table scrolls sideways, above the scrolling cells
  * (under the sticky header).
@@ -35,7 +77,101 @@ const pinnedBase = 'sticky left-0 z-1';
  * is covered instead of doubling it.
  */
 function PinnedStroke() {
-  return <span aria-hidden className="pointer-events-none absolute inset-y-0 left-full w-px bg-line" />;
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-y-0 left-full w-px bg-line group-data-resizing/table:bg-line-accent"
+    />
+  );
+}
+
+/**
+ * Drag handle on the pinned column's edge, in its header cell: a short `line-strong` grip on the stroke (accent while
+ * hovered, focused or dragged) in a 16px-wide hit area, for mouse, touch and pen. Arrow keys resize by 16px,
+ * Home and End go to the minimum and maximum, a double click (or Escape) goes back to the content width.
+ * Min `min-w-30` (120px); max `width30` (480px), and never more than three quarters of the table's visible width.
+ */
+function PinnedResizeHandle() {
+  const { width, setWidth, setResizing, container } = useContext(TablePinnedContext);
+  const drag = useRef<{ x: number; width: number } | null>(null);
+  const [shown, setShown] = useState<number>();
+  const cell = (el: Element) => el.closest('th') as HTMLTableCellElement;
+  const bounds = (th: HTMLTableCellElement) => {
+    const style = getComputedStyle(th);
+    const min = parseFloat(style.minWidth) || 0;
+    const visible = container.current?.clientWidth ?? Infinity;
+    const max = Math.max(min, Math.min(parseFloat(style.maxWidth) || Infinity, visible * 0.75));
+    return { min, max };
+  };
+  const resize = (th: HTMLTableCellElement, next: number) => {
+    const { min, max } = bounds(th);
+    const clamped = Math.round(Math.min(max, Math.max(min, next)));
+    const style = getComputedStyle(th);
+    const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    setWidth(clamped, clamped - padding);
+    setShown(clamped);
+  };
+  const onPointerDown = (e: PointerEvent<HTMLSpanElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, width: cell(e.currentTarget).getBoundingClientRect().width };
+    setResizing(true);
+  };
+  const onPointerMove = (e: PointerEvent<HTMLSpanElement>) => {
+    if (!drag.current) return;
+    resize(cell(e.currentTarget), drag.current.width + e.clientX - drag.current.x);
+  };
+  const onPointerEnd = () => {
+    drag.current = null;
+    setResizing(false);
+  };
+  const onKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
+    const th = cell(e.currentTarget);
+    const current = th.getBoundingClientRect().width;
+    // One step is 1rem, the `xxl` size.
+    const step = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const { min, max } = bounds(th);
+    const next =
+      e.key === 'ArrowLeft' ? current - step
+      : e.key === 'ArrowRight' ? current + step
+      : e.key === 'Home' ? min
+      : e.key === 'End' ? max
+      : undefined;
+    if (e.key === 'Escape') {
+      setWidth(undefined);
+      setShown(undefined);
+    } else if (next !== undefined) {
+      e.preventDefault();
+      resize(th, next);
+    }
+  };
+  return (
+    <span
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize Column"
+      aria-valuenow={shown ?? width}
+      tabIndex={0}
+      title="Drag to resize, double-click to fit content"
+      data-slot="table-resize-handle"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
+      onClick={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        setWidth(undefined);
+        setShown(undefined);
+      }}
+      onKeyDown={onKeyDown}
+      className="group/resize absolute inset-y-0 left-full z-2 flex w-xxl -translate-x-1/2 cursor-col-resize touch-none items-center justify-center outline-none"
+    >
+      <span className="h-height1 w-xs rounded-full bg-line-strong transition-colors group-hover/resize:bg-line-accent group-focus-visible/resize:bg-line-accent group-data-resizing/table:bg-line-accent" />
+    </span>
+  );
 }
 
 /** Outer cells of an unframed table: `xxl` side padding, in line with the content of the widget around it. */
@@ -85,6 +221,13 @@ export interface TableProps extends HTMLAttributes<HTMLDivElement> {
    * (in a `flush` `WidgetBody`): the widget is the frame, and the outer columns get `xxl` padding to line up with it.
    */
   framed?: boolean;
+  /**
+   * Starting width of a pinned first column in px, e.g. one the user set before. Leave out to size it by its
+   * content (at most half the table's visible width). The user can always drag its edge to resize it.
+   */
+  defaultPinnedWidth?: number;
+  /** Called with the new width while the user resizes the pinned column, `undefined` when reset to its content. */
+  onPinnedWidthChange?: (width: number | undefined) => void;
   /** `TableHeader` and `TableBody`. */
   children?: ReactNode;
 }
@@ -99,15 +242,51 @@ export function Table({
   pagination,
   containerClassName,
   framed = true,
+  defaultPinnedWidth,
+  onPinnedWidthChange,
   className,
   children,
   ...rest
 }: TableProps) {
+  const container = useRef<HTMLDivElement>(null);
+  const [width, setOwnWidth] = useState(defaultPinnedWidth);
+  const [contentWidth, setContentWidth] = useState<number>();
+  const [resizing, setResizing] = useState(false);
+  const [limit, setLimit] = useState<number>();
+  const setWidth = (next: number | undefined, content?: number) => {
+    setOwnWidth(next);
+    setContentWidth(next === undefined ? undefined : content);
+    onPinnedWidthChange?.(next);
+  };
+  useLayoutEffect(() => {
+    const el = container.current;
+    if (!el) return;
+    // A starting width: convert it to the content width once the header cell's padding is known.
+    if (width !== undefined && contentWidth === undefined) {
+      const th = el.querySelector<HTMLElement>('th[data-pinned]');
+      if (th) {
+        const style = getComputedStyle(th);
+        setContentWidth(width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+      }
+    }
+    const update = () => setLimit(Math.round(el.clientWidth / 2));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   return (
     <TableSizeContext.Provider value={size}>
       <TableFramedContext.Provider value={framed}>
-        <div data-slot="table" {...rest} className={clsx('flex min-h-0 w-full flex-1 flex-col gap-l', className)}>
+        <TablePinnedContext.Provider value={{ width, contentWidth, setWidth, limit, resizing, setResizing, container }}>
+        <div
+          data-slot="table"
+          data-resizing={resizing || undefined}
+          {...rest}
+          className={clsx('group/table flex min-h-0 w-full flex-1 flex-col gap-l', resizing && 'cursor-col-resize select-none', className)}
+        >
           <div
+            ref={container}
             data-slot="table-container"
             className={clsx(
               'min-h-0 w-full flex-1 overflow-auto bg-surface',
@@ -119,6 +298,7 @@ export function Table({
           </div>
           {pagination}
         </div>
+        </TablePinnedContext.Provider>
       </TableFramedContext.Provider>
     </TableSizeContext.Provider>
   );
@@ -175,8 +355,13 @@ export interface TableHeadProps extends Omit<ThHTMLAttributes<HTMLTableCellEleme
   onSort?: () => void;
   /** Up to 3 `TableAction`s after the title (sort comes first and counts as one): filter, column menu. Always visible. */
   actions?: ReactNode;
-  /** First column only: pinned to the left edge while the table scrolls sideways. Set it on every cell of the column. */
+  /**
+   * First column only: pinned to the left edge while the table scrolls sideways. Set it on every cell of the column.
+   * Its header cell gets a drag handle on the column's edge to resize it (see `resizable`).
+   */
   pinned?: boolean;
+  /** Pinned column: show the resize handle. Default `true`. */
+  resizable?: boolean;
 }
 
 const sortIcons = { asc: 'sort-up', desc: 'sort-down', none: 'sort' } as const;
@@ -188,12 +373,15 @@ export function TableHead({
   onSort,
   actions,
   pinned,
+  resizable = true,
   className,
+  style,
   children,
   ...rest
 }: TableHeadProps) {
   const size = useTableSize();
   const framed = useContext(TableFramedContext);
+  const content = usePinnedContent(pinned, true);
   const sortButton = onSort && (
     <TableAction
       icon={sortIcons[sort || 'none']}
@@ -207,10 +395,13 @@ export function TableHead({
       data-slot="table-head"
       scope="col"
       aria-sort={sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : undefined}
+      data-pinned={pinned || undefined}
       {...rest}
+      style={style}
       className={clsx(
         'bg-surface-muted px-xl align-middle text-caps whitespace-nowrap text-on-surface-muted',
-        pinned ? pinnedBase : 'relative',
+        // min-w-30 and max-w-width30: the resize limits (120px, 480px), read by the handle.
+        pinned ? [pinnedBase, 'min-w-30 max-w-width30'] : 'relative',
         stroke,
         headHeights[size],
         !framed && unframedEdges,
@@ -218,7 +409,7 @@ export function TableHead({
         className,
       )}
     >
-      <div className={clsx('flex items-center gap-s', aligns[align].flex)}>
+      <div className={clsx('flex items-center gap-s', aligns[align].flex, content.className)} style={content.style}>
         <span className="min-w-0 truncate">{children}</span>
         {(sortButton || actions) && (
           <span className="flex shrink-0 items-center gap-xs">
@@ -228,6 +419,7 @@ export function TableHead({
         )}
       </div>
       {pinned && <PinnedStroke />}
+      {pinned && resizable && <PinnedResizeHandle />}
     </th>
   );
 }
@@ -274,6 +466,7 @@ export function TableCell({
   const size = useTableSize();
   const row = useContext(TableRowContext);
   const framed = useContext(TableFramedContext);
+  const content = usePinnedContent(pinned, false);
   const tree = level !== undefined;
   return (
     <td
@@ -298,7 +491,7 @@ export function TableCell({
         className,
       )}
     >
-      <div className={clsx('flex items-center gap-l', aligns[align].flex)}>
+      <div className={clsx('flex items-center gap-l', aligns[align].flex, content.className)} style={content.style}>
         {tree &&
           Array.from({ length: level }, (_, i) => <span key={i} aria-hidden className="w-height1-25 shrink-0" />)}
         {tree &&
@@ -357,8 +550,9 @@ export function TableCellContent({ media, title, subtitle, className, ...rest }:
     <div data-slot="table-cell-content" {...rest} className={clsx('flex items-center gap-l text-left', className)}>
       {media && <div className="flex shrink-0 items-center">{media}</div>}
       <div className="flex min-w-0 flex-col">
-        <div className="text-body-m break-words text-on-surface">{title}</div>
-        {subtitle && <div className="text-body-s break-words text-on-surface-muted">{subtitle}</div>}
+        {/* Wrap by default; in a `whitespace-nowrap` cell that is too narrow, end in an ellipsis. */}
+        <div className="overflow-hidden text-body-m text-ellipsis break-words text-on-surface">{title}</div>
+        {subtitle && <div className="overflow-hidden text-body-s text-ellipsis break-words text-on-surface-muted">{subtitle}</div>}
       </div>
     </div>
   );

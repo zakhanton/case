@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { templateFrame } from '../../docs/templateFrame';
+import { deviceFrame } from '../../docs/deviceFrame';
 import { PortalNavigation } from '../../docs/examples/navigation';
 import {
   AsOfDate,
@@ -155,4 +156,17 @@ export const Breakpoints: Story = {
 /** Loading: a `DashboardPageSkeleton` (KPI row and chart row) in the same grid, so nothing moves when the data arrives. */
 export const Loading: Story = {
   render: () => <DashboardPage navigation={<PortalNavigation />} header={header} loading />,
+};
+
+/**
+ * Phone (384px): the menu is a drawer behind the menu button, the page header stacks, and every widget takes the
+ * whole width (1 column), in row order.
+ */
+export const Mobile: Story = {
+  decorators: [deviceFrame('phone')],
+};
+
+/** Tablet in portrait (768px): the menu is a drawer, so the content area keeps the whole width: 2 columns. */
+export const Tablet: Story = {
+  decorators: [deviceFrame('tablet')],
 };
