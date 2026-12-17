@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
+import { templateFrame } from '../../docs/templateFrame';
 import { PortalNavigation } from '../../docs/examples/navigation';
 import {
   AsOfDate,
@@ -68,14 +69,13 @@ const placeholder = <div className="h-full min-h-height40 rounded-xl bg-surface-
 const meta = {
   title: 'Templates/AppShell',
   component: AppShell,
+  decorators: [templateFrame],
   parameters: { layout: 'fullscreen', docs: { description: { component: specDescription(spec) } } },
   args: { navigation: null },
   render: () => (
-    <div className="h-height50">
-      <AppShell navigation={<PortalNavigation />} header={header}>
-        {dashboard}
-      </AppShell>
-    </div>
+    <AppShell navigation={<PortalNavigation />} header={header}>
+      {dashboard}
+    </AppShell>
   ),
 } satisfies Meta<typeof AppShell>;
 
@@ -88,54 +88,46 @@ export const Default: Story = {};
 /** The same page with the menu collapsed: the content area grows, its insets stay. */
 export const CollapsedNavigation: Story = {
   render: () => (
-    <div className="h-height50">
-      <AppShell navigation={<PortalNavigation defaultCollapsed />} header={header}>
-        {dashboard}
-      </AppShell>
-    </div>
+    <AppShell navigation={<PortalNavigation defaultCollapsed />} header={header}>
+      {dashboard}
+    </AppShell>
   ),
 };
 
 /** Loading: the content area shows `Skeleton`s shaped like the dashboard, inside real `Widget` frames. The menu and page header are already there. */
 export const Loading: Story = {
   render: () => (
-    <div className="h-height50">
-      <AppShell navigation={<PortalNavigation />} header={header} loading>
-        {dashboard}
-      </AppShell>
-    </div>
+    <AppShell navigation={<PortalNavigation />} header={header} loading>
+      {dashboard}
+    </AppShell>
   ),
 };
 
 /** A detail page: page header with the back button. */
 export const DetailPage: Story = {
   render: () => (
-    <div className="h-height50">
-      <AppShell
-        navigation={<PortalNavigation />}
-        header={
-          <PageHeader
-            title="Harbor View"
-            backTitle="Properties"
-            onBack={() => {}}
-            badges={<Badge variant="success-muted" label="Leased" />}
-            actions={<Button variant="primary" leadingIcon="add-round">Add Lease</Button>}
-          />
-        }
-      >
-        {placeholder}
-      </AppShell>
-    </div>
+    <AppShell
+      navigation={<PortalNavigation />}
+      header={
+        <PageHeader
+          title="Harbor View"
+          backTitle="Properties"
+          onBack={() => {}}
+          badges={<Badge variant="success-muted" label="Leased" />}
+          actions={<Button variant="primary" leadingIcon="add-round">Add Lease</Button>}
+        />
+      }
+    >
+      {placeholder}
+    </AppShell>
   ),
 };
 
 /** The content area alone (muted block): it starts right under the page header and is inset `xxl` left, right and bottom, matching the header's `px-xxl`. */
 export const ContentArea: Story = {
   render: () => (
-    <div className="h-height50">
-      <AppShell navigation={<PortalNavigation />} header={<PageHeader title="Portfolio Overview" />}>
-        {placeholder}
-      </AppShell>
-    </div>
+    <AppShell navigation={<PortalNavigation />} header={<PageHeader title="Portfolio Overview" />}>
+      {placeholder}
+    </AppShell>
   ),
 };

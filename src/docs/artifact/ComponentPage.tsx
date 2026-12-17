@@ -2,9 +2,27 @@
 // (.storybook/preview.tsx): title, live playground with controls, the spec,
 // then every story. Built from the same *.stories.tsx and *.spec.md files, so
 // a draft can be reviewed here before it reaches Storybook.
-import { useState, type ComponentType, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
+import { Icon } from "../../components/Icon";
 import { specDescription } from "../spec";
 import { Markdown } from "./Markdown";
+
+/** Storybook decorator: wraps the story, e.g. `templateFrame`. */
+type Decorator = (
+  Story: () => ReactNode,
+  context: StoryContext,
+) => ReactNode;
+/** What renders and decorators get: args, and where the story is shown, as in Storybook. */
+interface StoryContext {
+  args: Record<string, unknown>;
+  /** "docs" on a component page, "story" in the fullscreen view (like Storybook's canvas). */
+  viewMode: "docs" | "story";
+}
 
 interface StoryMeta {
   title?: string;
@@ -13,11 +31,13 @@ interface StoryMeta {
   argTypes?: Record<string, { control?: unknown; options?: unknown[] }>;
   /** Default render for stories without their own, as in Storybook. */
   render?: (args: Record<string, unknown>, context: unknown) => ReactNode;
+  decorators?: Decorator[];
 }
 interface Story {
   name?: string;
   args?: Record<string, unknown>;
   render?: (args: Record<string, unknown>, context: unknown) => ReactNode;
+  decorators?: Decorator[];
 }
 type StoriesModule = { default: StoryMeta } & Record<string, unknown>;
 
@@ -86,15 +106,158 @@ export const componentDocs: ComponentDoc[] = Object.entries(storyModules)
   })
   .sort((a, b) => a.name.localeCompare(b.name));
 
-function renderStory(
+const kebab = (s: string) =>
+  s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+
+/**
+ * Fullscreen view of a story: a plain #name (the only kind of hash the
+ * artifact's claude.ai URL passes to the page), like Storybook's story id:
+ * #templates-app-shell--default.
+ */
+export const storyHash = (doc: ComponentDoc, id: string) =>
+  `#${doc.section.toLowerCase()}-${kebab(doc.name)}--${kebab(id)}`;
+
+/** Renders a story with its decorators (story's inside, meta's outside), as Storybook does. */
+export function renderStory(
   doc: ComponentDoc,
   story: Story,
   args: Record<string, unknown>,
+  viewMode: StoryContext["viewMode"] = "docs",
 ) {
-  const render = story.render ?? doc.meta.render;
-  if (render) return render(args, { args });
-  const Component = doc.meta.component;
-  return Component ? <Component {...args} /> : null;
+  const context: StoryContext = { args, viewMode };
+  const base = () => {
+    const render = story.render ?? doc.meta.render;
+    if (render) return render(args, context);
+    const Component = doc.meta.component;
+    return Component ? <Component {...args} /> : null;
+  };
+  const decorators = [...(story.decorators ?? []), ...(doc.meta.decorators ?? [])];
+  return decorators.reduce<() => ReactNode>(
+    (inner, decorate) => () => decorate(inner, context),
+    base,
+  )();
+}
+
+const toolClass =
+  "inline-flex h-height1-5 items-center gap-s rounded-md border border-line bg-surface px-m text-body-s font-medium text-on-surface no-underline hover:bg-surface-muted";
+
+/**
+ * Template stories only: open the story fullscreen, in a new tab (the
+ * artifact's link with the story's hash, like Storybook's "Open canvas in new
+ * tab") or on this page (browser fullscreen).
+ */
+function FullscreenTools({
+  doc,
+  id,
+  onFullscreen,
+}: {
+  doc: ComponentDoc;
+  id: string;
+  onFullscreen: () => void;
+}) {
+  if (doc.section !== "Templates") return null;
+  return (
+    <div className="mb-s flex justify-end gap-s">
+      <a
+        href={`${__ARTIFACT_SOURCE__.url}${storyHash(doc, id)}`}
+        target="_blank"
+        rel="noopener"
+        className={toolClass}
+      >
+        <Icon name="out" />
+        Open in New Tab
+      </a>
+      <button type="button" onClick={onFullscreen} className={toolClass}>
+        <Icon name="full" />
+        Fullscreen
+      </button>
+    </div>
+  );
+}
+
+/** A story alone, filling the viewport: the new-tab view and the in-page fullscreen. */
+export function FullscreenStory({
+  doc,
+  story,
+  args,
+}: {
+  doc: ComponentDoc;
+  story: Story;
+  args?: Record<string, unknown>;
+}) {
+  return (
+    <div className="h-screen w-full overflow-hidden bg-surface font-sans text-on-surface">
+      {renderStory(doc, story, { ...doc.meta.args, ...story.args, ...args }, "story")}
+    </div>
+  );
+}
+
+/**
+ * In-page fullscreen: browser fullscreen (requested in the click handler, as
+ * the viewer's frame requires) over a fixed layer with the story. Where the
+ * frame refuses fullscreen, the layer alone covers the page, with an Exit
+ * button. Esc closes either.
+ */
+function useFullscreen() {
+  const [shown, setShown] = useState<{ story: Story; args: Record<string, unknown> } | null>(null);
+  const [refused, setRefused] = useState(false);
+  useEffect(() => {
+    if (!shown) return;
+    const onChange = () => {
+      if (!document.fullscreenElement) setShown(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShown(null);
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [shown]);
+  const open = (story: Story, args: Record<string, unknown>) => {
+    setShown({ story, args });
+    setRefused(false);
+    try {
+      const req = document.documentElement.requestFullscreen?.();
+      if (!req) setRefused(true);
+      else req.catch(() => setRefused(true));
+    } catch {
+      setRefused(true);
+    }
+  };
+  const close = () => {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    setShown(null);
+  };
+  return { shown, refused, open, close };
+}
+
+function FullscreenLayer({
+  doc,
+  fullscreen,
+}: {
+  doc: ComponentDoc;
+  fullscreen: ReturnType<typeof useFullscreen>;
+}) {
+  const { shown, refused, close } = fullscreen;
+  if (!shown) return null;
+  return (
+    <div className="fixed inset-0 z-50">
+      <FullscreenStory doc={doc} story={shown.story} args={shown.args} />
+      {refused && (
+        <button
+          type="button"
+          onClick={close}
+          className={`${toolClass} fixed right-xxl bottom-xxl shadow-lg`}
+        >
+          <Icon name="close-round" />
+          Exit Fullscreen
+        </button>
+      )}
+    </div>
+  );
 }
 
 function Canvas({ children }: { children: ReactNode }) {
@@ -190,7 +353,13 @@ function Control({
 }
 
 /** Storybook's Primary + Controls blocks: first story, editable through a props table. */
-function Playground({ doc }: { doc: ComponentDoc }) {
+function Playground({
+  doc,
+  onFullscreen,
+}: {
+  doc: ComponentDoc;
+  onFullscreen: (story: Story, args: Record<string, unknown>) => void;
+}) {
   const first = doc.stories[0];
   const props = __COMPONENT_DOCS__[doc.name] ?? [];
   const initial = { ...doc.meta.args, ...first?.story.args };
@@ -199,6 +368,11 @@ function Playground({ doc }: { doc: ComponentDoc }) {
 
   return (
     <>
+      <FullscreenTools
+        doc={doc}
+        id={first.id}
+        onFullscreen={() => onFullscreen(first.story, args)}
+      />
       <Canvas>{renderStory(doc, first.story, args)}</Canvas>
       {props.length > 0 && (
         <div className="mt-6 overflow-x-auto rounded-md border border-line">
@@ -266,16 +440,22 @@ function Playground({ doc }: { doc: ComponentDoc }) {
 
 export function ComponentPage({ doc }: { doc: ComponentDoc }) {
   const baseArgs = doc.meta.args ?? {};
+  const fullscreen = useFullscreen();
   return (
     <article className="font-sans text-on-surface">
+      <FullscreenLayer doc={doc} fullscreen={fullscreen} />
       <p className="text-body-m font-medium text-on-surface-muted">
-        Components
+        {doc.section}
       </p>
       <h1 className="mt-2 text-h1">{doc.name}</h1>
 
       <div className="mt-8">
         {/* key resets the controls when moving between components */}
-        <Playground key={doc.name} doc={doc} />
+        <Playground
+          key={doc.name}
+          doc={doc}
+          onFullscreen={fullscreen.open}
+        />
       </div>
 
       {doc.spec && (
@@ -288,6 +468,13 @@ export function ComponentPage({ doc }: { doc: ComponentDoc }) {
       {doc.stories.map(({ id, name, story }) => (
         <section key={id} id={`story-${id}`} className="mt-8">
           <h3 className="mb-3 text-h5">{name}</h3>
+          <FullscreenTools
+            doc={doc}
+            id={id}
+            onFullscreen={() =>
+              fullscreen.open(story, { ...baseArgs, ...story.args })
+            }
+          />
           <Canvas>
             {renderStory(doc, story, { ...baseArgs, ...story.args })}
           </Canvas>

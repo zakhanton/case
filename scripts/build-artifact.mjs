@@ -30,6 +30,8 @@ const source = {
   repo: 'zakhanton/case',
   commit: git('rev-parse --short HEAD') + dirty,
   date: new Date().toISOString().slice(0, 10),
+  // The published artifact: template stories link to it with a #name to open fullscreen in a new tab.
+  url: 'https://claude.ai/artifact/G8oGmMhcE33h39taqmhXfJ',
 };
 
 // Props of every library component, for the props table on its page (what
