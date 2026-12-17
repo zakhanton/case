@@ -321,7 +321,7 @@ interface Budget {
   version: number;
   status: BudgetStatus;
   assignee?: string;
-  threads?: { open: number; unread: number };
+  threads?: { open: number; mentions: number };
   updated: string;
 }
 
@@ -342,7 +342,7 @@ export const budgets: Budget[] = [
     assetClass: 'Retail',
     version: 1,
     status: 'Draft',
-    threads: { open: 113, unread: 57 },
+    threads: { open: 113, mentions: 57 },
     updated: 'Sep 22, 2026 1:18 PM',
   },
   {
@@ -354,7 +354,7 @@ export const budgets: Budget[] = [
     version: 1,
     status: 'Review',
     assignee: 'Maria Ortiz',
-    threads: { open: 97, unread: 71 },
+    threads: { open: 97, mentions: 71 },
     updated: 'Nov 07, 2026 10:33 AM',
   },
   {
@@ -365,7 +365,7 @@ export const budgets: Budget[] = [
     assetClass: 'Office',
     version: 1,
     status: 'Draft',
-    threads: { open: 96, unread: 48 },
+    threads: { open: 96, mentions: 48 },
     updated: 'Nov 03, 2026 2:15 PM',
   },
   {
@@ -378,7 +378,7 @@ export const budgets: Budget[] = [
     version: 3,
     status: 'Review overdue',
     assignee: 'Maria Ortiz',
-    threads: { open: 95, unread: 55 },
+    threads: { open: 95, mentions: 55 },
     updated: 'Nov 01, 2026 2:44 PM',
   },
   {
@@ -391,7 +391,7 @@ export const budgets: Budget[] = [
     version: 2,
     status: 'Review overdue',
     assignee: 'Maria Ortiz',
-    threads: { open: 61, unread: 37 },
+    threads: { open: 61, mentions: 37 },
     updated: 'Sep 21, 2026 10:12 AM',
   },
   {
@@ -404,7 +404,7 @@ export const budgets: Budget[] = [
     version: 1,
     status: 'Review overdue',
     assignee: 'Peter Sloan',
-    threads: { open: 52, unread: 42 },
+    threads: { open: 52, mentions: 42 },
     updated: 'Nov 08, 2026 12:51 PM',
   },
   {
@@ -416,7 +416,7 @@ export const budgets: Budget[] = [
     assetClass: 'Mixed use',
     version: 1,
     status: 'Draft',
-    threads: { open: 52, unread: 26 },
+    threads: { open: 52, mentions: 26 },
     updated: 'Nov 02, 2026 9:51 AM',
   },
   {
@@ -428,7 +428,7 @@ export const budgets: Budget[] = [
     version: 1,
     status: 'Review',
     assignee: 'Julia Chen',
-    threads: { open: 41, unread: 25 },
+    threads: { open: 41, mentions: 25 },
     updated: 'Nov 05, 2026 11:52 AM',
   },
   {
@@ -441,7 +441,7 @@ export const budgets: Budget[] = [
     version: 2,
     status: 'Review overdue',
     assignee: 'Julia Chen',
-    threads: { open: 34, unread: 21 },
+    threads: { open: 34, mentions: 21 },
     updated: 'Oct 26, 2026 10:58 AM',
   },
   {
@@ -453,7 +453,7 @@ export const budgets: Budget[] = [
     version: 2,
     status: 'Review overdue',
     assignee: 'Peter Sloan',
-    threads: { open: 22, unread: 14 },
+    threads: { open: 22, mentions: 14 },
     updated: 'Oct 29, 2026 4:16 PM',
   },
   {
@@ -583,9 +583,9 @@ export function BudgetsTable({ rows = budgets }: { rows?: Budget[] }) {
                     <Badge
                       size="s"
                       variant="ghost"
-                      leadingIcon="bell"
-                      label={b.threads.unread}
-                      aria-label={`${b.threads.unread} unread`}
+                      leadingIcon="e-mail"
+                      label={b.threads.mentions}
+                      aria-label={`${b.threads.mentions} mentions`}
                       onClick={(e) => e.stopPropagation()}
                     />
                   </div>
