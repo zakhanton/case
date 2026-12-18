@@ -326,7 +326,7 @@ interface Budget {
 }
 
 const budgetStatus: Record<BudgetStatus, { variant: BadgeVariant; icon?: 'time' }> = {
-  Draft: { variant: 'in-use-muted' },
+  Draft: { variant: 'secondary' },
   Review: { variant: 'accent-muted' },
   'Review overdue': { variant: 'danger-muted', icon: 'time' },
   Published: { variant: 'success-muted' },
@@ -565,7 +565,7 @@ export function BudgetsTable({ rows = budgets }: { rows?: Budget[] }) {
               </TableCell>
               <TableCell>
                 <div className="flex items-center gap-l">
-                  <Badge size="xs" variant={status.variant} leadingIcon={status.icon} label={b.status} />
+                  <Badge size="xs" variant={status.variant} interactive={false} leadingIcon={status.icon} label={b.status} />
                   {b.assignee && <Avatar size="xs" name={b.assignee} title={b.assignee} />}
                 </div>
               </TableCell>

@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import {
@@ -10,6 +11,7 @@ import {
   sampleCharts,
   widgetActions,
 } from '../../docs/examples/realEstate';
+import { RawDataWidget, useRawData } from '../../docs/examples/rawData';
 import { IconButton } from '../Button';
 import { Chart } from '../Chart';
 import { KpiCard } from '../KpiCard';
@@ -79,6 +81,30 @@ export const ToolbarRow: Story = {
       </Widget>
     </div>
   ),
+};
+
+/** A raw data table widget at a fixed height (in a page it fills the board). */
+function RawData({ className }: { className?: string }) {
+  const state = useRawData();
+  return (
+    <div className={clsx('flex h-height40 flex-col *:min-h-0 *:flex-1', className)}>
+      <RawDataWidget state={state} />
+    </div>
+  );
+}
+
+/**
+ * Labeled controls (`controls`) between the title and the actions: switches that change what the widget shows
+ * ("T12 actuals" adds a pinned total at the right, "Financial categories" groups the rows) and the Rows filter, an
+ * outline button with the funnel as its trailing icon.
+ */
+export const Controls: Story = {
+  render: () => <RawData />,
+};
+
+/** Narrower than `sm`, the controls move to a line of their own under the title row, so the title keeps its room. */
+export const ControlsNarrow: Story = {
+  render: () => <RawData className="max-w-width30" />,
 };
 
 /**

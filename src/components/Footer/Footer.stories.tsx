@@ -1,16 +1,19 @@
 import { useState, type ReactNode } from 'react';
+import clsx from 'clsx';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { Button } from '../Button';
 import { Checkbox } from '../Checkbox';
 import { Item, ItemContent, ItemGroup, ItemTitle } from '../Item';
-import { FloatingFooter } from './FloatingFooter';
+import { FloatingFooter, type FloatingFooterAction } from './FloatingFooter';
 import { ModalFooter } from './ModalFooter';
 import spec from './Footer.spec.md?raw';
 
 /** Stand-in for a page body or container body: the floating footer sits over it. */
-function Body({ children }: { children?: ReactNode }) {
-  return <div className="relative h-72 w-width40 overflow-hidden rounded-xl bg-surface-muted">{children}</div>;
+function Body({ children, className = 'w-width40' }: { children?: ReactNode; className?: string }) {
+  return (
+    <div className={clsx('relative h-72 max-w-full overflow-hidden rounded-xl bg-surface-muted', className)}>{children}</div>
+  );
 }
 
 const meta = {
@@ -30,6 +33,7 @@ const meta = {
     more: { control: false },
     count: { control: { type: 'number', min: 0 } },
     actions: { control: false },
+    collapsibleActions: { control: false },
   },
   render: (args) => (
     <Body>
@@ -72,6 +76,36 @@ export const MoreActions: Story = {
     ),
     more: <MoreList items={['Duplicate', 'Archive', 'Change Status']} />,
   },
+};
+
+const rawDataActions: FloatingFooterAction[] = [
+  { label: 'Exclude Globally', itemLabel: 'Exclude globally' },
+  { label: 'Negative Row', itemLabel: 'Negative row' },
+  { label: 'Positive Row', itemLabel: 'Positive row' },
+  { label: 'Reset' },
+];
+
+/**
+ * Collapsible actions (`collapsibleActions`), an exception to the 3-action rule (raw data): on a wide page every
+ * action is a button. Make the body narrower and the last ones move into More one by one; the footer stays one line.
+ */
+export const CollapsibleActions: Story = {
+  args: { count: 2, countLabel: '2 rows selected', actions: undefined, collapsibleActions: rawDataActions },
+  render: (args) => (
+    <Body className="w-full">
+      <FloatingFooter {...args} />
+    </Body>
+  ),
+};
+
+/** Collapsible actions on a phone (384px): the buttons that don't fit are in More; no second line. */
+export const CollapsibleActionsNarrow: Story = {
+  args: { count: 2, countLabel: '2 rows selected', actions: undefined, collapsibleActions: rawDataActions },
+  render: (args) => (
+    <Body className="w-96">
+      <FloatingFooter {...args} />
+    </Body>
+  ),
 };
 
 /**

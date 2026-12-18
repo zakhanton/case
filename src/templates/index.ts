@@ -2,3 +2,4 @@
 export * from './AppShell';
 export * from './ListPage';
 export * from './DashboardPage';
+export * from './DetailPage';

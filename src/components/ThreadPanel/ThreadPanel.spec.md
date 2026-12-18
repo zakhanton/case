@@ -17,7 +17,7 @@ A thread of comments between people in a drawer: discussing an asset, a report, 
 
 ## Look and Behavior
 
-- A `Container` drawer: `surface`, `rounded-2xl`, `shadow-xl`, `xxl` from the top, right and bottom of the window, no backdrop: the page stays usable.
+- A `Container` drawer: `surface`, `rounded-2xl`, 1px `line` stroke, `shadow-xl`, `xxl` from the top, right and bottom of the window, no backdrop: the page stays usable. As an `AppShell` side panel (`inline`, in `panel`) beside the page (from `xl`), it has the stroke and no shadow.
 - The body doesn't scroll itself (`Container` `scroll={false}`); the `MessageScroller` does, with its own shades and "Jump To Latest" button.
 - Escape and the close button call `onClose`. After sending, call `scrollToEnd()` on `scrollerRef`.
 - `inline` renders it in place (docs, a page column); give the parent a height.

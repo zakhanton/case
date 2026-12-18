@@ -5,7 +5,7 @@ Page template of the portal: the main `Navigation` on the left, the `PageHeader`
 ## When to Use
 
 - For every portal page (dashboards, budgets, inbox, reviews, settings). Put the page's components in the content area.
-- Dashboards use `DashboardPage` (rows of KPI cards and widgets on a responsive grid), lists of records `ListPage`; both build on `AppShell`.
+- Dashboards use `DashboardPage` (rows of KPI cards and widgets on a responsive grid), lists of records `ListPage`, one record (budget review) `DetailPage`; all build on `AppShell`.
 - Not inside a `Container`: modals and drawers have their own `PanelHeader`.
 
 ## Parts
@@ -17,6 +17,7 @@ Page template of the portal: the main `Navigation` on the left, the `PageHeader`
 | `children` | The content area. The only part that scrolls. |
 | `loading` | Content is loading: the content area shows `skeleton` instead of `children` and gets `aria-busy`. Menu and page header stay. |
 | `skeleton` | Placeholder while `loading`, shaped like the page (`Skeleton`, `SkeletonText` inside real frames). Default `AppShellSkeleton`: three KPI cards and two chart widgets. |
+| `panel` | A side panel while it is open: an `inline` `ThreadPanel`, or another `inline` drawer `Container` (a list of threads). Leave out while closed. |
 
 ## Layout
 
@@ -28,6 +29,7 @@ Page template of the portal: the main `Navigation` on the left, the `PageHeader`
 | Content top | Starts right under the page header (`height4`), no gap |
 | Content bottom | `pb-xxl` after the last block, the same `xxl` |
 | Scroll | Vertical, inside the mask; scroll shades (`height1-5`, `surface` to transparent) at the top and bottom while content is hidden there |
+| Side panel | At the right, full height, `xxl` from the shell's top, right and bottom edges; the panel's own width (`width30`, 480px, for a `ThreadPanel`). From `xl` (1280px shell width) the page column (header and content) narrows to make room, so nothing is covered, and the drawer has its 1px `line` stroke and no shadow; below `xl` the panel lies over the page (`z-10`), no backdrop, with `shadow-xl` and the stroke, never wider than the shell minus `xxl` on each side |
 
 ## Narrow Screens
 
@@ -39,6 +41,18 @@ The shell measures its own width (not the window's) against the breakpoint token
 | Below `lg` (phones, tablets in portrait) | Out of the page: a drawer over it (`width20`, `z-40`) with a `backdrop`, opened by the menu button that the page header shows in place of the logo | One line while the header is at least `sm` (640px) wide; below it, two lines (see the Header spec) |
 
 The content area keeps its `xxl` insets on every screen (16px suits a phone too). Content adapts by itself: the dashboard grid drops to 1 column under `md`, list toolbars stack under `sm`, tables scroll sideways under their pinned first column. `defaultMenuOpen` opens the drawer from the start (for previews).
+
+## Layers
+
+From the bottom up. Only these set a `z-index`; headers, widgets and boards have no layer of their own, so a popup opened from them is compared with the whole page, not just its neighbors.
+
+| Layer | What |
+| --- | --- |
+| Content | The content area is one layer (`isolate`). Whatever stacks inside it stays inside: a table's sticky header row (`z-10`) and pinned column, scroll shades and a floating footer (`z-10`), popups opened from a widget header or the list toolbar (`z-20`, over the rest of the content) |
+| Side panel over the page | `z-10`, below `xl` |
+| Page header popups | `z-20`: dropdowns opened from the page header (status, title control, More). They lie over the content and an overlaid side panel. The header itself has no layer |
+| Menu | A submenu flyout `z-30`; below `lg` the `backdrop` `z-30` and the menu drawer `z-40` |
+| Over everything | `z-50`: modals, a live drawer `Container`, toasts, portaled tooltips and period pickers |
 
 ## Rules
 

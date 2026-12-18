@@ -17,6 +17,14 @@ export const ShellLayoutContext = createContext<ShellLayout>({ drawer: false, me
 /** The layout of the closest `AppShell`. */
 export const useShellLayout = () => useContext(ShellLayoutContext);
 
+/**
+ * Where an `AppShell` side panel sits: `beside` the page (the page narrows for it, from `xl`) or `over` it (below
+ * `xl`). `null` outside a side panel. A drawer `Container` reads it: beside the page it drops its shadow.
+ */
+export type SidePanelPlacement = 'beside' | 'over';
+export const SidePanelContext = createContext<SidePanelPlacement | null>(null);
+export const useSidePanelPlacement = () => useContext(SidePanelContext);
+
 export type Breakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 
 /** A breakpoint token (`--breakpoint-lg`, written to :root by `@theme static` in tokens.css) in px. */

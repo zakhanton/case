@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { templateFrame } from '../../docs/templateFrame';
 import { deviceFrame } from '../../docs/deviceFrame';
 import { PortalNavigation } from '../../docs/examples/navigation';
+import { DemoConversation, people } from '../../docs/examples/thread';
 import {
   AsOfDate,
   ChartWidget,
@@ -16,6 +18,8 @@ import { Badge } from '../../components/Badge';
 import { Button, IconButton } from '../../components/Button';
 import { PageHeader } from '../../components/Header';
 import { KpiCard } from '../../components/KpiCard';
+import { MessageInput } from '../../components/MessageInput';
+import { ThreadPanel } from '../../components/ThreadPanel';
 import { DashboardGrid, DashboardItem, DashboardRow } from '../DashboardPage';
 import { AppShell } from './AppShell';
 import spec from './AppShell.spec.md?raw';
@@ -134,6 +138,50 @@ export const DetailPage: Story = {
       {placeholder}
     </AppShell>
   ),
+};
+
+/** The page with a side panel that the Comments button opens and its close button closes. */
+function PageWithPanel() {
+  const [open, setOpen] = useState(true);
+  return (
+    <AppShell
+      navigation={<PortalNavigation defaultCollapsed />}
+      header={
+        <PageHeader
+          title="Portfolio Overview"
+          actions={
+            <Button leadingIcon="chat" counter={4} pressed={open} onClick={() => setOpen((o) => !o)}>
+              Comments
+            </Button>
+          }
+        />
+      }
+      panel={
+        open && (
+          <ThreadPanel
+            inline
+            title="Comments"
+            subtitle="Portfolio Overview"
+            onClose={() => setOpen(false)}
+            input={<MessageInput people={people} onAttach={() => {}} />}
+          >
+            <DemoConversation />
+          </ThreadPanel>
+        )
+      }
+    >
+      {dashboard}
+    </AppShell>
+  );
+}
+
+/**
+ * Side panel (`panel`): an inline `ThreadPanel` at the right, full height, `xxl` from the edges. From `xl` (1280px)
+ * the page column narrows for it (the header actions and the grid move left, nothing is covered); on a narrower page
+ * it lies over the page with no backdrop.
+ */
+export const SidePanel: Story = {
+  render: () => <PageWithPanel />,
 };
 
 /** The content area alone (muted block): it starts right under the page header and is inset `xxl` left, right and bottom, matching the header's `px-xxl`. */

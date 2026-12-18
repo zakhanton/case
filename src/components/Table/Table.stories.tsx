@@ -13,6 +13,9 @@ import asset09 from '../../assets/photos/asset-09.jpg';
 import asset10 from '../../assets/photos/asset-10.jpg';
 import { Avatar } from '../Avatar';
 import { Badge, type BadgeVariant } from '../Badge';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../Empty';
+import { Icon } from '../Icon';
+import { Input } from '../Input';
 import {
   Pagination,
   PaginationContent,
@@ -492,6 +495,62 @@ function PinnedTable() {
   );
 }
 
+/**
+ * A pinned last column (`pinned="end"`): a total that stays at the right edge while the columns between scroll, with
+ * a 1px `line` stroke on its left. It sticks while the table is at least `md` (768px) wide; on a narrower table it
+ * scrolls with the others, so the two pinned columns don't squeeze them out.
+ */
+export const PinnedLastColumn: Story = {
+  render: () => (
+    <div className="h-height40 w-full">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead pinned>Asset</TableHead>
+            <TableHead>Address</TableHead>
+            <TableHead>City</TableHead>
+            <TableHead>Manager</TableHead>
+            <TableHead align="right">Units</TableHead>
+            <TableHead align="right">Occupancy</TableHead>
+            <TableHead align="right">Avg rent</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead pinned="end" align="right">
+              Annual rent
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {assets.slice(0, 16).map((a) => (
+            <TableRow key={a.id}>
+              <TableCell pinned className="whitespace-nowrap">
+                {a.name}
+              </TableCell>
+              <TableCell className="whitespace-nowrap">{a.address}</TableCell>
+              <TableCell className="whitespace-nowrap">{a.city}</TableCell>
+              <TableCell className="whitespace-nowrap">{a.manager}</TableCell>
+              <TableCell align="right" className="tabular-nums">
+                {a.units}
+              </TableCell>
+              <TableCell align="right" className="tabular-nums">
+                {a.occupancy}%
+              </TableCell>
+              <TableCell align="right" className="tabular-nums">
+                {money(a.rent)}
+              </TableCell>
+              <TableCell>
+                <Badge size="xs" variant={statusColors[a.status]} label={a.status} />
+              </TableCell>
+              <TableCell pinned="end" align="right" className="font-medium whitespace-nowrap tabular-nums">
+                {money(a.units * a.rent * 12)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  ),
+};
+
 /** `l` rows: a 32px photo with a title and subtitle. */
 export const ImageCellsL: Story = {
   name: 'Image Cells (L)',
@@ -638,6 +697,126 @@ function ClickableTable() {
       <TableBody>
         {assets.slice(0, 5).map((a) => (
           <TableRow key={a.id} selected={a.id === selected} onClick={() => setSelected(a.id)}>
+            <TableCell>{a.name}</TableCell>
+            <TableCell>{a.city}</TableCell>
+            <TableCell align="right">{a.units}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+/**
+ * Excluded rows (`excluded`) don't count: their text is disabled and struck through, and the total leaves them out.
+ * Click a row to exclude or include it. Badges keep their colors; the line runs through their text too.
+ */
+export const ExcludedRows: Story = {
+  render: () => <ExcludedTable />,
+};
+
+const ledgerLines = [
+  { account: '40100.000', name: 'Gross potential rent', amount: 1_842_000 },
+  { account: '40300.000', name: 'Loss to lease', amount: -36_400 },
+  { account: '40650.000', name: 'Utility reimbursements', amount: 61_200 },
+  { account: '40755.000', name: 'Lease termination fees', amount: 88_600, mark: 'Positive row' },
+  { account: '41170.000', name: 'Parking/garage income', amount: 24_000 },
+  { account: '46000.000', name: 'Insurance claims', amount: 51_000, mark: 'Negative row' },
+];
+
+function ExcludedTable() {
+  const [excluded, setExcluded] = useState(new Set(['40755.000', '46000.000']));
+  const toggle = (account: string) => {
+    const next = new Set(excluded);
+    if (!next.delete(account)) next.add(account);
+    setExcluded(next);
+  };
+  const total = ledgerLines.filter((l) => !excluded.has(l.account)).reduce((a, l) => a + l.amount, 0);
+  const amount = (n: number) => (n < 0 ? `(${money(-n)})` : money(n));
+  return (
+    <Table className="w-full">
+      <TableHeader>
+        <TableRow>
+          <TableHead>General ledger</TableHead>
+          <TableHead align="right">Budget 2027</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {ledgerLines.map((l) => (
+          <TableRow key={l.account} excluded={excluded.has(l.account)} onClick={() => toggle(l.account)}>
+            <TableCell>
+              <span className="flex items-center gap-s">
+                {l.account} · {l.name}
+                {l.mark && <Badge size="xs" variant="discovery-muted" label={l.mark} />}
+              </span>
+            </TableCell>
+            <TableCell align="right" className="tabular-nums">
+              {amount(l.amount)}
+            </TableCell>
+          </TableRow>
+        ))}
+        <TableRow>
+          <TableCell className="font-medium">Total income</TableCell>
+          <TableCell align="right" className="font-medium tabular-nums">
+            {amount(total)}
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+}
+
+/**
+ * A search in the first column's header cell (`control`): a size `m` `Input` in place of the title. While nothing
+ * matches, `empty` shows an `Empty` under the header, and the search stays to be changed. Try "zzz".
+ */
+export const HeaderSearch: Story = {
+  render: () => <SearchTable />,
+};
+
+function SearchTable() {
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const shown = assets.filter((a) => `${a.name} ${a.city}`.toLowerCase().includes(q));
+  return (
+    <Table
+      containerClassName="max-h-height40"
+      className="w-full"
+      empty={
+        shown.length === 0 && (
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Icon name="search" size={24} />
+              </EmptyMedia>
+              <EmptyTitle>No Assets Found</EmptyTitle>
+              <EmptyDescription>No asset name or city matches the search.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )
+      }
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead
+            aria-label="Asset"
+            control={
+              <Input
+                leadingIcon="search"
+                placeholder="Search asset or city"
+                aria-label="Search assets"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            }
+          />
+          <TableHead>City</TableHead>
+          <TableHead align="right">Units</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {shown.map((a) => (
+          <TableRow key={a.id}>
             <TableCell>{a.name}</TableCell>
             <TableCell>{a.city}</TableCell>
             <TableCell align="right">{a.units}</TableCell>

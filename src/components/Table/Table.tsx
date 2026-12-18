@@ -66,22 +66,30 @@ function usePinnedContent(pinned: boolean | undefined, head: boolean): { classNa
   return { style: limit ? { maxWidth: limit } : undefined };
 }
 
-/**
- * Pinned first column: stays at the left edge while the table scrolls sideways, above the scrolling cells
- * (under the sticky header).
- */
-const pinnedBase = 'sticky left-0 z-1';
+/** Where a column is pinned: `true` the first column at the left edge, `'end'` the last column at the right edge. */
+export type TablePinned = boolean | 'end';
 
 /**
- * The pinned column's 1px `line` stroke. It lies just outside the cell, over the first pixel of the scrolling
- * columns, so a stroke in the scrolling columns that meets it (at the left edge, or while it scrolls under)
- * is covered instead of doubling it.
+ * Pinned columns stay at their edge while the table scrolls sideways, above the scrolling cells (under the sticky
+ * header): the first column at the left, the last at the right. The last column sticks only while the table is at
+ * least `md` (768px) wide; narrower, it scrolls with the others, so two pinned columns never squeeze them out.
  */
-function PinnedStroke() {
+const pinnedBase = 'sticky left-0 z-1';
+const pinnedEndBase = 'relative cq-md:sticky cq-md:right-0 cq-md:z-1';
+
+/**
+ * A pinned column's 1px `line` stroke. It lies just outside the cell, over the nearest pixel of the scrolling
+ * columns (right of the first column, left of the last), so a stroke in the scrolling columns that meets it (at the
+ * edge, or while it scrolls under) is covered instead of doubling it.
+ */
+function PinnedStroke({ end = false }: { end?: boolean }) {
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute inset-y-0 left-full w-px bg-line group-data-resizing/table:bg-line-accent"
+      className={clsx(
+        'pointer-events-none absolute inset-y-0 w-px bg-line',
+        end ? 'right-full' : 'left-full group-data-resizing/table:bg-line-accent',
+      )}
     />
   );
 }
@@ -178,6 +186,16 @@ function PinnedResizeHandle() {
 /** Outer cells of an unframed table: `xxl` side padding, in line with the content of the widget around it. */
 const unframedEdges = 'first:pl-xxl last:pr-xxl';
 
+/**
+ * Header rows under a pinned header cell that spans them (`rowSpan`): their first (or last) cell is not at the
+ * table's edge, so it keeps the inner `xl` padding.
+ */
+const unframedHeadEdges = [
+  unframedEdges,
+  '[thead:has(th[data-pinned][rowspan])_tr:not(:first-child)>&:first-child]:pl-xl',
+  '[thead:has(th[data-pinned-end][rowspan])_tr:not(:first-child)>&:last-child]:pr-xl',
+];
+
 /** Row height of the table around it. */
 export function useTableSize() {
   return useContext(TableSizeContext);
@@ -229,6 +247,11 @@ export interface TableProps extends HTMLAttributes<HTMLDivElement> {
   defaultPinnedWidth?: number;
   /** Called with the new width while the user resizes the pinned column, `undefined` when reset to its content. */
   onPinnedWidthChange?: (width: number | undefined) => void;
+  /**
+   * Shown under the header rows while the body has no rows (no search results): an `Empty`, centered in the visible
+   * width even when the columns scroll sideways. The header stays, so a search or filter in it can be changed.
+   */
+  empty?: ReactNode;
   /** `TableHeader` and `TableBody`. */
   children?: ReactNode;
 }
@@ -245,6 +268,7 @@ export function Table({
   framed = true,
   defaultPinnedWidth,
   onPinnedWidthChange,
+  empty,
   className,
   children,
   ...rest
@@ -284,7 +308,12 @@ export function Table({
           data-slot="table"
           data-resizing={resizing || undefined}
           {...rest}
-          className={clsx('group/table flex min-h-0 w-full flex-1 flex-col gap-l', resizing && 'cursor-col-resize select-none', className)}
+          className={clsx(
+            // `@container`: a pinned last column sticks only while the table is wide enough (`cq-md`).
+            '@container group/table flex min-h-0 w-full flex-1 flex-col gap-l',
+            resizing && 'cursor-col-resize select-none',
+            className,
+          )}
         >
           <div
             ref={container}
@@ -296,6 +325,12 @@ export function Table({
             )}
           >
             <table className="w-full border-separate border-spacing-0 text-body-m text-on-surface">{children}</table>
+            {/* The container's width, not the table's, and stuck to its left edge: stays in view while scrolled. */}
+            {empty && (
+              <div data-slot="table-empty" className="sticky left-0 w-full">
+                {empty}
+              </div>
+            )}
           </div>
           {pagination}
         </div>
@@ -320,23 +355,30 @@ export interface TableRowProps extends HTMLAttributes<HTMLTableRowElement> {
   selected?: boolean;
   /** Hover and pressed backgrounds (`ghost-hover`, `ghost-pressed`). On by default when `onClick` is set. */
   interactive?: boolean;
+  /**
+   * Excluded row: it doesn't count (left out of totals). Its text is `on-surface-disabled` with a line through; it
+   * stays selectable, so it can be included again.
+   */
+  excluded?: boolean;
 }
 
 /** Row state for pinned cells, which need an opaque background of their own. */
 const TableRowContext = createContext({ selected: false, clickable: false });
 
 /** One row (`tr`). Body rows are separated by a 1px `line` stroke. */
-export function TableRow({ selected = false, interactive, className, ...rest }: TableRowProps) {
+export function TableRow({ selected = false, interactive, excluded = false, className, ...rest }: TableRowProps) {
   const clickable = interactive ?? rest.onClick !== undefined;
   return (
     <TableRowContext.Provider value={{ selected, clickable }}>
       <tr
         data-slot="table-row"
+        data-excluded={excluded || undefined}
         aria-selected={selected || undefined}
         {...rest}
         className={clsx(
           'group/row transition-colors',
           selected && 'bg-surface-accent',
+          excluded && 'text-on-surface-disabled line-through',
           clickable && !selected && 'cursor-pointer hover:bg-ghost-hover active:bg-ghost-pressed',
           className,
         )}
@@ -357,12 +399,18 @@ export interface TableHeadProps extends Omit<ThHTMLAttributes<HTMLTableCellEleme
   /** Up to 3 `TableAction`s after the title (sort comes first and counts as one): filter, column menu. Always visible. */
   actions?: ReactNode;
   /**
-   * First column only: pinned to the left edge while the table scrolls sideways. Set it on every cell of the column.
-   * Its header cell gets a drag handle on the column's edge to resize it (see `resizable`).
+   * `true`, first column only: pinned to the left edge while the table scrolls sideways; its header cell gets a drag
+   * handle on the column's edge to resize it (see `resizable`). `'end'`, last column only: pinned to the right edge
+   * (a total or summary column), sized by its content. Set it on every cell of the column.
    */
-  pinned?: boolean;
-  /** Pinned column: show the resize handle. Default `true`. */
+  pinned?: TablePinned;
+  /** Pinned first column: show the resize handle. Default `true`. */
   resizable?: boolean;
+  /**
+   * A control that fills the cell in place of the title: a size `m` search `Input` in the pinned first column's
+   * header (spanning both header rows). It keeps its own text style, not CAPS.
+   */
+  control?: ReactNode;
 }
 
 const sortIcons = { asc: 'sort-up', desc: 'sort-down', none: 'sort' } as const;
@@ -375,6 +423,7 @@ export function TableHead({
   actions,
   pinned,
   resizable = true,
+  control,
   className,
   style,
   children,
@@ -382,7 +431,9 @@ export function TableHead({
 }: TableHeadProps) {
   const size = useTableSize();
   const framed = useContext(TableFramedContext);
-  const content = usePinnedContent(pinned, true);
+  const end = pinned === 'end';
+  const start = !!pinned && !end;
+  const content = usePinnedContent(start, true);
   const sortButton = onSort && (
     <TableAction
       icon={sortIcons[sort || 'none']}
@@ -396,22 +447,27 @@ export function TableHead({
       data-slot="table-head"
       scope="col"
       aria-sort={sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : undefined}
-      data-pinned={pinned || undefined}
+      data-pinned={start || undefined}
+      data-pinned-end={end || undefined}
       {...rest}
       style={style}
       className={clsx(
         'bg-surface-muted px-xl align-middle text-caps whitespace-nowrap text-on-surface-muted',
         // min-w-30 and max-w-width30: the resize limits (120px, 480px), read by the handle.
-        pinned ? [pinnedBase, 'min-w-30 max-w-width30'] : 'relative',
+        start ? [pinnedBase, 'min-w-30 max-w-width30'] : end ? pinnedEndBase : 'relative',
         stroke,
         headHeights[size],
-        !framed && unframedEdges,
+        !framed && unframedHeadEdges,
         aligns[align].text,
         className,
       )}
     >
       <div className={clsx('flex items-center gap-s', aligns[align].flex, content.className)} style={content.style}>
-        <span className="min-w-0 truncate">{children}</span>
+        {control ? (
+          <div className="min-w-0 flex-1 normal-case">{control}</div>
+        ) : (
+          <span className="min-w-0 truncate">{children}</span>
+        )}
         {(sortButton || actions) && (
           <span className="flex shrink-0 items-center gap-xs">
             {sortButton}
@@ -419,8 +475,8 @@ export function TableHead({
           </span>
         )}
       </div>
-      {pinned && <PinnedStroke />}
-      {pinned && resizable && <PinnedResizeHandle />}
+      {pinned && <PinnedStroke end={end} />}
+      {start && resizable && <PinnedResizeHandle />}
     </th>
   );
 }
@@ -444,8 +500,11 @@ export interface TableCellProps extends Omit<TdHTMLAttributes<HTMLTableCellEleme
   expanded?: boolean;
   /** Called by the toggle with the new `expanded` value. */
   onExpandedChange?: (expanded: boolean) => void;
-  /** First column only: pinned to the left edge while the table scrolls sideways. Set it on every cell of the column. */
-  pinned?: boolean;
+  /**
+   * Pinned while the table scrolls sideways: `true` the first column at the left edge, `'end'` the last column at
+   * the right edge. Set it on every cell of the column.
+   */
+  pinned?: TablePinned;
 }
 
 /**
@@ -467,7 +526,8 @@ export function TableCell({
   const size = useTableSize();
   const row = useContext(TableRowContext);
   const framed = useContext(TableFramedContext);
-  const content = usePinnedContent(pinned, false);
+  const end = pinned === 'end';
+  const content = usePinnedContent(!!pinned && !end, false);
   const tree = level !== undefined;
   return (
     <td
@@ -477,7 +537,7 @@ export function TableCell({
         'group/cell px-xl align-middle group-last/row:after:hidden',
         pinned
           ? [
-              pinnedBase,
+              end ? pinnedEndBase : pinnedBase,
               row.selected ? 'bg-surface-accent' : 'bg-surface',
               // The row's hover and pressed backgrounds are see-through: lay them over the opaque cell.
               row.clickable &&
@@ -524,7 +584,7 @@ export function TableCell({
           </div>
         )}
       </div>
-      {pinned && <PinnedStroke />}
+      {pinned && <PinnedStroke end={end} />}
     </td>
   );
 }
