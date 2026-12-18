@@ -157,7 +157,8 @@ export function useRawData(defaultSelected: string[] = []): RawDataState {
 
 /**
  * The page's floating footer for the selected rows: Exclude Globally (Include Globally when every selected row is
- * excluded), Negative Row, Positive Row, and Reset under More.
+ * excluded), Negative Row, Positive Row and Reset. An exception to the 3-action rule: all four show as buttons while
+ * they fit on one line; on a narrower page the last ones move into More, and the footer stays one line.
  */
 export function RawDataFooter({ state }: { state: RawDataState }) {
   const { selected, setSelected, excluded, toggleExcluded, mark, reset } = state;
@@ -167,28 +168,14 @@ export function RawDataFooter({ state }: { state: RawDataState }) {
     <FloatingFooter
       count={count}
       countLabel={`${count} ${count === 1 ? 'row' : 'rows'} selected`}
-      actions={
-        <>
-          <Button variant="primary" onClick={toggleExcluded}>
-            {allExcluded ? 'Include Globally' : 'Exclude Globally'}
-          </Button>
-          <Button variant="primary" onClick={() => mark('negative')}>
-            Negative Row
-          </Button>
-          <Button variant="primary" onClick={() => mark('positive')}>
-            Positive Row
-          </Button>
-        </>
-      }
-      more={
-        <ItemGroup>
-          <Item as="button" onClick={reset}>
-            <ItemContent>
-              <ItemTitle>Reset</ItemTitle>
-            </ItemContent>
-          </Item>
-        </ItemGroup>
-      }
+      collapsibleActions={[
+        allExcluded
+          ? { label: 'Include Globally', itemLabel: 'Include globally', onClick: toggleExcluded }
+          : { label: 'Exclude Globally', itemLabel: 'Exclude globally', onClick: toggleExcluded },
+        { label: 'Negative Row', itemLabel: 'Negative row', onClick: () => mark('negative') },
+        { label: 'Positive Row', itemLabel: 'Positive row', onClick: () => mark('positive') },
+        { label: 'Reset', onClick: reset },
+      ]}
       onClose={() => setSelected(new Set())}
     />
   );
