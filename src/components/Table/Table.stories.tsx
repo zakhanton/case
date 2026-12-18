@@ -495,6 +495,62 @@ function PinnedTable() {
   );
 }
 
+/**
+ * A pinned last column (`pinned="end"`): a total that stays at the right edge while the columns between scroll, with
+ * a 1px `line` stroke on its left. It sticks while the table is at least `md` (768px) wide; on a narrower table it
+ * scrolls with the others, so the two pinned columns don't squeeze them out.
+ */
+export const PinnedLastColumn: Story = {
+  render: () => (
+    <div className="h-height40 w-full">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead pinned>Asset</TableHead>
+            <TableHead>Address</TableHead>
+            <TableHead>City</TableHead>
+            <TableHead>Manager</TableHead>
+            <TableHead align="right">Units</TableHead>
+            <TableHead align="right">Occupancy</TableHead>
+            <TableHead align="right">Avg rent</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead pinned="end" align="right">
+              Annual rent
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {assets.slice(0, 16).map((a) => (
+            <TableRow key={a.id}>
+              <TableCell pinned className="whitespace-nowrap">
+                {a.name}
+              </TableCell>
+              <TableCell className="whitespace-nowrap">{a.address}</TableCell>
+              <TableCell className="whitespace-nowrap">{a.city}</TableCell>
+              <TableCell className="whitespace-nowrap">{a.manager}</TableCell>
+              <TableCell align="right" className="tabular-nums">
+                {a.units}
+              </TableCell>
+              <TableCell align="right" className="tabular-nums">
+                {a.occupancy}%
+              </TableCell>
+              <TableCell align="right" className="tabular-nums">
+                {money(a.rent)}
+              </TableCell>
+              <TableCell>
+                <Badge size="xs" variant={statusColors[a.status]} label={a.status} />
+              </TableCell>
+              <TableCell pinned="end" align="right" className="font-medium whitespace-nowrap tabular-nums">
+                {money(a.units * a.rent * 12)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  ),
+};
+
 /** `l` rows: a 32px photo with a title and subtitle. */
 export const ImageCellsL: Story = {
   name: 'Image Cells (L)',

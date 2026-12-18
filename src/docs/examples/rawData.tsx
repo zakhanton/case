@@ -253,8 +253,8 @@ function RowsFilter({ shown, onChange }: { shown: RowKind[]; onChange: (shown: R
 
 /**
  * The Draft page's widget: every GL of the client's budget file by month, with a checkbox per row. "Raw Data" title,
- * then the "T12 actuals" and "Financial categories" switches and the Rows filter; the search (size `m`) in the pinned
- * column's header cell. Excluded rows are struck through; marked rows carry a "Negative row" or "Positive row" badge
+ * then the "T12 actuals" switch (adds the T12 actuals total, pinned at the right), the "Financial categories" switch
+ * and the Rows filter; the search (size `m`) in the pinned column's header cell. Excluded rows are struck through; marked rows carry a "Negative row" or "Positive row" badge
  * and show their values with that sign.
  */
 export function RawDataWidget({ state }: { state: RawDataState }) {
@@ -290,29 +290,31 @@ export function RawDataWidget({ state }: { state: RawDataState }) {
     return { checked: n > 0 && n === accounts.length, indeterminate: n > 0 && n < accounts.length };
   };
 
-  // Columns: per month (and the total) the budget, with the T12 actual before it while the switch is on.
-  const measures = t12 ? (['actual', 'budget'] as const) : (['budget'] as const);
-  const measureName = { actual: 'T12 actual', budget: 'Budget' };
+  // Columns: the budget per month and its total; while the switch is on, the T12 actuals total pinned at the right.
   const groups = [...months.map((m, i) => ({ id: String(i), name: `${m} 2027`, i })), { id: 'total', name: 'Total', i: -1 }];
-  const groupStart = (g: number, j = 0) => (g > 0 && j === 0 ? 'border-l border-line' : undefined);
+  const groupStart = (g: number) => (g > 0 ? 'border-l border-line' : undefined);
   const value = (l: Ledger, measure: 'actual' | 'budget', i: number) => {
     const mark = marks.get(l.account);
     const row = l[measure].map((v) => signed(v, mark));
     return i < 0 ? sum(row) : row[i];
   };
 
-  const valueCells = (get: (measure: 'actual' | 'budget', i: number) => number, strong?: boolean) =>
-    groups.flatMap((g, gi) =>
-      measures.map((m, j) => (
-        <TableCell
-          key={`${g.id}-${m}`}
-          align="right"
-          className={clsx('whitespace-nowrap tabular-nums', groupStart(gi, j), (strong || g.id === 'total') && 'font-medium')}
-        >
-          {usd(get(m, g.i))}
-        </TableCell>
-      )),
-    );
+  const valueCells = (get: (measure: 'actual' | 'budget', i: number) => number, strong?: boolean) => [
+    ...groups.map((g, gi) => (
+      <TableCell
+        key={g.id}
+        align="right"
+        className={clsx('whitespace-nowrap tabular-nums', groupStart(gi), (strong || g.id === 'total') && 'font-medium')}
+      >
+        {usd(get('budget', g.i))}
+      </TableCell>
+    )),
+    t12 && (
+      <TableCell key="t12" pinned="end" align="right" className="whitespace-nowrap tabular-nums font-medium">
+        {usd(get('actual', -1))}
+      </TableCell>
+    ),
+  ];
 
   const ledgerRow = (l: Ledger, level?: number) => {
     const mark = marks.get(l.account);
@@ -425,24 +427,22 @@ export function RawDataWidget({ state }: { state: RawDataState }) {
                 }
               />
               {groups.map((g, gi) => (
-                <TableHead
-                  key={g.id}
-                  colSpan={measures.length}
-                  align={measures.length > 1 ? 'center' : 'right'}
-                  className={groupStart(gi)}
-                >
+                <TableHead key={g.id} align="right" className={groupStart(gi)}>
                   {g.name}
                 </TableHead>
               ))}
+              {t12 && (
+                <TableHead pinned="end" rowSpan={2} align="right">
+                  T12 actuals
+                </TableHead>
+              )}
             </TableRow>
             <TableRow>
-              {groups.flatMap((g, gi) =>
-                measures.map((m, j) => (
-                  <TableHead key={`${g.id}-${m}`} align="right" className={groupStart(gi, j)}>
-                    {measureName[m]}
-                  </TableHead>
-                )),
-              )}
+              {groups.map((g, gi) => (
+                <TableHead key={g.id} align="right" className={groupStart(gi)}>
+                  Budget
+                </TableHead>
+              ))}
             </TableRow>
           </TableHeader>
           <TableBody>{rows}</TableBody>

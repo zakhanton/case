@@ -10,7 +10,7 @@ Shows records in rows and columns: assets, leases, tenants. Based on the shadcn/
 | `TableHeader` | `thead` | Header rows. Sticky: stays at the top while the body scrolls. |
 | `TableBody` | `tbody` | Data rows. |
 | `TableRow` | `tr` | One row. `selected`, `interactive` (on by default with `onClick`), `excluded`. |
-| `TableHead` | `th` | Column header: title, sort button (`sort`, `onSort`), up to 3 `actions`, `pinned`, `colSpan` / `rowSpan` for column groups, or a `control` in place of the title. |
+| `TableHead` | `th` | Column header: title, sort button (`sort`, `onSort`), up to 3 `actions`, `pinned` (`true` first column, `'end'` last column), `colSpan` / `rowSpan` for column groups, or a `control` in place of the title. |
 | `TableCell` | `td` | Data cell. `align`, `actions`, `actionsVisible`, `pinned`, tree props (`level`, `expanded`, `onExpandedChange`). |
 | `TableCellContent` | `div` | Complex content: `media` + `title` + `subtitle`. |
 | `TableImage` | `Image` | A photo in a cell, sized by the row height. Without a photo, the `Image` placeholder (`placeholder="asset"` for asset and unit photos). |
@@ -58,13 +58,14 @@ While a search or filter leaves no rows, pass an `Empty` in `empty`: it shows un
 - Complex content (`TableCellContent`): media, then title (Body M, `on-surface`) over subtitle (Body S, `on-surface-muted`), `gap-l`. Media is a `TableImage`, an `Avatar` or an `Icon`.
 - `TableImage`: cropped to fill, `rounded-sm`, `surface-muted` while loading. `s` 20px, `m` 24px, `l` 32px square, `xl` 64 × 48px.
 
-## Pinned first column and column groups
+## Pinned columns and column groups
 
 Client tables are often wider than their container: the container scrolls sideways, and the first column stays.
 
 - `pinned` on every cell of the first column (`TableHead` and `TableCell`): sticks to the left edge, above the cells that scroll under it, with a 1px `line` stroke on its right edge. The stroke lies over the first pixel of the scrolling columns, so a stroke there (at the left edge, or one scrolling under) is covered and the divider stays 1px. Its background is opaque (`surface`, `surface-accent` when selected; the row's hover and pressed backgrounds lie over it), so nothing shows through. Keep its text on one line (`whitespace-nowrap`).
 - Resize: the user can drag the pinned column's edge to make it wider or narrower, on every screen size (mouse, touch, pen). The handle is in its header cell: a `line-strong` grip (`height1` tall, `xs` wide) on the stroke, in a 16px (`xxl`) wide hit area with the `col-resize` cursor; it turns `line-accent` on hover or focus, and while dragging the whole column stroke turns `line-accent`. Limits: `min-w-30` (120px) to `width30` (480px), and never more than three quarters of the table's visible width. From the keyboard (the handle is focusable, `role="separator"`): arrow keys by 16px, Home and End to the limits. A double click or Escape returns it to its content width. `resizable={false}` on the pinned `TableHead` hides the handle; `defaultPinnedWidth` and `onPinnedWidthChange` on `Table` restore and save a width.
 - Content width: until resized, the pinned column takes its content's width, but never more than half the table's visible width, so on a narrow screen the scrolling columns stay in view. One-line text that does not fit ends in an ellipsis (`TableCellContent` lines); wrapping text wraps.
+- Pinned last column (`pinned="end"` on every cell of the last column): a total or summary column ("Annual rent", "T12 actuals") that stays at the right edge while the columns between scroll, with a 1px `line` stroke on its left edge (over the last pixel of the scrolling columns, like the first column's). Opaque background as above; sized by its content, no resize handle. It sticks only while the table is at least `md` (768px) wide; on a narrower table (phones) it scrolls with the other columns, so two pinned columns never squeeze the scrolling ones out of view. With column groups its header spans both header rows (`rowSpan={2}`).
 - Column groups: a second header row. The group header (a period: "Q1 2026", "Full year 2026") spans its columns (`colSpan`), centered; the pinned header spans both rows (`rowSpan={2}`). Each group after the first starts with a 1px `line` stroke on its left edge, in both header rows and the body. The first group gets none: the pinned column's stroke already divides it, and two strokes side by side would read as one thick line.
 - Numbers in wide tables stay on one line (`whitespace-nowrap`, tabular figures).
 
