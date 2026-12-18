@@ -406,7 +406,7 @@ function ComplexTable() {
                 actions={<TableAction icon="external" label="Open Asset" />}
               >
                 <TableCellContent
-                  media={<TableImage src={a.photo} alt="" />}
+                  media={<TableImage src={a.photo} placeholder="asset" />}
                   title={a.name}
                   subtitle={`${a.address}, ${a.city}`}
                 />
@@ -467,7 +467,7 @@ function PinnedTable() {
             {assets.slice(0, 12).map((a) => (
               <TableRow key={a.id} onClick={() => {}}>
                 <TableCell pinned>
-                  <TableCellContent media={<TableImage src={a.photo} alt="" />} title={a.name} subtitle={a.address} />
+                  <TableCellContent media={<TableImage src={a.photo} placeholder="asset" />} title={a.name} subtitle={a.address} />
                 </TableCell>
                 <TableCell className="whitespace-nowrap">{a.city}</TableCell>
                 <TableCell className="whitespace-nowrap">{a.manager}</TableCell>
@@ -508,7 +508,7 @@ export const ImageCellsL: Story = {
         {assets.slice(0, 4).map((a) => (
           <TableRow key={a.id}>
             <TableCell>
-              <TableCellContent media={<TableImage src={a.photo} />} title={a.name} subtitle={a.city} />
+              <TableCellContent media={<TableImage src={a.photo} placeholder="asset" />} title={a.name} subtitle={a.city} />
             </TableCell>
             <TableCell>
               <TableCellContent media={<Avatar size="m" name={a.manager} />} title={a.manager} subtitle="Property manager" />

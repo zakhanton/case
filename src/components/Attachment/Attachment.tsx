@@ -87,7 +87,7 @@ export function Attachment({
 export interface AttachmentMediaProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * `icon` (default): a tile with a 16px `Icon` (`file-dock` for documents, `img-box` for images).
-   * `image`: an `<img>` preview, cropped to fill.
+   * `image`: a preview, an `Image` of size `fill` (cropped to fill, placeholder when it can't load).
    */
   variant?: 'icon' | 'image';
 }
@@ -108,9 +108,8 @@ export function AttachmentMedia({ variant = 'icon', className, ...rest }: Attach
         vertical
           ? 'h-28 w-full border-b border-line'
           : clsx('rounded-sm', size === 'm' ? 'size-height2' : 'size-height1-5'),
-        variant === 'icon' && !vertical && 'border border-line',
+        !vertical && 'border border-line',
         state === 'error' ? 'text-on-surface-danger' : 'text-on-surface-muted',
-        variant === 'image' && '[&_img]:size-full [&_img]:object-cover',
         state === 'uploading' && variant === 'image' && 'opacity-50',
         className,
       )}

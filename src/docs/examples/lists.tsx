@@ -315,7 +315,7 @@ interface Budget {
   asset: string;
   entity: string;
   pmc: string;
-  /** No photo: the image cell shows its empty `surface-muted` frame. */
+  /** No photo: the image cell shows the asset placeholder. */
   photo?: string;
   assetClass: string;
   version: number;
@@ -512,7 +512,7 @@ const budgetSortValue = (b: Budget, key: BudgetSortKey) =>
   key === 'threads' ? (b.threads?.open ?? 0) : key === 'updated' ? Date.parse(b.updated) : b[key];
 
 /**
- * The budgets table: the first column holds the asset photo (or its empty frame), the asset name and
+ * The budgets table: the first column holds the asset photo (or the asset placeholder), the asset name and
  * "Legal entity · PMC"; then class, a version picker, status with the assignee, thread counts, last update
  * and a row menu. Rows are `xl` (64px) for the 64 × 48 photo.
  */
@@ -547,7 +547,7 @@ export function BudgetsTable({ rows = budgets }: { rows?: Budget[] }) {
             <TableRow key={b.id} onClick={() => {}}>
               <TableCell pinned className="whitespace-nowrap">
                 <TableCellContent
-                  media={<TableImage src={b.photo} alt="" />}
+                  media={<TableImage src={b.photo} placeholder="asset" />}
                   title={b.asset}
                   subtitle={`${b.entity} · ${b.pmc}`}
                 />

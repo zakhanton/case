@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import asset03 from '../../assets/photos/asset-03.jpg';
 import { specDescription } from '../../docs/spec';
 import { Avatar } from '../Avatar';
 import { Badge } from '../Badge';
 import { IconButton } from '../Button';
 import { Checkbox } from '../Checkbox';
 import { Icon } from '../Icon';
+import { Image } from '../Image';
 import { Switch } from '../Switch';
 import {
   Item,
@@ -162,9 +164,7 @@ export const Media: Story = {
       </Item>
       <Item>
         <ItemMedia variant="image">
-          <div className="flex size-full items-center justify-center bg-surface-accent text-on-surface-accent">
-            <Icon name="home" />
-          </div>
+          <Image src={asset03} placeholder="asset" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Image</ItemTitle>

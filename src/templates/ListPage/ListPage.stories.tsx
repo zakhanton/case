@@ -69,7 +69,7 @@ type Story = StoryObj<typeof meta>;
 export const SimpleTable: Story = {};
 
 /**
- * Complex table (Operational budgets): `xl` rows with the asset photo (empty frame where an asset has none), the
+ * Complex table (Operational budgets): `xl` rows with the asset photo (the asset placeholder where an asset has none), the
  * asset name and "Legal entity · PMC" in the pinned first column, a version picker, status with the assignee,
  * thread counts and a row menu. Header badges and toolbar actions for the whole list.
  */

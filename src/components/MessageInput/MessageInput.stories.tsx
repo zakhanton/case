@@ -13,6 +13,7 @@ import {
 } from '../Attachment';
 import { IconButton } from '../Button';
 import { Icon } from '../Icon';
+import { Image } from '../Image';
 import { MessageInput } from './MessageInput';
 import spec from './MessageInput.spec.md?raw';
 
@@ -66,7 +67,7 @@ export const WithAttachments: Story = {
                 {files.map((f) => (
                   <Attachment key={f.name} state={f.state} progress={64}>
                     <AttachmentMedia variant={f.src ? 'image' : 'icon'}>
-                      {f.src ? <img src={f.src} alt="" /> : <Icon name="file-dock" />}
+                      {f.src ? <Image size="fill" src={f.src} /> : <Icon name="file-dock" />}
                     </AttachmentMedia>
                     <AttachmentContent>
                       <AttachmentTitle>{f.name}</AttachmentTitle>

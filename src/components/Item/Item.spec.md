@@ -41,7 +41,7 @@ A row in a list: optional media, one or two lines of text, optional actions. Use
 | --- | --- | --- |
 | `default` | The content as is: a 16px `Icon` in `on-surface-muted`, a `Checkbox`, a `RadioButton` | All |
 | `icon` | `height2` (32px) tile, `rounded-sm`, 1px `line` stroke, `surface-muted` background, 16px `Icon` in `on-surface` | `double`, `multiline` |
-| `image` | `height2` (32px) image, cropped to fill, `rounded-sm` | `double`, `multiline` |
+| `image` | An `Image`, size `m` (32px): cropped to fill, `rounded-sm`, `line` stroke, placeholder when there is no photo | `double`, `multiline` |
 | `avatar` | An `Avatar` for a person: size `xs` (20px) in `single` items, `m` (32px) in `double` and `multiline` items | All |
 
 ## Element (`as`)

@@ -13,6 +13,7 @@ export * from './ExpressionEditor';
 export * from './Footer';
 export * from './Header';
 export * from './Icon';
+export * from './Image';
 export * from './Input';
 export * from './Item';
 export * from './KpiCard';

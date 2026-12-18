@@ -7,7 +7,7 @@ A file or image added to a message: its media, name, details, upload state and a
 | Part | Use |
 | --- | --- |
 | `Attachment` | The card: `surface`, 1px `line` stroke (`line-danger` on error), `rounded-lg`. Takes `state`, `size`, `orientation`, `progress`. |
-| `AttachmentMedia` | `variant="icon"` (default): a `surface-muted` tile with a `line` stroke and an `Icon` (`file-dock` for documents, `img-box` for images). `variant="image"`: an `<img>` preview, cropped to fill. |
+| `AttachmentMedia` | `variant="icon"` (default): a `surface-muted` tile with a `line` stroke and an `Icon` (`file-dock` for documents, `img-box` for images). `variant="image"`: a preview, `<Image size="fill" />` (cropped to fill; the `image` placeholder if it can't load). Horizontal image tiles have the same `line` stroke. |
 | `AttachmentContent` | Title and description. Takes the free width. |
 | `AttachmentTitle` | File name, one line, truncated. |
 | `AttachmentDescription` | Details, Body S, `on-surface-muted`: "PDF · 2.4 MB", "Uploading · 64%". On error, the reason in `on-surface-danger`. |
