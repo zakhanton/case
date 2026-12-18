@@ -135,9 +135,10 @@ export const LineThread: Story = {
 };
 
 /**
- * Status: the status badge has a trailing arrow and opens a dropdown to switch between Draft (edit raw data, mark rows
- * as negative or positive, exclude and include general ledgers) and Review (review with widgets, threads, export
- * for the PMC). The current status is selected.
+ * Status: the status badge has a trailing arrow and opens a dropdown of the statuses with their descriptions: Draft
+ * (edit raw data, mark rows as negative or positive, exclude and include general ledgers) and Review (review with
+ * widgets, threads, export for the PMC). The current status is selected; Draft is disabled until its raw data page
+ * is specified.
  */
 export const StatusSwitch: Story = {
   render: () => <BudgetReviewPage statusOpen />,

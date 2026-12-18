@@ -428,10 +428,12 @@ function useDismiss(open: boolean, root: RefObject<HTMLElement | null>, close: (
 export type BudgetStatus = 'Draft' | 'Review';
 
 /** The statuses a budget switches between, with what each one is for. */
-export const budgetStatuses: { id: BudgetStatus; variant: BadgeVariant; description: string }[] = [
+export const budgetStatuses: { id: BudgetStatus; variant: BadgeVariant; description: string; disabled?: boolean }[] = [
   {
     id: 'Draft',
-    variant: 'in-use-muted',
+    variant: 'secondary',
+    // The draft page (raw data table) is specified later: not selectable yet.
+    disabled: true,
     description: 'Edit raw data, mark rows as negative or positive, exclude and include general ledgers',
   },
   {
@@ -443,7 +445,8 @@ export const budgetStatuses: { id: BudgetStatus; variant: BadgeVariant; descript
 
 /**
  * The budget's status as a header badge with a trailing arrow: it opens a dropdown of the statuses, each with its
- * description, the current one selected. Picking one switches the status.
+ * description, the current one selected. Picking one switches the status. Draft is disabled for now: its page (the
+ * raw data table) is specified later.
  */
 export function StatusMenu({
   defaultValue = 'Review',
@@ -481,6 +484,7 @@ export function StatusMenu({
                 <Item
                   key={s.id}
                   as="button"
+                  disabled={s.disabled && s.id !== status}
                   selected={s.id === status}
                   aria-current={s.id === status || undefined}
                   onClick={() => {
