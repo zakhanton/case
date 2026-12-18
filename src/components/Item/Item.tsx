@@ -94,7 +94,7 @@ export interface ItemMediaProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * `default`: the content as is (a 16px `Icon` in `on-surface-muted`, a `Checkbox`, a `RadioButton`).
    * `icon`: a height2 (32px) tile with a `line` stroke on `surface-muted` around a 16px `Icon`.
-   * `image`: a height2 (32px) image, cropped to fill, `rounded-sm`.
+   * `image`: a height2 (32px) `Image` (photo cropped to fill, or its placeholder), `rounded-sm`.
    * `avatar`: an `Avatar`, `xs` in `single` items, `m` in `double` and `multiline` items.
    * `icon` and `image` only fit `double` and `multiline` items.
    */
@@ -104,7 +104,7 @@ export interface ItemMediaProps extends HTMLAttributes<HTMLDivElement> {
 const media: Record<ItemMediaVariant, string> = {
   default: 'text-on-surface-muted',
   icon: 'size-height2 rounded-sm border border-line bg-surface-muted text-on-surface',
-  image: 'size-height2 overflow-hidden rounded-sm [&_img]:size-full [&_img]:object-cover',
+  image: 'size-height2 [&>[data-slot=image]]:size-full',
   avatar: '',
 };
 

@@ -87,7 +87,7 @@ export function Attachment({
 export interface AttachmentMediaProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * `icon` (default): a tile with a 16px `Icon` (`file-dock` for documents, `img-box` for images).
-   * `image`: an `<img>` preview, cropped to fill.
+   * `image`: an `Image` preview (cropped to fill; its placeholder while there is no picture).
    */
   variant?: 'icon' | 'image';
 }
@@ -110,7 +110,9 @@ export function AttachmentMedia({ variant = 'icon', className, ...rest }: Attach
           : clsx('rounded-sm', size === 'm' ? 'size-height2' : 'size-height1-5'),
         variant === 'icon' && !vertical && 'border border-line',
         state === 'error' ? 'text-on-surface-danger' : 'text-on-surface-muted',
-        variant === 'image' && '[&_img]:size-full [&_img]:object-cover',
+        variant === 'image' && '[&>[data-slot=image]]:size-full',
+        // Across a vertical card the media slot is the frame: the image has no radius or stroke of its own.
+        variant === 'image' && vertical && '[&>[data-slot=image]]:rounded-none [&>[data-slot=image]]:border-0',
         state === 'uploading' && variant === 'image' && 'opacity-50',
         className,
       )}

@@ -17,6 +17,7 @@ import { Avatar } from '../../components/Avatar';
 import { IconButton } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { withMentions, type MentionPerson } from '../../components/Mention';
+import { Image } from '../../components/Image';
 import {
   Bubble,
   Message,
@@ -80,7 +81,7 @@ export function ImageAttachment({ src, name, details }: { src: string; name: str
   return (
     <Attachment orientation="vertical">
       <AttachmentMedia variant="image">
-        <img src={src} alt="" />
+        <Image src={src} />
       </AttachmentMedia>
       <AttachmentContent>
         <AttachmentTitle>{name}</AttachmentTitle>
