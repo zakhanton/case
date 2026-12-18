@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { ScrollShade, useScrollShades } from '../../lib/scrollShades';
-import { ShellLayoutContext, useNarrowerThan } from '../../lib/shellLayout';
+import { ShellLayoutContext, SidePanelContext, useNarrowerThan } from '../../lib/shellLayout';
 import { Skeleton, SkeletonText } from '../../components/Skeleton';
 import { Widget } from '../../components/Widget';
 
@@ -21,7 +21,8 @@ export interface AppShellProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * A side panel at the right of the page while it is open: an `inline` `ThreadPanel`, or another `inline` drawer
    * `Container`. Full height, `xxl` from the shell's top, right and bottom edges. From `xl` (1280px shell width)
-   * the page column narrows to make room, so nothing is covered; below `xl` it lies over the page, no backdrop.
+   * the page column narrows to make room, so nothing is covered, and the drawer drops its shadow (stroke only);
+   * below `xl` it lies over the page, no backdrop, with its shadow and stroke.
    */
   panel?: ReactNode;
 }
@@ -152,7 +153,7 @@ export function AppShell({
                 : 'shrink-0 py-xxl pr-xxl',
             )}
           >
-            {panel}
+            <SidePanelContext.Provider value={panelOver ? 'over' : 'beside'}>{panel}</SidePanelContext.Provider>
           </div>
         )}
       </div>

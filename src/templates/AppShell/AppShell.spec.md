@@ -29,7 +29,7 @@ Page template of the portal: the main `Navigation` on the left, the `PageHeader`
 | Content top | Starts right under the page header (`height4`), no gap |
 | Content bottom | `pb-xxl` after the last block, the same `xxl` |
 | Scroll | Vertical, inside the mask; scroll shades (`height1-5`, `surface` to transparent) at the top and bottom while content is hidden there |
-| Side panel | At the right, full height, `xxl` from the shell's top, right and bottom edges; the panel's own width (`width30`, 480px, for a `ThreadPanel`). From `xl` (1280px shell width) the page column (header and content) narrows to make room, so nothing is covered; below `xl` the panel lies over the page (`z-20`), no backdrop, never wider than the shell minus `xxl` on each side |
+| Side panel | At the right, full height, `xxl` from the shell's top, right and bottom edges; the panel's own width (`width30`, 480px, for a `ThreadPanel`). From `xl` (1280px shell width) the page column (header and content) narrows to make room, so nothing is covered, and the drawer has its 1px `line` stroke and no shadow; below `xl` the panel lies over the page (`z-20`), no backdrop, with `shadow-xl` and the stroke, never wider than the shell minus `xxl` on each side |
 
 ## Narrow Screens
 

@@ -1,7 +1,7 @@
 // Example budget review (a detail page) for the DetailPage template stories: one operational budget with boards
 // (tabs) like the sheets of the client's budget file, a big tree table per board, and threads on budget lines.
 // Fictional US multifamily asset; amounts in USD. Built from library components only.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import clsx from 'clsx';
 import { Avatar } from '../../components/Avatar';
 import { Badge, type BadgeVariant } from '../../components/Badge';
@@ -410,18 +410,115 @@ export function BudgetThreadsPanel({
 // ---------------------------------------------------------------------------------------------------------------
 // Page header and board bar
 
+/** Closes an open popup on a pointer down outside `root` or on Escape. */
+function useDismiss(open: boolean, root: RefObject<HTMLElement | null>, close: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => !root.current?.contains(e.target as Node) && close();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open, root, close]);
+}
+
+export type BudgetStatus = 'Draft' | 'Review';
+
+/** The statuses a budget switches between, with what each one is for. */
+export const budgetStatuses: { id: BudgetStatus; variant: BadgeVariant; description: string }[] = [
+  {
+    id: 'Draft',
+    variant: 'in-use-muted',
+    description: 'Edit raw data, mark rows as negative or positive, exclude and include general ledgers',
+  },
+  {
+    id: 'Review',
+    variant: 'accent-muted',
+    description: 'Review data using widgets, reply to existing threads and start new ones, export for the PMC',
+  },
+];
+
+/**
+ * The budget's status as a header badge with a trailing arrow: it opens a dropdown of the statuses, each with its
+ * description, the current one selected. Picking one switches the status.
+ */
+export function StatusMenu({
+  defaultValue = 'Review',
+  defaultOpen = false,
+  onChange,
+}: {
+  defaultValue?: BudgetStatus;
+  /** Start with the dropdown open. For previews. */
+  defaultOpen?: boolean;
+  onChange?: (status: BudgetStatus) => void;
+}) {
+  const [status, setStatus] = useState<BudgetStatus>(defaultValue);
+  const [open, setOpen] = useState(defaultOpen);
+  const root = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, root, close);
+  const current = budgetStatuses.find((s) => s.id === status)!;
+  return (
+    <div ref={root} className="relative">
+      <Badge
+        variant={current.variant}
+        interactive
+        label={current.id}
+        trailingIcon="expand-down"
+        aria-label={`Status ${current.id}, change status`}
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      />
+      {open && (
+        <div className="absolute top-full left-0 z-20 mt-s">
+          <Container variant="dropdown" size="m" aria-label="Status">
+            <ItemGroup variant="multiline">
+              {budgetStatuses.map((s) => (
+                <Item
+                  key={s.id}
+                  as="button"
+                  selected={s.id === status}
+                  aria-current={s.id === status || undefined}
+                  onClick={() => {
+                    setStatus(s.id);
+                    onChange?.(s.id);
+                    setOpen(false);
+                  }}
+                >
+                  <ItemContent>
+                    <ItemTitle>{s.id}</ItemTitle>
+                    <ItemDescription>{s.description}</ItemDescription>
+                  </ItemContent>
+                </Item>
+              ))}
+            </ItemGroup>
+          </Container>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /**
  * Budget review header: back to the budget list ("Internal · 2027"), the asset, a ghost arrow to switch to another
- * budget, the version picker and status badges, then Threads (a toggle with the open count), Publish and More.
+ * budget, the version picker and the status switcher (Draft or Review), then Threads (a toggle with the open count),
+ * Publish and More.
  */
 export function BudgetReviewHeader({
   threadsOpen,
   openThreads,
   onThreads,
+  statusOpen,
 }: {
   threadsOpen?: boolean;
   openThreads: number;
   onThreads?: () => void;
+  /** Start with the status dropdown open. For previews. */
+  statusOpen?: boolean;
 }) {
   return (
     <PageHeader
@@ -432,7 +529,7 @@ export function BudgetReviewHeader({
       badges={
         <>
           <Badge variant="outline" label="V3" trailingIcon="expand-down" aria-label="Version 3, change version" onClick={() => {}} />
-          <Badge variant="accent-muted" label="Review" />
+          <StatusMenu defaultOpen={statusOpen} />
         </>
       }
       actions={
@@ -491,17 +588,8 @@ function ActualsThrough() {
 function ColumnsMenu({ shown, onChange }: { shown: ColumnId[]; onChange: (shown: ColumnId[]) => void }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, root, close);
   const toggle = (id: ColumnId, on: boolean) => {
     const next = comparisonColumns.map((c) => c.id).filter((c) => (c === id ? on : shown.includes(c)));
     if (next.length) onChange(next);

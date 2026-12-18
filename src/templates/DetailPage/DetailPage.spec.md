@@ -12,7 +12,7 @@ Page template for one record: a budget in review, an asset, a fund. An `AppShell
 | Part | Use |
 | --- | --- |
 | `navigation` | The main menu: a `Navigation` (as in `AppShell`). |
-| `header` | A `PageHeader` with `onBack` (outline back button, back to the list it came from). Two text layers: the list in `on-surface-disabled` ("Internal · 2027"), then the record ("Willow Creek Apartments"), with an optional ghost arrow (`titleAction`) to switch to another record. Size `s` badges for the record (version picker, status). Up to 3 size `m` actions: a Threads toggle button (`chat` icon, open thread count as `counter`, `pressed` while the threads panel is open), the main action (`primary`, "Publish"), More. |
+| `header` | A `PageHeader` with `onBack` (outline back button, back to the list it came from). Two text layers: the list in `on-surface-disabled` ("Internal · 2027"), then the record ("Willow Creek Apartments"), with an optional ghost arrow (`titleAction`) to switch to another record. Size `s` badges for the record: the version picker, then the status switcher, an interactive `-muted` badge with a trailing `expand-down` (Draft `in-use-muted`, Review `accent-muted`) that opens a dropdown `Container` of `multiline` `Item`s, each status with what it is for (Draft: "Edit raw data, mark rows as negative or positive, exclude and include general ledgers"; Review: "Review data using widgets, reply to existing threads and start new ones, export for the PMC"), the current one selected. Up to 3 size `m` actions: a Threads toggle button (`chat` icon, open thread count as `counter`, `pressed` while the threads panel is open), the main action (`primary`, "Publish"), More. |
 | `boards` | A `TabsTrigger` per board, Title Case text labels ("Validator", "Versions Comparison"). They form the board bar: `line` tabs, flush under the page header. Leave out for a page with one board: no board bar. |
 | `value`, `defaultValue`, `onBoardChange` | The selected board, as on `Tabs`. |
 | `boardActions` | Ghost size `s` `IconButton`s right after the last tab: Board Settings (`setting-line`). They stay next to the tabs when the tabs scroll. |
@@ -32,7 +32,7 @@ Page template for one record: a budget in review, an asset, a fund. An `AppShell
 | Board bar to board | `gap-xxl` |
 | Board (`widget`) | The widget fills the width and the height left under the board bar. The page never scrolls; the table scrolls inside the widget, header row stuck, first column pinned |
 | Board (`dashboard`) | The dashboard grid (`gap-xxl`), scrolling under the board bar with scroll shades |
-| Side panel | Full height, `xxl` from the top, right and bottom of the page, `width30` (480px). From `xl` (1280px page width) the page column narrows to make room, so no column of a wide table hides under it; below `xl` it lies over the page, no backdrop |
+| Side panel | Full height, `xxl` from the top, right and bottom of the page, `width30` (480px). From `xl` (1280px page width) the page column narrows to make room, so no column of a wide table hides under it, and the panel has a 1px `line` stroke, no shadow; below `xl` it lies over the page, no backdrop, with `shadow-xl` and the stroke |
 
 ## Narrow Screens
 

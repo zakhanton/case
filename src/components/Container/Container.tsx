@@ -2,6 +2,7 @@ import { createContext, isValidElement, useContext, useEffect, useRef, type HTML
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import { ScrollShade, useScrollShades } from '../../lib/scrollShades';
+import { useSidePanelPlacement } from '../../lib/shellLayout';
 
 export type ContainerVariant = 'popup' | 'dropdown' | 'modal' | 'drawer';
 export type ContainerSize = 's' | 'm' | 'l';
@@ -64,7 +65,8 @@ const looks: Record<ContainerVariant, string> = {
   popup: 'max-h-height40 rounded-xl border border-line shadow-lg',
   dropdown: 'max-h-height40 rounded-xl border border-line shadow-lg',
   modal: 'max-h-height50 rounded-2xl shadow-xl',
-  drawer: 'rounded-2xl shadow-xl',
+  // Shadow added below: a drawer beside the page (an `AppShell` side panel from `xl`) has its stroke only.
+  drawer: 'rounded-2xl border border-line',
 };
 
 /** Body padding: `p-l` on every side and every variant, so items keep their own padding and hover background inside it. */
@@ -113,6 +115,7 @@ export function Container({
 }: ContainerProps) {
   const confirmation = Boolean(confirmationProp) && variant === 'modal';
   const overlay = variant === 'modal' || variant === 'drawer';
+  const beside = useSidePanelPlacement() === 'beside';
   const live = overlay && !inline && open;
   const modal = live && variant === 'modal';
   const panel = useRef<HTMLDivElement>(null);
@@ -151,6 +154,7 @@ export function Container({
         'flex flex-col overflow-hidden bg-surface text-on-surface outline-none',
         widths[variant][size],
         looks[variant],
+        variant === 'drawer' && !beside && 'shadow-xl',
         modal && 'min-h-0 max-w-full',
         live && variant === 'drawer' && 'fixed top-xxl right-xxl bottom-xxl z-50 max-w-full',
         // The floating footer is placed against the container; a positioned container already holds it.

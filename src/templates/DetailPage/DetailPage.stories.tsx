@@ -32,11 +32,13 @@ function BudgetReviewPage({
   defaultPanel = null,
   collapsed = false,
   loading = false,
+  statusOpen = false,
 }: {
   defaultBoard?: string;
   defaultPanel?: Panel;
   collapsed?: boolean;
   loading?: boolean;
+  statusOpen?: boolean;
 }) {
   const [panel, setPanel] = useState<Panel>(defaultPanel);
   const [threads, setThreads] = useState(budgetThreads);
@@ -50,6 +52,7 @@ function BudgetReviewPage({
           threadsOpen={panel?.kind === 'threads'}
           openThreads={threads.filter((t) => !t.resolved).length}
           onThreads={() => setPanel((p) => (p?.kind === 'threads' ? null : { kind: 'threads' }))}
+          statusOpen={statusOpen}
         />
       }
       boards={
@@ -119,7 +122,8 @@ export const Default: Story = {};
 
 /**
  * Threads open: every thread of the budget in the side panel. From `xl` (1280px) the page narrows to make room, so no
- * column hides under the panel; on smaller screens the panel lies over the page. Open one to read and answer it.
+ * column hides under the panel, and the panel has a stroke and no shadow; on smaller screens it lies over the page,
+ * with its shadow and the stroke. Open a thread to read and answer it.
  */
 export const Threads: Story = {
   render: () => <BudgetReviewPage collapsed defaultPanel={{ kind: 'threads' }} />,
@@ -128,6 +132,15 @@ export const Threads: Story = {
 /** One line's thread open from its comment badge: its row is selected while the thread shows. */
 export const LineThread: Story = {
   render: () => <BudgetReviewPage collapsed defaultPanel={{ kind: 'thread', line: '41170.000' }} />,
+};
+
+/**
+ * Status: the status badge has a trailing arrow and opens a dropdown to switch between Draft (edit raw data, mark rows
+ * as negative or positive, exclude and include general ledgers) and Review (review with widgets, threads, export
+ * for the PMC). The current status is selected.
+ */
+export const StatusSwitch: Story = {
+  render: () => <BudgetReviewPage statusOpen />,
 };
 
 /**

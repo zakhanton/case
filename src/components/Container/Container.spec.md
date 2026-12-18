@@ -24,9 +24,9 @@ The surface every floating piece of UI sits on: popups, dropdowns, modals and dr
 | | Popup, dropdown | Modal | Drawer |
 | --- | --- | --- | --- |
 | Background | `surface` | `surface` | `surface` |
-| Stroke | 1px `line` | none | none |
+| Stroke | 1px `line` | none | 1px `line` |
 | Radius | `rounded-xl` | `rounded-2xl` | `rounded-2xl` |
-| Shadow | `shadow-lg` | `shadow-xl` | `shadow-xl` |
+| Shadow | `shadow-lg` | `shadow-xl` | `shadow-xl` while it lies over the page; none beside it (an `AppShell` side panel from `xl`, where the page narrows for it): stroke only |
 | Max height | 640px (`max-h-height40`) | 800px (`max-h-height50`) | none: full height |
 | Body padding | `p-l` (same on every side) | `p-l` | `p-l` |
 | Body padding under a showing `FloatingFooter` | `pb-height5` | none (`ModalFooter`) | `pb-height5` |

@@ -15,7 +15,7 @@ Structure, left to right, `gap-xxl` between the parts:
 1. Back button (`onBack`, optional): `outline` `IconButton`, size `m`, icon `expand-left`. Only when a previous page exists.
 2. Title (`title`): `text-h3`, `on-surface`. It can have two text layers, `gap-l` apart: first `backTitle` in `on-surface-disabled`, then the current page name in `on-surface`. With a back button, `backTitle` is the previous page name; without one, it is the section or list the page belongs to ("Operational Budgets" + "Internal · 2027", "Mapping" + "Units").
    - Title control (`titleAction`, optional): attached to the title, `gap-xs` after it, so it reads as part of the title rather than a separate control. A size `s` `ghost` `IconButton` with `expand-down` that switches what the page shows (another stage and year of a budget list).
-3. Badges (`badges`, optional): size `s` `Badge`s for actions or more information, `gap-xl` apart.
+3. Badges (`badges`, optional): size `s` `Badge`s for actions or more information, `gap-xl` apart. A badge that switches a value (status, version) has a trailing `expand-down` and opens a dropdown `Container` under it, its options as `Item`s.
 4. Actions (`actions`, optional): size `m` `Button`s at the right side, `gap-xl` apart. No more than 3; when more actions are needed, the last one is a "More" icon button (`meatballs-menu`) that opens a popup.
 
 | | |
@@ -23,6 +23,7 @@ Structure, left to right, `gap-xxl` between the parts:
 | Height | `h-height4` (64px) |
 | Padding X | `px-xxl` |
 | Background | `surface` |
+| Layer | `z-10` above the page content, so a dropdown opened from the header (a status badge, the title control) lies over the content |
 
 Menu button: in an `AppShell` on a narrow screen (drawer mode, under `lg`, 1024px) the header starts with the menu button (`NavigationMenuButton`, ghost `m`, `menu` icon) in place of the menu's logo. It opens the menu drawer. Nothing to set: the header adds it.
 
