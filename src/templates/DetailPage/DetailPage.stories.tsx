@@ -191,9 +191,10 @@ export const StatusSwitch: Story = {
 
 /**
  * Draft: the raw data of the budget, every GL of the client's file by month, in one widget that fills the page (no
- * boards). "Raw Data" title, the T12 Actuals and Financial Categories switches and the Rows filter in the header, a
- * search under it. Excluded rows are struck through; marked rows show a "Negative row" or "Positive row" badge and
- * their values with that sign. Select rows for the floating footer. Switch to Review with the status badge.
+ * boards). "Raw Data" title, the "T12 actuals" and "Financial categories" switches and the Rows filter in the header,
+ * the search in the pinned column's header cell. Excluded rows are struck through; marked rows show a "Negative row"
+ * or "Positive row" badge and their values with that sign. Select rows for the floating footer. Switch to Review with
+ * the status badge.
  */
 export const RawData: Story = {
   render: () => <BudgetPage defaultStatus="Draft" collapsed />,
@@ -247,7 +248,7 @@ export const MobileThread: Story = {
 
 /**
  * Phone, Draft: the switches and the Rows filter move to a line of their own under the widget title; the search
- * stays under them.
+ * stays in the pinned column's header cell, which keeps at most half the table's width.
  */
 export const MobileRawData: Story = {
   decorators: [deviceFrame('phone')],

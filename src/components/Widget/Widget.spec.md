@@ -49,7 +49,7 @@ Which presets a widget offers comes from its widget settings (specified later).
 | | |
 | --- | --- |
 | Height (title row) | `h-height3` (48px) |
-| Layer | `relative z-20`, so popups opened from the header (Columns, Rows) lie over the body and a table's sticky header row |
+| Layer | None of its own. Popups opened from the header (Columns, Rows, the period) carry `z-20`, so they lie over the body, a table's sticky header row (`z-10`) and the widgets after it |
 | Padding X | `px-xxl` |
 | Stroke | None |
 

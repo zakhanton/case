@@ -227,7 +227,7 @@ function RowsFilter({ shown, onChange }: { shown: RowKind[]; onChange: (shown: R
         Rows
       </Button>
       {open && (
-        <div className="absolute top-full right-0 mt-s">
+        <div className="absolute top-full right-0 z-20 mt-s">
           <Container variant="popup" size="s" header={<PopupHeader title="Rows" />}>
             <ItemGroup variant="single">
               {rowKinds.map((k) => {
@@ -253,9 +253,9 @@ function RowsFilter({ shown, onChange }: { shown: RowKind[]; onChange: (shown: R
 
 /**
  * The Draft page's widget: every GL of the client's budget file by month, with a checkbox per row. "Raw Data" title,
- * then the "T12 actuals" and "Financial categories" switches and the Rows filter; a search in the toolbar row. Excluded
- * rows are struck through; marked rows carry a "Negative row" or "Positive row" badge and show their values with
- * that sign. The first column is pinned.
+ * then the "T12 actuals" and "Financial categories" switches and the Rows filter; the search (size `m`) in the pinned
+ * column's header cell. Excluded rows are struck through; marked rows carry a "Negative row" or "Positive row" badge
+ * and show their values with that sign.
  */
 export function RawDataWidget({ state }: { state: RawDataState }) {
   const { selected, setSelected, excluded, marks } = state;
@@ -280,7 +280,6 @@ export function RawDataWidget({ state }: { state: RawDataState }) {
     });
   }, [query, shown, excluded]);
 
-  const ids = visible.map((l) => l.account);
   const toggle = (accounts: string[], on: boolean) => {
     const next = new Set(selected);
     accounts.forEach((a) => (on ? next.add(a) : next.delete(a)));
@@ -391,68 +390,63 @@ export function RawDataWidget({ state }: { state: RawDataState }) {
           </>
         }
         actions={widgetActions}
-        toolbar={
-          <div className="w-width15">
-            <Input
-              size="s"
-              leadingIcon="search"
-              placeholder="Search GL or value"
-              aria-label="Search rows"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
-        }
       />
       <WidgetBody flush>
-        {visible.length === 0 ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <Icon name="search" size={24} />
-              </EmptyMedia>
-              <EmptyTitle>No Rows Found</EmptyTitle>
-              <EmptyDescription>No GL matches the search and the Rows filter. Change them to see more rows.</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        ) : (
-          <Table framed={false}>
-            <TableHeader>
-              <TableRow>
-                <TableHead pinned rowSpan={2}>
-                  <span className="flex items-center gap-l">
-                    <Checkbox
-                      aria-label="Select All Rows"
-                      {...checkState(ids)}
-                      onChange={(e) => toggle(ids, e.target.checked)}
-                    />
-                    General ledger
-                  </span>
+        <Table
+          framed={false}
+          empty={
+            visible.length === 0 && (
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <Icon name="search" size={24} />
+                  </EmptyMedia>
+                  <EmptyTitle>No Rows Found</EmptyTitle>
+                  <EmptyDescription>No GL matches the search and the Rows filter. Change them to see more rows.</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            )
+          }
+        >
+          <TableHeader>
+            <TableRow>
+              <TableHead
+                pinned
+                rowSpan={2}
+                aria-label="General ledger"
+                control={
+                  <Input
+                    leadingIcon="search"
+                    placeholder="Search GL or value"
+                    aria-label="Search rows"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                }
+              />
+              {groups.map((g, gi) => (
+                <TableHead
+                  key={g.id}
+                  colSpan={measures.length}
+                  align={measures.length > 1 ? 'center' : 'right'}
+                  className={groupStart(gi)}
+                >
+                  {g.name}
                 </TableHead>
-                {groups.map((g, gi) => (
-                  <TableHead
-                    key={g.id}
-                    colSpan={measures.length}
-                    align={measures.length > 1 ? 'center' : 'right'}
-                    className={groupStart(gi)}
-                  >
-                    {g.name}
+              ))}
+            </TableRow>
+            <TableRow>
+              {groups.flatMap((g, gi) =>
+                measures.map((m, j) => (
+                  <TableHead key={`${g.id}-${m}`} align="right" className={groupStart(gi, j)}>
+                    {measureName[m]}
                   </TableHead>
-                ))}
-              </TableRow>
-              <TableRow>
-                {groups.flatMap((g, gi) =>
-                  measures.map((m, j) => (
-                    <TableHead key={`${g.id}-${m}`} align="right" className={groupStart(gi, j)}>
-                      {measureName[m]}
-                    </TableHead>
-                  )),
-                )}
-              </TableRow>
-            </TableHeader>
-            <TableBody>{rows}</TableBody>
-          </Table>
-        )}
+                )),
+              )}
+            </TableRow>
+          </TableHeader>
+          <TableBody>{rows}</TableBody>
+        </Table>
       </WidgetBody>
     </Widget>
   );

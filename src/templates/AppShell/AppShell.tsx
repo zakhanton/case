@@ -134,7 +134,8 @@ export function AppShell({
         )}
         <div className="flex min-w-0 flex-1 flex-col">
           {header}
-          <div className="relative mx-xxl min-h-0 flex-1">
+          {/* `isolate`: the content is one layer, under the header's dropdowns and an overlaid side panel. */}
+          <div className="relative isolate mx-xxl min-h-0 flex-1">
             <main ref={ref} onScroll={update} aria-busy={loading || undefined} className="h-full overflow-auto pb-xxl">
               {loading ? (skeleton ?? <AppShellSkeleton />) : children}
             </main>
@@ -149,7 +150,7 @@ export function AppShell({
             className={clsx(
               'flex justify-end *:max-w-full',
               panelOver
-                ? 'pointer-events-none absolute inset-xxl z-20 *:pointer-events-auto'
+                ? 'pointer-events-none absolute inset-xxl z-10 *:pointer-events-auto'
                 : 'shrink-0 py-xxl pr-xxl',
             )}
           >

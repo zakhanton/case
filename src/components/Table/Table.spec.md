@@ -6,11 +6,11 @@ Shows records in rows and columns: assets, leases, tenants. Based on the shadcn/
 
 | Part | Element | Use |
 | --- | --- | --- |
-| `Table` | `div` > container `div` > `table` | Root. Sets the row height (`size`) for every part. `pagination` goes under the container. |
+| `Table` | `div` > container `div` > `table` | Root. Sets the row height (`size`) for every part. `pagination` goes under the container; `empty` shows under the header while there are no rows. |
 | `TableHeader` | `thead` | Header rows. Sticky: stays at the top while the body scrolls. |
 | `TableBody` | `tbody` | Data rows. |
 | `TableRow` | `tr` | One row. `selected`, `interactive` (on by default with `onClick`), `excluded`. |
-| `TableHead` | `th` | Column header: title, sort button (`sort`, `onSort`), up to 3 `actions`, `pinned`, `colSpan` / `rowSpan` for column groups. |
+| `TableHead` | `th` | Column header: title, sort button (`sort`, `onSort`), up to 3 `actions`, `pinned`, `colSpan` / `rowSpan` for column groups, or a `control` in place of the title. |
 | `TableCell` | `td` | Data cell. `align`, `actions`, `actionsVisible`, `pinned`, tree props (`level`, `expanded`, `onExpandedChange`). |
 | `TableCellContent` | `div` | Complex content: `media` + `title` + `subtitle`. |
 | `TableImage` | `Image` | A photo in a cell, sized by the row height. Without a photo, the `Image` placeholder (`placeholder="asset"` for asset and unit photos). |
@@ -43,6 +43,11 @@ All cells use `px-xl`.
 - Background `surface-muted`, 1px `line` stroke under the row (inside its height).
 - Actions follow the title, `gap-xs`, always visible: sort first (`onSort`), then filter, a column menu and so on, **3 at most** including sort. Each is a `TableAction` (xs ghost `IconButton`).
 - Sort icon: `sort` while unsorted, `sort-up` ascending, `sort-down` descending (icon `on-surface` while sorted). `sort` sets `aria-sort`. Clicking cycles ascending → descending → unsorted.
+- Search in the header (`control`): a table that is searched by its first column (a widget's raw data, a long GL list) puts a size `m` search `Input` (`search` leading icon) in the first column's header cell, in place of the title, filling the cell. In a table with column groups it is the pinned header cell spanning both header rows. The input keeps its own text style (Body M, sentence case placeholder: "Search GL or value").
+
+## No rows
+
+While a search or filter leaves no rows, pass an `Empty` in `empty`: it shows under the header rows, centered in the visible width even when the columns scroll sideways. The header stays, so the search in it can be changed. A table with nothing to show yet (no records at all) is replaced by an `Empty` instead.
 
 ## Data cells
 

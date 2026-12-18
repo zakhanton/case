@@ -46,8 +46,8 @@ export function PageHeader({
   ...rest
 }: PageHeaderProps) {
   return (
-    // `relative z-10`: dropdowns opened from the header (a status badge, the title control) lie over the content.
-    <header {...rest} className={clsx('@container relative z-10 shrink-0 bg-surface', className)}>
+    // No layer of its own: dropdowns opened from it carry `z-20` and lie over the page content and an overlaid panel.
+    <header {...rest} className={clsx('@container shrink-0 bg-surface', className)}>
       <div className="flex flex-col px-xxl cq-sm:h-height4 cq-sm:flex-row cq-sm:items-center cq-sm:gap-xxl">
         <div className="flex h-height4 min-w-0 shrink-0 items-center gap-l cq-sm:h-auto cq-sm:shrink cq-sm:gap-xxl">
           <NavigationMenuButton />

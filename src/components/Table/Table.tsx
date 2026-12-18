@@ -229,6 +229,11 @@ export interface TableProps extends HTMLAttributes<HTMLDivElement> {
   defaultPinnedWidth?: number;
   /** Called with the new width while the user resizes the pinned column, `undefined` when reset to its content. */
   onPinnedWidthChange?: (width: number | undefined) => void;
+  /**
+   * Shown under the header rows while the body has no rows (no search results): an `Empty`, centered in the visible
+   * width even when the columns scroll sideways. The header stays, so a search or filter in it can be changed.
+   */
+  empty?: ReactNode;
   /** `TableHeader` and `TableBody`. */
   children?: ReactNode;
 }
@@ -245,6 +250,7 @@ export function Table({
   framed = true,
   defaultPinnedWidth,
   onPinnedWidthChange,
+  empty,
   className,
   children,
   ...rest
@@ -296,6 +302,12 @@ export function Table({
             )}
           >
             <table className="w-full border-separate border-spacing-0 text-body-m text-on-surface">{children}</table>
+            {/* The container's width, not the table's, and stuck to its left edge: stays in view while scrolled. */}
+            {empty && (
+              <div data-slot="table-empty" className="sticky left-0 w-full">
+                {empty}
+              </div>
+            )}
           </div>
           {pagination}
         </div>
@@ -370,6 +382,11 @@ export interface TableHeadProps extends Omit<ThHTMLAttributes<HTMLTableCellEleme
   pinned?: boolean;
   /** Pinned column: show the resize handle. Default `true`. */
   resizable?: boolean;
+  /**
+   * A control that fills the cell in place of the title: a size `m` search `Input` in the pinned first column's
+   * header (spanning both header rows). It keeps its own text style, not CAPS.
+   */
+  control?: ReactNode;
 }
 
 const sortIcons = { asc: 'sort-up', desc: 'sort-down', none: 'sort' } as const;
@@ -382,6 +399,7 @@ export function TableHead({
   actions,
   pinned,
   resizable = true,
+  control,
   className,
   style,
   children,
@@ -418,7 +436,11 @@ export function TableHead({
       )}
     >
       <div className={clsx('flex items-center gap-s', aligns[align].flex, content.className)} style={content.style}>
-        <span className="min-w-0 truncate">{children}</span>
+        {control ? (
+          <div className="min-w-0 flex-1 normal-case">{control}</div>
+        ) : (
+          <span className="min-w-0 truncate">{children}</span>
+        )}
         {(sortButton || actions) && (
           <span className="flex shrink-0 items-center gap-xs">
             {sortButton}

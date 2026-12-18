@@ -43,8 +43,9 @@ export interface WidgetHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 
  */
 export function WidgetHeader({ title, info, actions, controls, toolbar, className, ...rest }: WidgetHeaderProps) {
   return (
-    // `relative z-20`: popups opened from the header lie over the body (a table's sticky header row is `z-10`).
-    <div {...rest} className={clsx('@container relative z-20 flex shrink-0 flex-col', className)}>
+    // No layer of its own: popups opened from it carry `z-20` and lie over the body (a table's sticky header row is
+    // `z-10`) and over the widgets after it.
+    <div {...rest} className={clsx('@container flex shrink-0 flex-col', className)}>
       {/* Narrow: title and actions on the first line (`order`), the controls on a line of their own under it. */}
       <div className="flex flex-wrap items-center gap-x-xl px-xxl">
         <div className="order-1 flex h-height3 min-w-0 flex-1 items-center gap-s">

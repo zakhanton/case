@@ -23,7 +23,7 @@ Structure, left to right, `gap-xxl` between the parts:
 | Height | `h-height4` (64px) |
 | Padding X | `px-xxl` |
 | Background | `surface` |
-| Layer | `z-10` above the page content, so a dropdown opened from the header (a status badge, the title control) lies over the content |
+| Layer | None of its own. A dropdown opened from the header (a status badge, the title control) carries `z-20`, so it lies over the page content and over a side panel that lies over the page (see the AppShell layers) |
 
 Menu button: in an `AppShell` on a narrow screen (drawer mode, under `lg`, 1024px) the header starts with the menu button (`NavigationMenuButton`, ghost `m`, `menu` icon) in place of the menu's logo. It opens the menu drawer. Nothing to set: the header adds it.
 

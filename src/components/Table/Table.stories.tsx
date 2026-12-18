@@ -13,6 +13,9 @@ import asset09 from '../../assets/photos/asset-09.jpg';
 import asset10 from '../../assets/photos/asset-10.jpg';
 import { Avatar } from '../Avatar';
 import { Badge, type BadgeVariant } from '../Badge';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../Empty';
+import { Icon } from '../Icon';
+import { Input } from '../Input';
 import {
   Pagination,
   PaginationContent,
@@ -702,6 +705,67 @@ function ExcludedTable() {
             {amount(total)}
           </TableCell>
         </TableRow>
+      </TableBody>
+    </Table>
+  );
+}
+
+/**
+ * A search in the first column's header cell (`control`): a size `m` `Input` in place of the title. While nothing
+ * matches, `empty` shows an `Empty` under the header, and the search stays to be changed. Try "zzz".
+ */
+export const HeaderSearch: Story = {
+  render: () => <SearchTable />,
+};
+
+function SearchTable() {
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const shown = assets.filter((a) => `${a.name} ${a.city}`.toLowerCase().includes(q));
+  return (
+    <Table
+      containerClassName="max-h-height40"
+      className="w-full"
+      empty={
+        shown.length === 0 && (
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Icon name="search" size={24} />
+              </EmptyMedia>
+              <EmptyTitle>No Assets Found</EmptyTitle>
+              <EmptyDescription>No asset name or city matches the search.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )
+      }
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead
+            aria-label="Asset"
+            control={
+              <Input
+                leadingIcon="search"
+                placeholder="Search asset or city"
+                aria-label="Search assets"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            }
+          />
+          <TableHead>City</TableHead>
+          <TableHead align="right">Units</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {shown.map((a) => (
+          <TableRow key={a.id}>
+            <TableCell>{a.name}</TableCell>
+            <TableCell>{a.city}</TableCell>
+            <TableCell align="right">{a.units}</TableCell>
+          </TableRow>
+        ))}
       </TableBody>
     </Table>
   );

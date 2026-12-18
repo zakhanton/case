@@ -96,7 +96,7 @@ function RawData({ className }: { className?: string }) {
 /**
  * Labeled controls (`controls`) between the title and the actions: switches that change what the widget shows
  * ("T12 actuals" adds a column per month, "Financial categories" groups the rows) and the Rows filter, an outline
- * button with the funnel as its trailing icon. The search is in the toolbar row.
+ * button with the funnel as its trailing icon.
  */
 export const Controls: Story = {
   render: () => <RawData />,
