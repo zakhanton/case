@@ -15,8 +15,8 @@ Structure, left to right, `gap-xl` between the parts:
 
 1. Count (`count`, `countLabel`): `outline` `Badge`, size `xs`, with the number of selected items ("3 selected").
 2. Divider: 1px vertical `line-inverse`, `height1-5` high.
-3. Actions (`actions`): up to 3 size `m` `primary` `Button`s, `gap-l` apart. `success` or `danger` buttons only when explicitly asked for. No dividers between the buttons.
-4. More (`more`, optional): when more than 3 actions are needed, a `primary` `IconButton` (`meatballs-menu`) after the actions opens a popup (`Container`, size `s`) above it with the rest, as `single` button `Item`s in an `ItemGroup`. Outside click, Escape or a click on an item closes it.
+3. Actions (`actions`): a list of actions, each with a Title Case `label` for its button, a sentence case `itemLabel` for its item in More, an optional `icon` and `variant`. Size `m` `primary` `Button`s, `gap-l` apart, as many as fit (see Width). Usually up to 3; more only where all of them are specified to show on a wide page (raw data: 4). `success` or `danger` only when explicitly asked for. No dividers between the buttons.
+4. More: a `primary` `IconButton` (`meatballs-menu`, "More Actions") after the buttons, shown when some actions don't fit or `more` is set. It opens a popup (`Container`, size `s`) above it: the actions that don't fit, as `single` button `Item`s in an `ItemGroup` (with their icons), then `more`, actions that always live there. Outside click, Escape or a click on an item closes it.
 5. Divider: same as 2.
 6. Close button: `primary` `IconButton`, size `m`, icon `close-round`, at the right side. Calls `onClose`, which cancels the selection. Always there.
 
@@ -30,13 +30,9 @@ Structure, left to right, `gap-xl` between the parts:
 | Shadow | `shadow-lg` |
 | Position | centered, `xxl` above the parent's bottom edge |
 
-### Collapsible actions (exception)
+### Width
 
-A footer whose actions should all show on a wide page, even more than 3 (raw data: Exclude Globally, Negative Row, Positive Row, Reset), passes them as `collapsibleActions` (each with a Title Case `label` for its button and a sentence case `itemLabel` for its item) instead of `actions`. While the pill fits on one line, every action is a `primary` button. When it doesn't (a narrower page, a phone), the last actions move one by one into the More popup, as `single` button `Item`s before any `more` items, and the More button shows. The footer stays one line: it never stacks.
-
-### Narrow
-
-When the pill does not fit on one line (e.g. a phone) and its actions are `actions`, it stacks into a full-width card, `rounded-2xl`, padding `l` (`pl-xl`), `gap-l`. First line: the count badge and a size `s` close button at the right. Second line: the actions, sharing the width equally. No dividers. It goes back to the pill as soon as the pill fits.
+The footer is always one line. It measures its space (the parent minus `xxl` on each side) on every resize: while every action fits as a button, all show; when they don't (a narrower page, a phone), the last ones move one by one into the More popup, and come back as the space grows. On a phone usually only the count, More and the close button stay.
 
 On the `primary` background, `primary` buttons read like secondary buttons: same color as the footer until hovered. This is an exception for the floating footer only; everywhere else a view has one `primary` button.
 
@@ -60,7 +56,7 @@ In a confirmation modal the footer holds all the actions: the header has no icon
 
 ## Props
 
-- `FloatingFooter`: `count`, `countLabel` (default "{count} selected"), `actions` or `collapsibleActions` (`label`, `itemLabel`, `onClick`, `disabled`), `more`, `moreLabel` (default "More actions"), `onClose`, `closeLabel` (default "Cancel selection"), plus native `<div>` attributes. Renders `role="toolbar"`.
+- `FloatingFooter`: `count`, `countLabel` (default "{count} selected"), `actions` (`label`, `itemLabel`, `icon`, `variant`, `onClick`, `disabled`), `more`, `moreLabel` (default "More Actions"), `onClose`, `closeLabel` (default "Cancel Selection"), plus native `<div>` attributes. Renders `role="toolbar"`.
 - `ModalFooter`: `onCancel`, `cancelLabel` (default "Cancel"), `actions`, plus native `<div>` attributes.
 
 ## Rules
@@ -68,5 +64,5 @@ In a confirmation modal the footer holds all the actions: the header has no icon
 - Button labels use Title Case ("Save Changes", "Move to Portfolio"); the count uses sentence case ("3 selected").
 - Pages, popups, dropdowns and drawers use `FloatingFooter`; modals use `ModalFooter`. Never build your own footer.
 - Show the floating footer only while something is selected; the close button clears the selection.
-- Floating footer actions are `primary` unless `success` or `danger` is asked for. At most 3 buttons; put the rest behind "More". The exception is a footer whose actions are specified to all show on wide pages: `collapsibleActions`.
+- Floating footer actions are `primary` unless `success` or `danger` is asked for. Usually up to 3 actions; the rest go in `more`, unless they are specified to show on wide pages. Never two lines: what doesn't fit goes into More.
 - Use only regular-style icons (2px stroke).

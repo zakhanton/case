@@ -168,7 +168,7 @@ export function RawDataFooter({ state }: { state: RawDataState }) {
     <FloatingFooter
       count={count}
       countLabel={`${count} ${count === 1 ? 'row' : 'rows'} selected`}
-      collapsibleActions={[
+      actions={[
         allExcluded
           ? { label: 'Include Globally', itemLabel: 'Include globally', onClick: toggleExcluded }
           : { label: 'Exclude Globally', itemLabel: 'Exclude globally', onClick: toggleExcluded },
