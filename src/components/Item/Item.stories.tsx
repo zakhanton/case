@@ -19,6 +19,8 @@ import {
   itemVariants,
 } from './Item';
 import spec from './Item.spec.md?raw';
+import { Image } from '../Image';
+import asset01 from '../../assets/photos/asset-01.jpg';
 
 const long =
   'Harbor View, 1200 Ocean Boulevard: 12 units, 3 leases expiring this quarter, 2 tenants with overdue rent';
@@ -162,13 +164,20 @@ export const Media: Story = {
       </Item>
       <Item>
         <ItemMedia variant="image">
-          <div className="flex size-full items-center justify-center bg-surface-accent text-on-surface-accent">
-            <Icon name="home" />
-          </div>
+          <Image src={asset01} placeholder="asset" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Image</ItemTitle>
           <ItemDescription>Media variant image, height2, cropped to fill</ItemDescription>
+        </ItemContent>
+      </Item>
+      <Item>
+        <ItemMedia variant="image">
+          <Image placeholder="asset" />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>Image placeholder</ItemTitle>
+          <ItemDescription>No photo yet: the asset placeholder</ItemDescription>
         </ItemContent>
       </Item>
       <Item>

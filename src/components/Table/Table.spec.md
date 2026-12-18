@@ -13,7 +13,7 @@ Shows records in rows and columns: assets, leases, tenants. Based on the shadcn/
 | `TableHead` | `th` | Column header: title, sort button (`sort`, `onSort`), up to 3 `actions`, `pinned`, `colSpan` / `rowSpan` for column groups. |
 | `TableCell` | `td` | Data cell. `align`, `actions`, `actionsVisible`, `pinned`, tree props (`level`, `expanded`, `onExpandedChange`). |
 | `TableCellContent` | `div` | Complex content: `media` + `title` + `subtitle`. |
-| `TableImage` | `img` | A photo in a cell, sized by the row height. |
+| `TableImage` | `Image` | A photo in a cell, sized by the row height. Without a photo, the `Image` placeholder (`placeholder="asset"` for asset and unit photos). |
 | `TableAction` | `IconButton` | xs `ghost` icon button, `on-surface-muted` icon, for header and cell actions. |
 
 ## Container

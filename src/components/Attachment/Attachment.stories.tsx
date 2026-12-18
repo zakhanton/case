@@ -18,6 +18,7 @@ import {
   type AttachmentState,
 } from './Attachment';
 import spec from './Attachment.spec.md?raw';
+import { Image } from '../Image';
 
 const details: Record<AttachmentState, string> = {
   done: 'PDF · 2.4 MB',
@@ -44,7 +45,7 @@ const meta = {
       <Attachment {...args}>
         <AttachmentMedia variant={vertical ? 'image' : 'icon'}>
           {vertical ? (
-            <img src={photos.asset07} alt="" />
+            <Image src={photos.asset07} />
           ) : (
             <Icon name="file-dock" size={args.size === 's' ? 12 : 16} />
           )}
@@ -128,7 +129,7 @@ export const Images: Story = {
       ].map((a) => (
         <Attachment key={a.name} orientation="vertical" state={a.state} progress={40}>
           <AttachmentMedia variant="image">
-            <img src={a.src} alt="" />
+            <Image src={a.src} />
           </AttachmentMedia>
           <AttachmentContent>
             <AttachmentTitle>{a.name}</AttachmentTitle>
