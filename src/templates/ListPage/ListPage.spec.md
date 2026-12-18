@@ -31,7 +31,7 @@ Page template for lists of records: units, budgets, members, legal entities. An 
 | Toolbar to table | `gap-xl` |
 | Table | Fills the width and the height left under the toolbar (`flex-1`); scrolls inside its own container, header row stuck. The page itself never scrolls, so the toolbar and page header stay in view. |
 | Pagination | Under the table container (`Table` `pagination`) |
-| Floating footer | Over the bottom of the content area, `xxl` from its edge, while rows are selected; `pb-height5` under the table meanwhile. On a phone it stacks into a full-width card (see the Footer spec) |
+| Floating footer | Over the bottom of the content area, `xxl` from its edge, while rows are selected; `pb-height5` under the table meanwhile. Always one line: actions that don't fit move into its More popup (see the Footer spec) |
 | Narrow screens | The table keeps every column and scrolls sideways; its pinned first column starts at no more than half the table's width and can be resized by dragging its edge |
 
 ## Table Variants

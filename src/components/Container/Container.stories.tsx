@@ -76,7 +76,7 @@ function SelectablePopup({
         <FloatingFooter
           count={selected.length}
           onClose={clear}
-          actions={<Button variant="primary">Export</Button>}
+          actions={[{ label: 'Export' }]}
         />
       }
     >
@@ -565,12 +565,7 @@ function DrawerDemo({ close }: { close: () => void }) {
         <FloatingFooter
           count={selected.length}
           onClose={clear}
-          actions={
-            <>
-              <Button variant="primary">Renew Leases</Button>
-              <Button variant="primary">Export</Button>
-            </>
-          }
+          actions={[{ label: 'Renew Leases' }, { label: 'Export' }]}
         />
       }
     >

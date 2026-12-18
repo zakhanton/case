@@ -3,14 +3,19 @@ import clsx from 'clsx';
 import { Badge } from '../Badge';
 import { Button, IconButton } from '../Button';
 import { Container } from '../Container';
-import { Item, ItemContent, ItemGroup, ItemTitle } from '../Item';
+import { Icon, type IconName } from '../Icon';
+import { Item, ItemContent, ItemGroup, ItemMedia, ItemTitle } from '../Item';
 
-/** An action of a footer whose actions collapse into More (`collapsibleActions`). */
+/** One action of a floating footer: a button while it fits, an item in the More popup when it doesn't. */
 export interface FloatingFooterAction {
-  /** Button text, Title Case ("Exclude Globally"). */
+  /** Button text, Title Case ("Export", "Exclude Globally"). */
   label: string;
   /** Text of its item in the More popup, sentence case ("Exclude globally"). Default: `label`. */
   itemLabel?: string;
+  /** Leading icon of the button and of its item. */
+  icon?: IconName;
+  /** `primary` (default); `success` or `danger` only when asked for. */
+  variant?: 'primary' | 'success' | 'danger';
   onClick?: () => void;
   disabled?: boolean;
 }
@@ -20,24 +25,19 @@ export interface FloatingFooterProps extends HTMLAttributes<HTMLDivElement> {
   count: number;
   /** Text of the count badge. Default: "{count} selected". */
   countLabel?: string;
-  /** Up to 3 size `m` `primary` `Button`s in the middle (`success` or `danger` only when asked for). */
-  actions?: ReactNode;
   /**
-   * Instead of `actions`, for a footer with more than 3 actions that should all show on a wide page (an exception,
-   * e.g. raw data): `primary` buttons while the pill fits on one line; when it doesn't, the last ones move one by
-   * one into the More popup (as items, before `more`). The footer stays one line, never stacks.
+   * The actions, usually up to 3 (more only where specified, e.g. the raw data footer's 4). Size `m` buttons while
+   * the footer fits on one line; when it doesn't (a narrower page, a phone), the last ones move one by one into the
+   * More popup. The footer never takes two lines.
    */
-  collapsibleActions?: FloatingFooterAction[];
-  /**
-   * More actions: when set, a "More" icon button after the actions opens a popup with this content
-   * above it. Use it instead of a 4th button.
-   */
+  actions?: FloatingFooterAction[];
+  /** Actions that always live in the More popup (after any collapsed actions): an `ItemGroup` of button `Item`s. */
   more?: ReactNode;
-  /** Accessible name and tooltip of the "More" button. Default "More actions". */
+  /** Accessible name and tooltip of the "More" button. Default "More Actions". */
   moreLabel?: string;
   /** Called by the close button: cancels the selection. */
   onClose?: () => void;
-  /** Accessible name and tooltip of the close button. Default "Cancel selection". */
+  /** Accessible name and tooltip of the close button. Default "Cancel Selection". */
   closeLabel?: string;
 }
 
@@ -83,12 +83,17 @@ function More({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** The More popup's items for collapsed actions. */
+/** The More popup's items for actions that don't fit as buttons. */
 function CollapsedItems({ actions }: { actions: FloatingFooterAction[] }) {
   return (
     <ItemGroup>
       {actions.map((a) => (
         <Item key={a.label} as="button" disabled={a.disabled} onClick={a.onClick}>
+          {a.icon && (
+            <ItemMedia>
+              <Icon name={a.icon} />
+            </ItemMedia>
+          )}
           <ItemContent>
             <ItemTitle>{a.itemLabel ?? a.label}</ItemTitle>
           </ItemContent>
@@ -98,21 +103,34 @@ function CollapsedItems({ actions }: { actions: FloatingFooterAction[] }) {
   );
 }
 
+function ActionButton({ action }: { action: FloatingFooterAction }) {
+  return (
+    <Button
+      variant={action.variant ?? 'primary'}
+      leadingIcon={action.icon}
+      disabled={action.disabled}
+      onClick={action.onClick}
+    >
+      {action.label}
+    </Button>
+  );
+}
+
 /**
- * How many collapsible actions fit as buttons. A hidden copy of the pill with every action and the More button
- * gives each button's width; on every resize the footer keeps as many buttons as fit in the space, from the first.
+ * How many actions fit as buttons. A hidden copy of the pill with every action and the More button gives each
+ * button's width; on every resize the footer keeps as many buttons as fit in its space, from the first.
  */
-function useCollapse(actions: FloatingFooterAction[] | undefined, hasMore: boolean, shown: boolean) {
+function useCollapse(actions: FloatingFooterAction[], hasMore: boolean, shown: boolean) {
   const space = useRef<HTMLDivElement>(null);
   const probe = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(actions?.length ?? 0);
-  const count = actions?.length ?? 0;
-  // Button texts: a change (Exclude Globally → Include Globally) changes the widths.
-  const labels = actions?.map((a) => a.label).join('\n');
+  const count = actions.length;
+  const [visible, setVisible] = useState(count);
+  // Button texts and icons: a change (Exclude Globally → Include Globally) changes the widths.
+  const key = actions.map((a) => `${a.icon ?? ''} ${a.label}`).join('\n');
   useLayoutEffect(() => {
     const wrap = space.current;
     const copy = probe.current;
-    if (!shown || !count || !wrap || !copy) return;
+    if (!shown || !wrap || !copy) return;
     const update = () => {
       const group = copy.querySelector<HTMLElement>('[data-slot="footer-actions"]');
       if (!group) return;
@@ -122,10 +140,9 @@ function useCollapse(actions: FloatingFooterAction[] | undefined, hasMore: boole
       const full = copy.scrollWidth;
       const room = wrap.clientWidth;
       let next = count;
+      // Without the More button when nothing else needs it and every button fits.
       if (hasMore || full - more - gap > room) {
-        // With the More button: drop buttons from the end until the pill fits.
         let width = full;
-        next = count;
         while (next > 0 && width > room) width -= buttons[--next];
       }
       setVisible(next);
@@ -134,38 +151,8 @@ function useCollapse(actions: FloatingFooterAction[] | undefined, hasMore: boole
     const observer = new ResizeObserver(update);
     observer.observe(wrap);
     return () => observer.disconnect();
-  }, [shown, count, hasMore, labels]);
+  }, [shown, count, hasMore, key]);
   return { space, probe, visible };
-}
-
-/**
- * Whether the footer's one-line pill is wider than the space it has (a phone): measured on the pill as it is on one
- * line, then compared with the space on every resize.
- */
-function useStacked(shown: boolean) {
-  const space = useRef<HTMLDivElement>(null);
-  const pill = useRef<HTMLDivElement>(null);
-  const [stacked, setStacked] = useState(false);
-  const state = useRef({ stacked: false, natural: 0 });
-  useLayoutEffect(() => {
-    const wrap = space.current;
-    const bar = pill.current;
-    if (!shown || !wrap || !bar) return;
-    const update = () => {
-      if (!state.current.stacked) state.current.natural = bar.scrollWidth;
-      const next = state.current.natural > wrap.clientWidth;
-      if (next !== state.current.stacked) {
-        state.current.stacked = next;
-        setStacked(next);
-      }
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(wrap);
-    observer.observe(bar);
-    return () => observer.disconnect();
-  }, [shown]);
-  return { space, pill, stacked };
 }
 
 /**
@@ -173,29 +160,25 @@ function useStacked(shown: boolean) {
  * only while items are selected: count badge, actions, close button. As wide as its content, never wider
  * than the parent minus `xxl` on each side. Its parent (the `Container`, or the page body) must be `relative`.
  *
- * When the pill does not fit on one line (a phone) it stacks into a full-width `rounded-2xl` card: the count badge
- * and a size `s` close button on the first line, the actions sharing the second line equally, no dividers.
+ * Always one line: when the actions don't all fit as buttons (a narrower page, a phone), the last ones move one by
+ * one into the More popup.
  */
 export function FloatingFooter({
   count,
   countLabel,
-  actions,
-  collapsibleActions,
+  actions = [],
   more,
-  moreLabel = 'More actions',
+  moreLabel = 'More Actions',
   onClose,
-  closeLabel = 'Cancel selection',
+  closeLabel = 'Cancel Selection',
   className,
   ...rest
 }: FloatingFooterProps) {
-  const collapsing = !!collapsibleActions?.length;
-  const { space, pill, stacked: wraps } = useStacked(count > 0 && !collapsing);
-  const collapse = useCollapse(collapsibleActions, !!more, count > 0 && collapsing);
-  const stacked = wraps && !collapsing;
+  const { space, probe, visible } = useCollapse(actions, !!more, count > 0);
   if (count < 1) return null;
 
-  const shownActions = collapsing ? collapsibleActions.slice(0, collapse.visible) : [];
-  const collapsed = collapsing ? collapsibleActions.slice(collapse.visible) : [];
+  const badge = <Badge variant="outline" size="xs" label={countLabel ?? `${count} selected`} interactive={false} />;
+  const collapsed = actions.slice(visible);
   const moreContent =
     collapsed.length || more ? (
       <>
@@ -203,28 +186,20 @@ export function FloatingFooter({
         {more}
       </>
     ) : null;
-  const actionButtons = (list: FloatingFooterAction[]) =>
-    list.map((a) => (
-      <Button key={a.label} variant="primary" disabled={a.disabled} onClick={a.onClick}>
-        {a.label}
-      </Button>
-    ));
-  const setSpace = (el: HTMLDivElement | null) => {
-    space.current = el;
-    collapse.space.current = el;
-  };
 
   return (
-    <div ref={setSpace} className="pointer-events-none absolute inset-x-xxl bottom-xxl z-10 flex justify-center">
-      {collapsing && (
+    <div ref={space} className="pointer-events-none absolute inset-x-xxl bottom-xxl z-10 flex justify-center">
+      {actions.length > 0 && (
         // Hidden copy with every action and the More button, measured to decide how many buttons fit. The empty
         // clipping box keeps it from widening any scrolling area around the footer.
         <div aria-hidden inert className="invisible absolute size-0 overflow-hidden">
-          <div ref={collapse.probe} className="flex h-height3 w-max items-center gap-xl rounded-full pr-l pl-xl">
-            <Badge variant="outline" size="xs" label={countLabel ?? `${count} selected`} interactive={false} />
+          <div ref={probe} className="flex h-height3 w-max items-center gap-xl rounded-full pr-l pl-xl">
+            {badge}
             <Divider />
             <div data-slot="footer-actions" className="flex items-center gap-l">
-              {actionButtons(collapsibleActions)}
+              {actions.map((a) => (
+                <ActionButton key={a.label} action={a} />
+              ))}
               <IconButton icon="meatballs-menu" label={moreLabel} variant="primary" />
             </div>
             <Divider />
@@ -233,40 +208,24 @@ export function FloatingFooter({
         </div>
       )}
       <div
-        ref={pill}
         role="toolbar"
         aria-label="Selection"
-        data-stacked={stacked || undefined}
         {...rest}
         className={clsx(
-          'pointer-events-auto flex max-w-full items-center bg-primary text-on-primary shadow-lg',
-          stacked
-            ? 'w-full flex-wrap gap-l rounded-2xl p-l pl-xl'
-            : 'h-height3 gap-xl rounded-full pr-l pl-xl',
+          'pointer-events-auto flex h-height3 max-w-full items-center gap-xl rounded-full bg-primary pr-l pl-xl text-on-primary shadow-lg',
           className,
         )}
       >
-        <Badge variant="outline" size="xs" label={countLabel ?? `${count} selected`} interactive={false} />
-        {!stacked && <Divider />}
-        <div
-          className={clsx(
-            'flex min-w-0 items-center gap-l',
-            // Stacked: the actions take the whole second line, buttons sharing it equally.
-            stacked && 'order-last basis-full *:flex-1',
-          )}
-        >
-          {collapsing ? actionButtons(shownActions) : actions}
+        {badge}
+        <Divider />
+        <div className="flex min-w-0 items-center gap-l">
+          {actions.slice(0, visible).map((a) => (
+            <ActionButton key={a.label} action={a} />
+          ))}
           {moreContent && <More label={moreLabel}>{moreContent}</More>}
         </div>
-        {!stacked && <Divider />}
-        <IconButton
-          icon="close-round"
-          label={closeLabel}
-          variant="primary"
-          size={stacked ? 's' : 'm'}
-          className={clsx(stacked && 'ml-auto')}
-          onClick={onClose}
-        />
+        <Divider />
+        <IconButton icon="close-round" label={closeLabel} variant="primary" onClick={onClose} />
       </div>
     </div>
   );

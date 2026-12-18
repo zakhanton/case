@@ -15,6 +15,7 @@ import { Avatar } from '../../components/Avatar';
 import { Badge, type BadgeVariant } from '../../components/Badge';
 import { Button, IconButton } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
+import type { FloatingFooterAction } from '../../components/Footer';
 import { PageHeader } from '../../components/Header';
 import { Input } from '../../components/Input';
 import {
@@ -286,16 +287,10 @@ export function UnitsTable({
 }
 
 /** Actions of the units list's floating footer, for the selected units. */
-export const unitsSelectionActions = (
-  <>
-    <Button variant="primary" leadingIcon="edit-alt">
-      Edit Unit Type
-    </Button>
-    <Button variant="primary" leadingIcon="download">
-      Export
-    </Button>
-  </>
-);
+export const unitsSelectionActions: FloatingFooterAction[] = [
+  { label: 'Edit Unit Type', itemLabel: 'Edit unit type', icon: 'edit-alt' },
+  { label: 'Export', icon: 'download' },
+];
 
 export const unitsHeader = <PageHeader backTitle="Mapping" title="Units" />;
 
