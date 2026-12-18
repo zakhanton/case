@@ -5,10 +5,10 @@ import { Icon, type IconName, type IconSize } from '../Icon';
 export type ImagePlaceholder = 'image' | 'asset';
 export const imagePlaceholders: ImagePlaceholder[] = ['image', 'asset'];
 
-/** Placeholder icon per kind of picture: `home` (a building) for asset photos, `img-box` for any other image. */
+/** Placeholder icon per kind of picture: `building` for asset photos, `img-box-off` (a crossed-out image) for any other image. */
 const placeholderIcons: Record<ImagePlaceholder, IconName> = {
-  image: 'img-box',
-  asset: 'home',
+  image: 'img-box-off',
+  asset: 'building',
 };
 
 export interface ImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'placeholder'> {
@@ -16,7 +16,7 @@ export interface ImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'p
   src?: string;
   /** Text alternative. Leave empty (default) when the text next to the image already names it. */
   alt?: string;
-  /** What the picture is, for the placeholder icon: `image` (default, `img-box`) or `asset` (an asset or unit photo, `home`). */
+  /** What the picture is, for the placeholder icon: `image` (default, `img-box-off`) or `asset` (an asset or unit photo, `building`). */
   placeholder?: ImagePlaceholder;
   /** Placeholder icon size. Default 16; 12 for frames under 24px, 24 for frames of 48px and more. */
   iconSize?: IconSize;

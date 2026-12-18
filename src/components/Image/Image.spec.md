@@ -6,8 +6,8 @@ A picture in a fixed frame: an asset or unit photo, an uploaded image, a preview
 
 | `placeholder` | Placeholder icon | Use |
 | --- | --- | --- |
-| `image` (default) | `img-box` | Any picture that isn't an asset photo: uploads, previews, documents with images. |
-| `asset` | `home` (a building, as for Assets in the navigation) | Asset and unit photos. |
+| `image` (default) | `img-box-off` (a crossed-out image) | Any picture that isn't an asset photo: uploads, previews, documents with images. |
+| `asset` | `building` | Asset and unit photos. |
 
 ## Look
 
