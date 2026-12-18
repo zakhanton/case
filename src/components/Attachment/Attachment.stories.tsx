@@ -3,6 +3,7 @@ import { specDescription } from '../../docs/spec';
 import { photos } from '../../docs/examples/thread';
 import { IconButton } from '../Button';
 import { Icon } from '../Icon';
+import { Image } from '../Image';
 import {
   Attachment,
   AttachmentActions,
@@ -44,7 +45,7 @@ const meta = {
       <Attachment {...args}>
         <AttachmentMedia variant={vertical ? 'image' : 'icon'}>
           {vertical ? (
-            <img src={photos.asset07} alt="" />
+            <Image src={photos.asset07} size="fill" />
           ) : (
             <Icon name="file-dock" size={args.size === 's' ? 12 : 16} />
           )}
@@ -128,7 +129,7 @@ export const Images: Story = {
       ].map((a) => (
         <Attachment key={a.name} orientation="vertical" state={a.state} progress={40}>
           <AttachmentMedia variant="image">
-            <img src={a.src} alt="" />
+            <Image src={a.src} size="fill" />
           </AttachmentMedia>
           <AttachmentContent>
             <AttachmentTitle>{a.name}</AttachmentTitle>

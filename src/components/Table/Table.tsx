@@ -9,13 +9,13 @@ import {
   type PointerEvent,
   type RefObject,
   type HTMLAttributes,
-  type ImgHTMLAttributes,
   type ReactNode,
   type TdHTMLAttributes,
   type ThHTMLAttributes,
 } from 'react';
 import clsx from 'clsx';
 import { IconButton, type IconButtonProps } from '../Button';
+import { Image, type ImageProps, type ImageSize } from '../Image';
 
 /**
  * Row height, picked by the tallest content in the rows (cells grow past it when text wraps):
@@ -558,25 +558,15 @@ export function TableCellContent({ media, title, subtitle, className, ...rest }:
   );
 }
 
-const imageSizes: Record<TableSize, string> = {
-  s: 'size-height1-25',
-  m: 'size-height1-5',
-  l: 'size-height2',
-  xl: 'h-height3 w-height4',
-};
+const imageSizes: Record<TableSize, ImageSize> = { s: 'xs', m: 's', l: 'm', xl: 'l' };
+
+export type TableImageProps = Omit<ImageProps, 'size'>;
 
 /**
- * A photo in a cell (an asset, a unit), cropped to fill, `rounded-sm`. Its size follows the row height:
- * `s` 20px, `m` 24px, `l` 32px square, `xl` 64 × 48px.
+ * A photo in a cell (an asset, a unit): an `Image` sized by the row height: `s` 20px, `m` 24px, `l` 32px square,
+ * `xl` 64 × 48px. Without a photo it shows the `Image` placeholder: set `placeholder="asset"` for asset photos.
  */
-export function TableImage({ className, alt = '', ...rest }: ImgHTMLAttributes<HTMLImageElement>) {
+export function TableImage(props: TableImageProps) {
   const size = useTableSize();
-  return (
-    <img
-      data-slot="table-image"
-      alt={alt}
-      {...rest}
-      className={clsx('shrink-0 rounded-sm bg-surface-muted object-cover', imageSizes[size], className)}
-    />
-  );
+  return <Image data-slot="table-image" {...props} size={imageSizes[size]} />;
 }
