@@ -87,7 +87,7 @@ export function Attachment({
 export interface AttachmentMediaProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * `icon` (default): a tile with a 16px `Icon` (`file-dock` for documents, `img-box` for images).
-   * `image`: an `<img>` preview, cropped to fill.
+   * `image`: an `Image` preview (`size="fill"`), cropped to fill; its placeholder shows without a picture.
    */
   variant?: 'icon' | 'image';
 }

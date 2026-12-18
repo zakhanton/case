@@ -51,7 +51,8 @@ interface Asset {
   rent: number;
   status: Status;
   manager: string;
-  photo: string;
+  /** No photo: the image shows the `asset` placeholder. */
+  photo?: string;
 }
 
 const photos = [asset01, asset02, asset03, asset04, asset05, asset06, asset07, asset08, asset09, asset10];
@@ -82,7 +83,7 @@ const assets: Asset[] = Array.from({ length: 48 }, (_, i) => ({
   rent: 1150 + ((i * 89) % 1400),
   status: statuses[i % statuses.length],
   manager: managers[i % managers.length],
-  photo: photos[i % photos.length],
+  photo: i % 7 === 3 ? undefined : photos[i % photos.length],
 }));
 
 const statusColors: Record<Status, BadgeVariant> = {
@@ -406,7 +407,7 @@ function ComplexTable() {
                 actions={<TableAction icon="external" label="Open Asset" />}
               >
                 <TableCellContent
-                  media={<TableImage src={a.photo} alt="" />}
+                  media={<TableImage src={a.photo} placeholder="asset" />}
                   title={a.name}
                   subtitle={`${a.address}, ${a.city}`}
                 />
@@ -467,7 +468,7 @@ function PinnedTable() {
             {assets.slice(0, 12).map((a) => (
               <TableRow key={a.id} onClick={() => {}}>
                 <TableCell pinned>
-                  <TableCellContent media={<TableImage src={a.photo} alt="" />} title={a.name} subtitle={a.address} />
+                  <TableCellContent media={<TableImage src={a.photo} placeholder="asset" />} title={a.name} subtitle={a.address} />
                 </TableCell>
                 <TableCell className="whitespace-nowrap">{a.city}</TableCell>
                 <TableCell className="whitespace-nowrap">{a.manager}</TableCell>
@@ -508,7 +509,7 @@ export const ImageCellsL: Story = {
         {assets.slice(0, 4).map((a) => (
           <TableRow key={a.id}>
             <TableCell>
-              <TableCellContent media={<TableImage src={a.photo} />} title={a.name} subtitle={a.city} />
+              <TableCellContent media={<TableImage src={a.photo} placeholder="asset" />} title={a.name} subtitle={a.city} />
             </TableCell>
             <TableCell>
               <TableCellContent media={<Avatar size="m" name={a.manager} />} title={a.manager} subtitle="Property manager" />

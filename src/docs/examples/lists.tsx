@@ -315,7 +315,7 @@ interface Budget {
   asset: string;
   entity: string;
   pmc: string;
-  /** No photo: the image cell shows its empty `surface-muted` frame. */
+  /** No photo: the image cell shows the `asset` placeholder (building icon). */
   photo?: string;
   assetClass: string;
   version: number;
@@ -547,7 +547,7 @@ export function BudgetsTable({ rows = budgets }: { rows?: Budget[] }) {
             <TableRow key={b.id} onClick={() => {}}>
               <TableCell pinned className="whitespace-nowrap">
                 <TableCellContent
-                  media={<TableImage src={b.photo} alt="" />}
+                  media={<TableImage src={b.photo} placeholder="asset" />}
                   title={b.asset}
                   subtitle={`${b.entity} · ${b.pmc}`}
                 />

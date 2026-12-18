@@ -94,7 +94,7 @@ export interface ItemMediaProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * `default`: the content as is (a 16px `Icon` in `on-surface-muted`, a `Checkbox`, a `RadioButton`).
    * `icon`: a height2 (32px) tile with a `line` stroke on `surface-muted` around a 16px `Icon`.
-   * `image`: a height2 (32px) image, cropped to fill, `rounded-sm`.
+   * `image`: an `Image` (size `m`, height2, 32px), cropped to fill, `rounded-sm`; its placeholder shows without a picture.
    * `avatar`: an `Avatar`, `xs` in `single` items, `m` in `double` and `multiline` items.
    * `icon` and `image` only fit `double` and `multiline` items.
    */

@@ -6,6 +6,8 @@ import { Badge } from '../Badge';
 import { IconButton } from '../Button';
 import { Checkbox } from '../Checkbox';
 import { Icon } from '../Icon';
+import { Image } from '../Image';
+import { photos } from '../../docs/examples/thread';
 import { Switch } from '../Switch';
 import {
   Item,
@@ -162,13 +164,20 @@ export const Media: Story = {
       </Item>
       <Item>
         <ItemMedia variant="image">
-          <div className="flex size-full items-center justify-center bg-surface-accent text-on-surface-accent">
-            <Icon name="home" />
-          </div>
+          <Image src={photos.asset02} />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Image</ItemTitle>
-          <ItemDescription>Media variant image, height2, cropped to fill</ItemDescription>
+          <ItemDescription>Media variant image: an Image, size m (height2), cropped to fill</ItemDescription>
+        </ItemContent>
+      </Item>
+      <Item>
+        <ItemMedia variant="image">
+          <Image placeholder="asset" />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>Image placeholder</ItemTitle>
+          <ItemDescription>No photo: the Image shows its asset placeholder</ItemDescription>
         </ItemContent>
       </Item>
       <Item>

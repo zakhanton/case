@@ -29,6 +29,7 @@ import {
   MessageQuote,
   MessageSeparator,
 } from '../../components/Message';
+import { Image } from '../../components/Image';
 
 export const photos = { asset02, asset05, asset07 };
 
@@ -80,7 +81,7 @@ export function ImageAttachment({ src, name, details }: { src: string; name: str
   return (
     <Attachment orientation="vertical">
       <AttachmentMedia variant="image">
-        <img src={src} alt="" />
+        <Image size="fill" src={src} />
       </AttachmentMedia>
       <AttachmentContent>
         <AttachmentTitle>{name}</AttachmentTitle>
