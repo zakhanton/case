@@ -25,15 +25,16 @@ Two layouts. Which one a widget uses comes from its widget settings (specified l
 
 | Layout | Props | Content |
 | --- | --- | --- |
-| Compact | `title`, `info`, `actions` | One row: title, info icon, actions |
+| Compact | `title`, `info`, `controls`, `actions` | One row: title, info icon, labeled controls, actions |
 | Toolbar row | Compact plus `toolbar` | A second row with the widget's own controls |
 
 Structure, left to right:
 
 1. Title (`title`): `text-h5`, `on-surface`, Title Case, one line (truncates).
 2. Info (`info`, optional): `info` icon right after the title, `on-surface-muted`, `gap-s`. Hover or focus shows a `Tooltip` with what the metric means and how it is calculated.
-3. Actions (`actions`, optional), at the right side, `gap-s`: first the period (a `dropdown` `PeriodPicker`) in a compact header, then `ghost` `IconButton`s, size `s`. Usual set: Filter (`filter-alt-2`, a funnel) or Columns (`table`, for tables), Download (`download`), Full Screen (`full`), More (`meatballs-menu`). No more than 3 visible icon buttons plus More; the rest go in the More popup.
-4. Toolbar (`toolbar`, optional): a second row under the title for the widget's own controls, starting with the period (a `segmented` `PeriodPicker`: Month, Quarter, Year, Custom). `gap-l`, `pb-xl`.
+3. Controls (`controls`, optional): labeled controls between the title and the actions, `gap-xl`: `Switch`es that change what the widget shows (sentence case labels: "T12 actuals", "Financial categories") and size `s` outline `Button`s with a trailing icon ("Rows" with `filter-alt-2`, a filter popup). When the header is narrower than `sm` (640px: phones, narrow widgets) they move to a line of their own under the title row (`pb-xl`, wrapping), so the title keeps its room.
+4. Actions (`actions`, optional), at the right side, `gap-s`: first the period (a `dropdown` `PeriodPicker`) in a compact header, then `ghost` `IconButton`s, size `s`. Usual set: Filter (`filter-alt-2`, a funnel) or Columns (`table`, for tables), Download (`download`), Full Screen (`full`), More (`meatballs-menu`). No more than 3 visible icon buttons plus More; the rest go in the More popup.
+5. Toolbar (`toolbar`, optional): a second row under the title for the widget's own controls, starting with the period (a `segmented` `PeriodPicker`: Month, Quarter, Year, Custom). `gap-l`, `pb-xl`.
 
 ### Period
 
@@ -48,6 +49,7 @@ Which presets a widget offers comes from its widget settings (specified later).
 | | |
 | --- | --- |
 | Height (title row) | `h-height3` (48px) |
+| Layer | `relative z-20`, so popups opened from the header (Columns, Rows) lie over the body and a table's sticky header row |
 | Padding X | `px-xxl` |
 | Stroke | None |
 

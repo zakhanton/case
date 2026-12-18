@@ -1,4 +1,5 @@
-import { createContext, useContext, type HTMLAttributes, type ReactNode } from 'react';
+import { createContext, useContext, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
+import type { FloatingFooterProps } from '../../components/Footer';
 import clsx from 'clsx';
 import { ScrollShade, useScrollShades } from '../../lib/scrollShades';
 import { SkeletonText } from '../../components/Skeleton';
@@ -142,6 +143,11 @@ export interface DetailPageProps extends Omit<AppShellProps, 'children' | 'skele
   loading?: boolean;
   /** Placeholder while `loading`. Default `DetailPageSkeleton` (a table widget). */
   skeleton?: ReactNode;
+  /**
+   * A `FloatingFooter` for the selected rows of the board's table. While it shows (`count` above 0) the page keeps
+   * `height5` free under the board, so the footer never covers the last rows.
+   */
+  footer?: ReactElement<FloatingFooterProps>;
 }
 
 /**
@@ -162,9 +168,11 @@ export function DetailPage({
   boardInfo,
   loading = false,
   skeleton,
+  footer,
   children,
   ...shell
 }: DetailPageProps) {
+  const footerShown = !!footer && footer.props.count > 0;
   const content = loading ? (
     <div aria-busy className="flex min-h-0 flex-1 flex-col">
       {skeleton ?? <DetailPageSkeleton />}
@@ -182,7 +190,7 @@ export function DetailPage({
             defaultValue={defaultValue}
             onValueChange={onBoardChange}
             data-slot="detail-page"
-            className="@container h-full"
+            className={clsx('@container relative h-full', footerShown && 'pb-height5')}
           >
             {/* Narrow: tabs (with the board actions) on the first line, the board information under them. */}
             <div data-slot="detail-page-bar" className="flex shrink-0 flex-col gap-l cq-sm:flex-row cq-sm:gap-0">
@@ -201,10 +209,12 @@ export function DetailPage({
               )}
             </div>
             {content}
+            {footer}
           </Tabs>
         ) : (
-          <div data-slot="detail-page" className="flex h-full flex-col">
+          <div data-slot="detail-page" className={clsx('relative flex h-full flex-col', footerShown && 'pb-height5')}>
             {content}
+            {footer}
           </div>
         )}
       </DetailPageContext.Provider>

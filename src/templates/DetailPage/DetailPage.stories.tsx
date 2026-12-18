@@ -16,6 +16,8 @@ import {
   reviewInfo,
   versionAnalysisRows,
 } from '../../docs/examples/budgetReview';
+import { RawDataFooter, RawDataWidget, useRawData } from '../../docs/examples/rawData';
+import type { BudgetStatus } from '../../docs/examples/budgetReview';
 import { TabsTrigger } from '../../components/Tabs';
 import { DetailBoard, DetailPage } from './DetailPage';
 import spec from './DetailPage.spec.md?raw';
@@ -33,12 +35,14 @@ function BudgetReviewPage({
   collapsed = false,
   loading = false,
   statusOpen = false,
+  onStatusChange,
 }: {
   defaultBoard?: string;
   defaultPanel?: Panel;
   collapsed?: boolean;
   loading?: boolean;
   statusOpen?: boolean;
+  onStatusChange?: (status: BudgetStatus) => void;
 }) {
   const [panel, setPanel] = useState<Panel>(defaultPanel);
   const [threads, setThreads] = useState(budgetThreads);
@@ -53,6 +57,7 @@ function BudgetReviewPage({
           openThreads={threads.filter((t) => !t.resolved).length}
           onThreads={() => setPanel((p) => (p?.kind === 'threads' ? null : { kind: 'threads' }))}
           statusOpen={statusOpen}
+          onStatusChange={onStatusChange}
         />
       }
       boards={
@@ -101,13 +106,54 @@ function BudgetReviewPage({
   );
 }
 
+/**
+ * The same budget in Draft: one board, the raw data widget filling the page. Select rows (or a category) and the
+ * floating footer offers Exclude Globally, Negative Row, Positive Row and Reset.
+ */
+function BudgetDraftPage({
+  onStatusChange,
+  defaultSelected,
+  collapsed = false,
+}: {
+  onStatusChange?: (status: BudgetStatus) => void;
+  defaultSelected?: string[];
+  collapsed?: boolean;
+}) {
+  const state = useRawData(defaultSelected);
+  return (
+    <DetailPage
+      navigation={<PortalNavigation defaultCollapsed={collapsed} />}
+      header={<BudgetReviewHeader status="Draft" onStatusChange={onStatusChange} />}
+      footer={<RawDataFooter state={state} />}
+    >
+      <DetailBoard>
+        <RawDataWidget state={state} />
+      </DetailBoard>
+    </DetailPage>
+  );
+}
+
+/** A budget page: Draft shows the raw data, Review the boards. The status badge switches between them. */
+function BudgetPage({
+  defaultStatus = 'Review',
+  defaultSelected,
+  ...review
+}: Parameters<typeof BudgetReviewPage>[0] & { defaultStatus?: BudgetStatus; defaultSelected?: string[] }) {
+  const [status, setStatus] = useState<BudgetStatus>(defaultStatus);
+  return status === 'Draft' ? (
+    <BudgetDraftPage onStatusChange={setStatus} defaultSelected={defaultSelected} collapsed={review.collapsed} />
+  ) : (
+    <BudgetReviewPage {...review} onStatusChange={setStatus} />
+  );
+}
+
 const meta = {
   title: 'Templates/DetailPage',
   component: DetailPage,
   decorators: [templateFrame],
   parameters: { layout: 'fullscreen', docs: { description: { component: specDescription(spec) } } },
   args: { navigation: null },
-  render: () => <BudgetReviewPage />,
+  render: () => <BudgetPage />,
 } satisfies Meta<typeof DetailPage>;
 
 export default meta;
@@ -126,22 +172,36 @@ export const Default: Story = {};
  * with its shadow and the stroke. Open a thread to read and answer it.
  */
 export const Threads: Story = {
-  render: () => <BudgetReviewPage collapsed defaultPanel={{ kind: 'threads' }} />,
+  render: () => <BudgetPage collapsed defaultPanel={{ kind: 'threads' }} />,
 };
 
 /** One line's thread open from its comment badge: its row is selected while the thread shows. */
 export const LineThread: Story = {
-  render: () => <BudgetReviewPage collapsed defaultPanel={{ kind: 'thread', line: '41170.000' }} />,
+  render: () => <BudgetPage collapsed defaultPanel={{ kind: 'thread', line: '41170.000' }} />,
 };
 
 /**
  * Status: the status badge has a trailing arrow and opens a dropdown of the statuses with their descriptions: Draft
  * (edit raw data, mark rows as negative or positive, exclude and include general ledgers) and Review (review with
- * widgets, threads, export for the PMC). The current status is selected; Draft is disabled until its raw data page
- * is specified.
+ * widgets, threads, export for the PMC). The current status is selected; picking Draft opens the raw data.
  */
 export const StatusSwitch: Story = {
-  render: () => <BudgetReviewPage statusOpen />,
+  render: () => <BudgetPage statusOpen />,
+};
+
+/**
+ * Draft: the raw data of the budget, every GL of the client's file by month, in one widget that fills the page (no
+ * boards). "Raw Data" title, the T12 Actuals and Financial Categories switches and the Rows filter in the header, a
+ * search under it. Excluded rows are struck through; marked rows show a "Negative row" or "Positive row" badge and
+ * their values with that sign. Select rows for the floating footer. Switch to Review with the status badge.
+ */
+export const RawData: Story = {
+  render: () => <BudgetPage defaultStatus="Draft" collapsed />,
+};
+
+/** Draft with a row selected: the floating footer shows Exclude Globally, Negative Row, Positive Row, and Reset under More. */
+export const RawDataSelection: Story = {
+  render: () => <BudgetPage defaultStatus="Draft" collapsed defaultSelected={['40755.000']} />,
 };
 
 /**
@@ -149,12 +209,12 @@ export const StatusSwitch: Story = {
  * under the board bar, which stays.
  */
 export const DashboardBoard: Story = {
-  render: () => <BudgetReviewPage defaultBoard="analysis" />,
+  render: () => <BudgetPage defaultBoard="analysis" />,
 };
 
 /** Loading: page header and board bar are there; the board shows a `DetailPageSkeleton` (a table widget). */
 export const Loading: Story = {
-  render: () => <BudgetReviewPage loading />,
+  render: () => <BudgetPage loading />,
 };
 
 /** One board: no board bar; the widget fills the page under the header. */
@@ -182,11 +242,20 @@ export const Mobile: Story = {
 /** Phone with a thread open: the panel lies over the page, `xxl` from its edges. */
 export const MobileThread: Story = {
   decorators: [deviceFrame('phone')],
-  render: () => <BudgetReviewPage defaultPanel={{ kind: 'thread', line: '46000.000' }} />,
+  render: () => <BudgetPage defaultPanel={{ kind: 'thread', line: '46000.000' }} />,
+};
+
+/**
+ * Phone, Draft: the switches and the Rows filter move to a line of their own under the widget title; the search
+ * stays under them.
+ */
+export const MobileRawData: Story = {
+  decorators: [deviceFrame('phone')],
+  render: () => <BudgetPage defaultStatus="Draft" />,
 };
 
 /** Tablet in portrait (768px): the menu is a drawer; Threads lies over the page. */
 export const Tablet: Story = {
   decorators: [deviceFrame('tablet')],
-  render: () => <BudgetReviewPage defaultPanel={{ kind: 'threads' }} />,
+  render: () => <BudgetPage defaultPanel={{ kind: 'threads' }} />,
 };

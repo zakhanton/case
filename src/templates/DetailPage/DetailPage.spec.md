@@ -12,7 +12,7 @@ Page template for one record: a budget in review, an asset, a fund. An `AppShell
 | Part | Use |
 | --- | --- |
 | `navigation` | The main menu: a `Navigation` (as in `AppShell`). |
-| `header` | A `PageHeader` with `onBack` (outline back button, back to the list it came from). Two text layers: the list in `on-surface-disabled` ("Internal · 2027"), then the record ("Willow Creek Apartments"), with an optional ghost arrow (`titleAction`) to switch to another record. Size `s` badges for the record: the version picker, then the status switcher, an interactive badge with a trailing `expand-down` (Draft `secondary`, Review `accent-muted`) that opens a dropdown `Container` of `multiline` `Item`s, each status with what it is for (Draft: "Edit raw data, mark rows as negative or positive, exclude and include general ledgers"; Review: "Review data using widgets, reply to existing threads and start new ones, export for the PMC"), the current one selected. Draft is disabled for now (its raw data page is specified later). Up to 3 size `m` actions: a Threads toggle button (`chat` icon, open thread count as `counter`, `pressed` while the threads panel is open), the main action (`primary`, "Publish"), More. |
+| `header` | A `PageHeader` with `onBack` (outline back button, back to the list it came from). Two text layers: the list in `on-surface-disabled` ("Internal · 2027"), then the record ("Willow Creek Apartments"), with an optional ghost arrow (`titleAction`) to switch to another record. Size `s` badges for the record: the version picker, then the status switcher, an interactive badge with a trailing `expand-down` (Draft `secondary`, Review `accent-muted`) that opens a dropdown `Container` of `multiline` `Item`s, each status with what it is for (Draft: "Edit raw data, mark rows as negative or positive, exclude and include general ledgers"; Review: "Review data using widgets, reply to existing threads and start new ones, export for the PMC"), the current one selected. Picking a status shows its page: Draft the raw data board, Review the review boards. Up to 3 size `m` actions: a Threads toggle button (`chat` icon, open thread count as `counter`, `pressed` while the threads panel is open; Review only), the main action (`primary`, "Publish"), More. |
 | `boards` | A `TabsTrigger` per board, Title Case text labels ("Validator", "Versions Comparison"). They form the board bar: `line` tabs, flush under the page header. Leave out for a page with one board: no board bar. |
 | `value`, `defaultValue`, `onBoardChange` | The selected board, as on `Tabs`. |
 | `boardActions` | Ghost size `s` `IconButton`s right after the last tab: Board Settings (`setting-line`). They stay next to the tabs when the tabs scroll. |
@@ -20,6 +20,7 @@ Page template for one record: a budget in review, an asset, a fund. An `AppShell
 | `children` | A `DetailBoard` per tab (its `value` matches the tab's), or one `DetailBoard` without `boards`. |
 | `DetailBoard` | One board. `layout="widget"` (default): one `Widget` that fills the board, usually a table widget (`Table` `framed={false}` in a `flush` `WidgetBody`) that scrolls inside the widget. `layout="dashboard"`: `DashboardRow`s of `KpiCard`s and `Widget`s on the dashboard grid (see `DashboardPage`); the board scrolls under the board bar. |
 | `panel` | A side panel at the right of the page while it is open: an `inline` `ThreadPanel` (one thread) or an `inline` drawer `Container` (every thread). See `AppShell`. |
+| `footer` | A `FloatingFooter` for the rows selected in the board's table (see Raw Data Board). While it shows, the page keeps `height5` free under the board so it never covers the last rows. |
 | `loading` | The board is loading: the page header and board bar stay, the board area shows `skeleton` and gets `aria-busy`. |
 | `skeleton` | Placeholder while `loading`. Default `DetailPageSkeleton`: a table widget (`Skeleton`s in a real `Widget` frame with an unframed `Table`) that fills the board. Pass `DashboardPageSkeleton` for a `dashboard` board. |
 
@@ -56,6 +57,19 @@ The usual board: one table widget, like the client's sheet (example: Versions Co
 | Columns | Column groups in two header rows (`colSpan`/`rowSpan`): "Actuals" (2025, 2026), "Operational budget 2027" (V1 … V4). Each group after the first starts with a 1px `line` stroke |
 | Values | Right aligned, tabular numbers, accounting format: `$1,911,947`, negatives in parentheses `($271,500)`, zero "–" |
 | Threads | A line with a thread shows a size `s` `ghost` `Badge` after its name: `chat` and the comment count (`check-ring` once resolved). It opens the line's thread in the side panel and the row stays `selected` while it shows. Other lines show Start Thread (`chat-plus` `TableAction`) on hover |
+
+## Raw Data Board
+
+The Draft page: one board, no board bar, one table widget with every general ledger (GL) of the client's budget file, where the data is prepared before review.
+
+| | Value |
+| --- | --- |
+| Widget header | Title "Raw Data" at the left. At the right, labeled `controls`: switches "T12 actuals" (adds a T12 actual column before each budget column) and "Financial categories" (groups the GLs by category), then Rows, a size `s` outline `Button` with the `filter-alt-2` trailing icon (a popup of checkbox items: Included, Excluded, Without values; at least one stays on; a dot while some are off), then the widget actions. Search ("Search GL or value", size `s`, `width15`) in the toolbar row. No version picker: the version is in the page header |
+| Rows | A `Checkbox` per GL in the pinned first column ("40755.000 · RUBS water"); the header's checkbox selects every shown row. A marked row carries an xs `discovery-muted` badge, "Negative row" or "Positive row", and its values take that sign. Excluded rows are `excluded` (struck through, left out of totals). With "Financial categories" on, the categories are tree rows with a counter badge and a checkbox for their GLs |
+| Columns | A column group per month ("Jan 2027" … "Dec 2027") and Total, each with Budget (and T12 actual while that switch is on). Each group after the first starts with a 1px `line` stroke |
+| Values | As in the table board: accounting format, right aligned, tabular numbers; totals medium weight |
+| Footer | While rows are selected: the count ("2 rows selected"), Exclude Globally (Include Globally when every selected row is excluded), Negative Row, Positive Row, and Reset (back to the imported data) in the More popup, close clears the selection |
+| No rows | The `Empty` "No Rows Found" inside the widget when the search or the Rows filter leaves nothing |
 
 ## Threads
 

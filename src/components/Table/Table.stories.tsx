@@ -649,6 +649,65 @@ function ClickableTable() {
 }
 
 /**
+ * Excluded rows (`excluded`) don't count: their text is disabled and struck through, and the total leaves them out.
+ * Click a row to exclude or include it. Badges keep their colors; the line runs through their text too.
+ */
+export const ExcludedRows: Story = {
+  render: () => <ExcludedTable />,
+};
+
+const ledgerLines = [
+  { account: '40100.000', name: 'Gross potential rent', amount: 1_842_000 },
+  { account: '40300.000', name: 'Loss to lease', amount: -36_400 },
+  { account: '40650.000', name: 'Utility reimbursements', amount: 61_200 },
+  { account: '40755.000', name: 'Lease termination fees', amount: 88_600, mark: 'Positive row' },
+  { account: '41170.000', name: 'Parking/garage income', amount: 24_000 },
+  { account: '46000.000', name: 'Insurance claims', amount: 51_000, mark: 'Negative row' },
+];
+
+function ExcludedTable() {
+  const [excluded, setExcluded] = useState(new Set(['40755.000', '46000.000']));
+  const toggle = (account: string) => {
+    const next = new Set(excluded);
+    if (!next.delete(account)) next.add(account);
+    setExcluded(next);
+  };
+  const total = ledgerLines.filter((l) => !excluded.has(l.account)).reduce((a, l) => a + l.amount, 0);
+  const amount = (n: number) => (n < 0 ? `(${money(-n)})` : money(n));
+  return (
+    <Table className="w-full">
+      <TableHeader>
+        <TableRow>
+          <TableHead>General ledger</TableHead>
+          <TableHead align="right">Budget 2027</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {ledgerLines.map((l) => (
+          <TableRow key={l.account} excluded={excluded.has(l.account)} onClick={() => toggle(l.account)}>
+            <TableCell>
+              <span className="flex items-center gap-s">
+                {l.account} · {l.name}
+                {l.mark && <Badge size="xs" variant="discovery-muted" label={l.mark} />}
+              </span>
+            </TableCell>
+            <TableCell align="right" className="tabular-nums">
+              {amount(l.amount)}
+            </TableCell>
+          </TableRow>
+        ))}
+        <TableRow>
+          <TableCell className="font-medium">Total income</TableCell>
+          <TableCell align="right" className="font-medium tabular-nums">
+            {amount(total)}
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+}
+
+/**
  * The container has no max height of its own: it fills its parent. Here a max height is specified
  * (`containerClassName="max-h-height40"`), so the body scrolls under the sticky header.
  */

@@ -9,7 +9,7 @@ Shows records in rows and columns: assets, leases, tenants. Based on the shadcn/
 | `Table` | `div` > container `div` > `table` | Root. Sets the row height (`size`) for every part. `pagination` goes under the container. |
 | `TableHeader` | `thead` | Header rows. Sticky: stays at the top while the body scrolls. |
 | `TableBody` | `tbody` | Data rows. |
-| `TableRow` | `tr` | One row. `selected`, `interactive` (on by default with `onClick`). |
+| `TableRow` | `tr` | One row. `selected`, `interactive` (on by default with `onClick`), `excluded`. |
 | `TableHead` | `th` | Column header: title, sort button (`sort`, `onSort`), up to 3 `actions`, `pinned`, `colSpan` / `rowSpan` for column groups. |
 | `TableCell` | `td` | Data cell. `align`, `actions`, `actionsVisible`, `pinned`, tree props (`level`, `expanded`, `onExpandedChange`). |
 | `TableCellContent` | `div` | Complex content: `media` + `title` + `subtitle`. |
@@ -80,6 +80,7 @@ Rows nest in the first column only. Pass `level` (0 = top) to the first cell of 
 | Row | transparent over `surface` |
 | Hover / pressed (clickable row) | `ghost-hover` / `ghost-pressed` |
 | Selected row | `surface-accent`, no hover |
+| Excluded row (`excluded`) | Text `on-surface-disabled` with a line through, badge text included: the row doesn't count (left out of totals). Badges, checkboxes and buttons keep their colors, and the row stays selectable so it can be included again |
 | Cell hover / focus | its hidden actions show |
 
 ## Rules

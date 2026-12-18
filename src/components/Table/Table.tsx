@@ -320,23 +320,30 @@ export interface TableRowProps extends HTMLAttributes<HTMLTableRowElement> {
   selected?: boolean;
   /** Hover and pressed backgrounds (`ghost-hover`, `ghost-pressed`). On by default when `onClick` is set. */
   interactive?: boolean;
+  /**
+   * Excluded row: it doesn't count (left out of totals). Its text is `on-surface-disabled` with a line through; it
+   * stays selectable, so it can be included again.
+   */
+  excluded?: boolean;
 }
 
 /** Row state for pinned cells, which need an opaque background of their own. */
 const TableRowContext = createContext({ selected: false, clickable: false });
 
 /** One row (`tr`). Body rows are separated by a 1px `line` stroke. */
-export function TableRow({ selected = false, interactive, className, ...rest }: TableRowProps) {
+export function TableRow({ selected = false, interactive, excluded = false, className, ...rest }: TableRowProps) {
   const clickable = interactive ?? rest.onClick !== undefined;
   return (
     <TableRowContext.Provider value={{ selected, clickable }}>
       <tr
         data-slot="table-row"
+        data-excluded={excluded || undefined}
         aria-selected={selected || undefined}
         {...rest}
         className={clsx(
           'group/row transition-colors',
           selected && 'bg-surface-accent',
+          excluded && 'text-on-surface-disabled line-through',
           clickable && !selected && 'cursor-pointer hover:bg-ghost-hover active:bg-ghost-pressed',
           className,
         )}

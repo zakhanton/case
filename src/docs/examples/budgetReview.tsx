@@ -188,7 +188,7 @@ export const lineLabel = (id: string) => {
 };
 
 /** Accounting format: $1,911,947, negatives in parentheses, zero as a dash. */
-const usd = (v: number) => {
+export const usd = (v: number) => {
   if (Math.round(v) === 0) return '–';
   const s = `$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
   return v < 0 ? `(${s})` : s;
@@ -411,7 +411,7 @@ export function BudgetThreadsPanel({
 // Page header and board bar
 
 /** Closes an open popup on a pointer down outside `root` or on Escape. */
-function useDismiss(open: boolean, root: RefObject<HTMLElement | null>, close: () => void) {
+export function useDismiss(open: boolean, root: RefObject<HTMLElement | null>, close: () => void) {
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => !root.current?.contains(e.target as Node) && close();
@@ -428,12 +428,10 @@ function useDismiss(open: boolean, root: RefObject<HTMLElement | null>, close: (
 export type BudgetStatus = 'Draft' | 'Review';
 
 /** The statuses a budget switches between, with what each one is for. */
-export const budgetStatuses: { id: BudgetStatus; variant: BadgeVariant; description: string; disabled?: boolean }[] = [
+export const budgetStatuses: { id: BudgetStatus; variant: BadgeVariant; description: string }[] = [
   {
     id: 'Draft',
     variant: 'secondary',
-    // The draft page (raw data table) is specified later: not selectable yet.
-    disabled: true,
     description: 'Edit raw data, mark rows as negative or positive, exclude and include general ledgers',
   },
   {
@@ -445,20 +443,20 @@ export const budgetStatuses: { id: BudgetStatus; variant: BadgeVariant; descript
 
 /**
  * The budget's status as a header badge with a trailing arrow: it opens a dropdown of the statuses, each with its
- * description, the current one selected. Picking one switches the status. Draft is disabled for now: its page (the
- * raw data table) is specified later.
+ * description, the current one selected. Picking one switches the status, and the page with it.
  */
 export function StatusMenu({
-  defaultValue = 'Review',
+  value,
   defaultOpen = false,
   onChange,
 }: {
-  defaultValue?: BudgetStatus;
+  value: BudgetStatus;
   /** Start with the dropdown open. For previews. */
   defaultOpen?: boolean;
+  /** Called with the status picked; the page switches to its view (Draft: raw data, Review: boards). */
   onChange?: (status: BudgetStatus) => void;
 }) {
-  const [status, setStatus] = useState<BudgetStatus>(defaultValue);
+  const status = value;
   const [open, setOpen] = useState(defaultOpen);
   const root = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -484,11 +482,9 @@ export function StatusMenu({
                 <Item
                   key={s.id}
                   as="button"
-                  disabled={s.disabled && s.id !== status}
                   selected={s.id === status}
                   aria-current={s.id === status || undefined}
                   onClick={() => {
-                    setStatus(s.id);
                     onChange?.(s.id);
                     setOpen(false);
                   }}
@@ -509,17 +505,22 @@ export function StatusMenu({
 
 /**
  * Budget review header: back to the budget list ("Internal · 2027"), the asset, a ghost arrow to switch to another
- * budget, the version picker and the status switcher (Draft or Review), then Threads (a toggle with the open count),
- * Publish and More.
+ * budget, the version picker and the status switcher (Draft or Review), then Threads (a toggle with the open count;
+ * Review only), Publish and More.
  */
 export function BudgetReviewHeader({
+  status = 'Review',
+  onStatusChange,
   threadsOpen,
   openThreads,
   onThreads,
   statusOpen,
 }: {
+  status?: BudgetStatus;
+  onStatusChange?: (status: BudgetStatus) => void;
   threadsOpen?: boolean;
-  openThreads: number;
+  /** Open thread count for the Threads button. Leave out for no Threads button (Draft). */
+  openThreads?: number;
   onThreads?: () => void;
   /** Start with the status dropdown open. For previews. */
   statusOpen?: boolean;
@@ -533,14 +534,16 @@ export function BudgetReviewHeader({
       badges={
         <>
           <Badge variant="outline" label="V3" trailingIcon="expand-down" aria-label="Version 3, change version" onClick={() => {}} />
-          <StatusMenu defaultOpen={statusOpen} />
+          <StatusMenu value={status} onChange={onStatusChange} defaultOpen={statusOpen} />
         </>
       }
       actions={
         <>
-          <Button leadingIcon="chat" counter={openThreads} pressed={!!threadsOpen} onClick={onThreads}>
-            Threads
-          </Button>
+          {openThreads !== undefined && (
+            <Button leadingIcon="chat" counter={openThreads} pressed={!!threadsOpen} onClick={onThreads}>
+              Threads
+            </Button>
+          )}
           <Button variant="primary">Publish</Button>
           <IconButton icon="meatballs-menu" label="More Actions" variant="outline" size="m" />
         </>

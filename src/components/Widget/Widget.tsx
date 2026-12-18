@@ -27,19 +27,27 @@ export interface WidgetHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   info?: ReactNode;
   /** Ghost `IconButton`s, size `s`, at the right side ("Filter", "Download", "Full Screen", "More"). */
   actions?: ReactNode;
+  /**
+   * Labeled controls in the title row, between the title and the actions: `Switch`es and size `s` outline
+   * `Button`s ("Rows" with the `filter-alt-2` trailing icon). When the header is narrower than `sm` (640px) they
+   * move to a line of their own under the title row, so the title keeps its room.
+   */
+  controls?: ReactNode;
   /** Optional second row of the widget's own controls under the title: a period `ButtonGroup`. Makes it the "Toolbar row" header. */
   toolbar?: ReactNode;
 }
 
 /**
- * Widget header. Compact: title, optional info and actions in one row. Toolbar row: the same, plus a second row of
- * controls (`toolbar`). Which one a widget uses comes from its settings.
+ * Widget header. Compact: title, optional info, labeled controls and actions in one row. Toolbar row: the same,
+ * plus a second row of controls (`toolbar`). Which one a widget uses comes from its settings.
  */
-export function WidgetHeader({ title, info, actions, toolbar, className, ...rest }: WidgetHeaderProps) {
+export function WidgetHeader({ title, info, actions, controls, toolbar, className, ...rest }: WidgetHeaderProps) {
   return (
-    <div {...rest} className={clsx('flex shrink-0 flex-col', className)}>
-      <div className="flex h-height3 items-center gap-xl px-xxl">
-        <div className="flex min-w-0 flex-1 items-center gap-s">
+    // `relative z-20`: popups opened from the header lie over the body (a table's sticky header row is `z-10`).
+    <div {...rest} className={clsx('@container relative z-20 flex shrink-0 flex-col', className)}>
+      {/* Narrow: title and actions on the first line (`order`), the controls on a line of their own under it. */}
+      <div className="flex flex-wrap items-center gap-x-xl px-xxl">
+        <div className="order-1 flex h-height3 min-w-0 flex-1 items-center gap-s">
           <h3 className="truncate text-h5 text-on-surface">{title}</h3>
           {info && (
             <Tooltip content={info} portal>
@@ -49,7 +57,12 @@ export function WidgetHeader({ title, info, actions, toolbar, className, ...rest
             </Tooltip>
           )}
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-s">{actions}</div>}
+        {controls && (
+          <div className="order-3 flex w-full flex-wrap items-center gap-xl pb-xl cq-sm:order-2 cq-sm:w-auto cq-sm:pb-0">
+            {controls}
+          </div>
+        )}
+        {actions && <div className="order-2 flex h-height3 shrink-0 items-center gap-s cq-sm:order-3">{actions}</div>}
       </div>
       {toolbar && <div className="flex flex-wrap items-center gap-l px-xxl pb-xl">{toolbar}</div>}
     </div>
