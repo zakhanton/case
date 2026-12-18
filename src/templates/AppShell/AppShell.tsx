@@ -18,6 +18,12 @@ export interface AppShellProps extends HTMLAttributes<HTMLDivElement> {
   skeleton?: ReactNode;
   /** Drawer mode (under `lg`) only: start with the menu drawer open. For previews. */
   defaultMenuOpen?: boolean;
+  /**
+   * A side panel at the right of the page while it is open: an `inline` `ThreadPanel`, or another `inline` drawer
+   * `Container`. Full height, `xxl` from the shell's top, right and bottom edges. From `xl` (1280px shell width)
+   * the page column narrows to make room, so nothing is covered; below `xl` it lies over the page, no backdrop.
+   */
+  panel?: ReactNode;
 }
 
 /**
@@ -59,6 +65,9 @@ export function AppShellSkeleton() {
  * Narrower than `lg` (1024px: phones, tablets in portrait) the menu leaves the page: the page header shows a menu
  * button in place of the logo, and the menu opens over the page as a drawer, with a backdrop. The width is the
  * shell's own, so the same happens in a narrow preview frame.
+ *
+ * An open side `panel` (threads) sits at the right, full height: beside the page column from `xl` (1280px), which
+ * narrows for it, and over the page below `xl`.
  */
 export function AppShell({
   navigation,
@@ -66,6 +75,7 @@ export function AppShell({
   loading,
   skeleton,
   defaultMenuOpen = false,
+  panel,
   className,
   children,
   ...rest
@@ -73,6 +83,8 @@ export function AppShell({
   const { ref, shades, update } = useScrollShades();
   const root = useRef<HTMLDivElement>(null);
   const drawer = useNarrowerThan(root, 'lg');
+  // Under `xl` the page column has no room to give the side panel: the panel lies over the page instead.
+  const panelOver = useNarrowerThan(root, 'xl');
   const [open, setOpen] = useState(defaultMenuOpen);
   const menuOpen = drawer && open;
   const opener = useRef<HTMLElement | null>(null);
@@ -129,6 +141,20 @@ export function AppShell({
             <ScrollShade edge="bottom" show={shades.end} className="from-surface" />
           </div>
         </div>
+        {panel && (
+          <div
+            data-slot="app-shell-panel"
+            data-over={panelOver || undefined}
+            className={clsx(
+              'flex justify-end *:max-w-full',
+              panelOver
+                ? 'pointer-events-none absolute inset-xxl z-20 *:pointer-events-auto'
+                : 'shrink-0 py-xxl pr-xxl',
+            )}
+          >
+            {panel}
+          </div>
+        )}
       </div>
     </ShellLayoutContext.Provider>
   );

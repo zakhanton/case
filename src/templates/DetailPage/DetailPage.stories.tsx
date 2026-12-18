@@ -1,0 +1,178 @@
+import { useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { specDescription } from '../../docs/spec';
+import { templateFrame } from '../../docs/templateFrame';
+import { deviceFrame } from '../../docs/deviceFrame';
+import { PortalNavigation } from '../../docs/examples/navigation';
+import {
+  BudgetReviewHeader,
+  BudgetThreadsPanel,
+  LineThreadPanel,
+  UnitsWidget,
+  ValidatorWidget,
+  VersionsComparisonWidget,
+  boardActions,
+  budgetThreads,
+  reviewInfo,
+  versionAnalysisRows,
+} from '../../docs/examples/budgetReview';
+import { TabsTrigger } from '../../components/Tabs';
+import { DetailBoard, DetailPage } from './DetailPage';
+import spec from './DetailPage.spec.md?raw';
+
+/** What the side panel shows: every thread of the budget, or the thread of one line. */
+type Panel = { kind: 'threads' } | { kind: 'thread'; line: string } | null;
+
+/**
+ * A budget in review, working: switch boards, open Threads, open a line's thread from its comment badge (or Start
+ * Thread on hover), resolve it, send a comment.
+ */
+function BudgetReviewPage({
+  defaultBoard = 'comparison',
+  defaultPanel = null,
+  collapsed = false,
+  loading = false,
+}: {
+  defaultBoard?: string;
+  defaultPanel?: Panel;
+  collapsed?: boolean;
+  loading?: boolean;
+}) {
+  const [panel, setPanel] = useState<Panel>(defaultPanel);
+  const [threads, setThreads] = useState(budgetThreads);
+  const openThread = (line: string) => setPanel({ kind: 'thread', line });
+  const close = () => setPanel(null);
+  return (
+    <DetailPage
+      navigation={<PortalNavigation defaultCollapsed={collapsed} />}
+      header={
+        <BudgetReviewHeader
+          threadsOpen={panel?.kind === 'threads'}
+          openThreads={threads.filter((t) => !t.resolved).length}
+          onThreads={() => setPanel((p) => (p?.kind === 'threads' ? null : { kind: 'threads' }))}
+        />
+      }
+      boards={
+        <>
+          <TabsTrigger value="validator">Validator</TabsTrigger>
+          <TabsTrigger value="analysis">Version Analysis</TabsTrigger>
+          <TabsTrigger value="comparison">Versions Comparison</TabsTrigger>
+          <TabsTrigger value="units">Total Units</TabsTrigger>
+        </>
+      }
+      defaultValue={defaultBoard}
+      boardActions={boardActions}
+      boardInfo={reviewInfo}
+      loading={loading}
+      panel={
+        panel &&
+        (panel.kind === 'threads' ? (
+          <BudgetThreadsPanel threads={threads} onOpen={openThread} onClose={close} />
+        ) : (
+          <LineThreadPanel
+            line={panel.line}
+            threads={threads}
+            onClose={close}
+            onResolve={(line) => setThreads((all) => all.map((t) => (t.line === line ? { ...t, resolved: true } : t)))}
+          />
+        ))
+      }
+    >
+      <DetailBoard value="validator">
+        <ValidatorWidget />
+      </DetailBoard>
+      <DetailBoard value="analysis" layout="dashboard">
+        {versionAnalysisRows}
+      </DetailBoard>
+      <DetailBoard value="comparison">
+        <VersionsComparisonWidget
+          threads={threads}
+          activeLine={panel?.kind === 'thread' ? panel.line : undefined}
+          onOpenThread={openThread}
+        />
+      </DetailBoard>
+      <DetailBoard value="units">
+        <UnitsWidget />
+      </DetailBoard>
+    </DetailPage>
+  );
+}
+
+const meta = {
+  title: 'Templates/DetailPage',
+  component: DetailPage,
+  decorators: [templateFrame],
+  parameters: { layout: 'fullscreen', docs: { description: { component: specDescription(spec) } } },
+  args: { navigation: null },
+  render: () => <BudgetReviewPage />,
+} satisfies Meta<typeof DetailPage>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/**
+ * Budget review (Operational budgets > Internal · 2027 > Willow Creek Apartments): back button, the budget's boards
+ * as tabs, and the Versions Comparison board: one table widget that fills the page, with account groups in tree rows,
+ * two years of actuals and every budget version as column groups. Lines with a thread show a comment badge.
+ */
+export const Default: Story = {};
+
+/**
+ * Threads open: every thread of the budget in the side panel. From `xl` (1280px) the page narrows to make room, so no
+ * column hides under the panel; on smaller screens the panel lies over the page. Open one to read and answer it.
+ */
+export const Threads: Story = {
+  render: () => <BudgetReviewPage collapsed defaultPanel={{ kind: 'threads' }} />,
+};
+
+/** One line's thread open from its comment badge: its row is selected while the thread shows. */
+export const LineThread: Story = {
+  render: () => <BudgetReviewPage collapsed defaultPanel={{ kind: 'thread', line: '41170.000' }} />,
+};
+
+/**
+ * A board with several widgets (`layout="dashboard"`): KPI cards and charts on the dashboard grid. The board scrolls
+ * under the board bar, which stays.
+ */
+export const DashboardBoard: Story = {
+  render: () => <BudgetReviewPage defaultBoard="analysis" />,
+};
+
+/** Loading: page header and board bar are there; the board shows a `DetailPageSkeleton` (a table widget). */
+export const Loading: Story = {
+  render: () => <BudgetReviewPage loading />,
+};
+
+/** One board: no board bar; the widget fills the page under the header. */
+export const SingleBoard: Story = {
+  render: () => (
+    <DetailPage
+      navigation={<PortalNavigation defaultCollapsed />}
+      header={<BudgetReviewHeader openThreads={budgetThreads.filter((t) => !t.resolved).length} />}
+    >
+      <DetailBoard>
+        <VersionsComparisonWidget />
+      </DetailBoard>
+    </DetailPage>
+  ),
+};
+
+/**
+ * Phone (384px): menu button in place of the logo, the header stacks, the board tabs scroll sideways with Board
+ * Settings next to them and the review information under them; the table scrolls sideways under its pinned column.
+ */
+export const Mobile: Story = {
+  decorators: [deviceFrame('phone')],
+};
+
+/** Phone with a thread open: the panel lies over the page, `xxl` from its edges. */
+export const MobileThread: Story = {
+  decorators: [deviceFrame('phone')],
+  render: () => <BudgetReviewPage defaultPanel={{ kind: 'thread', line: '46000.000' }} />,
+};
+
+/** Tablet in portrait (768px): the menu is a drawer; Threads lies over the page. */
+export const Tablet: Story = {
+  decorators: [deviceFrame('tablet')],
+  render: () => <BudgetReviewPage defaultPanel={{ kind: 'threads' }} />,
+};
