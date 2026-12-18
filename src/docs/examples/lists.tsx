@@ -12,6 +12,7 @@ import asset08 from '../../assets/photos/asset-08.jpg';
 import asset09 from '../../assets/photos/asset-09.jpg';
 import asset10 from '../../assets/photos/asset-10.jpg';
 import { Avatar } from '../../components/Avatar';
+import { Image } from '../../components/Image';
 import { Badge, type BadgeVariant } from '../../components/Badge';
 import { Button, IconButton } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
@@ -36,7 +37,6 @@ import {
   TableCellContent,
   TableHead,
   TableHeader,
-  TableImage,
   TableRow,
 } from '../../components/Table';
 
@@ -547,7 +547,7 @@ export function BudgetsTable({ rows = budgets }: { rows?: Budget[] }) {
             <TableRow key={b.id} onClick={() => {}}>
               <TableCell pinned className="whitespace-nowrap">
                 <TableCellContent
-                  media={<TableImage src={b.photo} alt="" />}
+                  media={<Image size="l" placeholder="asset" src={b.photo} />}
                   title={b.asset}
                   subtitle={`${b.entity} · ${b.pmc}`}
                 />

@@ -13,7 +13,6 @@ Shows records in rows and columns: assets, leases, tenants. Based on the shadcn/
 | `TableHead` | `th` | Column header: title, sort button (`sort`, `onSort`), up to 3 `actions`, `pinned`, `colSpan` / `rowSpan` for column groups. |
 | `TableCell` | `td` | Data cell. `align`, `actions`, `actionsVisible`, `pinned`, tree props (`level`, `expanded`, `onExpandedChange`). |
 | `TableCellContent` | `div` | Complex content: `media` + `title` + `subtitle`. |
-| `TableImage` | `img` | A photo in a cell, sized by the row height. |
 | `TableAction` | `IconButton` | xs `ghost` icon button, `on-surface-muted` icon, for header and cell actions. |
 
 ## Container
@@ -50,8 +49,8 @@ All cells use `px-xl`.
 - Rows are separated by a 1px `line` stroke, drawn inside the row so the row keeps its exact height; the last row has none.
 - Badges: interactive content (a lease, a document, a count that opens a list) is a size `s` `ghost` `Badge` with `onClick` (never `ghost-action` in a table). Every other badge in a table (status values: `-muted` status badges) is size `xs`.
 - Actions: `TableAction`s at the end of the cell, `gap-xs`. Hidden until the cell is hovered or focused; `actionsVisible` shows them always, only where specified.
-- Complex content (`TableCellContent`): media, then title (Body M, `on-surface`) over subtitle (Body S, `on-surface-muted`), `gap-l`. Media is a `TableImage`, an `Avatar` or an `Icon`.
-- `TableImage`: cropped to fill, `rounded-sm`, `surface-muted` while loading. `s` 20px, `m` 24px, `l` 32px square, `xl` 64 × 48px.
+- Complex content (`TableCellContent`): media, then title (Body M, `on-surface`) over subtitle (Body S, `on-surface-muted`), `gap-l`. Media is an `Image`, an `Avatar` or an `Icon`.
+- `Image` size follows the row height: `s` rows → `xs` (20px), `m` → `s` (24px), `l` → `m` (32px), `xl` → `l` (64 × 48px). Its `placeholder` (`asset` for properties, `image` otherwise) shows when a row has no photo; use one placeholder per table.
 
 ## Pinned first column and column groups
 

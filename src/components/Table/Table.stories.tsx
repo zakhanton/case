@@ -12,6 +12,7 @@ import asset08 from '../../assets/photos/asset-08.jpg';
 import asset09 from '../../assets/photos/asset-09.jpg';
 import asset10 from '../../assets/photos/asset-10.jpg';
 import { Avatar } from '../Avatar';
+import { Image } from '../Image';
 import { Badge, type BadgeVariant } from '../Badge';
 import {
   Pagination,
@@ -32,7 +33,6 @@ import {
   TableCellContent,
   TableHead,
   TableHeader,
-  TableImage,
   TableRow,
   tableSizes,
   type TableSize,
@@ -406,7 +406,7 @@ function ComplexTable() {
                 actions={<TableAction icon="external" label="Open Asset" />}
               >
                 <TableCellContent
-                  media={<TableImage src={a.photo} alt="" />}
+                  media={<Image size="l" placeholder="asset" src={a.photo} />}
                   title={a.name}
                   subtitle={`${a.address}, ${a.city}`}
                 />
@@ -467,7 +467,7 @@ function PinnedTable() {
             {assets.slice(0, 12).map((a) => (
               <TableRow key={a.id} onClick={() => {}}>
                 <TableCell pinned>
-                  <TableCellContent media={<TableImage src={a.photo} alt="" />} title={a.name} subtitle={a.address} />
+                  <TableCellContent media={<Image size="m" placeholder="asset" src={a.photo} />} title={a.name} subtitle={a.address} />
                 </TableCell>
                 <TableCell className="whitespace-nowrap">{a.city}</TableCell>
                 <TableCell className="whitespace-nowrap">{a.manager}</TableCell>
@@ -508,7 +508,7 @@ export const ImageCellsL: Story = {
         {assets.slice(0, 4).map((a) => (
           <TableRow key={a.id}>
             <TableCell>
-              <TableCellContent media={<TableImage src={a.photo} />} title={a.name} subtitle={a.city} />
+              <TableCellContent media={<Image size="m" placeholder="asset" src={a.photo} />} title={a.name} subtitle={a.city} />
             </TableCell>
             <TableCell>
               <TableCellContent media={<Avatar size="m" name={a.manager} />} title={a.manager} subtitle="Property manager" />
