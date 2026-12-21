@@ -74,9 +74,20 @@ export type TablePinned = boolean | 'end';
  * header): the first column at the left, the last ones at the right (each after the first offset by the widths of
  * the pinned cells after it, see `usePinnedEndOffsets`). The last columns stick only while the table is at least
  * `md` (768px) wide; narrower, they scroll with the others, so pinned columns never squeeze them out.
+ *
+ * They keep their own width (`pinnedWidth`): when the table is wider than its columns, the spare width goes to the
+ * scrolling columns between them, never to a pinned one.
  */
 const pinnedBase = 'sticky left-0 z-1';
 const pinnedEndBase = 'relative cq-md:sticky cq-md:right-0 cq-md:z-1';
+
+/**
+ * Width of a pinned cell: its content width, or the width the user dragged (first column). `w-px` makes the column
+ * fixed-width in the table's automatic layout: it still widens to its content, but a table wider than its columns
+ * shares the spare width among the other (auto) columns only. So a pinned column never grows on a wide screen, and
+ * a dragged width stays exactly the dragged width.
+ */
+const pinnedWidth = 'w-px';
 
 /**
  * A pinned column's 1px `line` stroke. It lies just outside the cell, over the nearest pixel of the scrolling
@@ -232,12 +243,6 @@ function usePinnedEndOffsets(container: RefObject<HTMLDivElement | null>) {
     };
   }, [container]);
 }
-
-/**
- * Filler cell: empty, takes the width the columns leave when they don't fill the table, so they keep their content
- * widths (adding or removing a column changes only the filler). Narrower than the content, it takes none.
- */
-const fillerCell = 'w-full p-0';
 
 /** Row height of the table around it. */
 export function useTableSize() {
@@ -444,8 +449,9 @@ export interface TableHeadProps extends Omit<ThHTMLAttributes<HTMLTableCellEleme
   actions?: ReactNode;
   /**
    * `true`, first column only: pinned to the left edge while the table scrolls sideways; its header cell gets a drag
-   * handle on the column's edge to resize it (see `resizable`). `'end'`, last column only: pinned to the right edge
-   * (a total or summary column), sized by its content. Set it on every cell of the column.
+   * handle on the column's edge to resize it (see `resizable`). `'end'`, last columns: pinned to the right edge
+   * (totals or summary columns), sized by their content. Pinned columns keep their width on a wide screen: the spare
+   * width goes to the scrolling columns. Set it on every cell of the column.
    */
   pinned?: TablePinned;
   /** Pinned first column: show the resize handle. Default `true`. */
@@ -455,11 +461,6 @@ export interface TableHeadProps extends Omit<ThHTMLAttributes<HTMLTableCellEleme
    * header (spanning both header rows). It keeps its own text style, not CAPS.
    */
   control?: ReactNode;
-  /**
-   * An empty header cell that takes the width the columns leave (put it right before the pinned last columns, with
-   * the same `rowSpan` as them). Set `filler` on the body cells of its column too.
-   */
-  filler?: boolean;
 }
 
 const sortIcons = { asc: 'sort-up', desc: 'sort-down', none: 'sort' } as const;
@@ -473,7 +474,6 @@ export function TableHead({
   pinned,
   resizable = true,
   control,
-  filler,
   className,
   style,
   children,
@@ -484,17 +484,6 @@ export function TableHead({
   const end = pinned === 'end';
   const start = !!pinned && !end;
   const content = usePinnedContent(start, true);
-  if (filler) {
-    return (
-      <th
-        aria-hidden
-        data-slot="table-head"
-        data-filler
-        {...rest}
-        className={clsx('relative bg-surface-muted', fillerCell, stroke, headHeights[size], className)}
-      />
-    );
-  }
   const sortButton = onSort && (
     <TableAction
       icon={sortIcons[sort || 'none']}
@@ -515,7 +504,7 @@ export function TableHead({
       className={clsx(
         'bg-surface-muted px-xl align-middle text-caps whitespace-nowrap text-on-surface-muted',
         // min-w-30 and max-w-width30: the resize limits (120px, 480px), read by the handle.
-        start ? [pinnedBase, 'min-w-30 max-w-width30'] : end ? pinnedEndBase : 'relative',
+        start ? [pinnedBase, pinnedWidth, 'min-w-30 max-w-width30'] : end ? [pinnedEndBase, pinnedWidth] : 'relative',
         stroke,
         headHeights[size],
         !framed && unframedHeadEdges,
@@ -566,8 +555,6 @@ export interface TableCellProps extends Omit<TdHTMLAttributes<HTMLTableCellEleme
    * the right edge. Set it on every cell of the column.
    */
   pinned?: TablePinned;
-  /** Body cell of a filler column (see `TableHead` `filler`): empty, takes the width the columns leave. */
-  filler?: boolean;
 }
 
 /**
@@ -582,7 +569,6 @@ export function TableCell({
   expanded,
   onExpandedChange,
   pinned,
-  filler,
   className,
   children,
   ...rest
@@ -592,17 +578,6 @@ export function TableCell({
   const framed = useContext(TableFramedContext);
   const end = pinned === 'end';
   const content = usePinnedContent(!!pinned && !end, false);
-  if (filler) {
-    return (
-      <td
-        aria-hidden
-        data-slot="table-cell"
-        data-filler
-        {...rest}
-        className={clsx('relative group-last/row:after:hidden', fillerCell, stroke, rowHeights[size], className)}
-      />
-    );
-  }
   const tree = level !== undefined;
   return (
     <td
@@ -614,6 +589,7 @@ export function TableCell({
         pinned
           ? [
               end ? pinnedEndBase : pinnedBase,
+              pinnedWidth,
               row.selected ? 'bg-surface-accent' : 'bg-surface',
               // The row's hover and pressed backgrounds are see-through: lay them over the opaque cell.
               row.clickable &&

@@ -498,8 +498,8 @@ function PinnedTable() {
 /**
  * Pinned last columns (`pinned="end"`): totals that stay at the right edge while the columns between scroll, each
  * with a 1px `line` stroke on its left. They stick while the table is at least `md` (768px) wide; on a narrower table
- * they scroll with the others. A `filler` column before them takes the width the columns leave on a wide screen, so
- * every column keeps its content width and the totals stay at the right edge.
+ * they scroll with the others. Pinned columns keep their content width: on a wide screen the columns between them
+ * share the spare width, so there is no gap before the totals.
  */
 export const PinnedLastColumns: Story = {
   render: () => (
@@ -514,7 +514,6 @@ export const PinnedLastColumns: Story = {
             <TableHead align="right">Occupancy</TableHead>
             <TableHead align="right">Avg rent</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead filler />
             <TableHead pinned="end" align="right">
               Units
             </TableHead>
@@ -541,7 +540,6 @@ export const PinnedLastColumns: Story = {
               <TableCell>
                 <Badge size="xs" variant={statusColors[a.status]} label={a.status} />
               </TableCell>
-              <TableCell filler />
               <TableCell pinned="end" align="right" className="tabular-nums">
                 {a.units}
               </TableCell>
