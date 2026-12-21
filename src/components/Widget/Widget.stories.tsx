@@ -1,17 +1,21 @@
+import type { ReactNode } from 'react';
 import clsx from 'clsx';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import {
   AsOfDate,
   ChartWidget,
-  DateAndPeriod,
   HeaderPeriod,
   StatementWidget,
+  ToolbarPeriod,
+  exampleYesterday,
   kpiInfo,
   sampleCharts,
+  useAsOfDate,
   widgetActions,
 } from '../../docs/examples/realEstate';
 import { RawDataWidget, useRawData } from '../../docs/examples/rawData';
+import { DashboardDateProvider } from '../PeriodPicker';
 import { IconButton } from '../Button';
 import { Chart } from '../Chart';
 import { KpiCard } from '../KpiCard';
@@ -24,63 +28,65 @@ const meta = {
   parameters: { docs: { description: { component: specDescription(spec) } } },
   args: { children: null },
   argTypes: { children: { control: false } },
-  render: (args) => (
-    <div className="max-w-width40">
-      <Widget {...args}>
-        <WidgetHeader
-          title="Net Operating Income"
-          info="Gross rental income minus vacancy, bad debt and non-recoverable operating expenses."
-          actions={
-            <>
-              <HeaderPeriod />
-              {widgetActions}
-            </>
-          }
-        />
-        <WidgetBody>
-          <Chart {...sampleCharts.noi} />
-        </WidgetBody>
-      </Widget>
-    </div>
-  ),
+  render: (args) => onDashboard(<NoiWidget className={args.className} />),
 } satisfies Meta<typeof Widget>;
+
+const filterAction = <IconButton icon="filter-alt-2" label="Filter" variant="ghost" size="s" />;
+
+/**
+ * NOI widget with its date (following the dashboard date) and its period: a `dropdown` in the compact header
+ * actions, or a `segmented` picker in a toolbar row.
+ */
+function NoiWidget({ toolbarRow = false, className }: { toolbarRow?: boolean; className?: string }) {
+  const date = useAsOfDate();
+  return (
+    <Widget className={className}>
+      <WidgetHeader
+        title="Net Operating Income"
+        info="Gross rental income minus vacancy, bad debt and non-recoverable operating expenses."
+        date={date.picker}
+        dateChanged={date.changed}
+        actions={
+          <>
+            {toolbarRow ? filterAction : <HeaderPeriod />}
+            {widgetActions}
+          </>
+        }
+        toolbar={toolbarRow ? <ToolbarPeriod /> : undefined}
+      />
+      <WidgetBody>
+        <Chart {...sampleCharts.noi} />
+      </WidgetBody>
+    </Widget>
+  );
+}
+
+/** On a dashboard whose date is yesterday (12/14/2026), so the widget date starts as the ghost calendar icon. */
+function onDashboard(node: ReactNode) {
+  return (
+    <DashboardDateProvider date={exampleYesterday}>
+      <div className="max-w-width40">{node}</div>
+    </DashboardDateProvider>
+  );
+}
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Compact header: title, info icon and actions in one 48px row. The period is a dropdown `PeriodPicker`, first in the
- * actions: periods to date, rolling periods, or a custom range of days.
+ * Compact header: title, info icon and actions in one 48px row. The date is the ghost calendar icon, first in the
+ * actions, while it shows the dashboard date; pick another date and it becomes a date button in a toolbar row under
+ * the title. The period is a dropdown `PeriodPicker` (`time-progress` icon) after it: periods to date, rolling
+ * periods, or a custom range of days.
  */
 export const Default: Story = {};
-
-const filterAction = <IconButton icon="filter-alt-2" label="Filter" variant="ghost" size="s" />;
 
 /**
  * Toolbar row header: a second row for the widget's own controls, here a segmented `PeriodPicker`: Month, Quarter,
  * Year, or Custom (a range of months).
  */
 export const ToolbarRow: Story = {
-  render: () => (
-    <div className="max-w-width40">
-      <Widget>
-        <WidgetHeader
-          title="Net Operating Income"
-          info="Gross rental income minus vacancy, bad debt and non-recoverable operating expenses."
-          actions={
-            <>
-              {filterAction}
-              {widgetActions}
-            </>
-          }
-          toolbar={<DateAndPeriod />}
-        />
-        <WidgetBody>
-          <Chart {...sampleCharts.noi} />
-        </WidgetBody>
-      </Widget>
-    </div>
-  ),
+  render: () => onDashboard(<NoiWidget toolbarRow />),
 };
 
 /** A raw data table widget at a fixed height (in a page it fills the board). */
@@ -150,11 +156,11 @@ export const Dashboard: Story = {
         delta={{ value: '+8.5%', direction: 'up', good: false }}
         comparison="vs last month"
       />
-      <ChartWidget className="col-span-2" title="Net Operating Income" toolbar={<DateAndPeriod />} chart={sampleCharts.noi} />
-      <ChartWidget title="Rent by Use Type" toolbar={<AsOfDate />} chart={{ ...sampleCharts.rentByUse, size: 's' }} />
-      <ChartWidget title="Lease Expiry Profile" toolbar={<AsOfDate />} chart={sampleCharts.leaseExpiry} />
-      <ChartWidget title="Operating Expenses" toolbar={<DateAndPeriod narrow />} chart={sampleCharts.opex} />
-      <ChartWidget title="Rent Arrears by Age" toolbar={<AsOfDate defaultValue="month-end" />} chart={sampleCharts.arrears} />
+      <ChartWidget className="col-span-2" title="Net Operating Income" date="yesterday" period="segmented" chart={sampleCharts.noi} />
+      <ChartWidget title="Rent by Use Type" date="yesterday" chart={{ ...sampleCharts.rentByUse, size: 's' }} />
+      <ChartWidget title="Lease Expiry Profile" date="yesterday" chart={sampleCharts.leaseExpiry} />
+      <ChartWidget title="Operating Expenses" date="yesterday" period="dropdown" chart={sampleCharts.opex} />
+      <ChartWidget title="Rent Arrears by Age" date="month-end" chart={sampleCharts.arrears} />
       <StatementWidget className="col-span-3" />
     </div>
   ),

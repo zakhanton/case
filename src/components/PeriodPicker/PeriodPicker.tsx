@@ -2,13 +2,13 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import clsx from 'clsx';
 import { FloatingPopup } from '../../lib/floating';
 import { Badge } from '../Badge';
-import { Button, ButtonGroup } from '../Button';
+import { Button, ButtonGroup, IconButton } from '../Button';
 import { Container } from '../Container';
 import { Calendar, DAY_FORMAT, MONTH_FORMAT, formatDate, type DateRange, type WeekStart } from '../DatePicker';
 import { Item, ItemContent, ItemGroup, ItemTitle } from '../Item';
 
-export type PeriodPickerVariant = 'segmented' | 'dropdown' | 'badge';
-export const periodPickerVariants: PeriodPickerVariant[] = ['segmented', 'dropdown', 'badge'];
+export type PeriodPickerVariant = 'segmented' | 'dropdown' | 'badge' | 'icon';
+export const periodPickerVariants: PeriodPickerVariant[] = ['segmented', 'dropdown', 'badge', 'icon'];
 
 /** What a custom period is made of: whole days or whole months. */
 export type PeriodUnit = 'day' | 'month';
@@ -34,6 +34,9 @@ export interface PeriodPickerProps {
    * compact widget header.
    * `badge`: a size `s` `outline` `Badge` showing the date, with the same dropdown, for the `PageHeader` badges of
    * a dashboard: with `selection="single"` it sets the dashboard date its widgets follow (`DashboardDateProvider`).
+   * `icon`: a size `s` `ghost` `IconButton` (`calendar`, the date in its tooltip) with the same dropdown, for a widget
+   * date that shows the dashboard date; once people pick another date the widget shows a `dropdown` instead
+   * (`useWidgetDate` tells which).
    */
   variant?: PeriodPickerVariant;
   /** Predefined periods, in order. */
@@ -64,7 +67,7 @@ export interface PeriodPickerProps {
   max?: Date;
   /** Today, for highlighting. Defaults to the current date; set it for stable previews. */
   today?: Date;
-  /** Start with the popup open (`dropdown` and `badge`). For previews. */
+  /** Start with the popup open (`dropdown`, `badge` and `icon`). For previews. */
   defaultOpen?: boolean;
   className?: string;
 }
@@ -170,6 +173,8 @@ export function PeriodPicker({
       <p className="px-l text-body-s text-on-surface-muted">Pick the first and last {unit}</p>
     </div>
   );
+  // A date has the calendar; a period (range) has its own icon, so the two never look alike side by side.
+  const pickerIcon = single ? 'calendar' : 'time-progress';
   const customText = ranged ? formatPeriod(value, unit) : 'Custom';
   const customName = single ? 'Custom date' : 'Custom period';
   if (listed) {
@@ -188,9 +193,19 @@ export function PeriodPicker({
     return (
       <div ref={root} className={clsx('relative inline-flex', className)}>
         {variant === 'badge' ? (
-          <Badge variant="outline" label={text} leadingIcon="calendar" trailingIcon="expand-down" {...opener} />
+          <Badge variant="outline" label={text} leadingIcon={pickerIcon} trailingIcon="expand-down" {...opener} />
+        ) : variant === 'icon' ? (
+          <IconButton
+            icon={pickerIcon}
+            variant="ghost"
+            size="s"
+            label={opener['aria-label']}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            onClick={toggle}
+          />
         ) : (
-          <Button size="s" leadingIcon="calendar" trailingIcon="expand-down" {...opener}>
+          <Button size="s" leadingIcon={pickerIcon} trailingIcon="expand-down" {...opener}>
             {text}
           </Button>
         )}
@@ -247,7 +262,7 @@ export function PeriodPicker({
         ))}
         {custom && (
           <Button
-            leadingIcon="calendar"
+            leadingIcon={pickerIcon}
             pressed={ranged}
             aria-haspopup="dialog"
             aria-expanded={open}
@@ -322,10 +337,20 @@ export interface WidgetDateOptions {
   defaultValue: PeriodValue;
 }
 
+/** Whether two values of a `selection="single"` picker are the same day (month). */
+function sameDate(a: PeriodValue, b: PeriodValue, presets: PeriodPreset[]) {
+  if (a === b) return true;
+  const ra = resolvePeriod(a, presets);
+  const rb = resolvePeriod(b, presets);
+  return !!ra && !!rb && sameDay(ra.end, rb.end);
+}
+
 /**
  * State for a widget's date picker (`selection="single"`) that follows the dashboard date: the widget shows the
  * dashboard date (`periodFromDate`) until people pick another date for it; that choice lasts until the dashboard
- * date changes, then the widget follows the new one again. Returns `[value, onChange]` for the picker.
+ * date changes, then the widget follows the new one again. Returns `[value, onChange, changed]`: `changed` is true
+ * while the widget shows another date than the dashboard (outside a dashboard: than `defaultValue`). Show the picker
+ * as `variant="icon"` while it is false and as a `dropdown` while it is true.
  */
 export function useWidgetDate({ presets, unit = 'day', defaultValue }: WidgetDateOptions) {
   const dashboard = useDashboardDate();
@@ -335,5 +360,6 @@ export function useWidgetDate({ presets, unit = 'day', defaultValue }: WidgetDat
   const followed = dashboard ? periodFromDate(dashboard, presets, { unit }) : defaultValue;
   const value = own && own.key === key ? own.value : followed;
   const onChange = (next: PeriodValue) => setOwn({ key, value: next });
-  return [value, onChange] as const;
+  const changed = !sameDate(value, followed, presets);
+  return [value, onChange, changed] as const;
 }

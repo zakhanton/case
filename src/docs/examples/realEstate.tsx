@@ -254,28 +254,52 @@ export const asOfPresets: PeriodPreset[] = [
   { id: 'year-end', label: 'End of last year', range: { start: new Date(2025, 11, 31), end: new Date(2025, 11, 31) } },
 ];
 
-/**
- * A widget's date: "as of" presets or a custom day. Every widget has one, first in its toolbar row (or first in the
- * actions of a compact header, `align="end"`); a chart over a period has its period picker after it. On a dashboard
- * it shows the dashboard date (`useWidgetDate`) until people pick another date for this widget, to explore values
- * on other dates.
- */
-export function AsOfDate({ defaultValue = 'yesterday', align = 'start' }: { defaultValue?: PeriodValue; align?: 'start' | 'end' }) {
-  const [date, setDate] = useWidgetDate({ presets: asOfPresets, defaultValue });
+/** A widget's date picker: "as of" presets or a custom day, up to yesterday. */
+function WidgetDatePicker({
+  value,
+  onChange,
+  changed,
+  align,
+}: {
+  value: PeriodValue;
+  onChange: (value: PeriodValue) => void;
+  changed: boolean;
+  align: 'start' | 'end';
+}) {
   return (
     <PeriodPicker
-      variant="dropdown"
+      variant={changed ? 'dropdown' : 'icon'}
       selection="single"
       align={align}
       unit="day"
       label="Date"
       presets={asOfPresets}
-      value={date}
-      onChange={setDate}
+      value={value}
+      onChange={onChange}
       max={exampleYesterday}
       today={exampleToday}
     />
   );
+}
+
+/**
+ * A widget's date for `WidgetHeader` `date`/`dateChanged`: a ghost calendar icon button in the actions while it shows
+ * the dashboard date (`useWidgetDate`), a date button in the toolbar row once people pick another date for the widget,
+ * to explore values on other dates.
+ */
+export function useAsOfDate(defaultValue: PeriodValue = 'yesterday') {
+  const [date, setDate, changed] = useWidgetDate({ presets: asOfPresets, defaultValue });
+  const picker = <WidgetDatePicker value={date} onChange={setDate} changed={changed} align={changed ? 'start' : 'end'} />;
+  return { picker, changed };
+}
+
+/**
+ * A widget's date that stays in its place (top right corner of a `KpiCard`, compact header actions of a table
+ * widget): a ghost icon button while it shows the dashboard date, a date button once it shows another date.
+ */
+export function AsOfDate({ defaultValue = 'yesterday', align = 'end' }: { defaultValue?: PeriodValue; align?: 'start' | 'end' }) {
+  const [date, setDate, changed] = useWidgetDate({ presets: asOfPresets, defaultValue });
+  return <WidgetDatePicker value={date} onChange={setDate} changed={changed} align={align} />;
 }
 
 /** Fiscal years for the statement table; custom is a range of months. */
@@ -286,23 +310,47 @@ export const fiscalYearPresets: PeriodPreset[] = [2026, 2025, 2024].map((y) => (
 }));
 
 
-/** A chart in a widget frame with a compact header, or a toolbar row header when `toolbar` is set. */
+/**
+ * A chart in a widget frame with a compact header, or a toolbar row header when `toolbar` or `period` is set.
+ * `date`: the widget's date (its default outside a dashboard); `period`: a chart over a period also gets its period
+ * picker in the toolbar row (`segmented`, or `dropdown` for a narrow widget).
+ */
 export function ChartWidget({
   title,
   info,
   toolbar,
+  date,
+  period,
   chart,
   className,
 }: {
   title: string;
   info?: ReactNode;
   toolbar?: ReactNode;
+  date?: PeriodValue;
+  period?: 'segmented' | 'dropdown';
   chart: ChartProps;
   className?: string;
 }) {
+  const asOf = useAsOfDate(date);
+  const periodPicker = period === 'segmented' ? <ToolbarPeriod /> : period === 'dropdown' ? <HeaderPeriod align="start" /> : null;
   return (
     <Widget className={className}>
-      <WidgetHeader title={title} info={info} actions={widgetActions} toolbar={toolbar} />
+      <WidgetHeader
+        title={title}
+        info={info}
+        actions={widgetActions}
+        date={date !== undefined ? asOf.picker : undefined}
+        dateChanged={asOf.changed}
+        toolbar={
+          periodPicker || toolbar ? (
+            <>
+              {periodPicker}
+              {toolbar}
+            </>
+          ) : undefined
+        }
+      />
       <WidgetBody>
         <Chart {...chart} />
       </WidgetBody>
@@ -704,15 +752,5 @@ export function StatementWidget({ className, toolbar }: { className?: string; to
         <StatementTable columns={columns} />
       </WidgetBody>
     </Widget>
-  );
-}
-
-/** Toolbar row of a chart over a period: its date first, then its period (segmented, or a dropdown when narrow). */
-export function DateAndPeriod({ narrow = false }: { narrow?: boolean }) {
-  return (
-    <>
-      <AsOfDate />
-      {narrow ? <HeaderPeriod align="start" /> : <ToolbarPeriod />}
-    </>
   );
 }

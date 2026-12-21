@@ -35,13 +35,49 @@ export interface WidgetHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   controls?: ReactNode;
   /** Optional second row of the widget's own controls under the title: a period `ButtonGroup`. Makes it the "Toolbar row" header. */
   toolbar?: ReactNode;
+  /**
+   * The widget's date picker (`PeriodPicker` `selection="single"`). While it shows the dashboard date it is a ghost
+   * icon button (`variant="icon"`, `align="end"`), first in the actions. Once people pick another date
+   * (`dateChanged`) it is a `dropdown` button (`align="start"`), first in the toolbar row; the row appears for it
+   * if the widget has none.
+   */
+  date?: ReactNode;
+  /** The widget shows another date than the dashboard (`useWidgetDate`): moves `date` to the toolbar row. */
+  dateChanged?: boolean;
 }
 
 /**
  * Widget header. Compact: title, optional info, labeled controls and actions in one row. Toolbar row: the same,
  * plus a second row of controls (`toolbar`). Which one a widget uses comes from its settings.
  */
-export function WidgetHeader({ title, info, actions, controls, toolbar, className, ...rest }: WidgetHeaderProps) {
+export function WidgetHeader({
+  title,
+  info,
+  actions: actionsProp,
+  controls,
+  toolbar: toolbarProp,
+  date,
+  dateChanged = false,
+  className,
+  ...rest
+}: WidgetHeaderProps) {
+  // The date moves between the actions (icon, follows the dashboard) and the toolbar row (button, its own date).
+  const actions = date && !dateChanged ? (
+    <>
+      {date}
+      {actionsProp}
+    </>
+  ) : (
+    actionsProp
+  );
+  const toolbar = date && dateChanged ? (
+    <>
+      {date}
+      {toolbarProp}
+    </>
+  ) : (
+    toolbarProp
+  );
   return (
     // No layer of its own: popups opened from it carry `z-20` and lie over the body (a table's sticky header row is
     // `z-10`) and over the widgets after it.

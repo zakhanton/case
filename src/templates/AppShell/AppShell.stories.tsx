@@ -8,9 +8,7 @@ import { DemoConversation, people } from '../../docs/examples/thread';
 import {
   AsOfDate,
   ChartWidget,
-  HeaderPeriod,
   StatementWidget,
-  ToolbarPeriod,
   kpiInfo,
   sampleCharts,
 } from '../../docs/examples/realEstate';
@@ -68,14 +66,14 @@ const dashboard = (
     </DashboardRow>
     <DashboardRow>
       <DashboardItem width="two-thirds">
-        <ChartWidget title="Net Operating Income" toolbar={<ToolbarPeriod />} chart={sampleCharts.noi} />
+        <ChartWidget title="Net Operating Income" date="yesterday" period="segmented" chart={sampleCharts.noi} />
       </DashboardItem>
-      <ChartWidget title="Rent by Use Type" toolbar={<AsOfDate />} chart={{ ...sampleCharts.rentByUse, size: 's' }} />
+      <ChartWidget title="Rent by Use Type" date="yesterday" chart={{ ...sampleCharts.rentByUse, size: 's' }} />
     </DashboardRow>
     <DashboardRow>
-      <ChartWidget title="Lease Expiry Profile" toolbar={<AsOfDate />} chart={sampleCharts.leaseExpiry} />
-      <ChartWidget title="Operating Expenses" toolbar={<HeaderPeriod align="start" />} chart={sampleCharts.opex} />
-      <ChartWidget title="Rent Arrears by Age" toolbar={<AsOfDate defaultValue="month-end" />} chart={sampleCharts.arrears} />
+      <ChartWidget title="Lease Expiry Profile" date="yesterday" chart={sampleCharts.leaseExpiry} />
+      <ChartWidget title="Operating Expenses" date="yesterday" period="dropdown" chart={sampleCharts.opex} />
+      <ChartWidget title="Rent Arrears by Age" date="month-end" chart={sampleCharts.arrears} />
     </DashboardRow>
     <DashboardRow>
       <StatementWidget />

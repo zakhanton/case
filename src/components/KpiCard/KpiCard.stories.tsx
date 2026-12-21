@@ -34,9 +34,9 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 /**
- * With its own date (`date`): a single-date `PeriodPicker` at the right of the label row, yesterday by default. On a
- * dashboard it follows the dashboard date; pick another date to see the value on that day. No period picker: the
- * comparison period is a widget setting.
+ * With its own date (`date`) in the top right corner: a ghost calendar icon while it shows the dashboard date
+ * (yesterday here). Pick another date to see the value on that day: the icon becomes a date button in the same
+ * corner. No period picker: the comparison period is a widget setting.
  */
 export const WithDate: Story = {
   args: { date: <AsOfDate align="end" /> },

@@ -47,7 +47,7 @@ The date badge sets the day the dashboard shows data for:
 
 - Every widget (charts and table widgets) has its own date picker that shows the dashboard date. People can pick another date for one widget, to explore formula and variable values on other dates; it keeps it until the dashboard date changes, then follows the new one.
 - Charts over a period (NOI, occupancy, GRI/EGI, operating expenses) also have their own period picker after the date; the dashboard date doesn't change it.
-- KPI cards have their own date picker (`KpiCard` `date`, no period) that follows the dashboard date. Their comparison periods, like the column periods of table widgets, are widget settings (to be specified).
+- KPI cards have their own date picker (`KpiCard` `date`, no period) that follows the dashboard date. Widget and KPI date pickers are ghost calendar icons while they show the dashboard date and turn into date buttons when people pick another date (see `Widget`, Date and Period). Their comparison periods, like the column periods of table widgets, are widget settings (to be specified).
 
 See `PeriodPicker`, Dashboard Date.
 

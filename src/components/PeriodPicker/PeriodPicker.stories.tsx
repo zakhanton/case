@@ -166,6 +166,16 @@ export const Badge: Story = {
   ),
 };
 
+/**
+ * Icon, for a widget date while it shows the dashboard date: a ghost calendar icon button with the date in its
+ * tooltip, opening the same dropdown. Once the widget shows another date it becomes a `dropdown` button.
+ */
+export const Icon: Story = {
+  render: () => (
+    <Example variant="icon" selection="single" unit="day" label="Date" presets={asOfPresets} defaultValue="yesterday" />
+  ),
+};
+
 /** A dashboard date badge over a widget's date picker that follows it, and a period picker that doesn't. */
 function FollowingPickers() {
   const [date, setDate] = useState<PeriodValue>('yesterday');
@@ -188,7 +198,7 @@ function FollowingPickers() {
       <DashboardDateProvider date={resolvePeriod(date, asOfPresets)?.end}>
         <div className="flex flex-col gap-l">
           {[
-            { name: 'Widget date (follows)', picker: <AsOfDate /> },
+            { name: 'Widget date (follows)', picker: <AsOfDate align="start" /> },
             { name: 'Widget period (its own)', picker: <ToolbarPeriod /> },
           ].map(({ name, picker }) => (
             <div key={name} className="flex items-center gap-l">
@@ -204,7 +214,8 @@ function FollowingPickers() {
 
 /**
  * Dashboard date: a widget's date picker shows the date picked in the page header badge (as its preset on the same
- * day, otherwise as a custom date). Pick another date in it: it keeps it until the dashboard date changes. A chart
+ * day, otherwise as a custom date). While it shows the dashboard date it is the ghost calendar icon; pick another
+ * date in it and it becomes a date button, which it keeps until the dashboard date changes. A chart
  * over a period also has its own period picker, which the dashboard date doesn't change.
  */
 export const DashboardDate: Story = {
