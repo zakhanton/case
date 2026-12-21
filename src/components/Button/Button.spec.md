@@ -15,7 +15,7 @@ Three parts:
 1. Leading icon (`leadingIcon`)
 2. Label (`children`, required)
 3. Shortcut (`shortcut`): the `Shortcut` component, one key or a `ShortcutGroup` combination
-4. Counter badge (`counter`): the `Badge` component as a counter (`secondary`)
+4. Counter badge (`counter`): the `Badge` component as a counter (`secondary`). On filled variants (`primary`, `accent`, `success`, `warning`, `danger`, `discovery`), where the light `secondary` tint would disappear, it is an `outline` badge instead (as the count in a `FloatingFooter`)
 5. Trailing icon (`trailingIcon`)
 6. Colored dot (`dot`): on the top right corner, centered on it so it overlaps the button edge
 

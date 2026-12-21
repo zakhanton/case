@@ -44,6 +44,12 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   fullWidth?: boolean;
 }
 
+/**
+ * Filled variants. The `secondary` counter (a light tint with dark text) disappears on them, so their counter is an
+ * `outline` badge, like the count in a `FloatingFooter`.
+ */
+const filled: ButtonVariant[] = ['primary', 'accent', 'success', 'warning', 'danger', 'discovery'];
+
 const sizes: Record<ButtonSize, { box: string; icon: 16 | 20; shortcut: 'xs' | 's'; counter: 'xs' | 's' }> = {
   s: { box: 'h-height1-5 px-l gap-s text-body-s', icon: 16, shortcut: 'xs', counter: 'xs' },
   m: { box: 'h-height2 px-xl gap-l text-body-m', icon: 16, shortcut: 'xs', counter: 'xs' },
@@ -99,7 +105,12 @@ export function Button({
           ))}
         </ShortcutGroup>
       )}
-      {counter !== undefined && <Badge counter label={counter} size={counterSize} />}
+      {counter !== undefined &&
+        (filled.includes(variant) ? (
+          <Badge variant="outline" interactive={false} label={counter} size={counterSize} />
+        ) : (
+          <Badge counter label={counter} size={counterSize} />
+        ))}
       {trailingIcon && <Icon name={trailingIcon} size={icon} />}
       <Dot dot={dot} />
     </button>

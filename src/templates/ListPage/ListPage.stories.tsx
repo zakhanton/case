@@ -5,6 +5,7 @@ import { templateFrame } from '../../docs/templateFrame';
 import { deviceFrame } from '../../docs/deviceFrame';
 import { PortalNavigation } from '../../docs/examples/navigation';
 import {
+  BudgetAnalysisAlert,
   BudgetsTable,
   UnitsTable,
   budgetsActions,
@@ -71,13 +72,15 @@ export const SimpleTable: Story = {};
 /**
  * Complex table (Operational budgets): `xl` rows with the asset photo (empty frame where an asset has none), the
  * asset name and "Legal entity · PMC" in the pinned first column, a version picker, status with the assignee,
- * thread counts and a row menu. Header badges and toolbar actions for the whole list.
+ * thread counts and a row menu. Header badges and toolbar actions for the whole list. Above the toolbar, the
+ * analysis alert: its buttons open popups of the budgets to finalize and the failed imports.
  */
 export const ComplexTable: Story = {
   render: () => (
     <ListPage
       navigation={<PortalNavigation defaultCollapsed />}
       header={budgetsHeader}
+      alert={<BudgetAnalysisAlert />}
       search={budgetsSearch}
       filters={filterButton}
       actions={budgetsActions}
@@ -87,12 +90,35 @@ export const ComplexTable: Story = {
   ),
 };
 
-/** Loading: the page header and toolbar are there, the table area shows a `ListPageSkeleton` shaped like the budgets table. */
+/**
+ * Analysis alert with the Finalize Imports popup open: one `double` item per budget with the asset photo, name,
+ * "Legal entity · PMC" and, at the right, when the analysis finished.
+ */
+export const AnalysisAlert: Story = {
+  render: () => (
+    <ListPage
+      navigation={<PortalNavigation defaultCollapsed />}
+      header={budgetsHeader}
+      alert={<BudgetAnalysisAlert open="finalize" />}
+      search={budgetsSearch}
+      filters={filterButton}
+      actions={budgetsActions}
+    >
+      <BudgetsTable />
+    </ListPage>
+  ),
+};
+
+/**
+ * Loading: the page header, alert and toolbar are there, the table area shows a `ListPageSkeleton` shaped like the
+ * budgets table.
+ */
 export const Loading: Story = {
   render: () => (
     <ListPage
       navigation={<PortalNavigation defaultCollapsed />}
       header={budgetsHeader}
+      alert={<BudgetAnalysisAlert />}
       search={budgetsSearch}
       filters={filterButton}
       actions={budgetsActions}
@@ -138,8 +164,9 @@ export const Mobile: Story = {
 
 /**
  * Phone (384px), budgets list: the header title stacks under its list name, badges and More move to a second line,
- * the toolbar wraps. The pinned first column starts at no more than half the table's width; drag its edge (the grip
- * in the header) to make it wider or narrower.
+ * the alert buttons and the toolbar wrap, and an alert popup opens under the alert, as wide as it. The pinned first
+ * column starts at no more than half the table's width; drag its edge (the grip in the header) to make it wider or
+ * narrower.
  */
 export const MobileComplexTable: Story = {
   decorators: [deviceFrame('phone')],
@@ -147,6 +174,7 @@ export const MobileComplexTable: Story = {
     <ListPage
       navigation={<PortalNavigation />}
       header={budgetsHeader}
+      alert={<BudgetAnalysisAlert />}
       search={budgetsSearch}
       filters={filterButton}
       actions={budgetsActions}

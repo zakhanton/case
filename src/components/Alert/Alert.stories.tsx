@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
+import { BudgetAnalysisAlert } from '../../docs/examples/lists';
 import { Button } from '../Button';
 import { Container } from '../Container';
 import { ModalFooter } from '../Footer';
@@ -76,6 +77,18 @@ export const WithButtons: Story = {
       />
       <Alert variant="danger" {...examples.danger} actions={<Button size="s">Upload Again</Button>} />
       <Alert variant="info" {...examples.info} actions={<Button size="s">Learn More</Button>} />
+    </div>
+  ),
+};
+
+/**
+ * Buttons that list records: each shows how many budgets it acts on and opens a popup of them (asset, "Legal entity ·
+ * PMC", when the analysis finished). The budgets list's analysis alert, with Finalize Imports open.
+ */
+export const WithRecordLists: Story = {
+  render: () => (
+    <div className="w-width40 pb-44">
+      <BudgetAnalysisAlert open="finalize" />
     </div>
   ),
 };

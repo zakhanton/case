@@ -89,6 +89,22 @@ export const AllSlots: Story = {
   ),
 };
 
+/**
+ * The counter on every variant: a `secondary` counter on `outline`, `ghost` and `ghost-action`; an `outline` badge
+ * on the filled variants, where the light tint would disappear.
+ */
+export const Counters: Story = {
+  render: (args) => (
+    <div className="flex flex-wrap items-center gap-xl">
+      {buttonVariants.map((variant) => (
+        <Button key={variant} {...args} variant={variant} counter={3} trailingIcon="expand-down">
+          {titleCase(variant)}
+        </Button>
+      ))}
+    </div>
+  ),
+};
+
 export const Dot: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-xl">

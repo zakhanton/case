@@ -1,6 +1,6 @@
 // Example lists of the portal for the ListPage template stories: a simple grouped table (Settings > Mapping >
-// Units) and a complex one (Operational budgets). Built from library components only.
-import { useState } from 'react';
+// Units) and a complex one (Operational budgets) with its analysis alert. Built from library components only.
+import { useCallback, useRef, useState } from 'react';
 import asset01 from '../../assets/photos/asset-01.jpg';
 import asset02 from '../../assets/photos/asset-02.jpg';
 import asset03 from '../../assets/photos/asset-03.jpg';
@@ -11,13 +11,17 @@ import asset07 from '../../assets/photos/asset-07.jpg';
 import asset08 from '../../assets/photos/asset-08.jpg';
 import asset09 from '../../assets/photos/asset-09.jpg';
 import asset10 from '../../assets/photos/asset-10.jpg';
+import { Alert } from '../../components/Alert';
 import { Avatar } from '../../components/Avatar';
 import { Badge, type BadgeVariant } from '../../components/Badge';
 import { Button, IconButton } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
+import { Container } from '../../components/Container';
 import type { FloatingFooterAction } from '../../components/Footer';
 import { PageHeader } from '../../components/Header';
+import { Image } from '../../components/Image';
 import { Input } from '../../components/Input';
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '../../components/Item';
 import {
   Pagination,
   PaginationContent,
@@ -40,6 +44,7 @@ import {
   TableImage,
   TableRow,
 } from '../../components/Table';
+import { useDismiss } from './budgetReview';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Shared bits
@@ -651,3 +656,128 @@ export const budgetsActions = (
     </span>
   </div>
 );
+
+// ---------------------------------------------------------------------------------------------------------------
+// Analysis alert: imported budget files were analyzed and wait for the user
+
+/** A budget whose imported file was analyzed, and when the analysis finished. */
+interface AnalyzedBudget {
+  budget: Budget;
+  analyzed: string;
+}
+
+const analyzed = (id: number, date: string): AnalyzedBudget => ({ budget: budgets.find((b) => b.id === id)!, analyzed: date });
+
+/**
+ * Budgets with analyzed files, newest analysis first: ready for the user to finalize the new version, or failed
+ * (the file needs fixing and a new upload).
+ */
+export const analyzedBudgets: Record<'finalize' | 'failed', AnalyzedBudget[]> = {
+  finalize: [analyzed(4, 'Dec 15, 2026 11:42 AM'), analyzed(1, 'Dec 15, 2026 10:05 AM')],
+  failed: [
+    analyzed(10, 'Dec 15, 2026 11:58 AM'),
+    analyzed(7, 'Dec 15, 2026 9:37 AM'),
+    analyzed(3, 'Dec 14, 2026 4:12 PM'),
+  ],
+};
+
+/**
+ * An alert button with the number of budgets it acts on and a trailing arrow. It opens a popup listing them:
+ * the first column of the budgets table (photo, asset, "Legal entity · PMC") and, at the right, when the analysis
+ * finished. Picking a budget opens it (in the example the popup just closes).
+ *
+ * The popup opens under the button. When the alert is narrower than `sm` (a phone) it opens under the alert at its
+ * left edge and is never wider than the alert.
+ */
+function AnalysisMenu({
+  label,
+  variant,
+  items,
+  defaultOpen = false,
+}: {
+  label: string;
+  variant: 'primary' | 'outline';
+  items: AnalyzedBudget[];
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const root = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, root, close);
+  return (
+    // From `sm` the popup is placed against the button; narrower, against the alert (the nearest `relative`).
+    <div ref={root} className="cq-sm:relative">
+      <Button
+        size="s"
+        variant={variant}
+        counter={items.length}
+        trailingIcon="expand-down"
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {label}
+      </Button>
+      {open && (
+        <div className="absolute inset-x-0 top-full z-20 mt-s cq-sm:right-auto">
+          <Container variant="popup" size="l" className="max-w-full" aria-label={label}>
+            <ItemGroup variant="double">
+              {items.map(({ budget: b, analyzed: date }) => (
+                <Item key={b.id} as="button" onClick={close}>
+                  <ItemMedia variant="image">
+                    <Image src={b.photo} placeholder="asset" />
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle>{b.asset}</ItemTitle>
+                    <ItemDescription>{`${b.entity} · ${b.pmc}`}</ItemDescription>
+                  </ItemContent>
+                  <ItemContent>
+                    <ItemDescription>
+                      <span className="sr-only">Analyzed </span>
+                      {date}
+                    </ItemDescription>
+                  </ItemContent>
+                </Item>
+              ))}
+            </ItemGroup>
+          </Container>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Shown above the budgets toolbar once imported budget files were analyzed and need the user: a `warning` `Alert`
+ * with two buttons, each opening a popup of its budgets. Finalize Imports (primary): the analysis is done and the
+ * user checks the results before the new version is added. Check Failed Imports: the file could not be imported.
+ * The alert measures its own width (`@container`) to place the popups.
+ */
+export function BudgetAnalysisAlert({ open }: { /** Start with one popup open. For previews. */ open?: 'finalize' | 'failed' }) {
+  return (
+    <div className="@container">
+      <Alert
+        variant="warning"
+        className="relative"
+        title="Budget files need your input"
+        description="The analysis of the imported files has finished. Review the results to finalize the new versions, and check the files that failed."
+        actions={
+          <>
+            <AnalysisMenu
+              label="Finalize Imports"
+              variant="primary"
+              items={analyzedBudgets.finalize}
+              defaultOpen={open === 'finalize'}
+            />
+            <AnalysisMenu
+              label="Check Failed Imports"
+              variant="outline"
+              items={analyzedBudgets.failed}
+              defaultOpen={open === 'failed'}
+            />
+          </>
+        }
+      />
+    </div>
+  );
+}
