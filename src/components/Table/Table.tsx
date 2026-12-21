@@ -71,8 +71,9 @@ export type TablePinned = boolean | 'end';
 
 /**
  * Pinned columns stay at their edge while the table scrolls sideways, above the scrolling cells (under the sticky
- * header): the first column at the left, the last at the right. The last column sticks only while the table is at
- * least `md` (768px) wide; narrower, it scrolls with the others, so two pinned columns never squeeze them out.
+ * header): the first column at the left, the last ones at the right (each after the first offset by the widths of
+ * the pinned cells after it, see `usePinnedEndOffsets`). The last columns stick only while the table is at least
+ * `md` (768px) wide; narrower, they scroll with the others, so pinned columns never squeeze them out.
  */
 const pinnedBase = 'sticky left-0 z-1';
 const pinnedEndBase = 'relative cq-md:sticky cq-md:right-0 cq-md:z-1';
@@ -192,9 +193,51 @@ const unframedEdges = 'first:pl-xxl last:pr-xxl';
  */
 const unframedHeadEdges = [
   unframedEdges,
-  '[thead:has(th[data-pinned][rowspan])_tr:not(:first-child)>&:first-child]:pl-xl',
-  '[thead:has(th[data-pinned-end][rowspan])_tr:not(:first-child)>&:last-child]:pr-xl',
+  '[thead:has(tr:first-child>th[data-pinned][rowspan]:first-child)_tr:not(:first-child)>&:first-child]:pl-xl',
+  '[thead:has(tr:first-child>th[data-pinned-end][rowspan]:last-child)_tr:not(:first-child)>&:last-child]:pr-xl',
 ];
+
+/**
+ * Right offsets of the pinned last columns (runtime widths, so inline styles): in each row, a pinned-end cell sticks
+ * at the summed width of the pinned-end cells after it. Only while they stick (`cq-md`); below, no offset.
+ * Updated when the table, its rows or those cells change size.
+ */
+function usePinnedEndOffsets(container: RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const table = container.current?.querySelector('table');
+    if (!table) return;
+    const cells = new ResizeObserver(() => place());
+    const place = () => {
+      for (const tr of table.querySelectorAll('tr')) {
+        const pinned = [...tr.children].filter((c): c is HTMLElement => c.hasAttribute('data-pinned-end'));
+        let right = 0;
+        for (let i = pinned.length - 1; i >= 0; i--) {
+          const cell = pinned[i];
+          cells.observe(cell);
+          const sticky = getComputedStyle(cell).position === 'sticky';
+          cell.style.right = sticky && right ? `${right}px` : '';
+          right += cell.getBoundingClientRect().width;
+        }
+      }
+    };
+    place();
+    const resize = new ResizeObserver(place);
+    resize.observe(table);
+    const rows = new MutationObserver(place);
+    rows.observe(table, { childList: true, subtree: true });
+    return () => {
+      cells.disconnect();
+      resize.disconnect();
+      rows.disconnect();
+    };
+  }, [container]);
+}
+
+/**
+ * Filler cell: empty, takes the width the columns leave when they don't fill the table, so they keep their content
+ * widths (adding or removing a column changes only the filler). Narrower than the content, it takes none.
+ */
+const fillerCell = 'w-full p-0';
 
 /** Row height of the table around it. */
 export function useTableSize() {
@@ -278,6 +321,7 @@ export function Table({
   const [contentWidth, setContentWidth] = useState<number>();
   const [resizing, setResizing] = useState(false);
   const [limit, setLimit] = useState<number>();
+  usePinnedEndOffsets(container);
   const setWidth = (next: number | undefined, content?: number) => {
     setOwnWidth(next);
     setContentWidth(next === undefined ? undefined : content);
@@ -411,6 +455,11 @@ export interface TableHeadProps extends Omit<ThHTMLAttributes<HTMLTableCellEleme
    * header (spanning both header rows). It keeps its own text style, not CAPS.
    */
   control?: ReactNode;
+  /**
+   * An empty header cell that takes the width the columns leave (put it right before the pinned last columns, with
+   * the same `rowSpan` as them). Set `filler` on the body cells of its column too.
+   */
+  filler?: boolean;
 }
 
 const sortIcons = { asc: 'sort-up', desc: 'sort-down', none: 'sort' } as const;
@@ -424,6 +473,7 @@ export function TableHead({
   pinned,
   resizable = true,
   control,
+  filler,
   className,
   style,
   children,
@@ -434,6 +484,17 @@ export function TableHead({
   const end = pinned === 'end';
   const start = !!pinned && !end;
   const content = usePinnedContent(start, true);
+  if (filler) {
+    return (
+      <th
+        aria-hidden
+        data-slot="table-head"
+        data-filler
+        {...rest}
+        className={clsx('relative bg-surface-muted', fillerCell, stroke, headHeights[size], className)}
+      />
+    );
+  }
   const sortButton = onSort && (
     <TableAction
       icon={sortIcons[sort || 'none']}
@@ -501,10 +562,12 @@ export interface TableCellProps extends Omit<TdHTMLAttributes<HTMLTableCellEleme
   /** Called by the toggle with the new `expanded` value. */
   onExpandedChange?: (expanded: boolean) => void;
   /**
-   * Pinned while the table scrolls sideways: `true` the first column at the left edge, `'end'` the last column at
+   * Pinned while the table scrolls sideways: `true` the first column at the left edge, `'end'` the last columns at
    * the right edge. Set it on every cell of the column.
    */
   pinned?: TablePinned;
+  /** Body cell of a filler column (see `TableHead` `filler`): empty, takes the width the columns leave. */
+  filler?: boolean;
 }
 
 /**
@@ -519,6 +582,7 @@ export function TableCell({
   expanded,
   onExpandedChange,
   pinned,
+  filler,
   className,
   children,
   ...rest
@@ -528,10 +592,22 @@ export function TableCell({
   const framed = useContext(TableFramedContext);
   const end = pinned === 'end';
   const content = usePinnedContent(!!pinned && !end, false);
+  if (filler) {
+    return (
+      <td
+        aria-hidden
+        data-slot="table-cell"
+        data-filler
+        {...rest}
+        className={clsx('relative group-last/row:after:hidden', fillerCell, stroke, rowHeights[size], className)}
+      />
+    );
+  }
   const tree = level !== undefined;
   return (
     <td
       data-slot="table-cell"
+      data-pinned-end={end || undefined}
       {...rest}
       className={clsx(
         'group/cell px-xl align-middle group-last/row:after:hidden',
