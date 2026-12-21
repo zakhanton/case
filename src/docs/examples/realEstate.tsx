@@ -250,15 +250,18 @@ export const asOfPresets: PeriodPreset[] = [
 ];
 
 /**
- * Date picker for a snapshot widget, in its toolbar row: "as of" presets or a custom day. On a dashboard it shows the
- * dashboard date (`useWidgetDate`) until people pick another date for this widget.
+ * A widget's date: "as of" presets or a custom day. Every widget has one, first in its toolbar row (or first in the
+ * actions of a compact header, `align="end"`); a chart over a period has its period picker after it. On a dashboard
+ * it shows the dashboard date (`useWidgetDate`) until people pick another date for this widget, to explore values
+ * on other dates.
  */
-export function AsOfDate({ defaultValue = 'today' }: { defaultValue?: PeriodValue }) {
+export function AsOfDate({ defaultValue = 'today', align = 'start' }: { defaultValue?: PeriodValue; align?: 'start' | 'end' }) {
   const [date, setDate] = useWidgetDate({ presets: asOfPresets, defaultValue });
   return (
     <PeriodPicker
       variant="dropdown"
       selection="single"
+      align={align}
       unit="day"
       label="Date"
       presets={asOfPresets}
@@ -684,6 +687,7 @@ export function StatementWidget({ className, toolbar }: { className?: string; to
         info="Portfolio income statement for 2026: actual against budget per quarter and for the full year, with key ratios."
         actions={
           <>
+            <AsOfDate align="end" />
             <ColumnsMenu columns={columns} onChange={setColumns} />
             <IconButton icon="full" label="Full Screen" variant="ghost" size="s" />
             <IconButton icon="meatballs-menu" label="More" variant="ghost" size="s" />
@@ -695,5 +699,15 @@ export function StatementWidget({ className, toolbar }: { className?: string; to
         <StatementTable columns={columns} />
       </WidgetBody>
     </Widget>
+  );
+}
+
+/** Toolbar row of a chart over a period: its date first, then its period (segmented, or a dropdown when narrow). */
+export function DateAndPeriod({ narrow = false }: { narrow?: boolean }) {
+  return (
+    <>
+      <AsOfDate />
+      {narrow ? <HeaderPeriod align="start" /> : <ToolbarPeriod />}
+    </>
   );
 }

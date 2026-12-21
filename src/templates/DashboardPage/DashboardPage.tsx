@@ -186,9 +186,9 @@ export interface DashboardPageProps extends Omit<AppShellProps, 'children' | 'sk
   /** Placeholder while `loading`. Default `DashboardPageSkeleton`. */
   skeleton?: ReactNode;
   /**
-   * The dashboard date, picked in the header: the data of KPI cards, table widgets and snapshot charts is as of this
-   * day. Widget date pickers that use `useWidgetDate` follow it; people can still pick another date per widget until
-   * the dashboard date changes again. Charts over a period keep their own period picker.
+   * The dashboard date, picked in the header: widgets show data as of this day. Every widget's date picker
+   * (`useWidgetDate`) follows it; people can still pick another date per widget until the dashboard date changes
+   * again. Charts over a period also have their own period picker, which the date doesn't change.
    */
   date?: Date;
 }

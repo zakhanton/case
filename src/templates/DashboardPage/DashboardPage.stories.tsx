@@ -7,9 +7,8 @@ import { PortfolioDashboard } from '../../docs/examples/dashboard';
 import {
   AsOfDate,
   ChartWidget,
-  HeaderPeriod,
+  DateAndPeriod,
   StatementWidget,
-  ToolbarPeriod,
   kpiInfo,
   sampleCharts,
 } from '../../docs/examples/realEstate';
@@ -52,18 +51,18 @@ const rows = (
     {kpiRow}
     <DashboardRow>
       <DashboardItem width="two-thirds">
-        <ChartWidget title="Net Operating Income" toolbar={<ToolbarPeriod />} chart={sampleCharts.noi} />
+        <ChartWidget title="Net Operating Income" toolbar={<DateAndPeriod />} chart={sampleCharts.noi} />
       </DashboardItem>
       <ChartWidget title="Rent by Use Type" toolbar={<AsOfDate />} chart={{ ...sampleCharts.rentByUse, size: 's' }} />
     </DashboardRow>
     <DashboardRow>
       <ChartWidget title="Lease Expiry Profile" toolbar={<AsOfDate />} chart={sampleCharts.leaseExpiry} />
-      <ChartWidget title="Operating Expenses" toolbar={<HeaderPeriod align="start" />} chart={sampleCharts.opex} />
+      <ChartWidget title="Operating Expenses" toolbar={<DateAndPeriod narrow />} chart={sampleCharts.opex} />
       <ChartWidget title="Rent Arrears by Age" toolbar={<AsOfDate defaultValue="month-end" />} chart={sampleCharts.arrears} />
     </DashboardRow>
     <DashboardRow>
-      <ChartWidget title="Occupancy" toolbar={<ToolbarPeriod />} chart={sampleCharts.occupancy} />
-      <ChartWidget title="Gross and Effective Income" toolbar={<ToolbarPeriod />} chart={sampleCharts.griEgi} />
+      <ChartWidget title="Occupancy" toolbar={<DateAndPeriod />} chart={sampleCharts.occupancy} />
+      <ChartWidget title="Gross and Effective Income" toolbar={<DateAndPeriod />} chart={sampleCharts.griEgi} />
     </DashboardRow>
     <DashboardRow>
       <StatementWidget />
@@ -89,7 +88,7 @@ type Story = StoryObj<typeof meta>;
  * on a 1280px screen the content area passes 1024px and the grid goes from 2 to 3 columns.
  *
  * The header: a favorite toggle, then the filters: one asset (Riverside Offices), its legal entities, and the
- * dashboard date (Today). Change the date: KPI cards, the table and snapshot charts follow it.
+ * dashboard date (Today). Change the date: every widget's date follows it; period charts also keep their own period.
  */
 export const Default: Story = {};
 
@@ -122,9 +121,9 @@ export const LegalEntityFilter: Story = {
 };
 
 /**
- * Dashboard date open: one day ("Today", "End of last month"…, or a custom day), never a period. KPI cards, the
- * table widget and snapshot charts show data as of it; a snapshot chart can still get its own date until the
- * dashboard date changes again. Charts over a period (NOI, occupancy, opex) keep their own period picker.
+ * Dashboard date open: one day ("Today", "End of last month"…, or a custom day), never a period. Every widget
+ * shows data as of it in its own date picker and can get its own date (to explore values on other dates) until the
+ * dashboard date changes again. Charts over a period (NOI, occupancy, opex, GRI/EGI) also have a period picker.
  */
 export const DateFilter: Story = {
   name: 'Date Filter',

@@ -166,7 +166,7 @@ export const Badge: Story = {
   ),
 };
 
-/** A dashboard date badge over a snapshot widget's date picker that follows it, and a period picker that doesn't. */
+/** A dashboard date badge over a widget's date picker that follows it, and a period picker that doesn't. */
 function FollowingPickers() {
   const [date, setDate] = useState<PeriodValue>('today');
   return (
@@ -188,8 +188,8 @@ function FollowingPickers() {
       <DashboardDateProvider date={resolvePeriod(date, asOfPresets)?.end}>
         <div className="flex flex-col gap-l">
           {[
-            { name: 'Snapshot chart (follows)', picker: <AsOfDate /> },
-            { name: 'Chart over a period (own)', picker: <ToolbarPeriod /> },
+            { name: 'Widget date (follows)', picker: <AsOfDate /> },
+            { name: 'Widget period (its own)', picker: <ToolbarPeriod /> },
           ].map(({ name, picker }) => (
             <div key={name} className="flex items-center gap-l">
               <span className="w-width15 text-body-s text-on-surface-muted">{name}</span>
@@ -203,10 +203,9 @@ function FollowingPickers() {
 }
 
 /**
- * Dashboard date: a snapshot widget's date picker shows the date picked in the page header badge (as its preset on
- * the same day, otherwise as a custom date). Pick another date in it: it keeps it until the dashboard date changes.
- * Charts over a period keep their own period picker. KPI cards and table widgets have no picker and use the
- * dashboard date.
+ * Dashboard date: a widget's date picker shows the date picked in the page header badge (as its preset on the same
+ * day, otherwise as a custom date). Pick another date in it: it keeps it until the dashboard date changes. A chart
+ * over a period also has its own period picker, which the dashboard date doesn't change.
  */
 export const DashboardDate: Story = {
   name: 'Dashboard Date',

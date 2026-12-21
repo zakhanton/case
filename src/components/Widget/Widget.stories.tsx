@@ -4,9 +4,9 @@ import { specDescription } from '../../docs/spec';
 import {
   AsOfDate,
   ChartWidget,
+  DateAndPeriod,
   HeaderPeriod,
   StatementWidget,
-  ToolbarPeriod,
   kpiInfo,
   sampleCharts,
   widgetActions,
@@ -73,7 +73,7 @@ export const ToolbarRow: Story = {
               {widgetActions}
             </>
           }
-          toolbar={<ToolbarPeriod />}
+          toolbar={<DateAndPeriod />}
         />
         <WidgetBody>
           <Chart {...sampleCharts.noi} />
@@ -147,10 +147,10 @@ export const Dashboard: Story = {
         delta={{ value: '+8.5%', direction: 'up', good: false }}
         comparison="vs last month"
       />
-      <ChartWidget className="col-span-2" title="Net Operating Income" toolbar={<ToolbarPeriod />} chart={sampleCharts.noi} />
+      <ChartWidget className="col-span-2" title="Net Operating Income" toolbar={<DateAndPeriod />} chart={sampleCharts.noi} />
       <ChartWidget title="Rent by Use Type" toolbar={<AsOfDate />} chart={{ ...sampleCharts.rentByUse, size: 's' }} />
       <ChartWidget title="Lease Expiry Profile" toolbar={<AsOfDate />} chart={sampleCharts.leaseExpiry} />
-      <ChartWidget title="Operating Expenses" toolbar={<HeaderPeriod align="start" />} chart={sampleCharts.opex} />
+      <ChartWidget title="Operating Expenses" toolbar={<DateAndPeriod narrow />} chart={sampleCharts.opex} />
       <ChartWidget title="Rent Arrears by Age" toolbar={<AsOfDate defaultValue="month-end" />} chart={sampleCharts.arrears} />
       <StatementWidget className="col-span-3" />
     </div>

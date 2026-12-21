@@ -92,8 +92,8 @@ export interface PortfolioDashboardProps {
 
 /**
  * The Portfolio Overview dashboard: the page header with a favorite toggle and the filters (assets, legal entities,
- * date) after the title, then the rows. KPI cards, the table widget and snapshot charts show data as of the date in
- * the header (a snapshot chart can get its own date); charts over a period keep their own period.
+ * date) after the title, then the rows. Every widget shows data as of the date in the header, in its own date
+ * picker, until people pick another date for it; charts over a period also have their own period.
  */
 export function PortfolioDashboard({ children, initialAssets, open, loading, collapsed }: PortfolioDashboardProps) {
   const [favorite, setFavorite] = useState(false);

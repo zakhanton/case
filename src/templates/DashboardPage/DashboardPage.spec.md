@@ -45,9 +45,9 @@ The filters apply to every widget at once. Legal entities depend on the assets (
 
 The date badge sets the day the dashboard shows data for:
 
-- KPI cards and table widgets show data as of that date. They have no date or period control of their own on the page; their column and comparison periods are widget settings (to be specified).
-- Snapshot charts (rent by use type, lease expiry, arrears) have a date picker that shows the dashboard date. People can pick another date for one of them; it keeps it until the dashboard date changes, then follows the new one.
-- Charts over a period (NOI, occupancy, GRI/EGI, operating expenses) keep their own period picker; the dashboard date doesn't change it.
+- Every widget (charts and table widgets) has its own date picker that shows the dashboard date. People can pick another date for one widget, to explore formula and variable values on other dates; it keeps it until the dashboard date changes, then follows the new one.
+- Charts over a period (NOI, occupancy, GRI/EGI, operating expenses) also have their own period picker after the date; the dashboard date doesn't change it.
+- KPI cards show data as of the dashboard date. Their comparison periods, like the column periods of table widgets, are widget settings (to be specified).
 
 See `PeriodPicker`, Dashboard Date.
 
