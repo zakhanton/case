@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import clsx from 'clsx';
 import { Icon, type IconName } from '../Icon';
 
-export type ShortcutSize = 'xs' | 's';
+export type ShortcutSize = 'xxs' | 'xs' | 's';
 
 export interface ShortcutProps extends HTMLAttributes<HTMLElement> {
   /** Key label: a letter, a word (`Ctrl`, `Enter`) or a symbol (`⌘`, `⇧`). */
@@ -13,6 +13,7 @@ export interface ShortcutProps extends HTMLAttributes<HTMLElement> {
 }
 
 const sizes: Record<ShortcutSize, { box: string; icon: 12 | 16 }> = {
+  xxs: { box: 'h-height1 min-w-height1 px-xs text-body-s font-medium', icon: 12 },
   xs: { box: 'h-height1-25 min-w-height1-25 px-s text-body-s font-medium', icon: 12 },
   s: { box: 'h-height1-5 min-w-height1-5 px-s text-body-m font-medium', icon: 16 },
 };

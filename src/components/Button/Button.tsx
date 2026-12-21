@@ -50,8 +50,8 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
  */
 const filled: ButtonVariant[] = ['primary', 'accent', 'success', 'warning', 'danger', 'discovery'];
 
-const sizes: Record<ButtonSize, { box: string; icon: 16 | 20; shortcut: 'xs' | 's'; counter: 'xs' | 's' }> = {
-  s: { box: 'h-height1-5 px-l gap-s text-body-s', icon: 16, shortcut: 'xs', counter: 'xs' },
+const sizes: Record<ButtonSize, { box: string; icon: 16 | 20; shortcut: 'xxs' | 'xs' | 's'; counter: 'xxs' | 'xs' | 's' }> = {
+  s: { box: 'h-height1-5 px-l gap-s text-body-s', icon: 16, shortcut: 'xxs', counter: 'xxs' },
   m: { box: 'h-height2 px-xl gap-l text-body-m', icon: 16, shortcut: 'xs', counter: 'xs' },
   l: { box: 'h-height3 px-xxl gap-l text-body-l', icon: 20, shortcut: 's', counter: 's' },
 };

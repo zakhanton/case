@@ -9,7 +9,7 @@ const meta = {
   parameters: { docs: { description: { component: specDescription(spec) } } },
   args: { children: 'K' },
   argTypes: {
-    size: { control: 'inline-radio', options: ['xs', 's'] },
+    size: { control: 'inline-radio', options: ['xxs', 'xs', 's'] },
     children: { control: 'text' },
   },
 } satisfies Meta<typeof Shortcut>;
@@ -57,7 +57,7 @@ export const Group: Story = {
 export const Sizes: Story = {
   render: (args) => (
     <div className="flex flex-col items-start gap-xl">
-      {(['xs', 's'] as const).map((size) => (
+      {(['xxs', 'xs', 's'] as const).map((size) => (
         <ShortcutGroup key={size}>
           <Shortcut {...args} size={size}>⌘</Shortcut>
           <Shortcut {...args} size={size}>⇧</Shortcut>
@@ -72,7 +72,7 @@ export const Sizes: Story = {
 export const WithIcon: Story = {
   render: (args) => (
     <div className="flex flex-col items-start gap-xl">
-      {(['xs', 's'] as const).map((size) => (
+      {(['xxs', 'xs', 's'] as const).map((size) => (
         <div key={size} className="flex items-center gap-l">
           <Shortcut {...args} size={size} icon="arrow-top" children={undefined} />
           <Shortcut {...args} size={size} icon="arrow-down" children={undefined} />

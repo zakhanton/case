@@ -29,10 +29,11 @@ There are two kinds of badges:
 
 | Size | Height | Padding X | Label | Icons |
 | --- | --- | --- | --- | --- |
+| `xxs` | `h-height1` (16px) | `px-s` (4px) | `text-body-s font-medium` (Body S medium, 12/16) | 12px |
 | `xs` | `h-height1-25` (20px) | `px-m` (6px) | `text-body-s font-medium` (Body S medium, 12/16) | 12px |
 | `s` (default) | `h-height1-5` (24px) | `px-l` (8px) | `text-body-m` (Body M regular, 14/20) | 16px |
 
-Icons and label are `gap-s` (4px) apart. Corners are always fully rounded (`rounded-full`).
+Use `xxs` inside size `s` buttons (counters) and other tight 24px rows, where `xs` leaves only 2px around it. Icons and label are `gap-s` (4px) apart. Corners are always fully rounded (`rounded-full`).
 
 ## Counter
 

@@ -21,7 +21,7 @@ export type BadgeVariant =
   | 'in-use'
   | 'in-use-muted';
 
-export type BadgeSize = 'xs' | 's';
+export type BadgeSize = 'xxs' | 'xs' | 's';
 
 export const badgeVariants: BadgeVariant[] = [
   'primary',
@@ -162,6 +162,7 @@ const colors: Record<BadgeVariant, { base: string; interactive: string; disabled
 };
 
 const sizes: Record<BadgeSize, { box: string; icon: 12 | 16 }> = {
+  xxs: { box: 'h-height1 px-s gap-s text-body-s font-medium', icon: 12 },
   xs: { box: 'h-height1-25 px-m gap-s text-body-s font-medium', icon: 12 },
   s: { box: 'h-height1-5 px-l gap-s text-body-m', icon: 16 },
 };

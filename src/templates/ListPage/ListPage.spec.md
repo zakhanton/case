@@ -47,7 +47,7 @@ Pick the table by the content of the rows (see the Table spec for every part).
 
 ## Analysis Alert
 
-Example: Operational budgets, after imported budget files were analyzed. A `warning` `Alert` (title "Budget files need your input") with two size `s` buttons, each with a `counter` of its budgets and the `expand-down` trailing icon:
+Example: Operational budgets, after imported budget files were analyzed. A `warning` `Alert` (title "Budget files need your input") with two size `s` buttons, each with a `counter` of its budgets (an `xxs` badge, 16px, the counter size of small buttons) and the `expand-down` trailing icon:
 
 | Button | Variant | Budgets |
 | --- | --- | --- |
