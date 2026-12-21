@@ -496,11 +496,12 @@ function PinnedTable() {
 }
 
 /**
- * A pinned last column (`pinned="end"`): a total that stays at the right edge while the columns between scroll, with
- * a 1px `line` stroke on its left. It sticks while the table is at least `md` (768px) wide; on a narrower table it
- * scrolls with the others, so the two pinned columns don't squeeze them out.
+ * Pinned last columns (`pinned="end"`): totals that stay at the right edge while the columns between scroll, each
+ * with a 1px `line` stroke on its left. They stick while the table is at least `md` (768px) wide; on a narrower table
+ * they scroll with the others. Pinned columns keep their content width: on a wide screen the columns between them
+ * share the spare width, so there is no gap before the totals.
  */
-export const PinnedLastColumn: Story = {
+export const PinnedLastColumns: Story = {
   render: () => (
     <div className="h-height40 w-full">
       <Table>
@@ -510,10 +511,12 @@ export const PinnedLastColumn: Story = {
             <TableHead>Address</TableHead>
             <TableHead>City</TableHead>
             <TableHead>Manager</TableHead>
-            <TableHead align="right">Units</TableHead>
             <TableHead align="right">Occupancy</TableHead>
             <TableHead align="right">Avg rent</TableHead>
             <TableHead>Status</TableHead>
+            <TableHead pinned="end" align="right">
+              Units
+            </TableHead>
             <TableHead pinned="end" align="right">
               Annual rent
             </TableHead>
@@ -529,9 +532,6 @@ export const PinnedLastColumn: Story = {
               <TableCell className="whitespace-nowrap">{a.city}</TableCell>
               <TableCell className="whitespace-nowrap">{a.manager}</TableCell>
               <TableCell align="right" className="tabular-nums">
-                {a.units}
-              </TableCell>
-              <TableCell align="right" className="tabular-nums">
                 {a.occupancy}%
               </TableCell>
               <TableCell align="right" className="tabular-nums">
@@ -539,6 +539,9 @@ export const PinnedLastColumn: Story = {
               </TableCell>
               <TableCell>
                 <Badge size="xs" variant={statusColors[a.status]} label={a.status} />
+              </TableCell>
+              <TableCell pinned="end" align="right" className="tabular-nums">
+                {a.units}
               </TableCell>
               <TableCell pinned="end" align="right" className="font-medium whitespace-nowrap tabular-nums">
                 {money(a.units * a.rent * 12)}

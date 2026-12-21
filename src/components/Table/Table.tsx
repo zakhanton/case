@@ -71,11 +71,23 @@ export type TablePinned = boolean | 'end';
 
 /**
  * Pinned columns stay at their edge while the table scrolls sideways, above the scrolling cells (under the sticky
- * header): the first column at the left, the last at the right. The last column sticks only while the table is at
- * least `md` (768px) wide; narrower, it scrolls with the others, so two pinned columns never squeeze them out.
+ * header): the first column at the left, the last ones at the right (each after the first offset by the widths of
+ * the pinned cells after it, see `usePinnedEndOffsets`). The last columns stick only while the table is at least
+ * `md` (768px) wide; narrower, they scroll with the others, so pinned columns never squeeze them out.
+ *
+ * They keep their own width (`pinnedWidth`): when the table is wider than its columns, the spare width goes to the
+ * scrolling columns between them, never to a pinned one.
  */
 const pinnedBase = 'sticky left-0 z-1';
 const pinnedEndBase = 'relative cq-md:sticky cq-md:right-0 cq-md:z-1';
+
+/**
+ * Width of a pinned cell: its content width, or the width the user dragged (first column). `w-px` makes the column
+ * fixed-width in the table's automatic layout: it still widens to its content, but a table wider than its columns
+ * shares the spare width among the other (auto) columns only. So a pinned column never grows on a wide screen, and
+ * a dragged width stays exactly the dragged width.
+ */
+const pinnedWidth = 'w-px';
 
 /**
  * A pinned column's 1px `line` stroke. It lies just outside the cell, over the nearest pixel of the scrolling
@@ -192,9 +204,45 @@ const unframedEdges = 'first:pl-xxl last:pr-xxl';
  */
 const unframedHeadEdges = [
   unframedEdges,
-  '[thead:has(th[data-pinned][rowspan])_tr:not(:first-child)>&:first-child]:pl-xl',
-  '[thead:has(th[data-pinned-end][rowspan])_tr:not(:first-child)>&:last-child]:pr-xl',
+  '[thead:has(tr:first-child>th[data-pinned][rowspan]:first-child)_tr:not(:first-child)>&:first-child]:pl-xl',
+  '[thead:has(tr:first-child>th[data-pinned-end][rowspan]:last-child)_tr:not(:first-child)>&:last-child]:pr-xl',
 ];
+
+/**
+ * Right offsets of the pinned last columns (runtime widths, so inline styles): in each row, a pinned-end cell sticks
+ * at the summed width of the pinned-end cells after it. Only while they stick (`cq-md`); below, no offset.
+ * Updated when the table, its rows or those cells change size.
+ */
+function usePinnedEndOffsets(container: RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const table = container.current?.querySelector('table');
+    if (!table) return;
+    const cells = new ResizeObserver(() => place());
+    const place = () => {
+      for (const tr of table.querySelectorAll('tr')) {
+        const pinned = [...tr.children].filter((c): c is HTMLElement => c.hasAttribute('data-pinned-end'));
+        let right = 0;
+        for (let i = pinned.length - 1; i >= 0; i--) {
+          const cell = pinned[i];
+          cells.observe(cell);
+          const sticky = getComputedStyle(cell).position === 'sticky';
+          cell.style.right = sticky && right ? `${right}px` : '';
+          right += cell.getBoundingClientRect().width;
+        }
+      }
+    };
+    place();
+    const resize = new ResizeObserver(place);
+    resize.observe(table);
+    const rows = new MutationObserver(place);
+    rows.observe(table, { childList: true, subtree: true });
+    return () => {
+      cells.disconnect();
+      resize.disconnect();
+      rows.disconnect();
+    };
+  }, [container]);
+}
 
 /** Row height of the table around it. */
 export function useTableSize() {
@@ -278,6 +326,7 @@ export function Table({
   const [contentWidth, setContentWidth] = useState<number>();
   const [resizing, setResizing] = useState(false);
   const [limit, setLimit] = useState<number>();
+  usePinnedEndOffsets(container);
   const setWidth = (next: number | undefined, content?: number) => {
     setOwnWidth(next);
     setContentWidth(next === undefined ? undefined : content);
@@ -400,8 +449,9 @@ export interface TableHeadProps extends Omit<ThHTMLAttributes<HTMLTableCellEleme
   actions?: ReactNode;
   /**
    * `true`, first column only: pinned to the left edge while the table scrolls sideways; its header cell gets a drag
-   * handle on the column's edge to resize it (see `resizable`). `'end'`, last column only: pinned to the right edge
-   * (a total or summary column), sized by its content. Set it on every cell of the column.
+   * handle on the column's edge to resize it (see `resizable`). `'end'`, last columns: pinned to the right edge
+   * (totals or summary columns), sized by their content. Pinned columns keep their width on a wide screen: the spare
+   * width goes to the scrolling columns. Set it on every cell of the column.
    */
   pinned?: TablePinned;
   /** Pinned first column: show the resize handle. Default `true`. */
@@ -454,7 +504,7 @@ export function TableHead({
       className={clsx(
         'bg-surface-muted px-xl align-middle text-caps whitespace-nowrap text-on-surface-muted',
         // min-w-30 and max-w-width30: the resize limits (120px, 480px), read by the handle.
-        start ? [pinnedBase, 'min-w-30 max-w-width30'] : end ? pinnedEndBase : 'relative',
+        start ? [pinnedBase, pinnedWidth, 'min-w-30 max-w-width30'] : end ? [pinnedEndBase, pinnedWidth] : 'relative',
         stroke,
         headHeights[size],
         !framed && unframedHeadEdges,
@@ -501,7 +551,7 @@ export interface TableCellProps extends Omit<TdHTMLAttributes<HTMLTableCellEleme
   /** Called by the toggle with the new `expanded` value. */
   onExpandedChange?: (expanded: boolean) => void;
   /**
-   * Pinned while the table scrolls sideways: `true` the first column at the left edge, `'end'` the last column at
+   * Pinned while the table scrolls sideways: `true` the first column at the left edge, `'end'` the last columns at
    * the right edge. Set it on every cell of the column.
    */
   pinned?: TablePinned;
@@ -532,12 +582,14 @@ export function TableCell({
   return (
     <td
       data-slot="table-cell"
+      data-pinned-end={end || undefined}
       {...rest}
       className={clsx(
         'group/cell px-xl align-middle group-last/row:after:hidden',
         pinned
           ? [
               end ? pinnedEndBase : pinnedBase,
+              pinnedWidth,
               row.selected ? 'bg-surface-accent' : 'bg-surface',
               // The row's hover and pressed backgrounds are see-through: lay them over the opaque cell.
               row.clickable &&

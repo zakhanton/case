@@ -277,8 +277,11 @@ export function RawDataWidget({ state }: { state: RawDataState }) {
     return { checked: n > 0 && n === accounts.length, indeterminate: n > 0 && n < accounts.length };
   };
 
-  // Columns: the budget per month and its total; while the switch is on, the T12 actuals total pinned at the right.
-  const groups = [...months.map((m, i) => ({ id: String(i), name: `${m} 2027`, i })), { id: 'total', name: 'Total', i: -1 }];
+  // Columns: the budget per month (they scroll), then pinned at the right edge the T12 actuals total (while the switch
+  // is on) and the budget total. Pinned columns keep their content width; the months are never narrower than their
+  // content and share the spare width of a wide screen, so there is no gap after Dec. Switching T12 on changes no
+  // pinned column: the months make room for it while they are wider than their content, otherwise the table scrolls.
+  const groups = months.map((m, i) => ({ id: String(i), name: `${m} 2027`, i }));
   const groupStart = (g: number) => (g > 0 ? 'border-l border-line' : undefined);
   const value = (l: Ledger, measure: 'actual' | 'budget', i: number) => {
     const mark = marks.get(l.account);
@@ -291,16 +294,19 @@ export function RawDataWidget({ state }: { state: RawDataState }) {
       <TableCell
         key={g.id}
         align="right"
-        className={clsx('whitespace-nowrap tabular-nums', groupStart(gi), (strong || g.id === 'total') && 'font-medium')}
+        className={clsx('whitespace-nowrap tabular-nums', groupStart(gi), strong && 'font-medium')}
       >
         {usd(get('budget', g.i))}
       </TableCell>
     )),
     t12 && (
-      <TableCell key="t12" pinned="end" align="right" className="whitespace-nowrap tabular-nums font-medium">
+      <TableCell key="t12" pinned="end" align="right" className="font-medium whitespace-nowrap tabular-nums">
         {usd(get('actual', -1))}
       </TableCell>
     ),
+    <TableCell key="total" pinned="end" align="right" className="font-medium whitespace-nowrap tabular-nums">
+      {usd(get('budget', -1))}
+    </TableCell>,
   ];
 
   const ledgerRow = (l: Ledger, level?: number) => {
@@ -423,6 +429,9 @@ export function RawDataWidget({ state }: { state: RawDataState }) {
                   T12 actuals
                 </TableHead>
               )}
+              <TableHead pinned="end" align="right">
+                Total
+              </TableHead>
             </TableRow>
             <TableRow>
               {groups.map((g, gi) => (
@@ -430,6 +439,9 @@ export function RawDataWidget({ state }: { state: RawDataState }) {
                   Budget
                 </TableHead>
               ))}
+              <TableHead pinned="end" align="right">
+                Budget
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>{rows}</TableBody>
