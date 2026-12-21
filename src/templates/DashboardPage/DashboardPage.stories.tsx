@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { templateFrame } from '../../docs/templateFrame';
 import { deviceFrame } from '../../docs/deviceFrame';
-import { PortalNavigation } from '../../docs/examples/navigation';
+import { PortfolioDashboard } from '../../docs/examples/dashboard';
 import {
   AsOfDate,
   ChartWidget,
@@ -13,25 +13,9 @@ import {
   kpiInfo,
   sampleCharts,
 } from '../../docs/examples/realEstate';
-import { Badge } from '../../components/Badge';
-import { Button, IconButton } from '../../components/Button';
-import { PageHeader } from '../../components/Header';
 import { KpiCard } from '../../components/KpiCard';
 import { DashboardGrid, DashboardItem, DashboardPage, DashboardRow } from './DashboardPage';
 import spec from './DashboardPage.spec.md?raw';
-
-const header = (
-  <PageHeader
-    title="Portfolio Overview"
-    badges={<Badge variant="outline" leadingIcon="star" label="Favorite" onClick={() => {}} />}
-    actions={
-      <>
-        <Button leadingIcon="download">Export Report</Button>
-        <IconButton icon="meatballs-menu" label="More" variant="outline" size="m" />
-      </>
-    }
-  />
-);
 
 /** KPI cards with different settings: the plain one stretches to the height of the one with a trend and a target. */
 const kpiRow = (
@@ -93,11 +77,7 @@ const meta = {
   decorators: [templateFrame],
   parameters: { layout: 'fullscreen', docs: { description: { component: specDescription(spec) } } },
   args: { navigation: null },
-  render: () => (
-    <DashboardPage navigation={<PortalNavigation />} header={header}>
-      {rows}
-    </DashboardPage>
-  ),
+  render: () => <PortfolioDashboard>{rows}</PortfolioDashboard>,
 } satisfies Meta<typeof DashboardPage>;
 
 export default meta;
@@ -107,16 +87,48 @@ type Story = StoryObj<typeof meta>;
  * A portfolio dashboard with every row shape: three KPI cards (thirds), a two-thirds chart next to a one-third chart,
  * three charts, two halves, and a full-width table widget. Items in a row have the same height. Collapse the menu:
  * on a 1280px screen the content area passes 1024px and the grid goes from 2 to 3 columns.
+ *
+ * The header: a favorite toggle, then the filters: one asset (Riverside Offices), its legal entities, and the
+ * dashboard period (Year to date). Change the period: every widget period follows it.
  */
 export const Default: Story = {};
 
 /** The same dashboard with the menu collapsed: more room for the content area, so more columns at the same screen width. */
 export const CollapsedNavigation: Story = {
+  render: () => <PortfolioDashboard collapsed>{rows}</PortfolioDashboard>,
+};
+
+/**
+ * Asset filter open: one asset at a time by default (a click picks it and closes the list). Turn on "Select
+ * multiple" for checkboxes and an "All assets" item; the badge then shows "3 assets" or "All assets". With more than
+ * 8 assets the list has a search field.
+ */
+export const AssetFilter: Story = {
+  name: 'Asset Filter',
+  render: () => <PortfolioDashboard open="assets">{rows}</PortfolioDashboard>,
+};
+
+/**
+ * Several assets: the legal entity list depends on them and is grouped by asset. Entities of an asset picked later
+ * come in selected; entities of an asset taken out drop out.
+ */
+export const LegalEntityFilter: Story = {
+  name: 'Legal Entity Filter',
   render: () => (
-    <DashboardPage navigation={<PortalNavigation defaultCollapsed />} header={header}>
+    <PortfolioDashboard open="entities" initialAssets={['riverside', 'station', 'linden']}>
       {rows}
-    </DashboardPage>
+    </PortfolioDashboard>
   ),
+};
+
+/**
+ * Dashboard period open: periods to date, rolling periods and a custom range of days. The period picked here is the
+ * period of every widget (each shows it in its own picker); a widget can still get its own period until the
+ * dashboard period changes again.
+ */
+export const PeriodFilter: Story = {
+  name: 'Period Filter',
+  render: () => <PortfolioDashboard open="period">{rows}</PortfolioDashboard>,
 };
 
 /** The grid alone in a box you can resize (drag its bottom-right corner): the label shows its width and column count. */
@@ -155,12 +167,13 @@ export const Breakpoints: Story = {
 
 /** Loading: a `DashboardPageSkeleton` (KPI row and chart row) in the same grid, so nothing moves when the data arrives. */
 export const Loading: Story = {
-  render: () => <DashboardPage navigation={<PortalNavigation />} header={header} loading />,
+  render: () => <PortfolioDashboard loading />,
 };
 
 /**
- * Phone (384px): the menu is a drawer behind the menu button, the page header stacks, and every widget takes the
- * whole width (1 column), in row order.
+ * Phone (384px): the menu is a drawer behind the menu button, the page header stacks (favorite and filters on the
+ * second line, wrapping), and every widget takes the whole width (1 column), in row order. Filter dropdowns stay on
+ * the screen.
  */
 export const Mobile: Story = {
   decorators: [deviceFrame('phone')],

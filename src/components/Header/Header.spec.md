@@ -16,16 +16,21 @@ Structure, left to right, `gap-xxl` between the parts:
 2. Title (`title`): `text-h3`, `on-surface`. It can have two text layers, `gap-l` apart: first `backTitle` in `on-surface-disabled`, then the current page name in `on-surface`. With a back button, `backTitle` is the previous page name; without one, it is the section or list the page belongs to ("Operational Budgets" + "Internal · 2027", "Mapping" + "Units").
    - Title control (`titleAction`, optional): attached to the title, `gap-xs` after it, so it reads as part of the title rather than a separate control. A size `s` `ghost` `IconButton` with `expand-down` that switches what the page shows (another stage and year of a budget list).
 3. Badges (`badges`, optional): size `s` `Badge`s for actions or more information, `gap-xl` apart. A badge that switches a value (status, version) has a trailing `expand-down` and opens a dropdown `Container` under it, its options as `Item`s.
+   - Dashboards: first a favorite toggle, a `ghost` `IconButton` size `s` with `star` ("Add to Favorites"; while on, `ghost-action` and "Remove from Favorites"), then the filters: assets and legal entities (`FilterBadge`), then the dashboard period (`PeriodPicker` `variant="badge"`).
 4. Actions (`actions`, optional): size `m` `Button`s at the right side, `gap-xl` apart. No more than 3; when more actions are needed, the last one is a "More" icon button (`meatballs-menu`) that opens a popup.
 
 | | |
 | --- | --- |
-| Height | `h-height4` (64px) |
+| Height | `h-height4` (64px); with a second line, as much as it needs (see Wrapping) |
 | Padding X | `px-xxl` |
 | Background | `surface` |
 | Layer | None of its own. A dropdown opened from the header (a status badge, the title control) carries `z-20`, so it lies over the page content and over a side panel that lies over the page (see the AppShell layers) |
 
 Menu button: in an `AppShell` on a narrow screen (drawer mode, under `lg`, 1024px) the header starts with the menu button (`NavigationMenuButton`, ghost `m`, `menu` icon) in place of the menu's logo. It opens the menu drawer. Nothing to set: the header adds it.
+
+### Wrapping
+
+When the badges and actions don't fit next to the title (many filter badges, a tablet), they move together to a second line under the title: badges on the left, actions on the right, `xl` above and below them. The title keeps its full width; it truncates only when it alone is wider than the header. The badges wrap onto more lines when they don't fit one. No setting: the header wraps on its own.
 
 ### Narrow Page Header
 
@@ -60,7 +65,7 @@ The header has the container's `surface` background. By default nothing separate
 Structure:
 
 1. Title (`title`): `text-h5`, `on-surface`.
-2. Actions (`actions`, optional): `s` `ghost` `IconButton`s at the right side, `gap-s` apart.
+2. Actions (`actions`, optional): `s` `ghost` `IconButton`s at the right side, `gap-s` apart. Or one `Switch` that changes how the popup works ("Select multiple" in a `FilterBadge` dropdown).
 
 | | |
 | --- | --- |

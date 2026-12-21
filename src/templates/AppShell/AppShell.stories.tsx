@@ -27,7 +27,7 @@ import spec from './AppShell.spec.md?raw';
 const header = (
   <PageHeader
     title="Portfolio Overview"
-    badges={<Badge variant="outline" leadingIcon="star" label="Favorite" onClick={() => {}} />}
+    badges={<IconButton icon="star" label="Add to Favorites" variant="ghost" size="s" />}
     actions={
       <>
         <Button leadingIcon="download">Export Report</Button>

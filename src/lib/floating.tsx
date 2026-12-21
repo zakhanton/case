@@ -1,0 +1,88 @@
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
+
+export interface FloatingPopupProps {
+  /** The element the popup opens under: the button or badge, or a wrapper around it. */
+  anchor: RefObject<HTMLElement | null>;
+  /** The anchor edge the popup lines up with: `start` (default) or `end`. */
+  align?: 'start' | 'end';
+  /**
+   * Called on a pointer down outside the anchor and the popup (`'outside'`), and on Escape (`'escape'`; return focus
+   * to the control that opened the popup).
+   */
+  onDismiss: (reason: 'outside' | 'escape') => void;
+  /** Ref to the popup's wrapper, e.g. to move focus into it when it opens. */
+  popupRef?: RefObject<HTMLDivElement | null>;
+  /** The popup: a `popup` or `dropdown` `Container` with `max-w-full`, so it can narrow to the area it opens in. */
+  children: ReactNode;
+}
+
+/**
+ * A popup or dropdown opened from a control: rendered in `document.body` (frames that clip their content, such as a
+ * widget, never cut it off), fixed `s` under the anchor at its `align` edge, and kept inside the app: the `AppShell`
+ * it opens from, or the viewport. Where it would leave that area at the `align` edge it lines up with the other edge;
+ * where the area is narrower than the popup, the popup takes the area's width (its `Container` carries `max-w-full`).
+ * It follows the anchor when anything scrolls, the window resizes or the anchor changes size. Render it only while
+ * the popup is open.
+ */
+export function FloatingPopup({ anchor, align = 'start', onDismiss, popupRef, children }: FloatingPopupProps) {
+  const own = useRef<HTMLDivElement>(null);
+  const popup = popupRef ?? own;
+  const dismiss = useRef(onDismiss);
+  dismiss.current = onDismiss;
+
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (!anchor.current?.contains(target) && !popup.current?.contains(target)) dismiss.current('outside');
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && dismiss.current('escape');
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [anchor, popup]);
+
+  // Positions are measured, so they are set on the element directly, before the first paint.
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = popup.current;
+      const from = anchor.current;
+      if (!el || !from) return;
+      const box = from.getBoundingClientRect();
+      const shell = from.closest<HTMLElement>('[data-slot="app-shell"]')?.getBoundingClientRect();
+      const lo = Math.max(shell?.left ?? 0, 0);
+      const hi = Math.min(shell?.right ?? window.innerWidth, window.innerWidth);
+      // Measure the popup's own width at the left edge, without the previous cap.
+      el.style.left = '0px';
+      el.style.maxWidth = '';
+      const width = Math.min(el.offsetWidth, hi - lo);
+      el.style.maxWidth = `${hi - lo}px`;
+      let left = align === 'end' ? box.right - width : box.left;
+      if (left + width > hi) left = box.right - width;
+      if (left < lo) left = box.left;
+      el.style.left = `${Math.max(lo, Math.min(left, hi - width))}px`;
+      el.style.top = `${box.bottom}px`;
+    };
+    place();
+    // The anchor can change size while the popup is open (a badge showing the new selection).
+    const observer = new ResizeObserver(place);
+    if (anchor.current) observer.observe(anchor.current);
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', place);
+    };
+  }, [anchor, popup, align]);
+
+  return createPortal(
+    <div ref={popup} data-slot="floating-popup" className="fixed z-50 pt-s">
+      {children}
+    </div>,
+    document.body,
+  );
+}

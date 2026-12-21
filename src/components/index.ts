@@ -10,6 +10,7 @@ export * from './Container';
 export * from './DatePicker';
 export * from './Empty';
 export * from './ExpressionEditor';
+export * from './FilterBadge';
 export * from './Footer';
 export * from './Header';
 export * from './Icon';

@@ -13,6 +13,7 @@ A row in a list: optional media, one or two lines of text, optional actions. Use
 | `ItemDescription` | Second text line: `text-body-s`, `on-surface-muted`. Not used in `single` items. |
 | `ItemActions` | Trailing controls: icon buttons, badges, a switch, a chevron. |
 | `ItemGroup` | A list of items (`role="list"`). Its `variant` applies to every item in it. |
+| `ItemGroupLabel` | Heading of one group when a list is split into groups (Periods and Values; legal entities by asset): `text-caps`, `on-surface-muted`, `px-l pt-s pb-xs`, one line (truncates). Written in sentence case; the style capitalizes it. |
 | `ItemSeparator` | 1px `line` divider between items. |
 
 ## Variants
@@ -68,12 +69,13 @@ Items are clickable when `as` is `a`, `button` or `label`, or when they have `on
 - `Item`: `variant` (ignored inside an `ItemGroup`), `as`, `href`, `selected`, `disabled`, plus native attributes.
 - `ItemGroup`: `variant`, plus native `<div>` attributes.
 - `ItemMedia`: `variant`, plus native `<div>` attributes.
-- `ItemContent`, `ItemTitle`, `ItemActions`, `ItemSeparator`: native `<div>` attributes. `ItemDescription`: native `<p>` attributes.
+- `ItemContent`, `ItemTitle`, `ItemActions`, `ItemGroupLabel`, `ItemSeparator`: native `<div>` attributes. `ItemDescription`: native `<p>` attributes.
 
 ## Rules
 
 - Rows in a container body, menus and settings lists are `Item`s; never build your own rows.
 - One variant per list: set it on the `ItemGroup`.
+- Groups in one list: an `ItemGroupLabel` and an `ItemGroup` per group, an `ItemSeparator` before every group after the first. Every group uses the same variant.
 - Both text lines are regular weight. Text in sentence case, button text in Title Case.
 - One click target per item: either the item is a link, button or label, or its actions are. Never both.
 - Rows for people (tenants, owners, managers) lead with an `Avatar` in `ItemMedia variant="avatar"`.

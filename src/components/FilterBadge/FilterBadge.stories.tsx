@@ -1,0 +1,163 @@
+import { useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { specDescription } from '../../docs/spec';
+import { assetOptions, entityOptions } from '../../docs/examples/dashboard';
+import { FilterBadge, filterSelections, type FilterBadgeProps } from './FilterBadge';
+import spec from './FilterBadge.spec.md?raw';
+
+/** A controlled filter badge that prints the selected ids under it. */
+function Example(props: Omit<FilterBadgeProps, 'onChange'>) {
+  const [value, setValue] = useState(props.value);
+  return (
+    <div className="flex flex-col items-start gap-s">
+      <FilterBadge {...props} value={value} onChange={setValue} />
+      <p className="text-caption text-on-surface-muted">Value: {value.join(', ')}</p>
+    </div>
+  );
+}
+
+/** Room under the badges for an open dropdown, so it stays inside the story. */
+const roomy = 'flex h-height40 flex-wrap items-start gap-xxxl';
+
+const meta = {
+  title: 'Components/FilterBadge',
+  component: FilterBadge,
+  parameters: { docs: { description: { component: specDescription(spec) } } },
+  args: {
+    label: 'Assets',
+    icon: 'home',
+    selection: 'switchable',
+    options: assetOptions,
+    value: ['riverside'],
+    onChange: () => {},
+    allLabel: 'All assets',
+  },
+  argTypes: {
+    selection: { control: 'inline-radio', options: filterSelections },
+    options: { control: false },
+    value: { control: false },
+    onChange: { control: false },
+    countLabel: { control: false },
+  },
+  render: (args) => (
+    <div className="flex">
+      <Example key={args.selection} {...args} />
+    </div>
+  ),
+} satisfies Meta<typeof FilterBadge>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Assets, one at a time or several (switchable). Click the badge. */
+export const Default: Story = {};
+
+/**
+ * The badge text: one option shows its name, every option `allLabel`, several the count ("3 assets"). Icons: `home`
+ * for assets, `building` for legal entities.
+ */
+export const BadgeText: Story = {
+  name: 'Badge Text',
+  render: () => (
+    <div className="flex flex-wrap items-start gap-xxxl">
+      <Example label="Assets" icon="home" options={assetOptions} value={['riverside']} allLabel="All assets" />
+      <Example
+        label="Assets"
+        icon="home"
+        options={assetOptions}
+        value={['riverside', 'station', 'linden']}
+        allLabel="All assets"
+      />
+      <Example label="Assets" icon="home" options={assetOptions} value={assetOptions.map((o) => o.id)} allLabel="All assets" />
+      <Example
+        label="Legal Entities"
+        icon="building"
+        options={entityOptions(['station'])}
+        value={['station-0', 'station-1']}
+        allLabel="All legal entities"
+      />
+    </div>
+  ),
+};
+
+/**
+ * Single selection (`switchable`, "Select multiple" off): the options are buttons; a click picks one and closes the
+ * list. More than 8 options bring a search field.
+ */
+export const SingleSelection: Story = {
+  name: 'Single Selection',
+  render: () => (
+    <div className={roomy}>
+      <Example label="Assets" icon="home" selection="switchable" options={assetOptions} value={['station']} allLabel="All assets" defaultOpen />
+    </div>
+  ),
+};
+
+/**
+ * Multiple selection ("Select multiple" on): checkboxes, an "All assets" item (indeterminate while some are
+ * selected), changes apply at once. The last selected option can't be unchecked.
+ */
+export const MultipleSelection: Story = {
+  name: 'Multiple Selection',
+  render: () => (
+    <div className={roomy}>
+      <Example
+        label="Assets"
+        icon="home"
+        selection="switchable"
+        options={assetOptions}
+        value={['riverside', 'station', 'linden']}
+        allLabel="All assets"
+        defaultOpen
+      />
+    </div>
+  ),
+};
+
+/**
+ * Grouped: legal entities of three assets, under the asset names (`multiple` only, no "Select multiple" switch).
+ * With one asset the list has no group headings.
+ */
+export const Grouped: Story = {
+  render: () => {
+    const options = entityOptions(['riverside', 'station', 'linden']);
+    return (
+      <div className={roomy}>
+        <Example
+          label="Legal Entities"
+          icon="building"
+          options={options}
+          value={options.map((o) => o.id).filter((id) => id !== 'station-2')}
+          allLabel="All legal entities"
+          defaultOpen
+        />
+      </div>
+    );
+  },
+};
+
+/** One asset's legal entities: two options, no headings, no "All" item, no search. */
+export const FewOptions: Story = {
+  name: 'Few Options',
+  render: () => (
+    <div className="flex h-64 flex-wrap items-start gap-xxxl">
+      <Example
+        label="Legal Entities"
+        icon="building"
+        options={entityOptions(['riverside'])}
+        value={['riverside-0', 'riverside-1']}
+        allLabel="All legal entities"
+        defaultOpen
+      />
+    </div>
+  ),
+};
+
+/** Disabled: no options to pick from. */
+export const Disabled: Story = {
+  render: () => (
+    <div className="flex">
+      <FilterBadge label="Legal Entities" icon="building" options={[]} value={[]} onChange={() => {}} />
+    </div>
+  ),
+};

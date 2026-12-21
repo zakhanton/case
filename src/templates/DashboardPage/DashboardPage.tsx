@@ -1,5 +1,7 @@
 import { Children, isValidElement, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import clsx from 'clsx';
+import type { DateRange } from '../../components/DatePicker';
+import { DashboardPeriodProvider } from '../../components/PeriodPicker';
 import { Skeleton, SkeletonText } from '../../components/Skeleton';
 import { Widget } from '../../components/Widget';
 import { AppShell, type AppShellProps } from '../AppShell';
@@ -174,22 +176,36 @@ export function DashboardPageSkeleton() {
 }
 
 export interface DashboardPageProps extends Omit<AppShellProps, 'children' | 'skeleton'> {
+  /**
+   * The `PageHeader`: title, then in `badges` the favorite toggle (`ghost` `IconButton` size `s`, `star`) and the
+   * filters: assets and legal entities (`FilterBadge`), then the dashboard period (`PeriodPicker variant="badge"`).
+   */
+  header?: ReactNode;
   /** `DashboardRow`s of `KpiCard`s and `Widget`s, top to bottom. */
   children?: ReactNode;
   /** Placeholder while `loading`. Default `DashboardPageSkeleton`. */
   skeleton?: ReactNode;
+  /**
+   * The dashboard period, picked in the header (`resolvePeriod` of the badge picker's value). Every widget period
+   * picker that uses `useWidgetPeriod` follows it; people can still pick another period per widget until the
+   * dashboard period changes again.
+   */
+  period?: DateRange;
 }
 
 /**
  * Page template for dashboards: an `AppShell` whose content area holds a `DashboardGrid` of rows. Items in a row
  * share a line and stretch to the same height; a row holds at most 3. The grid has 3 columns when the content area
  * is at least `lg` (1024px) wide, 2 from `md` (768px), 1 below, measured on the content area so collapsing the
- * menu can add a column.
+ * menu can add a column. The header filters what every widget shows; its period is the default period of the
+ * widgets (`period`).
  */
-export function DashboardPage({ skeleton, children, ...shell }: DashboardPageProps) {
+export function DashboardPage({ skeleton, period, children, ...shell }: DashboardPageProps) {
   return (
     <AppShell {...shell} skeleton={skeleton ?? <DashboardPageSkeleton />}>
-      <DashboardGrid>{children}</DashboardGrid>
+      <DashboardPeriodProvider period={period}>
+        <DashboardGrid>{children}</DashboardGrid>
+      </DashboardPeriodProvider>
     </AppShell>
   );
 }

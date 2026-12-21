@@ -7,11 +7,11 @@ import { Button, IconButton } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
 import { Container } from '../../components/Container';
 import { PopupHeader } from '../../components/Header';
-import { Item, ItemContent, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from '../../components/Item';
+import { Item, ItemContent, ItemGroup, ItemGroupLabel, ItemMedia, ItemSeparator, ItemTitle } from '../../components/Item';
 import { Table, TableAction, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/Table';
 import { Tooltip } from '../../components/Tooltip';
 import { Chart, formatEuro, formatPercent, type ChartProps } from '../../components/Chart';
-import { PeriodPicker, type PeriodPreset, type PeriodValue } from '../../components/PeriodPicker';
+import { PeriodPicker, useWidgetPeriod, type PeriodPreset, type PeriodValue } from '../../components/PeriodPicker';
 import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -212,9 +212,12 @@ export const periodToDatePresets: PeriodPreset[] = [
   { id: 'last-year', label: 'Last year', range: { start: new Date(2025, 0, 1), end: new Date(2025, 11, 31) } },
 ];
 
-/** Period picker for a toolbar row: Month, Quarter, Year and a custom range of months. */
+/**
+ * Period picker for a toolbar row: Month, Quarter, Year and a custom range of months. On a dashboard with a period
+ * it follows the dashboard period (`useWidgetPeriod`), like every widget picker below.
+ */
 export function ToolbarPeriod({ defaultValue = 'year' }: { defaultValue?: PeriodValue }) {
-  const [period, setPeriod] = useState<PeriodValue>(defaultValue);
+  const [period, setPeriod] = useWidgetPeriod({ presets: periodPresets, defaultValue });
   return <PeriodPicker presets={periodPresets} value={period} onChange={setPeriod} max={exampleToday} today={exampleToday} />;
 }
 
@@ -223,7 +226,7 @@ export function ToolbarPeriod({ defaultValue = 'year' }: { defaultValue?: Period
  * periods to date, rolling periods and a custom range of days.
  */
 export function HeaderPeriod({ defaultValue = 'ytd', align = 'end' }: { defaultValue?: PeriodValue; align?: 'start' | 'end' }) {
-  const [period, setPeriod] = useState<PeriodValue>(defaultValue);
+  const [period, setPeriod] = useWidgetPeriod({ presets: periodToDatePresets, unit: 'day', defaultValue });
   return (
     <PeriodPicker
       variant="dropdown"
@@ -246,9 +249,12 @@ export const asOfPresets: PeriodPreset[] = [
   { id: 'year-end', label: 'End of last year', range: { start: new Date(2025, 11, 31), end: new Date(2025, 11, 31) } },
 ];
 
-/** Date picker for a snapshot widget, in its toolbar row: "as of" presets or a custom day. */
+/**
+ * Date picker for a snapshot widget, in its toolbar row: "as of" presets or a custom day. On a dashboard it shows the
+ * last day of the dashboard period.
+ */
 export function AsOfDate({ defaultValue = 'today' }: { defaultValue?: PeriodValue }) {
-  const [date, setDate] = useState<PeriodValue>(defaultValue);
+  const [date, setDate] = useWidgetPeriod({ presets: asOfPresets, unit: 'day', selection: 'single', defaultValue });
   return (
     <PeriodPicker
       variant="dropdown"
@@ -272,7 +278,7 @@ export const fiscalYearPresets: PeriodPreset[] = [2026, 2025, 2024].map((y) => (
 }));
 
 function StatementPeriod() {
-  const [period, setPeriod] = useState<PeriodValue>('fy2026');
+  const [period, setPeriod] = useWidgetPeriod({ presets: fiscalYearPresets, defaultValue: 'fy2026' });
   return (
     <PeriodPicker
       variant="dropdown"
@@ -639,8 +645,8 @@ function ColumnsMenu({ columns, onChange }: { columns: StatementColumns; onChang
   };
   const group = (title: string, key: keyof StatementColumns, items: { id: string; name: string }[]) => (
     <>
-      <div className="px-l pt-s pb-xs text-caps text-on-surface-muted">{title}</div>
-      <ItemGroup variant="single">
+      <ItemGroupLabel>{title}</ItemGroupLabel>
+      <ItemGroup variant="single" aria-label={title}>
         {items.map((it) => {
           const on = columns[key].includes(it.id);
           return (

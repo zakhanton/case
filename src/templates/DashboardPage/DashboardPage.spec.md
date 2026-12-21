@@ -11,13 +11,39 @@ Page template for dashboards: an `AppShell` whose content area holds a grid of r
 
 | Part | Use |
 | --- | --- |
-| `navigation`, `header` | As in `AppShell`: a `Navigation` and a `PageHeader`. |
+| `navigation` | As in `AppShell`: a `Navigation`. |
+| `header` | A `PageHeader` with the dashboard's title, favorite toggle and filters (see Header). |
+| `period` | The dashboard period picked in the header, as dates (`resolvePeriod`). Every widget period picker that uses `useWidgetPeriod` follows it (see Dashboard Period). |
 | `children` | `DashboardRow`s, top to bottom. |
 | `DashboardRow` | One row: up to 3 `KpiCard`s or `Widget`s. They share a line and stretch to the height of the tallest one. |
 | `DashboardItem` | Wraps an item to set its `width`: `third`, `half`, `two-thirds` or `full`. Items without a `width` share what the others leave, evenly: 1 item full, 2 halves, 3 thirds, and next to a `two-thirds` item a third. |
 | `DashboardGrid` | The rows' container (used by `DashboardPage`; on its own only outside a page, like the Breakpoints example). |
 | `loading` | Data is loading: the content area shows `skeleton` and gets `aria-busy`. Menu and page header stay. |
 | `skeleton` | Placeholder while `loading`. Default `DashboardPageSkeleton`: a row of three KPI cards and a two-thirds + one-third chart row, `Skeleton`s in real `Widget` frames. |
+
+## Header
+
+A `PageHeader`: the title, then in `badges`, left to right:
+
+| Part | Component | Default |
+| --- | --- | --- |
+| Favorite | `ghost` `IconButton` size `s`, `star`: "Add to Favorites"; while on, `ghost-action` and "Remove from Favorites" | Off |
+| Assets | `FilterBadge` `selection="switchable"`, icon `home`, `allLabel` "All assets": one asset at a time, or several with "Select multiple" | One asset; the badge shows its name |
+| Legal entities | `FilterBadge` `selection="multiple"`, icon `building`, `allLabel` "All legal entities": the entities of the selected assets, grouped by asset when there are several | Every entity of the selected assets |
+| Period | `PeriodPicker` `variant="badge"`, presets Month to date, Quarter to date, Year to date, Last 12 months, Last year, custom range of days | Year to date |
+
+Then the actions on the right (Export Report, More). On a phone the header stacks and the favorite and filters take the second line, wrapping (see `PageHeader`).
+
+The filters apply to every widget at once. Legal entities depend on the assets (an asset usually has one or two, rarely three):
+
+- An asset picked later brings all of its legal entities, selected.
+- An asset taken out takes its legal entities with it.
+- The entities of the assets that stay keep their choice.
+- At least one asset and one legal entity stay selected.
+
+## Dashboard Period
+
+The period badge sets the period of every widget: each widget's `PeriodPicker` shows it in its own presets and unit (a toolbar row shows Year to date as Year; a snapshot widget shows the last day). People can still pick another period for one widget; it keeps it until the dashboard period changes, then every widget follows the new one. See `PeriodPicker`, Dashboard Period.
 
 ## Breakpoints
 
@@ -59,5 +85,6 @@ Allowed rows: three thirds, two halves, two-thirds + third (either order), one f
 - Items wrap inside their row, never into the next one, so a KPI card never stretches to a chart's height.
 - Put items of the same kind and similar height in a row: KPI cards together, charts together (same chart size), so stretching adds little empty space.
 - Tables with many columns get `width="full"` and scroll horizontally inside their widget.
-- While loading, show a skeleton shaped like the dashboard's rows.
+- While loading, show a skeleton shaped like the dashboard's rows. The header and its filters stay.
+- Widget period pickers on a dashboard use `useWidgetPeriod`, so they follow the dashboard period.
 - Only library components in the rows.

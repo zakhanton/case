@@ -1,13 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import clsx from 'clsx';
+import { FloatingPopup } from '../../lib/floating';
+import { Badge } from '../Badge';
 import { Button, ButtonGroup } from '../Button';
 import { Container } from '../Container';
 import { Calendar, DAY_FORMAT, MONTH_FORMAT, formatDate, type DateRange, type WeekStart } from '../DatePicker';
 import { Item, ItemContent, ItemGroup, ItemTitle } from '../Item';
 
-export type PeriodPickerVariant = 'segmented' | 'dropdown';
-export const periodPickerVariants: PeriodPickerVariant[] = ['segmented', 'dropdown'];
+export type PeriodPickerVariant = 'segmented' | 'dropdown' | 'badge';
+export const periodPickerVariants: PeriodPickerVariant[] = ['segmented', 'dropdown', 'badge'];
 
 /** What a custom period is made of: whole days or whole months. */
 export type PeriodUnit = 'day' | 'month';
@@ -31,6 +32,8 @@ export interface PeriodPickerProps {
    * `segmented` (default): the presets as a size `s` `ButtonGroup` with a Custom segment, for a widget's toolbar row.
    * `dropdown`: one size `s` button showing the period; the presets list and the calendar open under it, for a
    * compact widget header.
+   * `badge`: a size `s` `outline` `Badge` showing the period, with the same dropdown, for the `PageHeader` badges of
+   * a dashboard: it sets the dashboard period that every widget follows (`DashboardPeriodProvider`).
    */
   variant?: PeriodPickerVariant;
   /** Predefined periods, in order. */
@@ -46,7 +49,10 @@ export interface PeriodPickerProps {
    * `single`: one day (month), for widgets that show a snapshot "as of" a date.
    */
   selection?: PeriodSelection;
-  /** The edge of the picker the popup lines up with: `start` (default; toolbar row) or `end` (compact header actions). */
+  /**
+   * The edge of the picker the popup lines up with: `start` (default; toolbar row, page header badge) or `end`
+   * (compact header actions).
+   */
   align?: 'start' | 'end';
   /** Accessible name of the picker. Default "Period". */
   label?: string;
@@ -58,6 +64,8 @@ export interface PeriodPickerProps {
   max?: Date;
   /** Today, for highlighting. Defaults to the current date; set it for stable previews. */
   today?: Date;
+  /** Start with the popup open (`dropdown` and `badge`). For previews. */
+  defaultOpen?: boolean;
   className?: string;
 }
 
@@ -89,80 +97,45 @@ export function PeriodPicker({
   min,
   max,
   today,
+  defaultOpen = false,
   className,
 }: PeriodPickerProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen && variant !== 'segmented');
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
+  const popup = useRef<HTMLDivElement>(null);
   const ranged = isPeriodRange(value);
   const preset = ranged ? undefined : presets.find((p) => p.id === value);
+  const listed = variant !== 'segmented';
 
-  const popup = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
-
-  // Closes on a click outside or Escape; Escape returns focus to the button that opened it.
+  // The list takes focus on its selected item (the calendar focuses itself in the segmented variant).
   useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (!root.current?.contains(target) && !popup.current?.contains(target)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setOpen(false);
-      trigger.current?.focus();
-    };
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
+    if (open && listed) popup.current?.querySelector<HTMLElement>('[data-selected], button')?.focus();
+  }, [open, listed]);
 
-  // The popup lives in `document.body` (a widget frame clips its content), fixed under the picker at the `align`
-  // edge (the other edge where that one would leave the viewport); it follows the picker when anything scrolls.
-  useLayoutEffect(() => {
-    if (!open) {
-      setPosition(null);
-      return;
-    }
-    const place = () => {
-      const box = root.current?.getBoundingClientRect();
-      const width = popup.current?.offsetWidth ?? 0;
-      if (!box) return;
-      let left = align === 'end' ? box.right - width : box.left;
-      // Flip to the other edge where the popup would leave the viewport.
-      if (left + width > window.innerWidth) left = box.right - width;
-      if (left < 0) left = box.left;
-      setPosition({ top: box.bottom, left: Math.max(0, Math.min(left, window.innerWidth - width)) });
-    };
-    place();
-    window.addEventListener('scroll', place, true);
-    window.addEventListener('resize', place);
-    return () => {
-      window.removeEventListener('scroll', place, true);
-      window.removeEventListener('resize', place);
-    };
-  }, [open, align]);
+  // Closes on a click outside or Escape; Escape returns focus to the control that opened it.
+  const floating = (node: ReactNode) => (
+    <FloatingPopup
+      anchor={root}
+      align={align}
+      popupRef={popup}
+      onDismiss={(reason) => {
+        setOpen(false);
+        if (reason === 'escape') refocus();
+      }}
+    >
+      {node}
+    </FloatingPopup>
+  );
 
-  // The dropdown list takes focus on its selected item (the calendar focuses itself in the segmented variant).
-  useEffect(() => {
-    if (open && variant === 'dropdown') popup.current?.querySelector<HTMLElement>('[data-selected], button')?.focus();
-  }, [open, variant]);
-
-  const floating = (node: ReactNode) =>
-    createPortal(
-      <div ref={popup} className={clsx('fixed z-50 pt-s', !position && 'invisible')} style={position ?? undefined}>
-        {node}
-      </div>,
-      document.body,
-    );
-
+  // Focus back to the control that opened the popup (the first button when it started open).
+  function refocus() {
+    (trigger.current ?? root.current?.querySelector('button'))?.focus();
+  }
   const choose = (next: PeriodValue) => {
     onChange(next);
     setOpen(false);
-    trigger.current?.focus();
+    refocus();
   };
   const toggle = (e: { currentTarget: HTMLButtonElement }) => {
     trigger.current = e.currentTarget;
@@ -199,23 +172,26 @@ export function PeriodPicker({
   );
   const customText = ranged ? formatPeriod(value, unit) : 'Custom';
   const customName = single ? 'Custom date' : 'Custom period';
-  if (variant === 'dropdown') {
+  if (listed) {
+    const text = ranged ? customText : (preset?.label ?? '');
+    const opener = {
+      'aria-haspopup': 'dialog' as const,
+      'aria-expanded': open,
+      'aria-label': `${label}: ${text}`,
+      onClick: toggle,
+    };
     return (
       <div ref={root} className={clsx('relative inline-flex', className)}>
-        <Button
-          size="s"
-          leadingIcon="calendar"
-          trailingIcon="expand-down"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-label={`${label}: ${ranged ? customText : (preset?.label ?? '')}`}
-          onClick={toggle}
-        >
-          {ranged ? customText : preset?.label}
-        </Button>
+        {variant === 'badge' ? (
+          <Badge variant="outline" label={text} leadingIcon="calendar" trailingIcon="expand-down" {...opener} />
+        ) : (
+          <Button size="s" leadingIcon="calendar" trailingIcon="expand-down" {...opener}>
+            {text}
+          </Button>
+        )}
         {open &&
           floating(
-            <Container variant="dropdown" size={custom ? 'l' : 's'} role="dialog" aria-label={label}>
+            <Container variant="dropdown" size={custom ? 'l' : 's'} role="dialog" aria-label={label} className="max-w-full">
               <div className="flex gap-l">
                 <ItemGroup variant="single" className="min-w-0 flex-1">
                   {presets.map((p) => (
@@ -279,10 +255,89 @@ export function PeriodPicker({
       </ButtonGroup>
       {open &&
         floating(
-          <Container variant="dropdown" size="s" role="dialog" aria-label={single ? 'Custom Date' : 'Custom Period'}>
+          <Container
+            variant="dropdown"
+            size="s"
+            role="dialog"
+            aria-label={single ? 'Custom Date' : 'Custom Period'}
+            className="max-w-full"
+          >
             {calendar}
           </Container>,
         )}
     </div>
   );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Dashboard period: set in the page header, followed by every widget
+
+/** The dates a value covers: a custom range as is, a preset by its `range` (`undefined` for a preset without one). */
+export function resolvePeriod(value: PeriodValue, presets: PeriodPreset[]): DateRange | undefined {
+  return isPeriodRange(value) ? value : presets.find((p) => p.id === value)?.range;
+}
+
+const sameDay = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const sameMonth = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+
+/**
+ * The value a picker shows for a range of dates (the dashboard period): the preset that covers the same days (whole
+ * months with `unit="month"`), or the range as a custom period. With `selection="single"` it is the range's last
+ * day (month): a snapshot "as of" the end of the period.
+ */
+export function periodFromRange(
+  range: DateRange,
+  presets: PeriodPreset[],
+  { unit = 'month', selection = 'range' }: { unit?: PeriodUnit; selection?: PeriodSelection } = {},
+): PeriodValue {
+  const trim = (d: Date) =>
+    unit === 'month' ? new Date(d.getFullYear(), d.getMonth(), 1) : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const same = unit === 'month' ? sameMonth : sameDay;
+  const end = trim(range.end);
+  const target = { start: selection === 'single' ? end : trim(range.start), end };
+  const match = presets.find((p) => p.range && same(p.range.start, target.start) && same(p.range.end, target.end));
+  return match ? match.id : target;
+}
+
+const DashboardPeriodContext = createContext<DateRange | null>(null);
+
+/**
+ * Hands the dashboard period (the `badge` picker in the page header) to the widgets inside it. `DashboardPage` sets
+ * it from its `period` prop.
+ */
+export function DashboardPeriodProvider({ period, children }: { period?: DateRange | null; children?: ReactNode }) {
+  return <DashboardPeriodContext.Provider value={period ?? null}>{children}</DashboardPeriodContext.Provider>;
+}
+
+/** The dashboard period around a widget, or `null` outside a dashboard (or one without a period). */
+export function useDashboardPeriod() {
+  return useContext(DashboardPeriodContext);
+}
+
+export interface WidgetPeriodOptions {
+  /** The widget picker's presets. */
+  presets: PeriodPreset[];
+  /** The widget picker's `unit`. Default `month`. */
+  unit?: PeriodUnit;
+  /** The widget picker's `selection`. Default `range`. */
+  selection?: PeriodSelection;
+  /** The period outside a dashboard (or on a dashboard without a period). */
+  defaultValue: PeriodValue;
+}
+
+/**
+ * State for a widget's `PeriodPicker` that follows the dashboard period: the widget shows the dashboard period
+ * (`periodFromRange`) until people pick another one for it; that choice lasts until the dashboard period changes,
+ * then every widget follows the new one again. Returns `[value, onChange]` for the picker.
+ */
+export function useWidgetPeriod({ presets, unit = 'month', selection = 'range', defaultValue }: WidgetPeriodOptions) {
+  const dashboard = useDashboardPeriod();
+  // A widget's own choice belongs to the dashboard period it was made under.
+  const key = dashboard ? `${dashboard.start.getTime()}-${dashboard.end.getTime()}` : '';
+  const [own, setOwn] = useState<{ key: string; value: PeriodValue } | null>(null);
+  const followed = dashboard ? periodFromRange(dashboard, presets, { unit, selection }) : defaultValue;
+  const value = own && own.key === key ? own.value : followed;
+  const onChange = (next: PeriodValue) => setOwn({ key, value: next });
+  return [value, onChange] as const;
 }
