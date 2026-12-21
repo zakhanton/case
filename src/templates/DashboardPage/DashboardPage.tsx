@@ -1,5 +1,6 @@
 import { Children, isValidElement, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import clsx from 'clsx';
+import { DashboardDateProvider } from '../../components/PeriodPicker';
 import { Skeleton, SkeletonText } from '../../components/Skeleton';
 import { Widget } from '../../components/Widget';
 import { AppShell, type AppShellProps } from '../AppShell';
@@ -174,22 +175,37 @@ export function DashboardPageSkeleton() {
 }
 
 export interface DashboardPageProps extends Omit<AppShellProps, 'children' | 'skeleton'> {
+  /**
+   * The `PageHeader`: title, then in `badges` the favorite toggle (`ghost` `IconButton` size `s`, `star`) and the
+   * filters: assets and legal entities (`FilterBadge`), then the dashboard date (`PeriodPicker variant="badge"
+   * selection="single"`).
+   */
+  header?: ReactNode;
   /** `DashboardRow`s of `KpiCard`s and `Widget`s, top to bottom. */
   children?: ReactNode;
   /** Placeholder while `loading`. Default `DashboardPageSkeleton`. */
   skeleton?: ReactNode;
+  /**
+   * The dashboard date, picked in the header: widgets show data as of this day. Every widget's date picker
+   * (`useWidgetDate`) follows it; people can still pick another date per widget until the dashboard date changes
+   * again. Charts over a period also have their own period picker, which the date doesn't change.
+   */
+  date?: Date;
 }
 
 /**
  * Page template for dashboards: an `AppShell` whose content area holds a `DashboardGrid` of rows. Items in a row
  * share a line and stretch to the same height; a row holds at most 3. The grid has 3 columns when the content area
  * is at least `lg` (1024px) wide, 2 from `md` (768px), 1 below, measured on the content area so collapsing the
- * menu can add a column.
+ * menu can add a column. The header filters what every widget shows; its date is the date the widgets show data
+ * for (`date`).
  */
-export function DashboardPage({ skeleton, children, ...shell }: DashboardPageProps) {
+export function DashboardPage({ skeleton, date, children, ...shell }: DashboardPageProps) {
   return (
     <AppShell {...shell} skeleton={skeleton ?? <DashboardPageSkeleton />}>
-      <DashboardGrid>{children}</DashboardGrid>
+      <DashboardDateProvider date={date}>
+        <DashboardGrid>{children}</DashboardGrid>
+      </DashboardDateProvider>
     </AppShell>
   );
 }

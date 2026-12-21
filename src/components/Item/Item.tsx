@@ -194,6 +194,21 @@ export function ItemGroup({ variant = 'single', className, ...rest }: ItemGroupP
   );
 }
 
+/**
+ * Heading of one group when a list is split into groups (Periods and Values; legal entities by asset): CAPS
+ * (`text-caps`), `on-surface-muted`, `px-l` like the item text. Write it in sentence case; the style capitalizes it.
+ * Put it before the group's `ItemGroup`, and an `ItemSeparator` before every group after the first.
+ */
+export function ItemGroupLabel({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      data-slot="item-group-label"
+      {...rest}
+      className={clsx('truncate px-l pt-s pb-xs text-caps text-on-surface-muted', className)}
+    />
+  );
+}
+
 /** 1px `line` divider between items. */
 export function ItemSeparator({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (

@@ -21,14 +21,19 @@ export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
    * `ghost` `IconButton` with `expand-down` that switches what the page shows (stage and year of a budget list).
    */
   titleAction?: ReactNode;
-  /** Size `s` badges for actions or more information, right after the title. */
+  /**
+   * Size `s` badges for actions or more information, right after the title. A dashboard starts them with a favorite
+   * toggle (`ghost` `IconButton` size `s`, `star`), then its filters (`FilterBadge`, `PeriodPicker` `badge`).
+   */
   badges?: ReactNode;
   /** Up to 3 size `m` buttons at the right side. For more actions, end with a "More" icon button. */
   actions?: ReactNode;
 }
 
 /**
- * The top of a page: back button, title, badges and actions, in one `height4` row.
+ * The top of a page: back button, title, badges and actions, in one `height4` row. When the badges and actions
+ * don't fit next to the title (a dashboard with filters on a tablet), they wrap together to a second line under it
+ * (badges left, actions right), so the title is never squeezed out.
  *
  * Narrow (the header under `sm`, 640px, wide: phones) it stacks: the first `height4` row holds the menu button,
  * back button and title, with the `backTitle` as a Body S line above the title; badges and actions move to a
@@ -48,8 +53,9 @@ export function PageHeader({
   return (
     // No layer of its own: dropdowns opened from it carry `z-20` and lie over the page content and an overlaid panel.
     <header {...rest} className={clsx('@container shrink-0 bg-surface', className)}>
-      <div className="flex flex-col px-xxl cq-sm:h-height4 cq-sm:flex-row cq-sm:items-center cq-sm:gap-xxl">
-        <div className="flex h-height4 min-w-0 shrink-0 items-center gap-l cq-sm:h-auto cq-sm:shrink cq-sm:gap-xxl">
+      {/* From `sm` one row; when badges and actions don't fit next to the title they wrap together to a second line. */}
+      <div className="flex flex-col px-xxl cq-sm:flex-row cq-sm:flex-wrap cq-sm:items-center cq-sm:gap-x-xxl">
+        <div className="flex h-height4 min-w-0 shrink-0 items-center gap-l cq-sm:shrink cq-sm:gap-xxl">
           <NavigationMenuButton />
           {onBack && (
             <IconButton
@@ -72,8 +78,15 @@ export function PageHeader({
           </div>
         </div>
         {(badges || actions) && (
-          <div className="flex flex-wrap items-center gap-l pb-xl cq-sm:contents">
-            {badges && <div className="flex shrink-0 flex-wrap items-center gap-l cq-sm:flex-nowrap cq-sm:gap-xl">{badges}</div>}
+          // Next to the title it fills the rest of the line (actions at the right end); `py-xl` keeps it inside the
+          // `height4` line there and spaces it as a second line when it wraps.
+          <div className="flex min-w-0 flex-wrap items-center gap-l pb-xl cq-sm:grow cq-sm:gap-x-xxl cq-sm:py-xl">
+            {/* The badges wrap within the header width (`max-w-full`) once they have a line of their own. */}
+            {badges && (
+              <div className="flex max-w-full flex-wrap items-center gap-l cq-sm:gap-xl">
+                {badges}
+              </div>
+            )}
             {actions && <div className="ml-auto flex shrink-0 items-center gap-l cq-sm:gap-xl">{actions}</div>}
           </div>
         )}

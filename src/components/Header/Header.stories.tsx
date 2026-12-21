@@ -42,8 +42,8 @@ export const PageWithBack: Story = {
     onBack: () => {},
     badges: (
       <>
+        <IconButton icon="star" label="Add to Favorites" variant="ghost" size="s" />
         <Badge variant="success-muted" label="Leased" />
-        <Badge variant="outline" leadingIcon="star" label="Favorite" onClick={() => {}} />
       </>
     ),
     actions: pageActions,

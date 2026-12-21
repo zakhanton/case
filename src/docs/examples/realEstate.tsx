@@ -7,11 +7,11 @@ import { Button, IconButton } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
 import { Container } from '../../components/Container';
 import { PopupHeader } from '../../components/Header';
-import { Item, ItemContent, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from '../../components/Item';
+import { Item, ItemContent, ItemGroup, ItemGroupLabel, ItemMedia, ItemSeparator, ItemTitle } from '../../components/Item';
 import { Table, TableAction, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/Table';
 import { Tooltip } from '../../components/Tooltip';
 import { Chart, formatEuro, formatPercent, type ChartProps } from '../../components/Chart';
-import { PeriodPicker, type PeriodPreset, type PeriodValue } from '../../components/PeriodPicker';
+import { PeriodPicker, useWidgetDate, type PeriodPreset, type PeriodValue } from '../../components/PeriodPicker';
 import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -212,7 +212,10 @@ export const periodToDatePresets: PeriodPreset[] = [
   { id: 'last-year', label: 'Last year', range: { start: new Date(2025, 0, 1), end: new Date(2025, 11, 31) } },
 ];
 
-/** Period picker for a toolbar row: Month, Quarter, Year and a custom range of months. */
+/**
+ * Period picker for a toolbar row: Month, Quarter, Year and a custom range of months. A chart over a period keeps its
+ * own period; the dashboard date doesn't change it.
+ */
 export function ToolbarPeriod({ defaultValue = 'year' }: { defaultValue?: PeriodValue }) {
   const [period, setPeriod] = useState<PeriodValue>(defaultValue);
   return <PeriodPicker presets={periodPresets} value={period} onChange={setPeriod} max={exampleToday} today={exampleToday} />;
@@ -238,30 +241,65 @@ export function HeaderPeriod({ defaultValue = 'ytd', align = 'end' }: { defaultV
   );
 }
 
-/** "As of" presets for snapshot widgets (rent roll, lease expiry, arrears). Custom is one day. */
+/**
+ * The latest day with complete data: date pickers default to it, never to today, whose data may not be updated yet.
+ */
+export const exampleYesterday = new Date(2026, 11, 14);
+
+/** "As of" presets for widget and dashboard dates, newest first. Custom is one day, up to yesterday. */
 export const asOfPresets: PeriodPreset[] = [
-  { id: 'today', label: 'Today', range: { start: exampleToday, end: exampleToday } },
+  { id: 'yesterday', label: 'Yesterday', range: { start: exampleYesterday, end: exampleYesterday } },
   { id: 'month-end', label: 'End of last month', range: { start: new Date(2026, 10, 30), end: new Date(2026, 10, 30) } },
   { id: 'quarter-end', label: 'End of last quarter', range: { start: new Date(2026, 8, 30), end: new Date(2026, 8, 30) } },
   { id: 'year-end', label: 'End of last year', range: { start: new Date(2025, 11, 31), end: new Date(2025, 11, 31) } },
 ];
 
-/** Date picker for a snapshot widget, in its toolbar row: "as of" presets or a custom day. */
-export function AsOfDate({ defaultValue = 'today' }: { defaultValue?: PeriodValue }) {
-  const [date, setDate] = useState<PeriodValue>(defaultValue);
+/** A widget's date picker: "as of" presets or a custom day, up to yesterday. */
+function WidgetDatePicker({
+  value,
+  onChange,
+  changed,
+  align,
+}: {
+  value: PeriodValue;
+  onChange: (value: PeriodValue) => void;
+  changed: boolean;
+  align: 'start' | 'end';
+}) {
   return (
     <PeriodPicker
-      variant="dropdown"
+      variant={changed ? 'dropdown' : 'icon'}
       selection="single"
+      align={align}
       unit="day"
       label="Date"
       presets={asOfPresets}
-      value={date}
-      onChange={setDate}
-      max={exampleToday}
+      value={value}
+      onChange={onChange}
+      max={exampleYesterday}
       today={exampleToday}
     />
   );
+}
+
+/**
+ * A widget's date for `WidgetHeader` `date`/`dateChanged`: a ghost calendar icon button in the actions while it shows
+ * the dashboard date (`useWidgetDate`), a date button in the toolbar row once people pick another date for the widget,
+ * to explore values on other dates.
+ */
+export function useAsOfDate(defaultValue: PeriodValue = 'yesterday') {
+  const [date, setDate, changed] = useWidgetDate({ presets: asOfPresets, defaultValue });
+  const picker = <WidgetDatePicker value={date} onChange={setDate} changed={changed} align={changed ? 'start' : 'end'} />;
+  return { picker, changed };
+}
+
+/**
+ * A widget's date that stays in its place (top right corner of a `KpiCard`, compact header actions of a table
+ * widget): a ghost icon button while it shows the dashboard date, a date button once it shows another date.
+ */
+export function AsOfDate({ defaultValue = 'yesterday', align = 'end' }: { defaultValue?: PeriodValue; align?: 'start' | 'end' }) {
+  const [date, setDate, changed] = useWidgetDate({ presets: asOfPresets, defaultValue });
+  return <WidgetDatePicker value={date} onChange={setDate} changed={changed} align={align} />;
 }
 
 /** Fiscal years for the statement table; custom is a range of months. */
@@ -271,38 +309,48 @@ export const fiscalYearPresets: PeriodPreset[] = [2026, 2025, 2024].map((y) => (
   range: { start: new Date(y, 0, 1), end: new Date(y, 11, 1) },
 }));
 
-function StatementPeriod() {
-  const [period, setPeriod] = useState<PeriodValue>('fy2026');
-  return (
-    <PeriodPicker
-      variant="dropdown"
-      align="end"
-      presets={fiscalYearPresets}
-      value={period}
-      onChange={setPeriod}
-      max={exampleToday}
-      today={exampleToday}
-    />
-  );
-}
 
-/** A chart in a widget frame with a compact header, or a toolbar row header when `toolbar` is set. */
+/**
+ * A chart in a widget frame with a compact header, or a toolbar row header when `toolbar` or `period` is set.
+ * `date`: the widget's date (its default outside a dashboard); `period`: a chart over a period also gets its period
+ * picker in the toolbar row (`segmented`, or `dropdown` for a narrow widget).
+ */
 export function ChartWidget({
   title,
   info,
   toolbar,
+  date,
+  period,
   chart,
   className,
 }: {
   title: string;
   info?: ReactNode;
   toolbar?: ReactNode;
+  date?: PeriodValue;
+  period?: 'segmented' | 'dropdown';
   chart: ChartProps;
   className?: string;
 }) {
+  const asOf = useAsOfDate(date);
+  const periodPicker = period === 'segmented' ? <ToolbarPeriod /> : period === 'dropdown' ? <HeaderPeriod align="start" /> : null;
   return (
     <Widget className={className}>
-      <WidgetHeader title={title} info={info} actions={widgetActions} toolbar={toolbar} />
+      <WidgetHeader
+        title={title}
+        info={info}
+        actions={widgetActions}
+        date={date !== undefined ? asOf.picker : undefined}
+        dateChanged={asOf.changed}
+        toolbar={
+          periodPicker || toolbar ? (
+            <>
+              {periodPicker}
+              {toolbar}
+            </>
+          ) : undefined
+        }
+      />
       <WidgetBody>
         <Chart {...chart} />
       </WidgetBody>
@@ -639,8 +687,8 @@ function ColumnsMenu({ columns, onChange }: { columns: StatementColumns; onChang
   };
   const group = (title: string, key: keyof StatementColumns, items: { id: string; name: string }[]) => (
     <>
-      <div className="px-l pt-s pb-xs text-caps text-on-surface-muted">{title}</div>
-      <ItemGroup variant="single">
+      <ItemGroupLabel>{title}</ItemGroupLabel>
+      <ItemGroup variant="single" aria-label={title}>
         {items.map((it) => {
           const on = columns[key].includes(it.id);
           return (
@@ -692,7 +740,7 @@ export function StatementWidget({ className, toolbar }: { className?: string; to
         info="Portfolio income statement for 2026: actual against budget per quarter and for the full year, with key ratios."
         actions={
           <>
-            <StatementPeriod />
+            <AsOfDate align="end" />
             <ColumnsMenu columns={columns} onChange={setColumns} />
             <IconButton icon="full" label="Full Screen" variant="ghost" size="s" />
             <IconButton icon="meatballs-menu" label="More" variant="ghost" size="s" />

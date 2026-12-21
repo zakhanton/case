@@ -13,6 +13,7 @@ import {
   ItemContent,
   ItemDescription,
   ItemGroup,
+  ItemGroupLabel,
   ItemMedia,
   ItemSeparator,
   ItemTitle,
@@ -375,4 +376,47 @@ export const WithSeparators: Story = {
       ))}
     </ItemGroup>
   ),
+};
+
+const entityGroups = [
+  { asset: 'Riverside Offices', entities: ['Riverside Offices PropCo GmbH', 'Riverside Parking GmbH'] },
+  { asset: 'Station Square', entities: ['Station Square B.V.', 'Station Square Retail B.V.', 'Station Square Hotel B.V.'] },
+];
+
+/** A list split into groups: an `ItemGroupLabel` before each `ItemGroup`, an `ItemSeparator` between groups. */
+function GroupedRows() {
+  const [selected, setSelected] = useState(entityGroups.flatMap((g) => g.entities).slice(1));
+  return (
+    <div className="w-width23">
+      {entityGroups.map((g, i) => (
+        <div key={g.asset}>
+          {i > 0 && <ItemSeparator />}
+          <ItemGroupLabel>{g.asset}</ItemGroupLabel>
+          <ItemGroup variant="single" aria-label={g.asset}>
+            {g.entities.map((name) => {
+              const on = selected.includes(name);
+              return (
+                <Item key={name} as="label" selected={on}>
+                  <ItemMedia>
+                    <Checkbox
+                      checked={on}
+                      onChange={(e) => setSelected((s) => (e.target.checked ? [...s, name] : s.filter((n) => n !== name)))}
+                    />
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle>{name}</ItemTitle>
+                  </ItemContent>
+                </Item>
+              );
+            })}
+          </ItemGroup>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Groups in one list (legal entities by asset): CAPS group labels, separators between the groups. */
+export const Grouped: Story = {
+  render: () => <GroupedRows />,
 };

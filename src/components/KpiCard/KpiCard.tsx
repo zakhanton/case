@@ -47,6 +47,11 @@ export interface KpiCardProps extends HTMLAttributes<HTMLElement> {
   trend?: number[];
   /** Setting "With target": progress towards a target, drawn as a meter. */
   target?: KpiTarget;
+  /**
+   * The card's own date: a `dropdown` `PeriodPicker` with `selection="single"` and `align="end"`, at the right of the
+   * label row. No period: a KPI's comparison period is a widget setting.
+   */
+  date?: ReactNode;
 }
 
 const arrows: Record<KpiDelta['direction'], IconName> = {
@@ -158,12 +163,21 @@ export function KpiCard({
   comparison,
   trend,
   target,
+  date,
   className,
   ...rest
 }: KpiCardProps) {
+  const labelRow = <Label label={label} info={info} onMoreInfo={onMoreInfo} />;
   return (
     <Widget {...rest} className={clsx('gap-l p-xxl', className)}>
-      <Label label={label} info={info} onMoreInfo={onMoreInfo} />
+      {date ? (
+        <div className="flex min-w-0 items-center justify-between gap-l">
+          {labelRow}
+          <div className="flex shrink-0 items-center">{date}</div>
+        </div>
+      ) : (
+        labelRow
+      )}
       <Value value={value} unit={unit} />
       {(delta || comparison) && (
         <div className="flex min-w-0 items-center gap-l">

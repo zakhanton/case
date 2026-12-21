@@ -8,9 +8,7 @@ import { DemoConversation, people } from '../../docs/examples/thread';
 import {
   AsOfDate,
   ChartWidget,
-  HeaderPeriod,
   StatementWidget,
-  ToolbarPeriod,
   kpiInfo,
   sampleCharts,
 } from '../../docs/examples/realEstate';
@@ -27,7 +25,7 @@ import spec from './AppShell.spec.md?raw';
 const header = (
   <PageHeader
     title="Portfolio Overview"
-    badges={<Badge variant="outline" leadingIcon="star" label="Favorite" onClick={() => {}} />}
+    badges={<IconButton icon="star" label="Add to Favorites" variant="ghost" size="s" />}
     actions={
       <>
         <Button leadingIcon="download">Export Report</Button>
@@ -44,6 +42,7 @@ const dashboard = (
       <KpiCard
         label="Net operating income"
         info={kpiInfo.noi}
+        date={<AsOfDate align="end" />}
         value="€17.6M"
         delta={{ value: '+3.4%', direction: 'up', good: true }}
         comparison="vs budget"
@@ -51,6 +50,7 @@ const dashboard = (
       <KpiCard
         label="Occupancy"
         info={kpiInfo.occupancy}
+        date={<AsOfDate align="end" />}
         value="94.6%"
         delta={{ value: '+1.2 pp', direction: 'up', good: true }}
         comparison="vs Dec 2025"
@@ -58,6 +58,7 @@ const dashboard = (
       <KpiCard
         label="Rent arrears"
         info={kpiInfo.arrears}
+        date={<AsOfDate align="end" />}
         value="€412K"
         delta={{ value: '+8.5%', direction: 'up', good: false }}
         comparison="vs last month"
@@ -65,14 +66,14 @@ const dashboard = (
     </DashboardRow>
     <DashboardRow>
       <DashboardItem width="two-thirds">
-        <ChartWidget title="Net Operating Income" toolbar={<ToolbarPeriod />} chart={sampleCharts.noi} />
+        <ChartWidget title="Net Operating Income" date="yesterday" period="segmented" chart={sampleCharts.noi} />
       </DashboardItem>
-      <ChartWidget title="Rent by Use Type" toolbar={<AsOfDate />} chart={{ ...sampleCharts.rentByUse, size: 's' }} />
+      <ChartWidget title="Rent by Use Type" date="yesterday" chart={{ ...sampleCharts.rentByUse, size: 's' }} />
     </DashboardRow>
     <DashboardRow>
-      <ChartWidget title="Lease Expiry Profile" toolbar={<AsOfDate />} chart={sampleCharts.leaseExpiry} />
-      <ChartWidget title="Operating Expenses" toolbar={<HeaderPeriod align="start" />} chart={sampleCharts.opex} />
-      <ChartWidget title="Rent Arrears by Age" toolbar={<AsOfDate defaultValue="month-end" />} chart={sampleCharts.arrears} />
+      <ChartWidget title="Lease Expiry Profile" date="yesterday" chart={sampleCharts.leaseExpiry} />
+      <ChartWidget title="Operating Expenses" date="yesterday" period="dropdown" chart={sampleCharts.opex} />
+      <ChartWidget title="Rent Arrears by Age" date="month-end" chart={sampleCharts.arrears} />
     </DashboardRow>
     <DashboardRow>
       <StatementWidget />
