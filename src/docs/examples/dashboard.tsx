@@ -7,7 +7,7 @@ import { PageHeader } from '../../components/Header';
 import { PeriodPicker, resolvePeriod, type PeriodValue } from '../../components/PeriodPicker';
 import { DashboardPage } from '../../templates/DashboardPage';
 import { PortalNavigation } from './navigation';
-import { asOfPresets, exampleToday } from './realEstate';
+import { asOfPresets, exampleToday, exampleYesterday } from './realEstate';
 
 interface PortfolioAsset {
   id: string;
@@ -98,7 +98,7 @@ export interface PortfolioDashboardProps {
 export function PortfolioDashboard({ children, initialAssets, open, loading, collapsed }: PortfolioDashboardProps) {
   const [favorite, setFavorite] = useState(false);
   const filters = useDashboardFilters(initialAssets);
-  const [date, setDate] = useState<PeriodValue>('today');
+  const [date, setDate] = useState<PeriodValue>('yesterday');
   const header = (
     <PageHeader
       title="Portfolio Overview"
@@ -153,7 +153,7 @@ export function PortfolioDashboard({ children, initialAssets, open, loading, col
   );
 }
 
-/** The dashboard date in the header: "as of" presets (Today, End of last month…) or a custom day. */
+/** The dashboard date in the header: yesterday by default (the latest complete data), other "as of" presets or a custom day, shown as MM/DD/YYYY. */
 function DateBadge({
   value,
   onChange,
@@ -172,7 +172,7 @@ function DateBadge({
       presets={asOfPresets}
       value={value}
       onChange={onChange}
-      max={exampleToday}
+      max={exampleYesterday}
       today={exampleToday}
       defaultOpen={defaultOpen}
     />

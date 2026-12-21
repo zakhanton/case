@@ -173,7 +173,12 @@ export function PeriodPicker({
   const customText = ranged ? formatPeriod(value, unit) : 'Custom';
   const customName = single ? 'Custom date' : 'Custom period';
   if (listed) {
-    const text = ranged ? customText : (preset?.label ?? '');
+    // A date picker shows the date itself (MM/DD/YYYY), also for a preset; a period picker shows the preset's name.
+    const text = ranged
+      ? customText
+      : single && preset?.range
+        ? formatPeriod({ start: preset.range.end, end: preset.range.end }, unit)
+        : (preset?.label ?? '');
     const opener = {
       'aria-haspopup': 'dialog' as const,
       'aria-expanded': open,
@@ -309,7 +314,7 @@ export function useDashboardDate() {
 }
 
 export interface WidgetDateOptions {
-  /** The widget date picker's presets ("Today", "End of last month"…). */
+  /** The widget date picker's presets ("Yesterday", "End of last month"…). */
   presets: PeriodPreset[];
   /** The widget picker's `unit`. Default `day`. */
   unit?: PeriodUnit;

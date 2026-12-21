@@ -241,9 +241,14 @@ export function HeaderPeriod({ defaultValue = 'ytd', align = 'end' }: { defaultV
   );
 }
 
-/** "As of" presets for snapshot widgets (rent roll, lease expiry, arrears). Custom is one day. */
+/**
+ * The latest day with complete data: date pickers default to it, never to today, whose data may not be updated yet.
+ */
+export const exampleYesterday = new Date(2026, 11, 14);
+
+/** "As of" presets for widget and dashboard dates, newest first. Custom is one day, up to yesterday. */
 export const asOfPresets: PeriodPreset[] = [
-  { id: 'today', label: 'Today', range: { start: exampleToday, end: exampleToday } },
+  { id: 'yesterday', label: 'Yesterday', range: { start: exampleYesterday, end: exampleYesterday } },
   { id: 'month-end', label: 'End of last month', range: { start: new Date(2026, 10, 30), end: new Date(2026, 10, 30) } },
   { id: 'quarter-end', label: 'End of last quarter', range: { start: new Date(2026, 8, 30), end: new Date(2026, 8, 30) } },
   { id: 'year-end', label: 'End of last year', range: { start: new Date(2025, 11, 31), end: new Date(2025, 11, 31) } },
@@ -255,7 +260,7 @@ export const asOfPresets: PeriodPreset[] = [
  * it shows the dashboard date (`useWidgetDate`) until people pick another date for this widget, to explore values
  * on other dates.
  */
-export function AsOfDate({ defaultValue = 'today', align = 'start' }: { defaultValue?: PeriodValue; align?: 'start' | 'end' }) {
+export function AsOfDate({ defaultValue = 'yesterday', align = 'start' }: { defaultValue?: PeriodValue; align?: 'start' | 'end' }) {
   const [date, setDate] = useWidgetDate({ presets: asOfPresets, defaultValue });
   return (
     <PeriodPicker
@@ -267,7 +272,7 @@ export function AsOfDate({ defaultValue = 'today', align = 'start' }: { defaultV
       presets={asOfPresets}
       value={date}
       onChange={setDate}
-      max={exampleToday}
+      max={exampleYesterday}
       today={exampleToday}
     />
   );

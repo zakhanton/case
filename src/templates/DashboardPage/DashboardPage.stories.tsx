@@ -88,7 +88,7 @@ type Story = StoryObj<typeof meta>;
  * on a 1280px screen the content area passes 1024px and the grid goes from 2 to 3 columns.
  *
  * The header: a favorite toggle, then the filters: one asset (Riverside Offices), its legal entities, and the
- * dashboard date (Today). Change the date: every widget's date follows it; period charts also keep their own period.
+ * dashboard date (yesterday, 12/14/2026, the latest complete data). Change the date: every widget's date follows it; period charts also keep their own period.
  */
 export const Default: Story = {};
 
@@ -121,7 +121,7 @@ export const LegalEntityFilter: Story = {
 };
 
 /**
- * Dashboard date open: one day ("Today", "End of last month"…, or a custom day), never a period. Every widget
+ * Dashboard date open: one day (yesterday by default, "End of last month"…, or a custom day; shown as MM/DD/YYYY), never a period. Every widget
  * shows data as of it in its own date picker and can get its own date (to explore values on other dates) until the
  * dashboard date changes again. Charts over a period (NOI, occupancy, opex, GRI/EGI) also have a period picker.
  */

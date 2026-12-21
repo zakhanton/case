@@ -38,7 +38,7 @@ Structure, left to right:
 
 ### Date and Period
 
-Every widget has its own date: a `dropdown` `PeriodPicker` with `selection="single"` ("Today", "End of last month"…, or a custom day), first in its toolbar row or first in its compact header actions. It shows values as of that day, so people can explore formula and variable values on different dates in one dashboard or widget. On a dashboard it starts on the dashboard date and follows it (`useWidgetDate`); a date picked for one widget lasts until the dashboard date changes.
+Every widget has its own date: a `dropdown` `PeriodPicker` with `selection="single"` (yesterday by default, shown as `MM/DD/YYYY`; "End of last month"…, or a custom day; never today, whose data may not be complete), first in its toolbar row or first in its compact header actions. It shows values as of that day, so people can explore formula and variable values on different dates in one dashboard or widget. On a dashboard it starts on the dashboard date and follows it (`useWidgetDate`); a date picked for one widget lasts until the dashboard date changes.
 
 A chart over a period (NOI, occupancy, GRI/EGI, operating expenses) also has a period picker, right after its date: predefined periods plus a custom period. Snapshot charts, table widgets and KPI cards have the date only (the period settings of table columns and KPI comparisons are widget settings, specified later). Where the period picker goes:
 

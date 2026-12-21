@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { specDescription } from '../../docs/spec';
-import { AsOfDate, ToolbarPeriod, asOfPresets, exampleToday, periodPresets, periodToDatePresets } from '../../docs/examples/realEstate';
+import { AsOfDate, ToolbarPeriod, asOfPresets, exampleToday, exampleYesterday, periodPresets, periodToDatePresets } from '../../docs/examples/realEstate';
 import {
   DashboardDateProvider,
   PeriodPicker,
@@ -153,7 +153,7 @@ export const PresetsOnly: Story = {
 export const Badge: Story = {
   render: () => (
     <div className="flex flex-wrap items-start gap-xxxl">
-      <Example variant="badge" selection="single" unit="day" label="Dashboard date" presets={asOfPresets} defaultValue="today" />
+      <Example variant="badge" selection="single" unit="day" label="Dashboard date" presets={asOfPresets} defaultValue="yesterday" />
       <Example
         variant="badge"
         selection="single"
@@ -168,7 +168,7 @@ export const Badge: Story = {
 
 /** A dashboard date badge over a widget's date picker that follows it, and a period picker that doesn't. */
 function FollowingPickers() {
-  const [date, setDate] = useState<PeriodValue>('today');
+  const [date, setDate] = useState<PeriodValue>('yesterday');
   return (
     <div className="flex flex-col items-start gap-xxl">
       <div className="flex items-center gap-l">
@@ -181,7 +181,7 @@ function FollowingPickers() {
           presets={asOfPresets}
           value={date}
           onChange={setDate}
-          max={exampleToday}
+          max={exampleYesterday}
           today={exampleToday}
         />
       </div>
