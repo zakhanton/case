@@ -686,8 +686,8 @@ export const analyzedBudgets: Record<'finalize' | 'failed', AnalyzedBudget[]> = 
  * the first column of the budgets table (photo, asset, "Legal entity · PMC") and, at the right, when the analysis
  * finished. Picking a budget opens it (in the example the popup just closes).
  *
- * The popup opens under the button. When the alert is narrower than `sm` (a phone) it opens under the alert at its
- * left edge and is never wider than the alert.
+ * The popup opens under the button. When the alert is narrower than `sm` (a phone) the buttons stack, and the popup
+ * is never wider than the button row.
  */
 function AnalysisMenu({
   label,
@@ -705,8 +705,8 @@ function AnalysisMenu({
   const close = useCallback(() => setOpen(false), []);
   useDismiss(open, root, close);
   return (
-    // From `sm` the popup is placed against the button; narrower, against the alert (the nearest `relative`).
-    <div ref={root} className="cq-sm:relative">
+    // Narrower than `sm` the buttons stack and each takes the full row, so its popup can span the row under it.
+    <div ref={root} className="relative w-full cq-sm:w-auto">
       <Button
         size="s"
         variant={variant}
@@ -758,7 +758,6 @@ export function BudgetAnalysisAlert({ open }: { /** Start with one popup open. F
     <div className="@container">
       <Alert
         variant="warning"
-        className="relative"
         title="Budget files need your input"
         description="The analysis of the imported files has finished. Review the results to finalize the new versions, and check the files that failed."
         actions={

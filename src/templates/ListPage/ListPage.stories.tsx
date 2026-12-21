@@ -164,7 +164,7 @@ export const Mobile: Story = {
 
 /**
  * Phone (384px), budgets list: the header title stacks under its list name, badges and More move to a second line,
- * the alert buttons and the toolbar wrap, and an alert popup opens under the alert, as wide as it. The pinned first
+ * the alert buttons and the toolbar wrap, and an alert popup opens under its button, no wider than the button row. The pinned first
  * column starts at no more than half the table's width; drag its edge (the grip in the header) to make it wider or
  * narrower.
  */

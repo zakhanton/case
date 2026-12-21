@@ -60,7 +60,7 @@ Each button opens a popup `Container` (size `l`, 480px, so names and dates fit) 
 - Title: the asset name. Description: "Legal entity · PMC".
 - A second `ItemContent` at the right: when the analysis finished, in the table's date format ("Dec 15, 2026 11:42 AM"), Body S `on-surface-muted`.
 
-Picking a budget opens it. When the alert is narrower than `sm` (640px, a phone) the popup opens under the alert at its left edge instead, and is never wider than the alert (`max-w-full`).
+Picking a budget opens it. When the alert is narrower than `sm` (640px, a phone) the buttons stack, one per row; the popup still opens under its button and is never wider than the button row (`max-w-full`).
 
 ## Rules
 
