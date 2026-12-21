@@ -28,6 +28,7 @@ Left to right, `gap-l` apart:
    - Title (`title`, required): `body-m` medium, `on-surface`, sentence case.
    - Text (`description`, optional): `body-m` regular, `on-surface-muted`, sentence case; wraps.
    - Buttons (`actions`, optional): size `s` `Button`s under the text, left aligned, `gap-l` apart, `mt-l` above. Use `outline`, or `primary` for the main one. Title Case labels.
+   - A button that acts on several records can list them: it shows their number (`counter`) and the `expand-down` trailing icon, and opens a popup `Container` under it with one `Item` per record. Picking a record opens it. Example: the budgets list's analysis alert (ListPage, Analysis Alert).
 
 | | |
 | --- | --- |

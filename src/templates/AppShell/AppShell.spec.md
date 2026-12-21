@@ -48,7 +48,7 @@ From the bottom up. Only these set a `z-index`; headers, widgets and boards have
 
 | Layer | What |
 | --- | --- |
-| Content | The content area is one layer (`isolate`). Whatever stacks inside it stays inside: a table's sticky header row (`z-10`) and pinned column, scroll shades and a floating footer (`z-10`), popups opened from a widget header or the list toolbar (`z-20`, over the rest of the content) |
+| Content | The content area is one layer (`isolate`). Whatever stacks inside it stays inside: a table's sticky header row (`z-10`) and pinned column, scroll shades and a floating footer (`z-10`), popups opened from a widget header, the list toolbar or an alert (`z-20`, over the rest of the content) |
 | Side panel over the page | `z-10`, below `xl` |
 | Page header popups | `z-20`: dropdowns opened from the page header (status, title control, More). They lie over the content and an overlaid side panel. The header itself has no layer |
 | Menu | A submenu flyout `z-30`; below `lg` the `backdrop` `z-30` and the menu drawer `z-40` |

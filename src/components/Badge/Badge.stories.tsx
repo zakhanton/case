@@ -10,7 +10,7 @@ const meta = {
   args: { label: 'Badge' },
   argTypes: {
     variant: { control: 'select', options: badgeVariants },
-    size: { control: 'inline-radio', options: ['xs', 's'] },
+    size: { control: 'inline-radio', options: ['xxs', 'xs', 's'] },
   },
 } satisfies Meta<typeof Badge>;
 
@@ -22,7 +22,7 @@ export const Default: Story = {};
 export const Status: Story = {
   render: (args) => (
     <div className="flex flex-col gap-xl">
-      {(['xs', 's'] as const).map((size) => (
+      {(['xxs', 'xs', 's'] as const).map((size) => (
         <div key={size} className="flex flex-wrap items-center gap-l">
           {statusVariants.map((variant) => (
             <Badge key={variant} {...args} size={size} variant={variant} label={variant} />
@@ -36,7 +36,7 @@ export const Status: Story = {
 export const Action: Story = {
   render: (args) => (
     <div className="flex flex-col gap-xl">
-      {(['xs', 's'] as const).map((size) => (
+      {(['xxs', 'xs', 's'] as const).map((size) => (
         <div key={size} className="flex flex-wrap items-center gap-l">
           {actionVariants.map((variant) => (
             <Badge key={variant} {...args} size={size} variant={variant} label={variant} onClick={() => {}} />
@@ -50,6 +50,7 @@ export const Action: Story = {
 export const Sizes: Story = {
   render: (args) => (
     <div className="flex items-center gap-l">
+      <Badge {...args} size="xxs" label="Extra extra small" />
       <Badge {...args} size="xs" label="Extra small" />
       <Badge {...args} size="s" label="Small" />
     </div>
@@ -59,7 +60,7 @@ export const Sizes: Story = {
 export const WithIcons: Story = {
   render: (args) => (
     <div className="flex flex-col gap-xl">
-      {(['xs', 's'] as const).map((size) => (
+      {(['xxs', 'xs', 's'] as const).map((size) => (
         <div key={size} className="flex items-center gap-l">
           <Badge {...args} size={size} leadingIcon="check-ring-round" label="Leading" />
           <Badge {...args} size={size} trailingIcon="close-round" label="Trailing" />
@@ -83,7 +84,7 @@ export const StatusWithIcon: Story = {
 export const GhostAction: Story = {
   render: (args) => (
     <div className="flex flex-col gap-xl">
-      {(['xs', 's'] as const).map((size) => (
+      {(['xxs', 'xs', 's'] as const).map((size) => (
         <div key={size} className="flex items-center gap-l">
           <Badge {...args} size={size} variant="ghost" label="Ghost" />
           <Badge {...args} size={size} variant="ghost-action" label="Lease #1042" onClick={() => {}} />
@@ -136,6 +137,7 @@ export const Disabled: Story = {
 export const Counter: Story = {
   render: (args) => (
     <div className="flex items-center gap-l">
+      <Badge {...args} counter size="xxs" label={3} />
       <Badge {...args} counter size="xs" label={3} />
       <Badge {...args} counter size="s" label={12} />
       <Badge {...args} counter size="s" label="99+" />

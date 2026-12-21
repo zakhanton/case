@@ -7,6 +7,11 @@ import { AppShell, type AppShellProps } from '../AppShell';
 
 export interface ListPageProps extends Omit<AppShellProps, 'children' | 'skeleton'> {
   /**
+   * An `Alert` about the whole list, above the toolbar: imported files that need the user, a failed sync. Full width;
+   * it stays while the records load.
+   */
+  alert?: ReactNode;
+  /**
    * Search over the list: an `Input` with the `search` leading icon, first in the toolbar. The toolbar sizes it:
    * `w-width15`, or the whole toolbar width when the content area is under `sm` (640px), with the filters and
    * actions on the next line.
@@ -88,14 +93,15 @@ export function ListPageSkeleton({ columns = 6, rows = 12, size = 'm', media = f
 }
 
 /**
- * Page template for lists of records (units, budgets, members): an `AppShell` whose content area holds a
- * toolbar (search, filters, actions) and one `Table` that fills the rest of the page. The table scrolls in its
+ * Page template for lists of records (units, budgets, members): an `AppShell` whose content area holds an
+ * optional `Alert`, a toolbar (search, filters, actions) and one `Table` that fills the rest of the page. The table scrolls in its
  * own container with its header stuck, so the toolbar and page header always stay in view.
  *
  * Narrow (content area under `sm`, 640px) the search takes the whole first line of the toolbar and the filters and
  * actions share the line under it; the table keeps its columns and scrolls sideways under its pinned first column.
  */
 export function ListPage({
+  alert,
   search,
   filters,
   actions,
@@ -111,6 +117,11 @@ export function ListPage({
   return (
     <AppShell {...shell}>
       <div data-slot="list-page" className={clsx('@container flex h-full flex-col gap-xl', footerShown && 'pb-height5')}>
+        {alert && (
+          <div data-slot="list-page-alert" className="shrink-0">
+            {alert}
+          </div>
+        )}
         {toolbar && (
           // Narrow content area: search takes the first line, filters and actions share the line under it.
           <div data-slot="list-page-toolbar" className="flex shrink-0 flex-col gap-l cq-sm:flex-row cq-sm:items-center">

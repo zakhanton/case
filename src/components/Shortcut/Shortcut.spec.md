@@ -15,12 +15,13 @@ Surface tokens, since the shortcut is non-interactive: background `bg-surface-mu
 
 | Size | Height and min width | Padding X | Label | Icon |
 | --- | --- | --- | --- | --- |
+| `xxs` | `h-height1`, `min-w-height1` (16px) | `px-xs` (2px) | `text-body-s font-medium` (Body S medium, 12/16) | 12px |
 | `xs` (default) | `h-height1-25`, `min-w-height1-25` (20px) | `px-s` (4px) | `text-body-s font-medium` (Body S medium, 12/16) | 12px |
 | `s` | `h-height1-5`, `min-w-height1-5` (24px) | `px-s` (4px) | `text-body-m font-medium` (Body M medium, 14/20) | 16px |
 
 A single character is a square key (min width = height); longer labels grow wider. Corners are `rounded-sm` (4px). Icon and label are `gap-s` (4px) apart.
 
-Use `xs` in menus, tooltips and inline text; `s` next to M-size controls.
+Use `xxs` inside size `s` buttons, `xs` in menus, tooltips and inline text, `s` next to M-size controls.
 
 ## States
 

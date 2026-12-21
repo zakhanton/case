@@ -81,4 +81,4 @@ A modal that asks the user to confirm one action ("Delete Property"): `variant="
 - Rows in a body are `Item`s in an `ItemGroup` (one variant per list); never build your own rows.
 - A modal that only confirms one action is a confirmation modal (`confirmation`): one title line in the header (no subtitle), no header icon buttons, actions in the footer only.
 - Footers are always `ModalFooter` (modal) or `FloatingFooter` (popup, dropdown, drawer); never build your own.
-- Pick the width from the size table; never set your own width. The one exception: a dropdown grows to the width of its field when the field is wider (`min-w-full`).
+- Pick the width from the size table; never set your own width. Two exceptions: a dropdown grows to the width of its field when the field is wider (`min-w-full`), and a popup on a narrow screen may be capped at the width of the area it opens in (`max-w-full`, with its positioning wrapper spanning that area), so it never runs off the page.
