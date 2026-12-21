@@ -22,6 +22,7 @@ const kpiRow = (
     <KpiCard
       label="Net operating income"
       info={kpiInfo.noi}
+      date={<AsOfDate align="end" />}
       value="€17.6M"
       delta={{ value: '+3.4%', direction: 'up', good: true }}
       comparison="vs budget"
@@ -29,6 +30,7 @@ const kpiRow = (
     <KpiCard
       label="Occupancy"
       info={kpiInfo.occupancy}
+      date={<AsOfDate align="end" />}
       value="94.6%"
       delta={{ value: '+1.2 pp', direction: 'up', good: true }}
       comparison="vs Dec 2025"
@@ -38,6 +40,7 @@ const kpiRow = (
     <KpiCard
       label="Rent arrears"
       info={kpiInfo.arrears}
+      date={<AsOfDate align="end" />}
       value="€412K"
       delta={{ value: '+8.5%', direction: 'up', good: false }}
       comparison="vs last month"

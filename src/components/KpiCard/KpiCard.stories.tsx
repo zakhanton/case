@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { specDescription } from '../../docs/spec';
-import { kpiInfo } from '../../docs/examples/realEstate';
+import { AsOfDate, kpiInfo } from '../../docs/examples/realEstate';
 import { KpiCard } from './KpiCard';
 import spec from './KpiCard.spec.md?raw';
 
@@ -32,6 +32,16 @@ type Story = StoryObj<typeof meta>;
 
 /** Classic card. Hover the info icon for the short description and the "More Info" button; click it for the full description. */
 export const Default: Story = {};
+
+/**
+ * With its own date (`date`): a single-date `PeriodPicker` at the right of the label row, yesterday by default. On a
+ * dashboard it follows the dashboard date; pick another date to see the value on that day. No period picker: the
+ * comparison period is a widget setting.
+ */
+export const WithDate: Story = {
+  args: { date: <AsOfDate align="end" /> },
+  argTypes: { date: { control: false } },
+};
 
 const noiTrend = [1.38, 1.41, 1.36, 1.44, 1.47, 1.45, 1.5, 1.52, 1.49, 1.55, 1.53, 1.58];
 

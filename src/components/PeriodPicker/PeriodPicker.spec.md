@@ -50,7 +50,7 @@ A dashboard's page header has a date badge (`variant="badge"`, `selection="singl
 
 - Presets: Yesterday (default; never Today, whose data may not be complete), End of last month, End of last quarter, End of last year, and a custom day in the calendar up to yesterday. The badge shows the date, `12/14/2026`.
 - The page passes the day to `DashboardPage` `date` (`resolvePeriod(value, presets)?.end`); the template hands it to its widgets (`DashboardDateProvider`).
-- Every widget has its own date picker (`selection="single"`) that shows the dashboard date (`useWidgetDate`, `periodFromDate`: the preset on the same day, otherwise a custom date). People can pick another date for one widget, to explore values on other dates; it keeps it until the dashboard date changes, then follows the new one. KPI cards show data as of the dashboard date; their comparison periods are widget settings (specified later).
+- Every widget has its own date picker (`selection="single"`) that shows the dashboard date (`useWidgetDate`, `periodFromDate`: the preset on the same day, otherwise a custom date). People can pick another date for one widget, to explore values on other dates; it keeps it until the dashboard date changes, then follows the new one. KPI cards have the same date picker (`KpiCard` `date`), never a period; their comparison periods are widget settings (specified later).
 - Charts over a period (NOI, occupancy, operating expenses) also have their own period picker (`selection="range"`) after the date; the dashboard date doesn't change it.
 
 ## Behavior
