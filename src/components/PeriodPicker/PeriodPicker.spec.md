@@ -1,6 +1,6 @@
 # PeriodPicker
 
-Sets the period a widget shows: one of its predefined periods, or a custom period picked in a calendar. Every widget whose data depends on time has one in its header, and a dashboard has one in its page header that sets the period of all its widgets (see Dashboard Period). Built from library parts: `Button` / `ButtonGroup`, `Badge`, a `dropdown` `Container`, `Item`s and a range `Calendar` (from `DatePicker`).
+Sets the period a widget shows: one of its predefined periods, or a custom period picked in a calendar. Every widget whose data depends on time has one in its header, and a dashboard has a date picker in its page header that sets the date its widgets show data for (see Dashboard Date). Built from library parts: `Button` / `ButtonGroup`, `Badge`, a `dropdown` `Container`, `Item`s and a range `Calendar` (from `DatePicker`).
 
 ## Value
 
@@ -21,7 +21,7 @@ Sets the period a widget shows: one of its predefined periods, or a custom perio
 | --- | --- | --- |
 | `segmented` (default) | Toolbar row of a `WidgetHeader` (`toolbar`), first control | Size `s` `ButtonGroup`: one segment per preset ("Month", "Quarter", "Year"), then a Custom segment with the `calendar` icon |
 | `dropdown` | Compact `WidgetHeader`, first item in `actions`, before the icon buttons; or the toolbar row of a narrow widget | One size `s` outline `Button`: `calendar` icon, the period, `expand-down` |
-| `badge` | `PageHeader` `badges` of a dashboard, after the filters: the dashboard period | One size `s` `outline` `Badge`: `calendar` icon, the period, `expand-down`. Opens the same dropdown as `dropdown`. |
+| `badge` | `PageHeader` `badges` of a dashboard, after the filters: the dashboard date (`selection="single"`) | One size `s` `outline` `Badge`: `calendar` icon, the date, `expand-down`. Opens the same dropdown as `dropdown`. |
 
 `align` sets the edge the popup lines up with: `start` (default) for a picker at the start of a toolbar row or in the page header badges, `end` for one in the header actions, so the popup opens inside the widget.
 
@@ -44,18 +44,15 @@ Sets the period a widget shows: one of its predefined periods, or a custom perio
 - First pick starts the range, the second ends it; hovering previews it. Ends are `primary`, the days between sit on a `surface-accent` band (see `DatePicker`, Calendar range).
 - `max` is usually the last day with data, `min` the first; cells outside are disabled.
 
-## Dashboard Period
+## Dashboard Date
 
-The period badge in a dashboard's page header (`variant="badge"`) sets the period of every widget on it:
+A dashboard's page header has a date badge (`variant="badge"`, `selection="single"`): one day, never a period. The dashboard shows data for that date.
 
-- The page passes the badge's dates to `DashboardPage` `period` (`resolvePeriod(value, presets)`); the template hands them to its widgets (`DashboardPeriodProvider`).
-- Each widget picker keeps its own presets and unit and shows the dashboard period in them (`useWidgetPeriod`, `periodFromRange`): the preset that covers the same days (whole months for `unit="month"`), otherwise a custom period. Year to date is the Year segment of a toolbar row (January to the current month), Quarter to date its Quarter segment, Last year the Fiscal year 2025 preset; a snapshot (`selection="single"`) shows the last day of the period ("Today", "End of last year").
-- People can still pick another period in any widget. That widget keeps it until the dashboard period changes; then every widget shows the new dashboard period again.
-
-| | |
-| --- | --- |
-| Header badge presets | Month to date, Quarter to date, Year to date (default), Last 12 months, Last year, custom range of days |
-| Widget pickers | Unchanged: their own presets, variant and unit |
+- Presets: Today (default), End of last month, End of last quarter, End of last year, and a custom day in the calendar.
+- The page passes the day to `DashboardPage` `date` (`resolvePeriod(value, presets)?.end`); the template hands it to its widgets (`DashboardDateProvider`).
+- KPI cards and table widgets show data as of the dashboard date. They have no picker of their own; their column and comparison periods are widget settings (specified later).
+- Snapshot charts (a date picker, `selection="single"`) show the dashboard date in their picker (`useWidgetDate`, `periodFromDate`: the preset on the same day, otherwise a custom date). People can pick another date for one widget; it keeps it until the dashboard date changes, then follows the new one.
+- Charts over a period (NOI, occupancy, operating expenses) keep their own period picker (`selection="range"`); the dashboard date doesn't change it.
 
 ## Behavior
 
@@ -68,7 +65,7 @@ The period badge in a dashboard's page header (`variant="badge"`) sets the perio
 
 Presets are set per widget (to be specified with the widget settings). Typical sets:
 
-- Page header badge: the dropdown set below, with a custom range of days.
+- Page header badge: Today, End of last month, End of last quarter, End of last year, with a custom day.
 
 - Toolbar row: Month, Quarter, Year (the current ones), labels in Title Case (they are buttons).
 - Dropdown: Month to date, Quarter to date, Year to date, Last 12 months, Last year, labels in sentence case (they are list items).
@@ -76,7 +73,7 @@ Presets are set per widget (to be specified with the widget settings). Typical s
 ## Rules
 
 - One period picker per widget, always the first control: start of the toolbar row, or first in the header actions. It does not count toward the 3 visible icon actions.
-- One period badge per dashboard, the last of the page header badges. Widget pickers on a dashboard follow it (`useWidgetPeriod`).
+- One date badge per dashboard, the last of the page header badges, always `selection="single"`. Widget date pickers on a dashboard follow it (`useWidgetDate`).
 - In a narrow widget (one grid column), put the dropdown in the toolbar row: in the title row it would leave the title too little room.
 - Dates are US format (`MM/DD/YYYY`, `MM/YYYY`), as in `DatePicker`.
 - Use regular icons only: `calendar`, `expand-down`.

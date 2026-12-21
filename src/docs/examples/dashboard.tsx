@@ -7,7 +7,7 @@ import { PageHeader } from '../../components/Header';
 import { PeriodPicker, resolvePeriod, type PeriodValue } from '../../components/PeriodPicker';
 import { DashboardPage } from '../../templates/DashboardPage';
 import { PortalNavigation } from './navigation';
-import { exampleToday, periodToDatePresets } from './realEstate';
+import { asOfPresets, exampleToday } from './realEstate';
 
 interface PortfolioAsset {
   id: string;
@@ -79,12 +79,12 @@ export function useDashboardFilters(initialAssets: string[] = ['riverside']) {
 }
 
 export interface PortfolioDashboardProps {
-  /** `DashboardRow`s. Widget period pickers in them follow the period in the header. */
+  /** `DashboardRow`s. Widget date pickers in them follow the date in the header. */
   children?: ReactNode;
   /** Assets selected at the start. Default one asset, Riverside Offices. */
   initialAssets?: string[];
   /** Start with one header dropdown open. For previews. */
-  open?: 'assets' | 'entities' | 'period';
+  open?: 'assets' | 'entities' | 'date';
   loading?: boolean;
   /** Start with the menu collapsed. */
   collapsed?: boolean;
@@ -92,13 +92,13 @@ export interface PortfolioDashboardProps {
 
 /**
  * The Portfolio Overview dashboard: the page header with a favorite toggle and the filters (assets, legal entities,
- * period) after the title, then the rows. The period in the header is the period of every widget, until a widget
- * gets its own.
+ * date) after the title, then the rows. KPI cards, the table widget and snapshot charts show data as of the date in
+ * the header (a snapshot chart can get its own date); charts over a period keep their own period.
  */
 export function PortfolioDashboard({ children, initialAssets, open, loading, collapsed }: PortfolioDashboardProps) {
   const [favorite, setFavorite] = useState(false);
   const filters = useDashboardFilters(initialAssets);
-  const [period, setPeriod] = useState<PeriodValue>('ytd');
+  const [date, setDate] = useState<PeriodValue>('today');
   const header = (
     <PageHeader
       title="Portfolio Overview"
@@ -130,7 +130,7 @@ export function PortfolioDashboard({ children, initialAssets, open, loading, col
             allLabel="All legal entities"
             defaultOpen={open === 'entities'}
           />
-          <PeriodPickerBadge value={period} onChange={setPeriod} defaultOpen={open === 'period'} />
+          <DateBadge value={date} onChange={setDate} defaultOpen={open === 'date'} />
         </>
       }
       actions={
@@ -145,7 +145,7 @@ export function PortfolioDashboard({ children, initialAssets, open, loading, col
     <DashboardPage
       navigation={<PortalNavigation defaultCollapsed={collapsed} />}
       header={header}
-      period={resolvePeriod(period, periodToDatePresets)}
+      date={resolvePeriod(date, asOfPresets)?.end}
       loading={loading}
     >
       {children}
@@ -153,8 +153,8 @@ export function PortfolioDashboard({ children, initialAssets, open, loading, col
   );
 }
 
-/** The dashboard period in the header: periods to date, rolling periods and a custom range of days. */
-function PeriodPickerBadge({
+/** The dashboard date in the header: "as of" presets (Today, End of last month…) or a custom day. */
+function DateBadge({
   value,
   onChange,
   defaultOpen,
@@ -166,9 +166,10 @@ function PeriodPickerBadge({
   return (
     <PeriodPicker
       variant="badge"
+      selection="single"
       unit="day"
-      label="Dashboard period"
-      presets={periodToDatePresets}
+      label="Dashboard date"
+      presets={asOfPresets}
       value={value}
       onChange={onChange}
       max={exampleToday}

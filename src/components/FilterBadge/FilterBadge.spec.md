@@ -50,7 +50,7 @@ The dropdown opens in `document.body` (see `FloatingPopup` in `src/lib/floating.
 
 ## Rules
 
-- Only in the `PageHeader` `badges`, after the favorite toggle, before the period badge (`PeriodPicker` `badge`).
+- Only in the `PageHeader` `badges`, after the favorite toggle, before the date badge (`PeriodPicker` `badge`).
 - Option names and descriptions are sentence case (they are list items); the dropdown title is Title Case.
 - Never leave a filter empty: a page always shows at least one asset and one legal entity.
 - Use regular icons only: `home`, `building`, `expand-down`, `search`.

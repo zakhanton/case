@@ -65,14 +65,26 @@ export function FloatingPopup({ anchor, align = 'start', onDismiss, popupRef, ch
       if (left < lo) left = box.left;
       el.style.left = `${Math.max(lo, Math.min(left, hi - width))}px`;
       el.style.top = `${box.bottom}px`;
+      el.style.visibility = '';
     };
-    place();
     // The anchor can change size while the popup is open (a badge showing the new selection).
     const observer = new ResizeObserver(place);
-    if (anchor.current) observer.observe(anchor.current);
+    const start = () => {
+      place();
+      if (anchor.current) observer.observe(anchor.current);
+    };
+    // A popup that is open from the start mounts before its anchor's ref is set: place it on the next frame,
+    // hidden until then.
+    let frame = 0;
+    if (anchor.current) start();
+    else {
+      if (popup.current) popup.current.style.visibility = 'hidden';
+      frame = requestAnimationFrame(start);
+    }
     window.addEventListener('scroll', place, true);
     window.addEventListener('resize', place);
     return () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('scroll', place, true);
       window.removeEventListener('resize', place);

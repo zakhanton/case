@@ -11,7 +11,7 @@ import { Item, ItemContent, ItemGroup, ItemGroupLabel, ItemMedia, ItemSeparator,
 import { Table, TableAction, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/Table';
 import { Tooltip } from '../../components/Tooltip';
 import { Chart, formatEuro, formatPercent, type ChartProps } from '../../components/Chart';
-import { PeriodPicker, useWidgetPeriod, type PeriodPreset, type PeriodValue } from '../../components/PeriodPicker';
+import { PeriodPicker, useWidgetDate, type PeriodPreset, type PeriodValue } from '../../components/PeriodPicker';
 import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -213,11 +213,11 @@ export const periodToDatePresets: PeriodPreset[] = [
 ];
 
 /**
- * Period picker for a toolbar row: Month, Quarter, Year and a custom range of months. On a dashboard with a period
- * it follows the dashboard period (`useWidgetPeriod`), like every widget picker below.
+ * Period picker for a toolbar row: Month, Quarter, Year and a custom range of months. A chart over a period keeps its
+ * own period; the dashboard date doesn't change it.
  */
 export function ToolbarPeriod({ defaultValue = 'year' }: { defaultValue?: PeriodValue }) {
-  const [period, setPeriod] = useWidgetPeriod({ presets: periodPresets, defaultValue });
+  const [period, setPeriod] = useState<PeriodValue>(defaultValue);
   return <PeriodPicker presets={periodPresets} value={period} onChange={setPeriod} max={exampleToday} today={exampleToday} />;
 }
 
@@ -226,7 +226,7 @@ export function ToolbarPeriod({ defaultValue = 'year' }: { defaultValue?: Period
  * periods to date, rolling periods and a custom range of days.
  */
 export function HeaderPeriod({ defaultValue = 'ytd', align = 'end' }: { defaultValue?: PeriodValue; align?: 'start' | 'end' }) {
-  const [period, setPeriod] = useWidgetPeriod({ presets: periodToDatePresets, unit: 'day', defaultValue });
+  const [period, setPeriod] = useState<PeriodValue>(defaultValue);
   return (
     <PeriodPicker
       variant="dropdown"
@@ -251,10 +251,10 @@ export const asOfPresets: PeriodPreset[] = [
 
 /**
  * Date picker for a snapshot widget, in its toolbar row: "as of" presets or a custom day. On a dashboard it shows the
- * last day of the dashboard period.
+ * dashboard date (`useWidgetDate`) until people pick another date for this widget.
  */
 export function AsOfDate({ defaultValue = 'today' }: { defaultValue?: PeriodValue }) {
-  const [date, setDate] = useWidgetPeriod({ presets: asOfPresets, unit: 'day', selection: 'single', defaultValue });
+  const [date, setDate] = useWidgetDate({ presets: asOfPresets, defaultValue });
   return (
     <PeriodPicker
       variant="dropdown"
@@ -277,20 +277,6 @@ export const fiscalYearPresets: PeriodPreset[] = [2026, 2025, 2024].map((y) => (
   range: { start: new Date(y, 0, 1), end: new Date(y, 11, 1) },
 }));
 
-function StatementPeriod() {
-  const [period, setPeriod] = useWidgetPeriod({ presets: fiscalYearPresets, defaultValue: 'fy2026' });
-  return (
-    <PeriodPicker
-      variant="dropdown"
-      align="end"
-      presets={fiscalYearPresets}
-      value={period}
-      onChange={setPeriod}
-      max={exampleToday}
-      today={exampleToday}
-    />
-  );
-}
 
 /** A chart in a widget frame with a compact header, or a toolbar row header when `toolbar` is set. */
 export function ChartWidget({
@@ -698,7 +684,6 @@ export function StatementWidget({ className, toolbar }: { className?: string; to
         info="Portfolio income statement for 2026: actual against budget per quarter and for the full year, with key ratios."
         actions={
           <>
-            <StatementPeriod />
             <ColumnsMenu columns={columns} onChange={setColumns} />
             <IconButton icon="full" label="Full Screen" variant="ghost" size="s" />
             <IconButton icon="meatballs-menu" label="More" variant="ghost" size="s" />

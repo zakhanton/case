@@ -32,8 +32,8 @@ export interface PeriodPickerProps {
    * `segmented` (default): the presets as a size `s` `ButtonGroup` with a Custom segment, for a widget's toolbar row.
    * `dropdown`: one size `s` button showing the period; the presets list and the calendar open under it, for a
    * compact widget header.
-   * `badge`: a size `s` `outline` `Badge` showing the period, with the same dropdown, for the `PageHeader` badges of
-   * a dashboard: it sets the dashboard period that every widget follows (`DashboardPeriodProvider`).
+   * `badge`: a size `s` `outline` `Badge` showing the date, with the same dropdown, for the `PageHeader` badges of
+   * a dashboard: with `selection="single"` it sets the dashboard date its widgets follow (`DashboardDateProvider`).
    */
   variant?: PeriodPickerVariant;
   /** Predefined periods, in order. */
@@ -270,9 +270,9 @@ export function PeriodPicker({
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Dashboard period: set in the page header, followed by every widget
+// Dashboard date: set in the page header, followed by the widgets that show data as of a date
 
-/** The dates a value covers: a custom range as is, a preset by its `range` (`undefined` for a preset without one). */
+/** The dates a value covers: a custom value as is, a preset by its `range` (`undefined` for a preset without one). */
 export function resolvePeriod(value: PeriodValue, presets: PeriodPreset[]): DateRange | undefined {
   return isPeriodRange(value) ? value : presets.find((p) => p.id === value)?.range;
 }
@@ -282,61 +282,52 @@ const sameDay = (a: Date, b: Date) =>
 const sameMonth = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
 
 /**
- * The value a picker shows for a range of dates (the dashboard period): the preset that covers the same days (whole
- * months with `unit="month"`), or the range as a custom period. With `selection="single"` it is the range's last
- * day (month): a snapshot "as of" the end of the period.
+ * The value a `selection="single"` picker shows for a date (the dashboard date): the preset on the same day (month
+ * with `unit="month"`), or the date as a custom date.
  */
-export function periodFromRange(
-  range: DateRange,
-  presets: PeriodPreset[],
-  { unit = 'month', selection = 'range' }: { unit?: PeriodUnit; selection?: PeriodSelection } = {},
-): PeriodValue {
-  const trim = (d: Date) =>
-    unit === 'month' ? new Date(d.getFullYear(), d.getMonth(), 1) : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+export function periodFromDate(date: Date, presets: PeriodPreset[], { unit = 'day' }: { unit?: PeriodUnit } = {}): PeriodValue {
+  const day =
+    unit === 'month' ? new Date(date.getFullYear(), date.getMonth(), 1) : new Date(date.getFullYear(), date.getMonth(), date.getDate());
   const same = unit === 'month' ? sameMonth : sameDay;
-  const end = trim(range.end);
-  const target = { start: selection === 'single' ? end : trim(range.start), end };
-  const match = presets.find((p) => p.range && same(p.range.start, target.start) && same(p.range.end, target.end));
-  return match ? match.id : target;
+  const match = presets.find((p) => p.range && same(p.range.start, day) && same(p.range.end, day));
+  return match ? match.id : { start: day, end: day };
 }
 
-const DashboardPeriodContext = createContext<DateRange | null>(null);
+const DashboardDateContext = createContext<Date | null>(null);
 
 /**
- * Hands the dashboard period (the `badge` picker in the page header) to the widgets inside it. `DashboardPage` sets
- * it from its `period` prop.
+ * Hands the dashboard date (the `badge` date picker in the page header) to the widgets inside it. `DashboardPage`
+ * sets it from its `date` prop.
  */
-export function DashboardPeriodProvider({ period, children }: { period?: DateRange | null; children?: ReactNode }) {
-  return <DashboardPeriodContext.Provider value={period ?? null}>{children}</DashboardPeriodContext.Provider>;
+export function DashboardDateProvider({ date, children }: { date?: Date | null; children?: ReactNode }) {
+  return <DashboardDateContext.Provider value={date ?? null}>{children}</DashboardDateContext.Provider>;
 }
 
-/** The dashboard period around a widget, or `null` outside a dashboard (or one without a period). */
-export function useDashboardPeriod() {
-  return useContext(DashboardPeriodContext);
+/** The dashboard date around a widget, or `null` outside a dashboard (or one without a date). */
+export function useDashboardDate() {
+  return useContext(DashboardDateContext);
 }
 
-export interface WidgetPeriodOptions {
-  /** The widget picker's presets. */
+export interface WidgetDateOptions {
+  /** The widget date picker's presets ("Today", "End of last month"…). */
   presets: PeriodPreset[];
-  /** The widget picker's `unit`. Default `month`. */
+  /** The widget picker's `unit`. Default `day`. */
   unit?: PeriodUnit;
-  /** The widget picker's `selection`. Default `range`. */
-  selection?: PeriodSelection;
-  /** The period outside a dashboard (or on a dashboard without a period). */
+  /** The date outside a dashboard (or on a dashboard without a date). */
   defaultValue: PeriodValue;
 }
 
 /**
- * State for a widget's `PeriodPicker` that follows the dashboard period: the widget shows the dashboard period
- * (`periodFromRange`) until people pick another one for it; that choice lasts until the dashboard period changes,
- * then every widget follows the new one again. Returns `[value, onChange]` for the picker.
+ * State for a widget's date picker (`selection="single"`) that follows the dashboard date: the widget shows the
+ * dashboard date (`periodFromDate`) until people pick another date for it; that choice lasts until the dashboard
+ * date changes, then the widget follows the new one again. Returns `[value, onChange]` for the picker.
  */
-export function useWidgetPeriod({ presets, unit = 'month', selection = 'range', defaultValue }: WidgetPeriodOptions) {
-  const dashboard = useDashboardPeriod();
-  // A widget's own choice belongs to the dashboard period it was made under.
-  const key = dashboard ? `${dashboard.start.getTime()}-${dashboard.end.getTime()}` : '';
+export function useWidgetDate({ presets, unit = 'day', defaultValue }: WidgetDateOptions) {
+  const dashboard = useDashboardDate();
+  // A widget's own choice belongs to the dashboard date it was made under.
+  const key = dashboard ? String(dashboard.getTime()) : '';
   const [own, setOwn] = useState<{ key: string; value: PeriodValue } | null>(null);
-  const followed = dashboard ? periodFromRange(dashboard, presets, { unit, selection }) : defaultValue;
+  const followed = dashboard ? periodFromDate(dashboard, presets, { unit }) : defaultValue;
   const value = own && own.key === key ? own.value : followed;
   const onChange = (next: PeriodValue) => setOwn({ key, value: next });
   return [value, onChange] as const;

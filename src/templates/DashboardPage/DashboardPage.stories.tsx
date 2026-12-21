@@ -89,7 +89,7 @@ type Story = StoryObj<typeof meta>;
  * on a 1280px screen the content area passes 1024px and the grid goes from 2 to 3 columns.
  *
  * The header: a favorite toggle, then the filters: one asset (Riverside Offices), its legal entities, and the
- * dashboard period (Year to date). Change the period: every widget period follows it.
+ * dashboard date (Today). Change the date: KPI cards, the table and snapshot charts follow it.
  */
 export const Default: Story = {};
 
@@ -122,13 +122,13 @@ export const LegalEntityFilter: Story = {
 };
 
 /**
- * Dashboard period open: periods to date, rolling periods and a custom range of days. The period picked here is the
- * period of every widget (each shows it in its own picker); a widget can still get its own period until the
- * dashboard period changes again.
+ * Dashboard date open: one day ("Today", "End of last month"…, or a custom day), never a period. KPI cards, the
+ * table widget and snapshot charts show data as of it; a snapshot chart can still get its own date until the
+ * dashboard date changes again. Charts over a period (NOI, occupancy, opex) keep their own period picker.
  */
-export const PeriodFilter: Story = {
-  name: 'Period Filter',
-  render: () => <PortfolioDashboard open="period">{rows}</PortfolioDashboard>,
+export const DateFilter: Story = {
+  name: 'Date Filter',
+  render: () => <PortfolioDashboard open="date">{rows}</PortfolioDashboard>,
 };
 
 /** The grid alone in a box you can resize (drag its bottom-right corner): the label shows its width and column count. */

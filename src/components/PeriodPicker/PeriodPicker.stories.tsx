@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { specDescription } from '../../docs/spec';
-import { AsOfDate, HeaderPeriod, ToolbarPeriod, asOfPresets, exampleToday, periodPresets, periodToDatePresets } from '../../docs/examples/realEstate';
+import { AsOfDate, ToolbarPeriod, asOfPresets, exampleToday, periodPresets, periodToDatePresets } from '../../docs/examples/realEstate';
 import {
-  DashboardPeriodProvider,
+  DashboardDateProvider,
   PeriodPicker,
   formatPeriod,
   isPeriodRange,
@@ -147,48 +147,49 @@ export const PresetsOnly: Story = {
 };
 
 /**
- * Badge, for the page header of a dashboard: a size `s` outline badge with the period. It opens the same list and
- * calendar as the dropdown and sets the dashboard period.
+ * Badge, for the page header of a dashboard: a size `s` outline badge with one date (`selection="single"`): "as of"
+ * presets or a custom day. It sets the dashboard date.
  */
 export const Badge: Story = {
   render: () => (
     <div className="flex flex-wrap items-start gap-xxxl">
-      <Example variant="badge" unit="day" label="Dashboard period" presets={periodToDatePresets} defaultValue="ytd" />
+      <Example variant="badge" selection="single" unit="day" label="Dashboard date" presets={asOfPresets} defaultValue="today" />
       <Example
         variant="badge"
+        selection="single"
         unit="day"
-        label="Dashboard period"
-        presets={periodToDatePresets}
-        defaultValue={{ start: new Date(2026, 6, 1), end: new Date(2026, 8, 30) }}
+        label="Dashboard date"
+        presets={asOfPresets}
+        defaultValue={{ start: new Date(2026, 9, 31), end: new Date(2026, 9, 31) }}
       />
     </div>
   ),
 };
 
-/** A dashboard period badge over three widget pickers that follow it (`DashboardPeriodProvider`, `useWidgetPeriod`). */
+/** A dashboard date badge over a snapshot widget's date picker that follows it, and a period picker that doesn't. */
 function FollowingPickers() {
-  const [period, setPeriod] = useState<PeriodValue>('qtd');
+  const [date, setDate] = useState<PeriodValue>('today');
   return (
     <div className="flex flex-col items-start gap-xxl">
       <div className="flex items-center gap-l">
-        <span className="text-body-m text-on-surface-muted">Dashboard period</span>
+        <span className="text-body-m text-on-surface-muted">Dashboard date</span>
         <PeriodPicker
           variant="badge"
+          selection="single"
           unit="day"
-          label="Dashboard period"
-          presets={periodToDatePresets}
-          value={period}
-          onChange={setPeriod}
+          label="Dashboard date"
+          presets={asOfPresets}
+          value={date}
+          onChange={setDate}
           max={exampleToday}
           today={exampleToday}
         />
       </div>
-      <DashboardPeriodProvider period={resolvePeriod(period, periodToDatePresets)}>
+      <DashboardDateProvider date={resolvePeriod(date, asOfPresets)?.end}>
         <div className="flex flex-col gap-l">
           {[
-            { name: 'Toolbar row (months)', picker: <ToolbarPeriod /> },
-            { name: 'Compact header (days)', picker: <HeaderPeriod align="start" /> },
-            { name: 'Snapshot (as of a day)', picker: <AsOfDate /> },
+            { name: 'Snapshot chart (follows)', picker: <AsOfDate /> },
+            { name: 'Chart over a period (own)', picker: <ToolbarPeriod /> },
           ].map(({ name, picker }) => (
             <div key={name} className="flex items-center gap-l">
               <span className="w-width15 text-body-s text-on-surface-muted">{name}</span>
@@ -196,17 +197,18 @@ function FollowingPickers() {
             </div>
           ))}
         </div>
-      </DashboardPeriodProvider>
+      </DashboardDateProvider>
     </div>
   );
 }
 
 /**
- * Dashboard period: widget pickers show the period picked in the page header badge, as their own preset where one
- * covers the same months or days (Quarter to date is the Quarter segment), otherwise as a custom period; a snapshot
- * shows the last day. Pick another period in a widget picker: it keeps it until the dashboard period changes.
+ * Dashboard date: a snapshot widget's date picker shows the date picked in the page header badge (as its preset on
+ * the same day, otherwise as a custom date). Pick another date in it: it keeps it until the dashboard date changes.
+ * Charts over a period keep their own period picker. KPI cards and table widgets have no picker and use the
+ * dashboard date.
  */
-export const DashboardPeriod: Story = {
-  name: 'Dashboard Period',
+export const DashboardDate: Story = {
+  name: 'Dashboard Date',
   render: () => <FollowingPickers />,
 };
