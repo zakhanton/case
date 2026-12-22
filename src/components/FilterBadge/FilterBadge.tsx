@@ -50,7 +50,7 @@ export const filterBadgeTexts: FilterBadgeText[] = ['name', 'count'];
 export interface FilterBadgeProps {
   /** What it filters, plural, Title Case: "Assets", "Legal Entities". The dropdown title and the accessible name. */
   label: string;
-  /** Leading icon of the badge, by name from the Icons tab: `home` for assets, `building` for legal entities. */
+  /** Leading icon of the badge, by name from the Icons tab: `home` for assets, `group-share` for legal entities. */
   icon?: IconName;
   /** The options, in list order. */
   options: FilterOption[];

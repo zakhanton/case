@@ -57,7 +57,7 @@ export const Default: Story = {};
 /**
  * The badge text. Assets (`badgeText` `name`): one option shows its name, several the count ("3 assets"), every option
  * `allLabel`. Legal entities (`count`): selected of available, "2 of 2" with every one selected; the only entity of an
- * asset shows its name. Icons: `home` for assets, `building` for legal entities.
+ * asset shows its name. Icons: `home` for assets, `group-share` for legal entities.
  */
 export const BadgeText: Story = {
   name: 'Badge Text',
@@ -74,7 +74,7 @@ export const BadgeText: Story = {
       <Example label="Assets" icon="home" options={assetOptions} value={assetOptions.map((o) => o.id)} allLabel="All assets" />
       <Example
         label="Legal Entities"
-        icon="building"
+        icon="group-share"
         badgeText="count"
         options={entityOptions(['riverside'])}
         value={['riverside-0', 'riverside-1']}
@@ -82,7 +82,7 @@ export const BadgeText: Story = {
       />
       <Example
         label="Legal Entities"
-        icon="building"
+        icon="group-share"
         badgeText="count"
         options={entityOptions(['riverside'])}
         value={['riverside-0']}
@@ -90,7 +90,7 @@ export const BadgeText: Story = {
       />
       <Example
         label="Legal Entities"
-        icon="building"
+        icon="group-share"
         badgeText="count"
         options={entityOptions(['westbrook'])}
         value={['westbrook-0']}
@@ -145,7 +145,7 @@ export const Grouped: Story = {
       <div className={roomy}>
         <Example
           label="Legal Entities"
-          icon="building"
+          icon="group-share"
           badgeText="count"
           options={options}
           value={options.map((o) => o.id).filter((id) => id !== 'station-2')}
@@ -164,7 +164,7 @@ export const FewOptions: Story = {
     <div className="flex h-64 flex-wrap items-start gap-xxxl">
       <Example
         label="Legal Entities"
-        icon="building"
+        icon="group-share"
         badgeText="count"
         options={entityOptions(['riverside'])}
         value={['riverside-0', 'riverside-1']}
@@ -179,7 +179,7 @@ export const FewOptions: Story = {
 export const Disabled: Story = {
   render: () => (
     <div className="flex">
-      <FilterBadge label="Legal Entities" icon="building" options={[]} value={[]} onChange={() => {}} />
+      <FilterBadge label="Legal Entities" icon="group-share" options={[]} value={[]} onChange={() => {}} />
     </div>
   ),
 };

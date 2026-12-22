@@ -123,7 +123,7 @@ export function PortfolioDashboard({ children, initialAssets, open, loading, col
           />
           <FilterBadge
             label="Legal Entities"
-            icon="building"
+            icon="group-share"
             badgeText="count"
             options={entityOptions(filters.assets)}
             value={filters.entities}
