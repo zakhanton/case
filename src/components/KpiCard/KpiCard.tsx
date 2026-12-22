@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { Icon, type IconName } from '../Icon';
+import { Skeleton, SkeletonText } from '../Skeleton';
 import { Tooltip } from '../Tooltip';
 import { Widget } from '../Widget';
 
@@ -52,6 +53,8 @@ export interface KpiCardProps extends HTMLAttributes<HTMLElement> {
    * label row. No period: a KPI's comparison period is a widget setting.
    */
   date?: ReactNode;
+  /** New values are loading: skeletons in place of the value, change, trend and target. Label, info and date stay. */
+  loading?: boolean;
 }
 
 const arrows: Record<KpiDelta['direction'], IconName> = {
@@ -93,21 +96,25 @@ export function Sparkline({ values, className }: { values: number[]; className?:
 }
 
 /** Meter: `accent` fill on an `accent-muted` track. */
-function Meter({ target }: { target: KpiTarget }) {
+function Meter({ target, loading }: { target: KpiTarget; loading: boolean }) {
   const pct = Math.max(0, Math.min(1, target.progress)) * 100;
   return (
     <div className="flex flex-col gap-s">
-      <div
-        role="meter"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(pct)}
-        aria-label={target.label}
-        className="h-1.5 overflow-hidden rounded-full bg-accent-muted"
-      >
-        {/* Width is data (share of target), not a visual constant. */}
-        <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
-      </div>
+      {loading ? (
+        <Skeleton className="h-1.5 w-full rounded-full" />
+      ) : (
+        <div
+          role="meter"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(pct)}
+          aria-label={target.label}
+          className="h-1.5 overflow-hidden rounded-full bg-accent-muted"
+        >
+          {/* Width is data (share of target), not a visual constant. */}
+          <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+        </div>
+      )}
       <span className="text-body-s text-on-surface-muted">{target.label}</span>
     </div>
   );
@@ -164,12 +171,13 @@ export function KpiCard({
   trend,
   target,
   date,
+  loading = false,
   className,
   ...rest
 }: KpiCardProps) {
   const labelRow = <Label label={label} info={info} onMoreInfo={onMoreInfo} />;
   return (
-    <Widget {...rest} className={clsx('gap-l p-xxl', className)}>
+    <Widget {...rest} aria-busy={loading || undefined} className={clsx('gap-l p-xxl', className)}>
       {date ? (
         <div className="flex min-w-0 items-center justify-between gap-l">
           {labelRow}
@@ -178,17 +186,24 @@ export function KpiCard({
       ) : (
         labelRow
       )}
-      <Value value={value} unit={unit} />
+      {loading ? <SkeletonText textStyle="h2" className="w-1/2" /> : <Value value={value} unit={unit} />}
       {(delta || comparison) && (
         <div className="flex min-w-0 items-center gap-l">
-          {delta && <DeltaBadge delta={delta} />}
+          {delta &&
+            (loading ? (
+              <Skeleton>
+                <DeltaBadge delta={delta} />
+              </Skeleton>
+            ) : (
+              <DeltaBadge delta={delta} />
+            ))}
           {comparison && <span className="truncate text-body-s text-on-surface-muted">{comparison}</span>}
         </div>
       )}
-      {trend && <Sparkline values={trend} className="mt-s" />}
+      {trend && (loading ? <Skeleton className="mt-s h-height2 w-full" /> : <Sparkline values={trend} className="mt-s" />)}
       {target && (
         <div className="mt-s">
-          <Meter target={target} />
+          <Meter target={target} loading={loading} />
         </div>
       )}
     </Widget>

@@ -62,6 +62,10 @@ Both: category labels `text-body-s` `on-surface-muted`; column charts have a 1px
 
 The plot takes the full width of its widget.
 
+## Loading
+
+`loading`: new values are on their way. A `Skeleton` as high as the plot takes its place (a circle for `donut`), and each legend item's name turns into a skeleton of its width, so the widget keeps its size. Keep passing the previous data meanwhile. The figure gets `aria-busy`; the legend can't be clicked. Series hidden in the legend show again with the new values.
+
 ## Theming
 
 Colors, font, text sizes, radius and spacing are read at runtime from the token classes (`text-chart-1`, `text-body-s`, `rounded-lg`, `p-l`, …), so a token change restyles every chart. Only the mark specs above (line widths, dash pattern, gaps) are fixed in code.

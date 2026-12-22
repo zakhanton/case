@@ -73,6 +73,10 @@ Padding `px-xxl pb-xxl` (no top padding: the header row height is the space). Ho
 
 Wide tables (periods as column groups of Actual, Budget, Variance) scroll sideways inside the widget with the first column pinned. A table widget's header has a Columns action (`table` icon): a popup with checkbox items to show and hide column groups (periods) and values (Actual, Budget, Variance, Variance %); at least one of each stays on.
 
+## Loading
+
+While new values load (another asset, legal entity or date), the frame, title, date and actions stay and the body shows skeletons: `loading` on its `Chart`, or a `Skeleton` around each value of its `Table` (row and column names stay). Set `aria-busy` on the `Widget`.
+
 ## Rules
 
 - One subject per widget: one chart or one table. A KPI card is a widget of its own (`KpiCard`).

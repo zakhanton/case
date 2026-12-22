@@ -179,3 +179,29 @@ export const KpiRow: Story = {
     </div>
   ),
 };
+
+/** Loading new values, after a filter change: label, info and labels stay, skeletons stand in for the values. */
+export const Loading: Story = {
+  render: () => (
+    <div className="grid grid-cols-3 gap-xxl">
+      <KpiCard
+        loading
+        label="Net operating income"
+        info={kpiInfo.noi}
+        value="€17.6M"
+        delta={{ value: '+3.4%', direction: 'up', good: true }}
+        comparison="vs budget"
+      />
+      <KpiCard
+        loading
+        label="Occupancy"
+        info={kpiInfo.occupancy}
+        value="94.6%"
+        delta={{ value: '+1.2 pp', direction: 'up', good: true }}
+        comparison="vs Dec 2025"
+        trend={[92.1, 92.4, 92.2, 92.9, 93.3, 93.1, 93.6, 93.8, 94.0, 94.1, 94.4, 94.6]}
+        target={{ label: 'Target 95%', progress: 94.6 / 95 }}
+      />
+    </div>
+  ),
+};

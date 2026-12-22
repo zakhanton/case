@@ -31,6 +31,10 @@ One layout. Trend and target are settings of a card, and both can be on at once.
 | Padding | `p-xxl` |
 | Gap | `gap-l` |
 
+## Loading
+
+`loading`: new values are on their way (another asset, legal entity or date). The label, info, date, comparison and target label stay; skeletons take the place of the value, the change, the sparkline and the meter, at the same heights, so the card doesn't move. The card gets `aria-busy`. Keep passing the previous values meanwhile: they decide which parts have a skeleton.
+
 ## Rules
 
 - Values come formatted, with compact numbers for money (€17.6M, €412K) and one decimal for percentages.

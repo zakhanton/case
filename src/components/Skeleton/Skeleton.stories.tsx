@@ -29,6 +29,18 @@ export const Shapes: Story = {
   ),
 };
 
+/** Around content: the hidden value gives the skeleton its size, so nothing moves while a new value loads. */
+export const AroundContent: Story = {
+  render: () => (
+    <div className="flex items-center gap-xxl text-body-m text-on-surface">
+      <span>€17.6M</span>
+      <Skeleton>€17.6M</Skeleton>
+      <span>Riverside Offices</span>
+      <Skeleton>Riverside Offices</Skeleton>
+    </div>
+  ),
+};
+
 const styles: SkeletonTextStyle[] = ['h1', 'h2', 'h3', 'h4', 'h5', 'body-l', 'body-m', 'body-s', 'caps', 'caption'];
 
 /** `SkeletonText` per text style: each line is as tall as the style's line height, so nothing moves when the text arrives. */

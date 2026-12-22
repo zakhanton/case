@@ -134,3 +134,13 @@ export const Palette: Story = {
     </div>
   ),
 };
+
+/** Loading new values: a skeleton the size of the plot (a circle for a donut), and one for each legend name. */
+export const Loading: Story = {
+  render: () => (
+    <div className="grid grid-cols-2 gap-xxl">
+      <Chart {...sampleCharts.noi} loading />
+      <Chart {...sampleCharts.rentByUse} loading />
+    </div>
+  ),
+};

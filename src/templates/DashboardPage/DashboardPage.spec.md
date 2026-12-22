@@ -18,7 +18,7 @@ Page template for dashboards: an `AppShell` whose content area holds a grid of r
 | `DashboardRow` | One row: up to 3 `KpiCard`s or `Widget`s. They share a line and stretch to the height of the tallest one. |
 | `DashboardItem` | Wraps an item to set its `width`: `third`, `half`, `two-thirds` or `full`. Items without a `width` share what the others leave, evenly: 1 item full, 2 halves, 3 thirds, and next to a `two-thirds` item a third. |
 | `DashboardGrid` | The rows' container (used by `DashboardPage`; on its own only outside a page, like the Breakpoints example). |
-| `loading` | Data is loading: the content area shows `skeleton` and gets `aria-busy`. Menu and page header stay. |
+| `loading` | First load, before the rows are known: the content area shows `skeleton` and gets `aria-busy`. Menu and page header stay. |
 | `skeleton` | Placeholder while `loading`. Default `DashboardPageSkeleton`: a row of three KPI cards and a two-thirds + one-third chart row, `Skeleton`s in real `Widget` frames. |
 
 ## Header
@@ -40,6 +40,17 @@ The filters apply to every widget at once. A new selection of several assets or 
 - An asset taken out takes its legal entities with it.
 - The entities of the assets that stay keep their choice.
 - At least one asset and one legal entity stay selected.
+
+### Loading New Values
+
+A new selection in the header (assets, legal entities or the dashboard date) loads new values, which usually takes a couple of seconds. Until they arrive:
+
+- The page keeps its rows, widgets and scroll position; nothing moves.
+- Every widget keeps its frame, title, date and actions, and shows a skeleton in place of its values: `loading` on `KpiCard` and `Chart`, a `Skeleton` around every value in a table. Its `Widget` gets `aria-busy`.
+- The badges already show the new selection, and the filters stay usable: another change while loading starts over.
+- A widget shows its values as soon as its own data is there; it doesn't wait for the others.
+
+Old values never stay on screen next to a new selection. The page's own `loading` (`DashboardPageSkeleton`) is only for the first load.
 
 ## Dashboard Date
 
@@ -91,6 +102,6 @@ Allowed rows: three thirds, two halves, two-thirds + third (either order), one f
 - Items wrap inside their row, never into the next one, so a KPI card never stretches to a chart's height.
 - Put items of the same kind and similar height in a row: KPI cards together, charts together (same chart size), so stretching adds little empty space.
 - Tables with many columns get `width="full"` and scroll horizontally inside their widget.
-- While loading, show a skeleton shaped like the dashboard's rows. The header and its filters stay.
+- On the first load, show a skeleton shaped like the dashboard's rows. After a filter change, every widget shows its own skeleton (see Loading New Values). The header and its filters stay.
 - Widget date pickers on a dashboard use `useWidgetDate`, so they follow the dashboard date. Period pickers stay with their widget.
 - Only library components in the rows.

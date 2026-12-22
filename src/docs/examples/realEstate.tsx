@@ -8,6 +8,7 @@ import { Checkbox } from '../../components/Checkbox';
 import { Container } from '../../components/Container';
 import { PopupHeader } from '../../components/Header';
 import { Item, ItemContent, ItemGroup, ItemGroupLabel, ItemMedia, ItemSeparator, ItemTitle } from '../../components/Item';
+import { Skeleton } from '../../components/Skeleton';
 import { Table, TableAction, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/Table';
 import { Tooltip } from '../../components/Tooltip';
 import { Chart, formatEuro, formatPercent, type ChartProps } from '../../components/Chart';
@@ -322,6 +323,7 @@ export function ChartWidget({
   date,
   period,
   chart,
+  loading,
   className,
 }: {
   title: string;
@@ -330,12 +332,13 @@ export function ChartWidget({
   date?: PeriodValue;
   period?: 'segmented' | 'dropdown';
   chart: ChartProps;
+  loading?: boolean;
   className?: string;
 }) {
   const asOf = useAsOfDate(date);
   const periodPicker = period === 'segmented' ? <ToolbarPeriod /> : period === 'dropdown' ? <HeaderPeriod align="start" /> : null;
   return (
-    <Widget className={className}>
+    <Widget className={className} aria-busy={loading || undefined}>
       <WidgetHeader
         title={title}
         info={info}
@@ -352,7 +355,7 @@ export function ChartWidget({
         }
       />
       <WidgetBody>
-        <Chart {...chart} />
+        <Chart {...chart} loading={loading} />
       </WidgetBody>
     </Widget>
   );
@@ -377,9 +380,9 @@ export function OptionLabel({ option, name, children }: { option: string; name: 
 
 type Unit = 'eur' | 'pct' | 'years' | 'eurSqm';
 /** Values per period: Q1, Q2, Q3, Q4, full year. */
-type Periods = [number, number, number, number, number];
+export type Periods = [number, number, number, number, number];
 
-interface StatementLine {
+export interface StatementLine {
   id: string;
   name: string;
   /** Short description of the formula or variable. */
@@ -398,7 +401,7 @@ interface StatementLine {
 }
 
 const M = 1e6;
-const statement: StatementLine[] = [
+export const statement: StatementLine[] = [
   {
     id: 'gri', name: 'Gross rental income', kind: 'formula',
     info: 'Contracted rent of all let units: the sum of the use types below.',
@@ -457,7 +460,7 @@ const actualShares = (id: string): number[] => {
 };
 
 /** Values of every line per period: inputs spread over quarters, formulas calculated from them. */
-function statementValues() {
+export function statementValues(statement: StatementLine[]) {
   const values = new Map<string, { actual: Periods; budget: Periods }>();
   const add = (a: Periods, b: Periods) => a.map((v, i) => v + b[i]) as Periods;
   const zero = (): Periods => [0, 0, 0, 0, 0];
@@ -500,7 +503,15 @@ function statementValues() {
   for (const r of statement.find((l) => l.id === 'ratios')!.children!) visit(r);
   return values;
 }
-const values = statementValues();
+
+/** A statement's lines with their values. */
+export interface StatementData {
+  lines: StatementLine[];
+  values: ReturnType<typeof statementValues>;
+  /** Money in thousands (€782K) instead of millions, for a selection too small for €0.00M. */
+  thousands?: boolean;
+}
+const sampleStatement: StatementData = { lines: statement, values: statementValues(statement) };
 
 export const statementPeriods = [
   { id: 'q1', name: 'Q1 2026' },
@@ -518,9 +529,10 @@ export const statementMeasures = [
 
 const minus = '−';
 const sign = (v: number) => (v > 0.0005 ? '+' : v < -0.0005 ? minus : '');
-const formatValue = (v: number, unit: Unit = 'eur', signed = false) => {
+const formatValue = (v: number, unit: Unit = 'eur', signed = false, thousands = false) => {
   const s = signed ? sign(v) : v < 0 ? minus : '';
   const a = Math.abs(v);
+  if (unit === 'eur' && thousands) return `${s}€${Math.round(a / 1e3).toLocaleString('en-US')}K`;
   if (unit === 'eur') return `${s}€${(a / M).toFixed(2)}M`;
   if (unit === 'eurSqm') return `${s}€${a.toFixed(2)}`;
   if (unit === 'years') return `${s}${a.toFixed(1)} yrs`;
@@ -544,12 +556,12 @@ function LineInfo({ line }: { line: StatementLine }) {
   );
 }
 
-function VarianceBadge({ line, actual, budget }: { line: StatementLine; actual: number; budget: number }) {
+function VarianceBadge({ line, actual, budget, thousands }: { line: StatementLine; actual: number; budget: number; thousands?: boolean }) {
   const diff = actual - budget;
   const flat = Math.abs(diff) < (line.unit ? 0.05 : 500);
   const good = line.goodWhen === 'lower' ? diff < 0 : diff > 0;
   const variant = flat ? 'secondary' : good ? 'success-muted' : 'danger-muted';
-  return <Badge size="xs" variant={variant} label={formatValue(diff, line.unit, true)} />;
+  return <Badge size="xs" variant={variant} label={formatValue(diff, line.unit, true, thousands)} />;
 }
 
 /** Column visibility: which periods and which measures show. */
@@ -564,14 +576,19 @@ export const defaultStatementColumns: StatementColumns = {
 
 /**
  * Budget vs actual statement as an unframed tree table with column groups, for a `flush` `WidgetBody`.
- * The first column is pinned; the table scrolls sideways under it.
+ * The first column is pinned; the table scrolls sideways under it. While `loading` the lines and columns stay and a
+ * skeleton covers every value.
  */
 export function StatementTable({
   columns = defaultStatementColumns,
   defaultOpen = ['gri', 'office', 'ratios'],
+  data = sampleStatement,
+  loading = false,
 }: {
   columns?: StatementColumns;
   defaultOpen?: string[];
+  data?: StatementData;
+  loading?: boolean;
 }) {
   const [open, setOpen] = useState<Set<string>>(new Set(defaultOpen));
   const periods = statementPeriods.map((p, i) => ({ ...p, i })).filter((p) => columns.periods.includes(p.id));
@@ -586,7 +603,7 @@ export function StatementTable({
       const expanded = line.children ? open.has(line.id) : undefined;
       // Formula rows at the top level are subtotals: medium weight.
       const strong = level === 0 && line.kind === 'formula' ? 'font-medium' : undefined;
-      const v = values.get(line.id);
+      const v = data.values.get(line.id);
       rows.push(
         <TableRow key={line.id}>
           <TableCell
@@ -610,9 +627,9 @@ export function StatementTable({
               const b = v?.budget[p.i];
               let content: ReactNode = null;
               if (a !== undefined && b !== undefined) {
-                if (m.id === 'actual') content = formatValue(a, line.unit);
-                else if (m.id === 'budget') content = formatValue(b, line.unit);
-                else if (m.id === 'variance') content = <VarianceBadge line={line} actual={a} budget={b} />;
+                if (m.id === 'actual') content = formatValue(a, line.unit, false, data.thousands);
+                else if (m.id === 'budget') content = formatValue(b, line.unit, false, data.thousands);
+                else if (m.id === 'variance') content = <VarianceBadge line={line} actual={a} budget={b} thousands={data.thousands} />;
                 else if (!line.unit) {
                   const pct = ((a - b) / Math.abs(b)) * 100;
                   content = `${sign(pct)}${Math.abs(pct).toFixed(1)}%`;
@@ -624,7 +641,7 @@ export function StatementTable({
                   align="right"
                   className={clsx('whitespace-nowrap tabular-nums', m.id === 'actual' && strong, groupStart(g, j))}
                 >
-                  {content}
+                  {loading && content ? <Skeleton>{content}</Skeleton> : content}
                 </TableCell>
               );
             }),
@@ -634,7 +651,7 @@ export function StatementTable({
       if (line.children && expanded) walk(line.children, level + 1);
     }
   };
-  walk(statement, 0);
+  walk(data.lines, 0);
 
   return (
     <Table framed={false}>
@@ -731,10 +748,20 @@ function ColumnsMenu({ columns, onChange }: { columns: StatementColumns; onChang
 }
 
 /** Table widget: budget vs actual statement with a Columns action in the header to show and hide column groups and values. */
-export function StatementWidget({ className, toolbar }: { className?: string; toolbar?: ReactNode }) {
+export function StatementWidget({
+  className,
+  toolbar,
+  data,
+  loading,
+}: {
+  className?: string;
+  toolbar?: ReactNode;
+  data?: StatementData;
+  loading?: boolean;
+}) {
   const [columns, setColumns] = useState(defaultStatementColumns);
   return (
-    <Widget className={className}>
+    <Widget className={className} aria-busy={loading || undefined}>
       <WidgetHeader
         title="Budget vs Actual"
         info="Portfolio income statement for 2026: actual against budget per quarter and for the full year, with key ratios."
@@ -749,7 +776,7 @@ export function StatementWidget({ className, toolbar }: { className?: string; to
         toolbar={toolbar}
       />
       <WidgetBody flush>
-        <StatementTable columns={columns} />
+        <StatementTable columns={columns} data={data} loading={loading} />
       </WidgetBody>
     </Widget>
   );

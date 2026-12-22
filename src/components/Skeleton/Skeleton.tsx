@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import clsx from 'clsx';
 
 export type SkeletonShape = 'block' | 'circle';
@@ -6,20 +6,27 @@ export type SkeletonShape = 'block' | 'circle';
 export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
   /** `block` (default): rounded rectangle for text, buttons, cards and charts. `circle`: avatars and round icons. */
   shape?: SkeletonShape;
+  /**
+   * Content the skeleton stands for, when it is known (the previous value while a new one loads): it is hidden and gives
+   * the skeleton its exact size. Block only.
+   */
+  children?: ReactNode;
 }
 
 /**
  * Placeholder for content that is still loading: a pulsing `surface-muted` shape. Give it the size of what it
- * stands for with size tokens (`h-height2 w-width15`, `size-height2`) or fractions (`w-1/2`).
+ * stands for with size tokens (`h-height2 w-width15`, `size-height2`) or fractions (`w-1/2`), or wrap the content itself.
  */
-export function Skeleton({ shape = 'block', className, ...rest }: SkeletonProps) {
+export function Skeleton({ shape = 'block', className, children, ...rest }: SkeletonProps) {
   return (
     <div
       aria-hidden="true"
       data-slot="skeleton"
       {...rest}
-      className={clsx('shrink-0 animate-pulse bg-surface-muted', shape === 'circle' ? 'rounded-full' : 'rounded-md', className)}
-    />
+      className={clsx('shrink-0 animate-pulse bg-surface-muted', shape === 'circle' ? 'rounded-full' : children ? 'inline-block w-fit rounded-sm align-middle' : 'rounded-md', className)}
+    >
+      {children && <span className="invisible">{children}</span>}
+    </div>
   );
 }
 

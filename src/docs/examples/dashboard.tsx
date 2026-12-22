@@ -6,6 +6,7 @@ import { FilterBadge, type FilterOption } from '../../components/FilterBadge';
 import { PageHeader } from '../../components/Header';
 import { PeriodPicker, resolvePeriod, type PeriodValue } from '../../components/PeriodPicker';
 import { DashboardPage } from '../../templates/DashboardPage';
+import { DashboardDataContext, useDashboardData } from './dashboardData';
 import { PortalNavigation } from './navigation';
 import { asOfPresets, exampleToday, exampleYesterday } from './realEstate';
 
@@ -78,6 +79,19 @@ export function useDashboardFilters(initialAssets: string[] = ['riverside']) {
   return { assets, setAssets: changeAssets, entities, setEntities };
 }
 
+/** The selected assets with the part of each that its selected legal entities hold: 80% the main one, the rest evenly. */
+function selectedAssets(assets: string[], entities: string[]) {
+  return portfolioAssets
+    .filter((a) => assets.includes(a.id))
+    .map((a) => {
+      const others = a.entities.length - 1;
+      const shares = a.entities.map((_, i) => (others === 0 ? 1 : i === 0 ? 0.8 : 0.2 / others));
+      const share = shares.reduce((sum, s, i) => (entities.includes(`${a.id}-${i}`) ? sum + s : sum), 0);
+      return { id: a.id, name: a.name, share };
+    })
+    .filter((a) => a.share > 0);
+}
+
 export interface PortfolioDashboardProps {
   /** `DashboardRow`s. Widget date pickers in them follow the date in the header. */
   children?: ReactNode;
@@ -93,12 +107,18 @@ export interface PortfolioDashboardProps {
 /**
  * The Portfolio Overview dashboard: the page header with a favorite toggle and the filters (assets, legal entities,
  * date) after the title, then the rows. Every widget shows data as of the date in the header, in its own date
- * picker, until people pick another date for it; charts over a period also have their own period.
+ * picker, until people pick another date for it; charts over a period also have their own period. A new selection in the
+ * header loads new figures for a couple of seconds; until then every widget shows a skeleton in place of its values.
  */
 export function PortfolioDashboard({ children, initialAssets, open, loading, collapsed }: PortfolioDashboardProps) {
   const [favorite, setFavorite] = useState(false);
   const filters = useDashboardFilters(initialAssets);
   const [date, setDate] = useState<PeriodValue>('yesterday');
+  const end = resolvePeriod(date, asOfPresets)?.end;
+  const figures = useDashboardData(
+    selectedAssets(filters.assets, filters.entities),
+    !end || end.getTime() === exampleYesterday.getTime() ? 'yesterday' : end.toDateString(),
+  );
   const header = (
     <PageHeader
       title="Portfolio Overview"
@@ -140,10 +160,10 @@ export function PortfolioDashboard({ children, initialAssets, open, loading, col
     <DashboardPage
       navigation={<PortalNavigation defaultCollapsed={collapsed} />}
       header={header}
-      date={resolvePeriod(date, asOfPresets)?.end}
+      date={end}
       loading={loading}
     >
-      {children}
+      <DashboardDataContext.Provider value={figures}>{children}</DashboardDataContext.Provider>
     </DashboardPage>
   );
 }
