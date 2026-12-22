@@ -4,6 +4,7 @@ import { FloatingPopup } from '../../lib/floating';
 import { Badge } from '../Badge';
 import { Checkbox } from '../Checkbox';
 import { Container } from '../Container';
+import { FloatingFooter } from '../Footer';
 import { PopupHeader } from '../Header';
 import type { IconName } from '../Icon';
 import { Input } from '../Input';
@@ -32,7 +33,8 @@ export interface FilterOption {
 
 /**
  * `single`: one option at a time; picking one closes the dropdown.
- * `multiple`: any number of options, each with a checkbox; at least one stays selected.
+ * `multiple`: any number of options, each with a checkbox; at least one stays selected. Changes wait for Apply in the
+ * dropdown's floating footer.
  * `switchable`: both, with a "Select multiple" switch in the dropdown header; it starts in `multiple` when more
  * than one option is selected.
  */
@@ -56,6 +58,7 @@ export interface FilterBadgeProps {
   options: FilterOption[];
   /** Ids of the selected options. Never empty while there are options. */
   value: string[];
+  /** Called with the new selection: on a pick in `single`, on Apply in `multiple`. */
   onChange: (value: string[]) => void;
   /** `single`, `multiple` (default) or `switchable` (both, with a switch in the dropdown header). */
   selection?: FilterSelection;
@@ -71,6 +74,8 @@ export interface FilterBadgeProps {
   align?: 'start' | 'end';
   /** Start with the dropdown open. For previews. */
   defaultOpen?: boolean;
+  /** Start with these options checked but not applied yet (`multiple`, with `defaultOpen`). For previews. */
+  defaultDraft?: string[];
   disabled?: boolean;
   className?: string;
 }
@@ -93,11 +98,14 @@ export function FilterBadge({
   search,
   align = 'start',
   defaultOpen = false,
+  defaultDraft,
   disabled = false,
   className,
 }: FilterBadgeProps) {
   const [open, setOpen] = useState(defaultOpen);
   const [several, setSeveral] = useState(value.length > 1);
+  // Checked in `multiple` but not applied yet; `null` while nothing was changed.
+  const [draft, setDraft] = useState<string[] | null>(defaultDraft ?? null);
   const [query, setQuery] = useState('');
   const root = useRef<HTMLDivElement>(null);
   const popup = useRef<HTMLDivElement>(null);
@@ -106,6 +114,10 @@ export function FilterBadge({
   const multiple = selection === 'multiple' || (selection === 'switchable' && several);
   const selected = options.filter((o) => value.includes(o.id));
   const all = options.length > 1 && selected.length === options.length;
+  // What the list shows: the draft in `multiple`, the applied selection otherwise. The badge always shows the applied one.
+  const checked = multiple && draft ? options.filter((o) => draft.includes(o.id)) : selected;
+  const allChecked = options.length > 1 && checked.length === options.length;
+  const changed = checked.length !== selected.length || checked.some((o) => !value.includes(o.id));
   const selectedText = () => {
     if (badgeText === 'count' && options.length > 1) return `${selected.length} of ${options.length}`;
     if (selected.length === 1) return selected[0].label;
@@ -116,20 +128,28 @@ export function FilterBadge({
   const searchable = search ?? options.length > 8;
   const variant = options.some((o) => o.description) ? 'double' : 'single';
 
+  const show = () => {
+    if (selected.length > 1) setSeveral(true);
+    setOpen(true);
+  };
+  // Closing without Apply drops the changes.
   const close = (refocus: boolean) => {
     setOpen(false);
+    setDraft(null);
     setQuery('');
     if (refocus) root.current?.querySelector('button')?.focus();
   };
 
-  // On open, focus goes to the search field, or to the first selected option.
-  useEffect(() => {
-    if (!open) return;
+  const focusList = () => {
     const el = popup.current;
     const target = el?.querySelector<HTMLElement>('[data-slot="filter-search"] input') ??
       el?.querySelector<HTMLElement>('[data-selected] input, [data-selected]') ??
       el?.querySelector<HTMLElement>('[data-slot="item"] input, [data-slot="item"]');
     target?.focus();
+  };
+  // On open, focus goes to the search field, or to the first selected option.
+  useEffect(() => {
+    if (open) focusList();
   }, [open]);
 
   const pick = (id: string) => {
@@ -138,14 +158,24 @@ export function FilterBadge({
   };
   // Never leaves nothing selected: unchecking the last option is ignored.
   const toggle = (id: string, on: boolean) => {
-    const next = options.filter((o) => (o.id === id ? on : value.includes(o.id))).map((o) => o.id);
-    if (next.length) onChange(next);
+    const next = options.filter((o) => (o.id === id ? on : checked.includes(o))).map((o) => o.id);
+    if (next.length) setDraft(next);
   };
   // "All" selects every option; unchecking it keeps only the first one.
-  const toggleAll = () => onChange(all ? [options[0].id] : options.map((o) => o.id));
+  const toggleAll = () => setDraft(allChecked ? [options[0].id] : options.map((o) => o.id));
+  // Switching the mode applies nothing: unapplied changes are dropped, and the page changes on the next pick or Apply.
   const switchMode = (on: boolean) => {
     setSeveral(on);
-    if (!on && selected.length > 1) onChange([selected[0].id]);
+    setDraft(null);
+  };
+  const apply = () => {
+    onChange(checked.map((o) => o.id));
+    close(true);
+  };
+  // The footer goes away with the changes, so focus returns to the list.
+  const discard = () => {
+    setDraft(null);
+    focusList();
   };
 
   const q = query.trim().toLowerCase();
@@ -160,7 +190,7 @@ export function FilterBadge({
   }));
 
   const row = (o: FilterOption) => {
-    const on = value.includes(o.id);
+    const on = checked.includes(o);
     const content = (
       <ItemContent>
         <ItemTitle>{o.label}</ItemTitle>
@@ -218,17 +248,32 @@ export function FilterBadge({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`${label}: ${text}`}
-        onClick={() => (open ? close(false) : setOpen(true))}
+        onClick={() => (open ? close(false) : show())}
       />
       {open && (
         <FloatingPopup anchor={root} align={align} popupRef={popup} onDismiss={(reason) => close(reason === 'escape')}>
-          <Container variant="dropdown" size="m" role="dialog" aria-label={label} header={header} className="max-w-full">
+          <Container
+            variant="dropdown"
+            size="m"
+            role="dialog"
+            aria-label={label}
+            header={header}
+            footer={
+              <FloatingFooter
+                count={changed ? checked.length : 0}
+                actions={[{ label: 'Apply', onClick: apply }]}
+                onClose={discard}
+                closeLabel="Discard Changes"
+              />
+            }
+            className="max-w-full"
+          >
             {multiple && !q && options.length > 2 && allLabel && (
               <>
                 <ItemGroup variant="single">
-                  <Item as="label" selected={all}>
+                  <Item as="label" selected={allChecked}>
                     <ItemMedia>
-                      <Checkbox checked={all} indeterminate={!all && selected.length > 0} onChange={toggleAll} />
+                      <Checkbox checked={allChecked} indeterminate={!allChecked && checked.length > 0} onChange={toggleAll} />
                     </ItemMedia>
                     <ItemContent>
                       <ItemTitle>{allLabel}</ItemTitle>

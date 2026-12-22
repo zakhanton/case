@@ -4,7 +4,7 @@ The bottom row of a page, a popup, a dropdown, a drawer or a modal: the actions 
 
 Two parts:
 
-- **`FloatingFooter`**: pages, popups, dropdowns and drawers. Appears only while items are selected.
+- **`FloatingFooter`**: pages, popups, dropdowns and drawers. Appears only while items are selected (in a `FilterBadge` dropdown: while the selection has unapplied changes).
 - **`ModalFooter`**: modals. Always visible.
 
 ## Floating Footer (Page, Popup, Dropdown, Drawer)
@@ -63,6 +63,6 @@ In a confirmation modal the footer holds all the actions: the header has no icon
 
 - Button labels use Title Case ("Save Changes", "Move to Portfolio"); the count uses sentence case ("3 selected").
 - Pages, popups, dropdowns and drawers use `FloatingFooter`; modals use `ModalFooter`. Never build your own footer.
-- Show the floating footer only while something is selected; the close button clears the selection.
+- Show the floating footer only while something is selected; the close button clears the selection. In a `FilterBadge` dropdown it shows only while the selection has unapplied changes; Apply confirms them and the close button ("Discard Changes") brings the applied selection back.
 - Floating footer actions are `primary` unless `success` or `danger` is asked for. Usually up to 3 actions; the rest go in `more`, unless they are specified to show on wide pages. Never two lines: what doesn't fit goes into More.
 - Use only regular-style icons (2px stroke).

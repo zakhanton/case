@@ -40,6 +40,7 @@ const meta = {
     value: { control: false },
     onChange: { control: false },
     countLabel: { control: false },
+    defaultDraft: { control: false },
   },
   render: (args) => (
     <div className="flex">
@@ -115,7 +116,7 @@ export const SingleSelection: Story = {
 
 /**
  * Multiple selection ("Select multiple" on): checkboxes, an "All assets" item (indeterminate while some are
- * selected), changes apply at once. The last selected option can't be unchecked.
+ * selected). A change brings the floating footer (see Unapplied Changes). The last selected option can't be unchecked.
  */
 export const MultipleSelection: Story = {
   name: 'Multiple Selection',
@@ -127,6 +128,29 @@ export const MultipleSelection: Story = {
         selection="switchable"
         options={assetOptions}
         value={['riverside', 'station', 'linden']}
+        allLabel="All assets"
+        defaultOpen
+      />
+    </div>
+  ),
+};
+
+/**
+ * Unapplied changes (`multiple`): Station Square and Linden Retail Park were just checked. The floating footer shows
+ * how many options are checked, Apply and a close button; the badge and the page keep the old selection until Apply.
+ * The close button brings the old selection back; closing the dropdown drops the changes too.
+ */
+export const UnappliedChanges: Story = {
+  name: 'Unapplied Changes',
+  render: () => (
+    <div className={roomy}>
+      <Example
+        label="Assets"
+        icon="building"
+        selection="switchable"
+        options={assetOptions}
+        value={['riverside', 'maple']}
+        defaultDraft={['riverside', 'maple', 'station', 'linden']}
         allLabel="All assets"
         defaultOpen
       />

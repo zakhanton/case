@@ -34,7 +34,7 @@ A `PageHeader`: the title, then in `badges`, left to right:
 
 Then the actions on the right (Export Report, More). On a phone the header stacks and the favorite and filters take the second line, wrapping (see `PageHeader`).
 
-The filters apply to every widget at once. Legal entities depend on the assets (an asset usually has one or two, rarely three):
+The filters apply to every widget at once. A new selection of several assets or legal entities reaches the widgets only after Apply in the dropdown's floating footer (see FilterBadge); picking a single asset applies right away. Legal entities depend on the assets (an asset usually has one or two, rarely three):
 
 - An asset picked later brings all of its legal entities, selected.
 - An asset taken out takes its legal entities with it.

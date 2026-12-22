@@ -101,8 +101,8 @@ export const CollapsedNavigation: Story = {
 
 /**
  * Asset filter open: one asset at a time by default (a click picks it and closes the list). Turn on "Select
- * multiple" for checkboxes and an "All assets" item; the badge then shows "3 assets" or "All assets". With more than
- * 8 assets the list has a search field.
+ * multiple" for checkboxes and an "All assets" item; changes wait for Apply in the floating footer. The badge then
+ * shows "3 assets" or "All assets". With more than 8 assets the list has a search field.
  */
 export const AssetFilter: Story = {
   name: 'Asset Filter',
