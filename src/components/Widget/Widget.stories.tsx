@@ -76,7 +76,7 @@ type Story = StoryObj<typeof meta>;
 /**
  * Compact header: title, info icon and actions in one 48px row. The date is the ghost calendar icon, first in the
  * actions, while it shows the dashboard date; pick another date and it becomes a date button in a toolbar row under
- * the title. The period is a dropdown `PeriodPicker` (`time-progress` icon) after it: periods to date, rolling
+ * the title. The period is a dropdown `PeriodPicker` (`line-up` icon) after it: periods to date, rolling
  * periods, or a custom range of days.
  */
 export const Default: Story = {};

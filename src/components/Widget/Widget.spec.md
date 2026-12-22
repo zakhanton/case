@@ -50,7 +50,7 @@ How it looks depends on whether the widget shows the dashboard date (`useWidgetD
 
 So a widget whose date was changed stands out, and picking the dashboard date again turns the button back into the icon.
 
-A chart over a period (NOI, occupancy, GRI/EGI, operating expenses) also has a period picker, right after its date: predefined periods plus a custom period. Its icon is `time-progress`, never the calendar, so it doesn't look like the date. Snapshot charts, table widgets and KPI cards have the date only (the period settings of table columns and KPI comparisons are widget settings, specified later). Where the period picker goes:
+A chart over a period (NOI, occupancy, GRI/EGI, operating expenses) also has a period picker, right after its date: predefined periods plus a custom period. Its icon is `line-up`, never the calendar, so it doesn't look like the date. Snapshot charts, table widgets and KPI cards have the date only (the period settings of table columns and KPI comparisons are widget settings, specified later). Where the period picker goes:
 
 - Wide widget, toolbar row: `segmented` at the start of the row (Month, Quarter, Year, Custom).
 - Wide widget, compact header: `dropdown`, first in the actions, `align="end"`.
