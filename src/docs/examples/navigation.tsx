@@ -220,7 +220,7 @@ export function PortalNavigation({ defaultCollapsed = false, defaultSubmenu, def
   const groups = settings ? settingsGroups : mainGroups;
 
   return (
-    <Navigation defaultCollapsed={defaultCollapsed} submenu={!settings && panel}>
+    <Navigation collapsible={!settings} defaultCollapsed={defaultCollapsed} submenu={!settings && panel}>
       <NavigationHeader>
         {settings ? (
           <NavigationBack

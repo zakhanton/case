@@ -55,8 +55,8 @@ export const Settings: Story = {
   render: () => <MainNavigation defaultSettings />,
 };
 
-/** Settings menu collapsed: "Back to Menu" becomes an icon button. */
-export const SettingsCollapsed: Story = {
+/** Settings opened from the collapsed rail: always expanded, no edge control. "Back to Menu" returns to the rail. */
+export const SettingsFromCollapsed: Story = {
   render: () => <MainNavigation defaultSettings defaultCollapsed />,
 };
 

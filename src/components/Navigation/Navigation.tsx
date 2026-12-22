@@ -21,13 +21,15 @@ import { Tooltip } from '../Tooltip';
 interface NavigationContextValue {
   collapsed: boolean;
   setCollapsed: (next: boolean) => void;
+  /** The menu can switch between expanded and collapsed: not in a drawer or a section menu. */
+  collapsible: boolean;
   /** The menu is a drawer over the page (an `AppShell` narrower than `lg`). */
   drawer: boolean;
 }
 
-const NavigationContext = createContext<NavigationContextValue>({ collapsed: false, setCollapsed: () => {}, drawer: false });
+const NavigationContext = createContext<NavigationContextValue>({ collapsed: false, setCollapsed: () => {}, collapsible: true, drawer: false });
 
-/** `collapsed` state of the closest `Navigation`, a setter that goes through its `onCollapsedChange`, and whether it is a drawer. */
+/** `collapsed` state of the closest `Navigation`, a setter that goes through its `onCollapsedChange`, whether it can collapse, and whether it is a drawer. */
 export const useNavigation = () => useContext(NavigationContext);
 
 export interface NavigationProps extends HTMLAttributes<HTMLElement> {
@@ -35,6 +37,11 @@ export interface NavigationProps extends HTMLAttributes<HTMLElement> {
   collapsed?: boolean;
   /** Initial state when `collapsed` is not set. Default `false`. */
   defaultCollapsed?: boolean;
+  /**
+   * `false` for section menus (Settings): always expanded, with no edge control and no `NavigationCollapse`. The
+   * collapsed state is kept for when the main menu is back. Default `true`, the main menu.
+   */
+  collapsible?: boolean;
   /** Called by a click on the menu's edge, by `NavigationCollapse` (and anything else that calls `useNavigation().setCollapsed`). */
   onCollapsedChange?: (collapsed: boolean) => void;
   /** A `NavigationSubmenu`, shown as a panel beside the menu, over the page. */
@@ -47,6 +54,7 @@ export interface NavigationProps extends HTMLAttributes<HTMLElement> {
  * Main navigation of the portal: a full-height column on the left of the page with a header (logo or
  * "Back to Menu"), a scrolling list of grouped items and a fixed bottom part. Expanded it is `width20`
  * (320px) with labels; collapsed it is an icon-only rail. A click on its right edge switches between the two.
+ * Only the main menu collapses: section menus (Settings, `collapsible={false}`) are always expanded.
  *
  * In an `AppShell` narrower than `lg` (1024px) it is a drawer instead: hidden until the page header's menu button
  * opens it over the page, always expanded, with a close button in its header and no Collapse Menu.
@@ -54,6 +62,7 @@ export interface NavigationProps extends HTMLAttributes<HTMLElement> {
 export function Navigation({
   collapsed: collapsedProp,
   defaultCollapsed = false,
+  collapsible = true,
   onCollapsedChange,
   submenu,
   className,
@@ -62,16 +71,17 @@ export function Navigation({
 }: NavigationProps) {
   const [own, setOwn] = useState(defaultCollapsed);
   const { drawer, menuOpen } = useShellLayout();
-  // A drawer is always expanded; the rail state is kept for when the page is wide again.
-  const collapsed = drawer ? false : (collapsedProp ?? own);
+  // A drawer and a section menu are always expanded; the rail state is kept for the main menu on a wide page.
+  const fixed = drawer || !collapsible;
+  const collapsed = fixed ? false : (collapsedProp ?? own);
   const setCollapsed = (next: boolean) => {
     if (collapsedProp === undefined) setOwn(next);
     onCollapsedChange?.(next);
   };
   // A controlled menu without `onCollapsedChange` can't change, so its edge is not a control.
-  const canToggle = !drawer && (collapsedProp === undefined || onCollapsedChange !== undefined);
+  const canToggle = !fixed && (collapsedProp === undefined || onCollapsedChange !== undefined);
   return (
-    <NavigationContext.Provider value={{ collapsed, setCollapsed, drawer }}>
+    <NavigationContext.Provider value={{ collapsed, setCollapsed, collapsible: !fixed, drawer }}>
       <nav
         data-slot="navigation"
         data-collapsed={collapsed || undefined}
@@ -202,18 +212,8 @@ export interface NavigationBackProps {
   onClick?: MouseEventHandler<HTMLButtonElement>;
 }
 
-/** Leaves a section menu (Settings) for the main menu: outline `s` button; an outline icon button when collapsed. */
+/** Leaves a section menu (Settings) for the main menu: outline `s` button. Section menus are always expanded, so it has no collapsed form. */
 export function NavigationBack({ label = 'Back to Menu', onClick }: NavigationBackProps) {
-  const { collapsed } = useNavigation();
-  if (collapsed) {
-    return (
-      <div className="flex w-height2 justify-center">
-        <Tooltip content={label} placement="right" portal>
-          <IconButton icon="expand-left" label={label} size="s" onClick={onClick} />
-        </Tooltip>
-      </div>
-    );
-  }
   return (
     <Button size="s" leadingIcon="expand-left" onClick={onClick}>
       {label}
@@ -427,9 +427,9 @@ export interface NavigationCollapseProps {
 
 /** Last item of the footer: collapses the menu to the rail, or expands it back. */
 export function NavigationCollapse({ collapseLabel = 'Collapse Menu', expandLabel = 'Expand Menu' }: NavigationCollapseProps) {
-  const { collapsed, setCollapsed, drawer } = useNavigation();
-  // A drawer has no rail.
-  if (drawer) return null;
+  const { collapsed, setCollapsed, collapsible } = useNavigation();
+  // A drawer and a section menu have no rail.
+  if (!collapsible) return null;
   return (
     <NavigationItem
       icon={collapsed ? 'arrow-right-long' : 'arrow-left-long'}
