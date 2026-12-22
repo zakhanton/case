@@ -49,6 +49,7 @@ The "Filter" button (`QuickFilter`) lists the saved quick filters and has an act
 - With conditions it selects every legal entity of the assets it finds; without, exactly the saved legal entities.
 - Any change made by hand to the assets or legal entities resets the quick filter: the button says "Filter" again and the new selection stays. Opening a dropdown, or closing it without Apply, resets nothing.
 - A new dashboard date keeps the filter and checks its conditions again for that date, so its assets can change. When nothing meets them any more, the filter is reset and the selection stays.
+- A new selection of several assets can become a quick filter: "Save as Filter" next to Apply in the asset dropdown's floating footer (`onSaveAsFilter`).
 
 ### Loading New Values
 

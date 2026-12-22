@@ -60,6 +60,11 @@ export interface FilterBadgeProps {
   value: string[];
   /** Called with the new selection: on a pick in `single`, on Apply in `multiple`. */
   onChange: (value: string[]) => void;
+  /**
+   * Shows a "Save as Filter" action after Apply in the floating footer, to save the checked options as a quick filter
+   * (`QuickFilter`). Called with their ids; nothing is applied. For assets.
+   */
+  onSaveAsFilter?: (value: string[]) => void;
   /** `single`, `multiple` (default) or `switchable` (both, with a switch in the dropdown header). */
   selection?: FilterSelection;
   /** What the badge shows: `name` (default; assets) or `count`, selected of available: "2 of 2" (legal entities). */
@@ -91,6 +96,7 @@ export function FilterBadge({
   options,
   value,
   onChange,
+  onSaveAsFilter,
   selection = 'multiple',
   badgeText = 'name',
   allLabel,
@@ -261,7 +267,14 @@ export function FilterBadge({
             footer={
               <FloatingFooter
                 count={changed ? checked.length : 0}
-                actions={[{ label: 'Apply', onClick: apply }]}
+                // With two actions the count is the number alone, so both fit in the dropdown as buttons.
+                countLabel={onSaveAsFilter && String(checked.length)}
+                actions={[
+                  { label: 'Apply', onClick: apply },
+                  ...(onSaveAsFilter
+                    ? [{ label: 'Save as Filter', itemLabel: 'Save as filter', onClick: () => onSaveAsFilter(checked.map((o) => o.id)) }]
+                    : []),
+                ]}
                 onClose={discard}
                 closeLabel="Discard Changes"
               />

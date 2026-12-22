@@ -32,6 +32,7 @@ const meta = {
     value: ['riverside'],
     onChange: () => {},
     allLabel: 'All assets',
+    onSaveAsFilter: () => {},
   },
   argTypes: {
     selection: { control: 'inline-radio', options: filterSelections },
@@ -40,6 +41,7 @@ const meta = {
     value: { control: false },
     onChange: { control: false },
     countLabel: { control: false },
+    onSaveAsFilter: { control: false },
     defaultDraft: { control: false },
   },
   render: (args) => (
@@ -137,7 +139,7 @@ export const MultipleSelection: Story = {
 
 /**
  * Unapplied changes (`multiple`): Station Square and Linden Retail Park were just checked. The floating footer shows
- * how many options are checked, Apply and a close button; the badge and the page keep the old selection until Apply.
+ * how many options are checked, Apply, "Save as Filter" (assets only) and a close button; the badge and the page keep the old selection until Apply.
  * The close button brings the old selection back; closing the dropdown drops the changes too.
  */
 export const UnappliedChanges: Story = {
@@ -151,6 +153,7 @@ export const UnappliedChanges: Story = {
         options={assetOptions}
         value={['riverside', 'maple']}
         defaultDraft={['riverside', 'maple', 'station', 'linden']}
+        onSaveAsFilter={() => {}}
         allLabel="All assets"
         defaultOpen
       />

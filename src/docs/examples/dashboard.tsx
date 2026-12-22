@@ -244,6 +244,8 @@ export function PortfolioDashboard({ children, initialAssets, initialQuickFilter
             options={assetOptions}
             value={filters.assets}
             onChange={filters.setAssets}
+            // Shows the action only: the saving flow is not specified yet.
+            onSaveAsFilter={() => {}}
             allLabel="All assets"
             defaultOpen={open === 'assets'}
           />

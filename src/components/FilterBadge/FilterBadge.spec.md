@@ -36,6 +36,7 @@ With several options (`multiple`, or `switchable` with "Select multiple" on) the
 - Once the checked options differ from the applied ones, a `FloatingFooter` appears over the list: the number of checked options ("4 selected"), one `primary` button "Apply", and the close button ("Discard Changes"). Checking back to the applied selection hides it.
 - Until Apply, `onChange` isn't called and the badge keeps the applied selection.
 - Apply calls `onChange` once with the whole new selection and closes the dropdown; focus returns to the badge.
+- With `onSaveAsFilter` (assets) a second action follows Apply: "Save as Filter", to save the checked options as a quick filter (see `QuickFilter`). It applies nothing and keeps the dropdown open; the flow it starts is specified later. The count is then the number alone ("4"), so both buttons fit in the dropdown.
 - "Discard Changes" brings the applied selection back and keeps the dropdown open.
 - Closing the dropdown (click outside, Escape, the badge) or switching "Select multiple" drops unapplied changes.
 
@@ -63,7 +64,7 @@ The dropdown opens in `document.body` (see `FloatingPopup` in `src/lib/floating.
 
 ## Props
 
-`label`, `icon`, `options` (`id`, `label`, `description`, `group`), `value` (selected ids), `onChange`, `selection`, `badgeText`, `allLabel`, `countLabel`, `search`, `align`, `defaultOpen` and `defaultDraft` (checked, not applied yet; previews), `disabled`, `className`.
+`label`, `icon`, `options` (`id`, `label`, `description`, `group`), `value` (selected ids), `onChange`, `onSaveAsFilter`, `selection`, `badgeText`, `allLabel`, `countLabel`, `search`, `align`, `defaultOpen` and `defaultDraft` (checked, not applied yet; previews), `disabled`, `className`.
 
 ## Rules
 
