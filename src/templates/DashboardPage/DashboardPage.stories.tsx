@@ -111,7 +111,7 @@ export const AssetFilter: Story = {
 
 /**
  * Several assets: the legal entity list depends on them and is grouped by asset. Entities of an asset picked later
- * come in selected; entities of an asset taken out drop out.
+ * come in selected; entities of an asset taken out drop out. The badge counts them, selected of available ("7 of 7").
  */
 export const LegalEntityFilter: Story = {
   name: 'Legal Entity Filter',
