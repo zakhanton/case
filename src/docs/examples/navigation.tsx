@@ -113,7 +113,7 @@ export const settingsGroups: { label: string; items: MenuItem[] }[] = [
       { id: 'connections', icon: 'link', label: 'Connections' },
       { id: 'periods', icon: 'calendar', label: 'Periods' },
       { id: 'segments', icon: 'pie-chart', label: 'Segments' },
-      { id: 'legal-entities', icon: 'structure', label: 'Legal Entities' },
+      { id: 'legal-entities', icon: 'group-share', label: 'Legal Entities' },
     ],
   },
   {
