@@ -13,7 +13,7 @@ import {
   sampleCharts,
 } from '../../docs/examples/realEstate';
 import { Badge } from '../../components/Badge';
-import { Button, IconButton } from '../../components/Button';
+import { Button, FavoriteButton, IconButton } from '../../components/Button';
 import { PageHeader } from '../../components/Header';
 import { KpiCard } from '../../components/KpiCard';
 import { MessageInput } from '../../components/MessageInput';
@@ -25,7 +25,7 @@ import spec from './AppShell.spec.md?raw';
 const header = (
   <PageHeader
     title="Portfolio Overview"
-    badges={<IconButton icon="star" label="Add to Favorites" variant="ghost" size="s" />}
+    badges={<FavoriteButton favorite={false} />}
     actions={
       <>
         <Button leadingIcon="download">Export Report</Button>

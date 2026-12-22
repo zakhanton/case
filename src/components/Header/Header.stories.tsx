@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { Badge } from '../Badge';
-import { Button, IconButton } from '../Button';
+import { Button, FavoriteButton, IconButton } from '../Button';
 import { PageHeader } from './PageHeader';
 import { PanelHeader } from './PanelHeader';
 import { PopupHeader } from './PopupHeader';
@@ -42,7 +42,7 @@ export const PageWithBack: Story = {
     onBack: () => {},
     badges: (
       <>
-        <IconButton icon="star" label="Add to Favorites" variant="ghost" size="s" />
+        <FavoriteButton favorite={false} />
         <Badge variant="success-muted" label="Leased" />
       </>
     ),
@@ -125,7 +125,7 @@ export const PageNarrow: Story = {
         titleAction={<IconButton icon="expand-down" label="Change Stage and Year" variant="ghost" size="s" />}
         badges={
           <>
-            <Badge variant="outline" interactive={false} leadingIcon="table" label="22 of 22" />
+            <Badge variant="outline" interactive={false} leadingIcon="wallet-alt" label="22 of 22" />
             <Badge variant="secondary" interactive={false} label="27% published" />
           </>
         }

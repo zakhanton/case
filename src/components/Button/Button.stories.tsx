@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { specDescription } from '../../docs/spec';
 import { Button, buttonDotColors, buttonVariants } from './Button';
 import { ButtonGroup } from './ButtonGroup';
+import { FavoriteButton } from './FavoriteButton';
 import { IconButton } from './IconButton';
 import spec from './Button.spec.md?raw';
 
@@ -169,8 +170,23 @@ export const Toggle: Story = {
       <Button {...args} pressed={false}>Off</Button>
       <Button {...args} pressed>On</Button>
       <Button {...args} pressed disabled>On, Disabled</Button>
-      <IconButton icon="star" label="Favorite, Off" pressed={false} />
-      <IconButton icon="star" label="Favorite, On" pressed />
+      <IconButton icon="filter" label="Filter, Off" pressed={false} />
+      <IconButton icon="filter" label="Filter, On" pressed />
+    </div>
+  ),
+};
+
+function FavoriteDemo({ initial }: { initial: boolean }) {
+  const [favorite, setFavorite] = useState(initial);
+  return <FavoriteButton favorite={favorite} onChange={setFavorite} />;
+}
+
+/** `FavoriteButton`: Off is a regular star; On is a filled star in the warning color. Click to switch. */
+export const Favorite: Story = {
+  render: () => (
+    <div className="flex items-center gap-l">
+      <FavoriteDemo initial={false} />
+      <FavoriteDemo initial />
     </div>
   ),
 };

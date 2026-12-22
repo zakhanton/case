@@ -1,7 +1,7 @@
 // Dashboard page header with filters (favorite, assets, legal entities, period) for the DashboardPage stories.
 // The assets are the fictional mixed-use portfolio of realEstate.tsx; names and entities are made up.
 import { useState, type ReactNode } from 'react';
-import { Button, IconButton } from '../../components/Button';
+import { Button, FavoriteButton, IconButton } from '../../components/Button';
 import { FilterBadge, type FilterOption } from '../../components/FilterBadge';
 import { PageHeader } from '../../components/Header';
 import { PeriodPicker, resolvePeriod, type PeriodValue } from '../../components/PeriodPicker';
@@ -104,16 +104,10 @@ export function PortfolioDashboard({ children, initialAssets, open, loading, col
       title="Portfolio Overview"
       badges={
         <>
-          <IconButton
-            icon="star"
-            label={favorite ? 'Remove from Favorites' : 'Add to Favorites'}
-            variant={favorite ? 'ghost-action' : 'ghost'}
-            size="s"
-            onClick={() => setFavorite((f) => !f)}
-          />
+          <FavoriteButton favorite={favorite} onChange={setFavorite} />
           <FilterBadge
             label="Assets"
-            icon="home"
+            icon="building"
             selection="switchable"
             options={assetOptions}
             value={filters.assets}
@@ -123,7 +117,8 @@ export function PortfolioDashboard({ children, initialAssets, open, loading, col
           />
           <FilterBadge
             label="Legal Entities"
-            icon="building"
+            icon="group-share"
+            badgeText="count"
             options={entityOptions(filters.assets)}
             value={filters.entities}
             onChange={filters.setEntities}

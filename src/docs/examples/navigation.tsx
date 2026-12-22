@@ -59,17 +59,17 @@ export const mainGroups: { label: string; items: MenuItem[] }[] = [
   {
     label: 'Budgets & Forecasts',
     items: [
-      { id: 'development', icon: 'tie', label: 'Development' },
+      { id: 'development', icon: 'subttasks', label: 'Development' },
       { id: 'underwriting', icon: 'book-check', label: 'Underwriting' },
-      { id: 'operational', icon: 'table', label: 'Operational' },
+      { id: 'operational', icon: 'wallet-alt', label: 'Operational' },
       { id: 'forecasting', icon: 'time-progress', label: 'Forecasting' },
     ],
   },
   {
     label: 'Partner Portal',
     items: [
-      { id: 'partner-assets', icon: 'home', label: 'Assets' },
-      { id: 'funds', icon: 'wallet', label: 'Funds' },
+      { id: 'partner-assets', icon: 'building', label: 'Assets' },
+      { id: 'funds', icon: 'bubble', label: 'Funds' },
       { id: 'capital', icon: 'database', label: 'Capital' },
       { id: 'documents', icon: 'file', label: 'Documents' },
     ],
@@ -113,7 +113,7 @@ export const settingsGroups: { label: string; items: MenuItem[] }[] = [
       { id: 'connections', icon: 'link', label: 'Connections' },
       { id: 'periods', icon: 'calendar', label: 'Periods' },
       { id: 'segments', icon: 'pie-chart', label: 'Segments' },
-      { id: 'legal-entities', icon: 'structure', label: 'Legal Entities' },
+      { id: 'legal-entities', icon: 'group-share', label: 'Legal Entities' },
     ],
   },
   {
@@ -220,7 +220,7 @@ export function PortalNavigation({ defaultCollapsed = false, defaultSubmenu, def
   const groups = settings ? settingsGroups : mainGroups;
 
   return (
-    <Navigation defaultCollapsed={defaultCollapsed} submenu={!settings && panel}>
+    <Navigation collapsible={!settings} defaultCollapsed={defaultCollapsed} submenu={!settings && panel}>
       <NavigationHeader>
         {settings ? (
           <NavigationBack

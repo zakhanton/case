@@ -174,7 +174,7 @@ export function PeriodPicker({
     </div>
   );
   // A date has the calendar; a period (range) has its own icon, so the two never look alike side by side.
-  const pickerIcon = single ? 'calendar' : 'time-progress';
+  const pickerIcon = single ? 'calendar' : 'line-up';
   const customText = ranged ? formatPeriod(value, unit) : 'Custom';
   const customName = single ? 'Custom date' : 'Custom period';
   if (listed) {

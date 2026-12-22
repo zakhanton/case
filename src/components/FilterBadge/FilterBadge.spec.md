@@ -6,13 +6,17 @@ A filter in the page header: a badge that shows what is selected and opens a dro
 
 A size `s` `outline` `Badge` (interactive): leading icon, the selection, `expand-down`. In the `PageHeader` `badges` it sits `gap-xl` from its neighbors.
 
-| Selected | Badge text | Example |
-| --- | --- | --- |
-| One option | Its name | Riverside Offices |
-| Every option (with `allLabel`, more than one option) | `allLabel` | All assets |
-| Several | `countLabel(n)`, default the count and `label` in lower case | 3 assets, 4 legal entities |
+`badgeText` sets what the text says:
 
-Badge text is sentence case (it is a badge). Icons: `home` for assets (as the Assets menu item), `building` for legal entities.
+| `badgeText` | Selected | Badge text | Example |
+| --- | --- | --- | --- |
+| `name` (default), for assets | One option | Its name | Riverside Offices |
+| | Every option (with `allLabel`, more than one option) | `allLabel` | All assets |
+| | Several | `countLabel(n)`, default the count and `label` in lower case | 3 assets |
+| `count`, for legal entities | Any number, every option included | Selected of available | 2 of 2, 1 of 2 |
+| | The only available option | Its name | Westbrook Plaza GmbH & Co. KG |
+
+With `count` the icon says what is counted, and the accessible name spells it out ("Legal Entities: 2 of 2"). Badge text is sentence case (it is a badge). Icons: `building` for assets (as the Assets menu item), `group-share` for legal entities.
 
 ## Selection
 
@@ -46,11 +50,11 @@ The dropdown opens in `document.body` (see `FloatingPopup` in `src/lib/floating.
 
 ## Props
 
-`label`, `icon`, `options` (`id`, `label`, `description`, `group`), `value` (selected ids), `onChange`, `selection`, `allLabel`, `countLabel`, `search`, `align`, `defaultOpen` (previews), `disabled`, `className`.
+`label`, `icon`, `options` (`id`, `label`, `description`, `group`), `value` (selected ids), `onChange`, `selection`, `badgeText`, `allLabel`, `countLabel`, `search`, `align`, `defaultOpen` (previews), `disabled`, `className`.
 
 ## Rules
 
 - Only in the `PageHeader` `badges`, after the favorite toggle, before the date badge (`PeriodPicker` `badge`).
 - Option names and descriptions are sentence case (they are list items); the dropdown title is Title Case.
 - Never leave a filter empty: a page always shows at least one asset and one legal entity.
-- Use regular icons only: `home`, `building`, `expand-down`, `search`.
+- Use regular icons only: `building`, `group-share`, `expand-down`, `search`.

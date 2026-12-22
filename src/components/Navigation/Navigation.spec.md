@@ -11,11 +11,11 @@ The main navigation of the portal: a full-height menu on the left of every page.
 
 | Part | Use |
 | --- | --- |
-| `Navigation` | The menu. `collapsed` / `defaultCollapsed` / `onCollapsedChange`; `submenu` slot for a `NavigationSubmenu`. `bg-surface`, 1px `line` right stroke, full height. |
+| `Navigation` | The menu. `collapsed` / `defaultCollapsed` / `onCollapsedChange`; `collapsible={false}` for section menus (Settings); `submenu` slot for a `NavigationSubmenu`. `bg-surface`, 1px `line` right stroke, full height. |
 | `NavigationHeader` | Top, `height4` (64px). Holds a `NavigationBrand`, or a `NavigationBack` in the Settings menu. In a drawer it adds a ghost `m` close button (`close-round`, "Close Menu") at the right. |
 | `NavigationMenuButton` | Opens the drawer on narrow screens: ghost `m` `IconButton` with the `menu` icon, "Open Menu". The `PageHeader` adds it by itself; it renders nothing outside drawer mode. |
 | `NavigationBrand` | Expanded: `fullLogo`, the logo with the name (`<Icon name="logo-full" size={32} />`), or the mark with `name` as Header 5 text. Collapsed: the mark only (`<Icon name="logo" size={32} />`), in the same place. |
-| `NavigationBack` | "Back to Menu": outline `s` `Button` with `expand-left`. Collapsed: outline `s` `IconButton` with a tooltip. |
+| `NavigationBack` | "Back to Menu": outline `s` `Button` with `expand-left`. |
 | `NavigationContent` | The middle. Scrolls, with scroll shades at the edges that have hidden items. |
 | `NavigationGroup` | A section with an optional `label`, a title in Title Case (Body S, `on-surface-muted`) in a `height1-5` (24px) row. Collapsed: a 1px `line` divider in a row of the same height. |
 | `NavigationItem` | One row (an `Item`, `single`, `height2`): icon, label, optional `count` (`countVariant`), `tag` or submenu chevron. |
@@ -40,6 +40,8 @@ Top to bottom, as in the portal:
 
 ## Expanded and Collapsed
 
+Only the main menu can collapse. Section menus (Settings) and submenu panels are always expanded.
+
 | | Expanded | Collapsed |
 | --- | --- | --- |
 | Width | `width20` (320px) | `height2` items + `px-xl` on each side (56px) |
@@ -50,6 +52,13 @@ Top to bottom, as in the portal:
 
 The bottom part is fixed in both: only the middle scrolls.
 
+Two ways to switch:
+
+- **Handle:** a small grip on the menu's right stroke, like the handle of a table's pinned column: `line-strong`, `height1` tall, `xs` wide, `rounded-full`, centered in the header row to the right of the logo, in both states. A click switches; it doesn't drag. On hover it turns `line-accent`, with a `w-resize` (collapse) or `e-resize` (expand) cursor and the native tooltip "Collapse Menu" / "Expand Menu". Only the grip reacts, in a hit area `height1-5` (24px) tall and `xl` (12px) wide: the rest of the edge is not a control, so nobody collapses the menu by accident. It is a button: keyboard focus shows the same color, Enter or Space switches. With a submenu open it still collapses the main menu only; the submenu keeps its width.
+- **Collapse Menu** (`NavigationCollapse`), the last item of the bottom part.
+
+There is no handle in the Settings menu (`collapsible={false}`), in a drawer, or in a controlled menu (`collapsed`) without `onCollapsedChange`.
+
 Expanding or collapsing keeps the vertical layout: every icon, the logo mark and the avatar stay in the same place, and section label rows and divider rows have the same height. Expanding only adds the labels, counts, tags and chevrons to the right of the icons.
 
 ## Narrow Screens (Drawer)
@@ -58,7 +67,7 @@ In an `AppShell` narrower than `lg` (1024px: phones and tablets in portrait) the
 
 - The logo leaves the page. The `PageHeader` starts with the menu button (`NavigationMenuButton`) in its place.
 - The button opens the menu as a drawer over the page from the left: `width20` (320px, never wider than the screen), full height, over a `backdrop` that covers the page. The logo shows again in the drawer's header, with a close button on the right.
-- The drawer is always expanded: no rail and no Collapse Menu. The collapsed state is kept for when the page is wide again.
+- The drawer is always expanded: no rail, no handle and no Collapse Menu. The collapsed state is kept for when the page is wide again.
 - A dashboard type's submenu covers the menu inside the drawer (there is no room beside it); "Back to Menu" returns to the menu.
 - Opening a page closes the drawer. The close button, a tap on the backdrop and Escape close it too; focus goes to the close button when it opens and back to the menu button when it closes. Switching to the Settings menu (or back) keeps it open.
 - The width is the `AppShell`'s own, not the window's, so a narrow preview frame shows the drawer too.
@@ -85,6 +94,7 @@ In an `AppShell` narrower than `lg` (1024px: phones and tablets in portrait) the
 
 - Settings (in the bottom part) replaces the main menu with the Settings menu: header "Back to Menu", groups Mapping, User Management, Builders, Data, Features.
 - The Settings menu has no bottom part (no `NavigationFooter`): its groups fill the menu down to the bottom. "Back to Menu" returns to the main menu and brings the bottom part back.
+- The Settings menu is always expanded (`collapsible={false}`): no rail, no handle, no Collapse Menu. Opened from the collapsed rail it shows expanded; "Back to Menu" returns to the rail.
 
 ## Rules
 

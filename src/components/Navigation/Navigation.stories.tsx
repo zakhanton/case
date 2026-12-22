@@ -32,7 +32,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The working menu: click a dashboard type for its submenu, Settings for the Settings menu, Collapse Menu for the rail. */
+/** The working menu: click a dashboard type for its submenu, Settings for the Settings menu. The small grip on the menu's right stroke, beside the logo, turns blue on hover; a click on it collapses or expands the menu, as Collapse Menu does. */
 export const Default: Story = {};
 
 /** Collapsed: an icon-only rail. Labels show as tooltips on the right; accent and warning counts become dots; section labels become dividers of the same height, so every icon stays in place; */
@@ -55,8 +55,8 @@ export const Settings: Story = {
   render: () => <MainNavigation defaultSettings />,
 };
 
-/** Settings menu collapsed: "Back to Menu" becomes an icon button. */
-export const SettingsCollapsed: Story = {
+/** Settings opened from the collapsed rail: always expanded, no handle. "Back to Menu" returns to the rail. */
+export const SettingsFromCollapsed: Story = {
   render: () => <MainNavigation defaultSettings defaultCollapsed />,
 };
 

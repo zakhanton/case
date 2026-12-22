@@ -39,10 +39,18 @@ export interface FilterOption {
 export type FilterSelection = 'single' | 'multiple' | 'switchable';
 export const filterSelections: FilterSelection[] = ['single', 'multiple', 'switchable'];
 
+/**
+ * `name`: what is selected: one option's name, `allLabel`, or how many ("3 assets").
+ * `count`: how many of the available options are selected, all of them included ("2 of 2", "1 of 2"). A single
+ * available option still shows its name.
+ */
+export type FilterBadgeText = 'name' | 'count';
+export const filterBadgeTexts: FilterBadgeText[] = ['name', 'count'];
+
 export interface FilterBadgeProps {
   /** What it filters, plural, Title Case: "Assets", "Legal Entities". The dropdown title and the accessible name. */
   label: string;
-  /** Leading icon of the badge, by name from the Icons tab: `home` for assets, `building` for legal entities. */
+  /** Leading icon of the badge, by name from the Icons tab: `building` for assets, `group-share` for legal entities. */
   icon?: IconName;
   /** The options, in list order. */
   options: FilterOption[];
@@ -51,9 +59,11 @@ export interface FilterBadgeProps {
   onChange: (value: string[]) => void;
   /** `single`, `multiple` (default) or `switchable` (both, with a switch in the dropdown header). */
   selection?: FilterSelection;
-  /** Badge text while every option is selected, sentence case: "All assets". Also the "select all" item's text. */
+  /** What the badge shows: `name` (default; assets) or `count`, selected of available: "2 of 2" (legal entities). */
+  badgeText?: FilterBadgeText;
+  /** Text of the "select all" item, sentence case: "All assets". With `badgeText="name"` also the badge text while every option is selected. */
   allLabel?: string;
-  /** Badge text for several selected options. Default: the count and `label` in lower case ("3 legal entities"). */
+  /** Badge text for several selected options with `badgeText="name"`. Default: the count and `label` in lower case ("3 assets"). */
   countLabel?: (count: number) => string;
   /** Search field over the list. Default: on when there are more than 8 options. */
   search?: boolean;
@@ -66,9 +76,9 @@ export interface FilterBadgeProps {
 }
 
 /**
- * A page header filter: a size `s` `outline` `Badge` showing what is selected (one name, "3 assets", "All assets")
- * that opens a dropdown of the options as `Item`s, for one or several of them. Dashboards filter by assets and
- * legal entities with it.
+ * A page header filter: a size `s` `outline` `Badge` showing what is selected (one name, "3 assets", "All assets",
+ * or "2 of 2") that opens a dropdown of the options as `Item`s, for one or several of them. Dashboards filter by
+ * assets and legal entities with it.
  */
 export function FilterBadge({
   label,
@@ -77,6 +87,7 @@ export function FilterBadge({
   value,
   onChange,
   selection = 'multiple',
+  badgeText = 'name',
   allLabel,
   countLabel,
   search,
@@ -95,12 +106,13 @@ export function FilterBadge({
   const multiple = selection === 'multiple' || (selection === 'switchable' && several);
   const selected = options.filter((o) => value.includes(o.id));
   const all = options.length > 1 && selected.length === options.length;
-  const text =
-    selected.length === 1
-      ? selected[0].label
-      : all && allLabel
-        ? allLabel
-        : (countLabel?.(selected.length) ?? `${selected.length} ${label.toLowerCase()}`);
+  const selectedText = () => {
+    if (badgeText === 'count' && options.length > 1) return `${selected.length} of ${options.length}`;
+    if (selected.length === 1) return selected[0].label;
+    if (all && allLabel) return allLabel;
+    return countLabel?.(selected.length) ?? `${selected.length} ${label.toLowerCase()}`;
+  };
+  const text = selectedText();
   const searchable = search ?? options.length > 8;
   const variant = options.some((o) => o.description) ? 'double' : 'single';
 

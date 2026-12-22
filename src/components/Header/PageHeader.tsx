@@ -23,7 +23,7 @@ export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
   titleAction?: ReactNode;
   /**
    * Size `s` badges for actions or more information, right after the title. A dashboard starts them with a favorite
-   * toggle (`ghost` `IconButton` size `s`, `star`), then its filters (`FilterBadge`, `PeriodPicker` `badge`).
+   * toggle (`FavoriteButton`), then its filters (`FilterBadge`, `PeriodPicker` `badge`).
    */
   badges?: ReactNode;
   /** Up to 3 size `m` buttons at the right side. For more actions, end with a "More" icon button. */

@@ -17,14 +17,14 @@ Sets the period a widget shows: one of its predefined periods, or a custom perio
 
 ## Icons
 
-A date and a period never share an icon, so a widget with both reads at a glance: `calendar` for a date (`selection="single"`), `time-progress` for a period (`selection="range"`: the dropdown button and the Custom segment).
+A date and a period never share an icon, so a widget with both reads at a glance: `calendar` for a date (`selection="single"`), `line-up` for a period (`selection="range"`: the dropdown button and the Custom segment).
 
 ## Variants
 
 | Variant | Where | Looks like |
 | --- | --- | --- |
-| `segmented` (default) | Toolbar row of a `WidgetHeader` (`toolbar`), first control | Size `s` `ButtonGroup`: one segment per preset ("Month", "Quarter", "Year"), then a Custom segment with the `time-progress` icon (`calendar` for a date) |
-| `dropdown` | Compact `WidgetHeader`, first item in `actions`, before the icon buttons; or the toolbar row of a narrow widget | One size `s` outline `Button`: `time-progress` icon (`calendar` for a date), the period, `expand-down` |
+| `segmented` (default) | Toolbar row of a `WidgetHeader` (`toolbar`), first control | Size `s` `ButtonGroup`: one segment per preset ("Month", "Quarter", "Year"), then a Custom segment with the `line-up` icon (`calendar` for a date) |
+| `dropdown` | Compact `WidgetHeader`, first item in `actions`, before the icon buttons; or the toolbar row of a narrow widget | One size `s` outline `Button`: `line-up` icon (`calendar` for a date), the period, `expand-down` |
 | `badge` | `PageHeader` `badges` of a dashboard, after the filters: the dashboard date (`selection="single"`) | One size `s` `outline` `Badge`: `calendar` icon, the date, `expand-down`. Opens the same dropdown as `dropdown`. |
 | `icon` | A widget date (`selection="single"`) while it shows the dashboard date: first in the `WidgetHeader` actions, or the top right corner of a `KpiCard` | One size `s` `ghost` `IconButton`, `calendar`; its tooltip is "Date: 12/14/2026". Opens the same dropdown as `dropdown`. Once the widget shows another date it is a `dropdown` button instead (`useWidgetDate` returns `changed`). |
 
@@ -81,4 +81,4 @@ Presets are set per widget (to be specified with the widget settings). Typical s
 - One date badge per dashboard, the last of the page header badges, always `selection="single"`. Widget date pickers on a dashboard follow it (`useWidgetDate`).
 - In a narrow widget (one grid column), put the dropdown in the toolbar row: in the title row it would leave the title too little room.
 - Dates are US format (`MM/DD/YYYY`, `MM/YYYY`), as in `DatePicker`.
-- Use regular icons only: `calendar` (date), `time-progress` (period), `expand-down`.
+- Use regular icons only: `calendar` (date), `line-up` (period), `expand-down`.
