@@ -16,7 +16,7 @@ Structure, left to right, `gap-xxl` between the parts:
 2. Title (`title`): `text-h3`, `on-surface`. It can have two text layers, `gap-l` apart: first `backTitle` in `on-surface-disabled`, then the current page name in `on-surface`. With a back button, `backTitle` is the previous page name; without one, it is the section or list the page belongs to ("Operational Budgets" + "Internal · 2027", "Mapping" + "Units").
    - Title control (`titleAction`, optional): attached to the title, `gap-xs` after it, so it reads as part of the title rather than a separate control. A size `s` `ghost` `IconButton` with `expand-down` that switches what the page shows (another stage and year of a budget list).
 3. Badges (`badges`, optional): size `s` `Badge`s for actions or more information, `gap-xl` apart. A badge that switches a value (status, version) has a trailing `expand-down` and opens a dropdown `Container` under it, its options as `Item`s.
-   - Dashboards: first a favorite toggle, a `ghost` `IconButton` size `s` with `star` ("Add to Favorites"; while on, `ghost-action` and "Remove from Favorites"), then the filters: assets and legal entities (`FilterBadge`), then the dashboard date (`PeriodPicker` `variant="badge"` `selection="single"`).
+   - Dashboards: first a favorite toggle (`FavoriteButton`), then the filters: assets and legal entities (`FilterBadge`), then the dashboard date (`PeriodPicker` `variant="badge"` `selection="single"`).
 4. Actions (`actions`, optional): size `m` `Button`s at the right side, `gap-xl` apart. No more than 3; when more actions are needed, the last one is a "More" icon button (`meatballs-menu`) that opens a popup.
 
 | | |
@@ -87,4 +87,4 @@ Structure:
 - Page header: show the back button only when there is a previous page to go back to.
 - Page header: at most 3 action buttons; put the rest behind a "More" icon button.
 - No header stroke by default; set `divider` only when it is explicitly specified.
-- Use only regular-style icons (2px stroke).
+- Use only regular-style icons (2px stroke), except the filled star of an On `FavoriteButton`.

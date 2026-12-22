@@ -27,7 +27,7 @@ A `PageHeader`: the title, then in `badges`, left to right:
 
 | Part | Component | Default |
 | --- | --- | --- |
-| Favorite | `ghost` `IconButton` size `s`, `star`: "Add to Favorites"; while on, `ghost-action` and "Remove from Favorites" | Off |
+| Favorite | `FavoriteButton`: a regular star; while on, a filled star in the warning color | Off |
 | Assets | `FilterBadge` `selection="switchable"`, icon `building`, `allLabel` "All assets": one asset at a time, or several with "Select multiple" | One asset; the badge shows its name |
 | Legal entities | `FilterBadge` `selection="multiple"` `badgeText="count"`, icon `group-share`, `allLabel` "All legal entities" (the list's first item): the entities of the selected assets, grouped by asset when there are several. The badge shows selected of available ("2 of 2", "1 of 2"); an asset's only entity shows its name | Every entity of the selected assets |
 | Date | `PeriodPicker` `variant="badge"` `selection="single"`, presets Yesterday, End of last month, End of last quarter, End of last year, custom day; shows the date (`MM/DD/YYYY`). One day, never a period; never today (data may not be complete) | Yesterday (`12/14/2026` in the examples) |

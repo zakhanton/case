@@ -59,9 +59,9 @@ export const mainGroups: { label: string; items: MenuItem[] }[] = [
   {
     label: 'Budgets & Forecasts',
     items: [
-      { id: 'development', icon: 'tie', label: 'Development' },
+      { id: 'development', icon: 'subttasks', label: 'Development' },
       { id: 'underwriting', icon: 'book-check', label: 'Underwriting' },
-      { id: 'operational', icon: 'table', label: 'Operational' },
+      { id: 'operational', icon: 'wallet-alt', label: 'Operational' },
       { id: 'forecasting', icon: 'time-progress', label: 'Forecasting' },
     ],
   },
@@ -69,7 +69,7 @@ export const mainGroups: { label: string; items: MenuItem[] }[] = [
     label: 'Partner Portal',
     items: [
       { id: 'partner-assets', icon: 'building', label: 'Assets' },
-      { id: 'funds', icon: 'wallet', label: 'Funds' },
+      { id: 'funds', icon: 'bubble', label: 'Funds' },
       { id: 'capital', icon: 'database', label: 'Capital' },
       { id: 'documents', icon: 'file', label: 'Documents' },
     ],

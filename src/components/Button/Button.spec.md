@@ -2,11 +2,12 @@
 
 Triggers an action. For navigation, use a link instead.
 
-Three parts:
+Four parts:
 
 - **`Button`**: a button with a label and optional slots.
 - **`IconButton`**: one icon, no label, always square.
 - **`ButtonGroup`**: segmented outline buttons.
+- **`FavoriteButton`**: the favorite (star) toggle.
 
 ## Structure
 
@@ -52,6 +53,17 @@ An `outline` button (or icon button) with `pressed` set is a toggle button with 
 
 `pressed` sets `aria-pressed`. It is ignored on other variants.
 
+### Favorite (`FavoriteButton`)
+
+A `ghost` `IconButton`, size `s` by default, that marks a page as a favorite. A click switches it.
+
+| State | Icon | Icon color | Label |
+| --- | --- | --- | --- |
+| Off (`favorite={false}`) | `star` | `on-ghost` | Add to Favorites |
+| On (`favorite`) | `star-fill` | `on-surface-warning` | Remove from Favorites |
+
+Hover and pressed backgrounds are the `ghost` ones in both states. The filled star is the one exception to regular-only icons. Every favorite toggle uses this component.
+
 ## Sizes
 
 Heights use height tokens. Padding and gaps use spacing tokens only.
@@ -84,9 +96,10 @@ Each variant uses its own background token (`bg-primary`) and text token (`text-
 
 - `Button`: `children` (label), `variant`, `size`, `leadingIcon`, `shortcut`, `counter`, `trailingIcon`, `dot`, `pressed`, `fullWidth`, plus all native `<button>` attributes. `type` defaults to `button`.
 - `IconButton`: `icon`, `label`, `variant`, `size`, `dot`, `pressed`, `round` (toast close button only), plus native `<button>` attributes.
+- `FavoriteButton`: `favorite`, `onChange` (gets the new state), `size`, plus native `<button>` attributes.
 - `ButtonGroup`: `children`, `size`, `label` (accessible name of the group).
 
-Icons are names from the Icons tab (`leadingIcon="add-round"`). Use the regular style (2px stroke); never mix icon styles.
+Icons are names from the Icons tab (`leadingIcon="add-round"`). Use the regular style (2px stroke); never mix icon styles. The only exception is the filled star of an On `FavoriteButton`.
 
 ## Rules
 
