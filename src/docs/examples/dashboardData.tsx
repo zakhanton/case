@@ -211,6 +211,20 @@ export function dashboardData(assets: SelectedAsset[], date = 'yesterday'): Dash
   };
 }
 
+/** The figures quick filter conditions use, of one asset as a whole on a date. */
+export function assetMetrics(id: string, date?: string) {
+  const { statement: s, charts } = dashboardData([{ id, name: id, share: 1 }], date);
+  const { actual, budget } = s.values.get('noi')!;
+  const { d30, d60, d90, d90plus } = charts.arrears.data[0];
+  return {
+    occupancy: s.values.get('occupancy')!.actual[4],
+    noi: actual[4],
+    noiVsBudget: actual[4] / budget[4] - 1,
+    // Share of the annual rent that is past due.
+    arrears: sum([d30, d60, d90, d90plus].map(Number)) / s.values.get('gri')!.actual[4],
+  };
+}
+
 /** How long the example "server" takes, in ms: a couple of seconds, as in the portal. */
 const LOADING_TIME = 2000;
 

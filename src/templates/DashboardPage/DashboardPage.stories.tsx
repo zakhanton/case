@@ -89,6 +89,20 @@ export const LegalEntityFilter: Story = {
 };
 
 /**
+ * Quick filters open, "Bottom 5 Occupancy" applied: the asset badge shows its 5 assets and the legal entity badge
+ * their entities. Pick another filter: both badges and every widget follow. Change the assets or legal entities by
+ * hand: the filter is no longer applied and the button says "Filter" again.
+ */
+export const QuickFilters: Story = {
+  name: 'Quick Filters',
+  render: () => (
+    <PortfolioDashboard open="quick-filters" initialQuickFilter="bottom-occupancy">
+      {rows}
+    </PortfolioDashboard>
+  ),
+};
+
+/**
  * Dashboard date open: one day (yesterday by default, "End of last month"…, or a custom day; shown as MM/DD/YYYY), never a period. Every widget
  * shows data as of it in its own date picker and can get its own date (to explore values on other dates) until the
  * dashboard date changes again. Charts over a period (NOI, occupancy, opex, GRI/EGI) also have a period picker.
