@@ -50,6 +50,13 @@ Top to bottom, as in the portal:
 
 The bottom part is fixed in both: only the middle scrolls.
 
+Two ways to switch:
+
+- **Edge:** a click anywhere on the menu's right edge. On hover the 1px `line` stroke turns into an `xs` (2px) `line-accent` one over the full height, like the handle of a table's pinned column, with a `w-resize` (collapse) or `e-resize` (expand) cursor and the native tooltip "Collapse Menu" / "Expand Menu". The hit area is `xl` (12px) wide, mostly over the page's side inset. It is a button: keyboard focus shows the same stroke, Enter or Space switches. Nothing moves on hover. It also works in the Settings menu and with a submenu open.
+- **Collapse Menu** (`NavigationCollapse`), the last item of the bottom part.
+
+The edge is not a control in a drawer, or in a controlled menu (`collapsed`) without `onCollapsedChange`.
+
 Expanding or collapsing keeps the vertical layout: every icon, the logo mark and the avatar stay in the same place, and section label rows and divider rows have the same height. Expanding only adds the labels, counts, tags and chevrons to the right of the icons.
 
 ## Narrow Screens (Drawer)
@@ -58,7 +65,7 @@ In an `AppShell` narrower than `lg` (1024px: phones and tablets in portrait) the
 
 - The logo leaves the page. The `PageHeader` starts with the menu button (`NavigationMenuButton`) in its place.
 - The button opens the menu as a drawer over the page from the left: `width20` (320px, never wider than the screen), full height, over a `backdrop` that covers the page. The logo shows again in the drawer's header, with a close button on the right.
-- The drawer is always expanded: no rail and no Collapse Menu. The collapsed state is kept for when the page is wide again.
+- The drawer is always expanded: no rail, no edge control and no Collapse Menu. The collapsed state is kept for when the page is wide again.
 - A dashboard type's submenu covers the menu inside the drawer (there is no room beside it); "Back to Menu" returns to the menu.
 - Opening a page closes the drawer. The close button, a tap on the backdrop and Escape close it too; focus goes to the close button when it opens and back to the menu button when it closes. Switching to the Settings menu (or back) keeps it open.
 - The width is the `AppShell`'s own, not the window's, so a narrow preview frame shows the drawer too.

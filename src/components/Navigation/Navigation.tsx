@@ -35,7 +35,7 @@ export interface NavigationProps extends HTMLAttributes<HTMLElement> {
   collapsed?: boolean;
   /** Initial state when `collapsed` is not set. Default `false`. */
   defaultCollapsed?: boolean;
-  /** Called by `NavigationCollapse` (and anything else that calls `useNavigation().setCollapsed`). */
+  /** Called by a click on the menu's edge, by `NavigationCollapse` (and anything else that calls `useNavigation().setCollapsed`). */
   onCollapsedChange?: (collapsed: boolean) => void;
   /** A `NavigationSubmenu`, shown as a panel beside the menu, over the page. */
   submenu?: ReactNode;
@@ -46,7 +46,7 @@ export interface NavigationProps extends HTMLAttributes<HTMLElement> {
 /**
  * Main navigation of the portal: a full-height column on the left of the page with a header (logo or
  * "Back to Menu"), a scrolling list of grouped items and a fixed bottom part. Expanded it is `width20`
- * (320px) with labels; collapsed it is an icon-only rail.
+ * (320px) with labels; collapsed it is an icon-only rail. A click on its right edge switches between the two.
  *
  * In an `AppShell` narrower than `lg` (1024px) it is a drawer instead: hidden until the page header's menu button
  * opens it over the page, always expanded, with a close button in its header and no Collapse Menu.
@@ -68,6 +68,8 @@ export function Navigation({
     if (collapsedProp === undefined) setOwn(next);
     onCollapsedChange?.(next);
   };
+  // A controlled menu without `onCollapsedChange` can't change, so its edge is not a control.
+  const canToggle = !drawer && (collapsedProp === undefined || onCollapsedChange !== undefined);
   return (
     <NavigationContext.Provider value={{ collapsed, setCollapsed, drawer }}>
       <nav
@@ -89,8 +91,35 @@ export function Navigation({
           // In a drawer there is no room beside the menu: the submenu covers it, with Back to Menu.
           <div className={clsx('absolute z-30 flex', drawer ? 'inset-0' : 'top-0 left-full h-full')}>{submenu}</div>
         )}
+        {canToggle && <NavigationEdge />}
       </nav>
     </NavigationContext.Provider>
+  );
+}
+
+/**
+ * The menu's right edge as a control: a click collapses or expands the menu. On hover and keyboard focus the 1px
+ * `line` stroke becomes an `xs` (2px) `line-accent` one, like the table's pinned column handle. The hit area is `xl`
+ * wide and lies mostly outside the menu, over the page's side inset, so it doesn't cover the menu's scrollbar.
+ */
+function NavigationEdge() {
+  const { collapsed, setCollapsed } = useNavigation();
+  const label = collapsed ? 'Expand Menu' : 'Collapse Menu';
+  return (
+    <button
+      type="button"
+      data-slot="navigation-edge"
+      aria-label={label}
+      aria-expanded={!collapsed}
+      title={label}
+      onClick={() => setCollapsed(!collapsed)}
+      className={clsx(
+        'group/edge absolute inset-y-0 left-full z-30 -ml-xs w-xl pl-xs outline-none',
+        collapsed ? 'cursor-e-resize' : 'cursor-w-resize',
+      )}
+    >
+      <span className="block h-full w-xs transition-colors group-hover/edge:bg-line-accent group-focus-visible/edge:bg-line-accent" />
+    </button>
   );
 }
 
