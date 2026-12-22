@@ -108,9 +108,10 @@ export function Navigation({
 }
 
 /**
- * The menu's right edge as a control: a click collapses or expands the menu. On hover and keyboard focus the 1px
- * `line` stroke becomes an `xs` (2px) `line-accent` one, like the table's pinned column handle. The hit area is `xl`
- * wide and lies mostly outside the menu, over the page's side inset, so it doesn't cover the menu's scrollbar.
+ * The menu's right edge as a control: a click collapses or expands the menu (no dragging). It looks like the handle
+ * of a table's pinned column: a small `line-strong` grip on the stroke, level with the logo. On hover and keyboard
+ * focus the grip and the whole 1px stroke turn `line-accent`. The hit area is the full height, `xl` wide and mostly
+ * outside the menu, over the page's side inset, so it doesn't cover the menu's scrollbar.
  */
 function NavigationEdge() {
   const { collapsed, setCollapsed } = useNavigation();
@@ -128,7 +129,11 @@ function NavigationEdge() {
         collapsed ? 'cursor-e-resize' : 'cursor-w-resize',
       )}
     >
-      <span className="block h-full w-xs transition-colors group-hover/edge:bg-line-accent group-focus-visible/edge:bg-line-accent" />
+      <span className="block h-full w-px transition-colors group-hover/edge:bg-line-accent group-focus-visible/edge:bg-line-accent" />
+      {/* Centered in the header row (height4), beside the logo. */}
+      <span className="absolute top-0 left-xs flex h-height4 items-center">
+        <span className="h-height1 w-xs rounded-full bg-line-strong transition-colors group-hover/edge:bg-line-accent group-focus-visible/edge:bg-line-accent" />
+      </span>
     </button>
   );
 }

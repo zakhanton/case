@@ -54,7 +54,7 @@ The bottom part is fixed in both: only the middle scrolls.
 
 Two ways to switch:
 
-- **Edge:** a click anywhere on the menu's right edge. On hover the 1px `line` stroke turns into an `xs` (2px) `line-accent` one over the full height, like the handle of a table's pinned column, with a `w-resize` (collapse) or `e-resize` (expand) cursor and the native tooltip "Collapse Menu" / "Expand Menu". The hit area is `xl` (12px) wide, mostly over the page's side inset. It is a button: keyboard focus shows the same stroke, Enter or Space switches. Nothing moves on hover. With a submenu open it still collapses the main menu only; the submenu keeps its width.
+- **Edge:** a click anywhere on the menu's right edge; it doesn't drag. It looks like the handle of a table's pinned column: a `line-strong` grip (`height1` tall, `xs` wide, `rounded-full`) on the stroke, centered in the header row, to the right of the logo, in both states. On hover the grip and the whole 1px stroke turn `line-accent`, with a `w-resize` (collapse) or `e-resize` (expand) cursor and the native tooltip "Collapse Menu" / "Expand Menu". The hit area is `xl` (12px) wide, mostly over the page's side inset. It is a button: keyboard focus shows the same colors, Enter or Space switches. Nothing moves on hover. With a submenu open it still collapses the main menu only; the submenu keeps its width.
 - **Collapse Menu** (`NavigationCollapse`), the last item of the bottom part.
 
 The edge is not a control in the Settings menu (`collapsible={false}`), in a drawer, or in a controlled menu (`collapsed`) without `onCollapsedChange`.
