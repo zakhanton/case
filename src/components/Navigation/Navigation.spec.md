@@ -54,10 +54,10 @@ The bottom part is fixed in both: only the middle scrolls.
 
 Two ways to switch:
 
-- **Edge:** a click anywhere on the menu's right edge; it doesn't drag. It looks like the handle of a table's pinned column: a `line-strong` grip (`height1` tall, `xs` wide, `rounded-full`) on the stroke, centered in the header row, to the right of the logo, in both states. On hover the grip and the whole 1px stroke turn `line-accent`, with a `w-resize` (collapse) or `e-resize` (expand) cursor and the native tooltip "Collapse Menu" / "Expand Menu". The hit area is `xl` (12px) wide, mostly over the page's side inset. It is a button: keyboard focus shows the same colors, Enter or Space switches. Nothing moves on hover. With a submenu open it still collapses the main menu only; the submenu keeps its width.
+- **Handle:** a small grip on the menu's right stroke, like the handle of a table's pinned column: `line-strong`, `height1` tall, `xs` wide, `rounded-full`, centered in the header row to the right of the logo, in both states. A click switches; it doesn't drag. On hover it turns `line-accent`, with a `w-resize` (collapse) or `e-resize` (expand) cursor and the native tooltip "Collapse Menu" / "Expand Menu". Only the grip reacts, in a hit area `height1-5` (24px) tall and `xl` (12px) wide: the rest of the edge is not a control, so nobody collapses the menu by accident. It is a button: keyboard focus shows the same color, Enter or Space switches. With a submenu open it still collapses the main menu only; the submenu keeps its width.
 - **Collapse Menu** (`NavigationCollapse`), the last item of the bottom part.
 
-The edge is not a control in the Settings menu (`collapsible={false}`), in a drawer, or in a controlled menu (`collapsed`) without `onCollapsedChange`.
+There is no handle in the Settings menu (`collapsible={false}`), in a drawer, or in a controlled menu (`collapsed`) without `onCollapsedChange`.
 
 Expanding or collapsing keeps the vertical layout: every icon, the logo mark and the avatar stay in the same place, and section label rows and divider rows have the same height. Expanding only adds the labels, counts, tags and chevrons to the right of the icons.
 
@@ -67,7 +67,7 @@ In an `AppShell` narrower than `lg` (1024px: phones and tablets in portrait) the
 
 - The logo leaves the page. The `PageHeader` starts with the menu button (`NavigationMenuButton`) in its place.
 - The button opens the menu as a drawer over the page from the left: `width20` (320px, never wider than the screen), full height, over a `backdrop` that covers the page. The logo shows again in the drawer's header, with a close button on the right.
-- The drawer is always expanded: no rail, no edge control and no Collapse Menu. The collapsed state is kept for when the page is wide again.
+- The drawer is always expanded: no rail, no handle and no Collapse Menu. The collapsed state is kept for when the page is wide again.
 - A dashboard type's submenu covers the menu inside the drawer (there is no room beside it); "Back to Menu" returns to the menu.
 - Opening a page closes the drawer. The close button, a tap on the backdrop and Escape close it too; focus goes to the close button when it opens and back to the menu button when it closes. Switching to the Settings menu (or back) keeps it open.
 - The width is the `AppShell`'s own, not the window's, so a narrow preview frame shows the drawer too.
@@ -94,7 +94,7 @@ In an `AppShell` narrower than `lg` (1024px: phones and tablets in portrait) the
 
 - Settings (in the bottom part) replaces the main menu with the Settings menu: header "Back to Menu", groups Mapping, User Management, Builders, Data, Features.
 - The Settings menu has no bottom part (no `NavigationFooter`): its groups fill the menu down to the bottom. "Back to Menu" returns to the main menu and brings the bottom part back.
-- The Settings menu is always expanded (`collapsible={false}`): no rail, no edge control, no Collapse Menu. Opened from the collapsed rail it shows expanded; "Back to Menu" returns to the rail.
+- The Settings menu is always expanded (`collapsible={false}`): no rail, no handle, no Collapse Menu. Opened from the collapsed rail it shows expanded; "Back to Menu" returns to the rail.
 
 ## Rules
 

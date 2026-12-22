@@ -38,11 +38,11 @@ export interface NavigationProps extends HTMLAttributes<HTMLElement> {
   /** Initial state when `collapsed` is not set. Default `false`. */
   defaultCollapsed?: boolean;
   /**
-   * `false` for section menus (Settings): always expanded, with no edge control and no `NavigationCollapse`. The
+   * `false` for section menus (Settings): always expanded, with no handle and no `NavigationCollapse`. The
    * collapsed state is kept for when the main menu is back. Default `true`, the main menu.
    */
   collapsible?: boolean;
-  /** Called by a click on the menu's edge, by `NavigationCollapse` (and anything else that calls `useNavigation().setCollapsed`). */
+  /** Called by a click on the menu's handle, by `NavigationCollapse` (and anything else that calls `useNavigation().setCollapsed`). */
   onCollapsedChange?: (collapsed: boolean) => void;
   /** A `NavigationSubmenu`, shown as a panel beside the menu, over the page. */
   submenu?: ReactNode;
@@ -53,7 +53,7 @@ export interface NavigationProps extends HTMLAttributes<HTMLElement> {
 /**
  * Main navigation of the portal: a full-height column on the left of the page with a header (logo or
  * "Back to Menu"), a scrolling list of grouped items and a fixed bottom part. Expanded it is `width20`
- * (320px) with labels; collapsed it is an icon-only rail. A click on its right edge switches between the two.
+ * (320px) with labels; collapsed it is an icon-only rail. A click on the handle on its right stroke switches between the two.
  * Only the main menu collapses: section menus (Settings, `collapsible={false}`) are always expanded.
  *
  * In an `AppShell` narrower than `lg` (1024px) it is a drawer instead: hidden until the page header's menu button
@@ -78,7 +78,7 @@ export function Navigation({
     if (collapsedProp === undefined) setOwn(next);
     onCollapsedChange?.(next);
   };
-  // A controlled menu without `onCollapsedChange` can't change, so its edge is not a control.
+  // A controlled menu without `onCollapsedChange` can't change, so it has no handle.
   const canToggle = !fixed && (collapsedProp === undefined || onCollapsedChange !== undefined);
   return (
     <NavigationContext.Provider value={{ collapsed, setCollapsed, collapsible: !fixed, drawer }}>
@@ -101,39 +101,35 @@ export function Navigation({
           // In a drawer there is no room beside the menu: the submenu covers it, with Back to Menu.
           <div className={clsx('absolute z-30 flex', drawer ? 'inset-0' : 'top-0 left-full h-full')}>{submenu}</div>
         )}
-        {canToggle && <NavigationEdge />}
+        {canToggle && <NavigationHandle />}
       </nav>
     </NavigationContext.Provider>
   );
 }
 
 /**
- * The menu's right edge as a control: a click collapses or expands the menu (no dragging). It looks like the handle
- * of a table's pinned column: a small `line-strong` grip on the stroke, level with the logo. On hover and keyboard
- * focus the grip and the whole 1px stroke turn `line-accent`. The hit area is the full height, `xl` wide and mostly
- * outside the menu, over the page's side inset, so it doesn't cover the menu's scrollbar.
+ * The handle on the menu's right stroke, level with the logo: a click collapses or expands the menu (no dragging).
+ * It looks like the handle of a table's pinned column: a small `line-strong` grip that turns `line-accent` on hover
+ * and keyboard focus. Only the grip reacts, in a 24px tall, 12px wide hit area; the rest of the edge is not a control.
  */
-function NavigationEdge() {
+function NavigationHandle() {
   const { collapsed, setCollapsed } = useNavigation();
   const label = collapsed ? 'Expand Menu' : 'Collapse Menu';
   return (
     <button
       type="button"
-      data-slot="navigation-edge"
+      data-slot="navigation-handle"
       aria-label={label}
       aria-expanded={!collapsed}
       title={label}
       onClick={() => setCollapsed(!collapsed)}
       className={clsx(
-        'group/edge absolute inset-y-0 left-full z-30 -ml-xs w-xl pl-xs outline-none',
+        // top-height2: the middle of the height4 header row.
+        'group/handle absolute top-height2 left-full z-30 -ml-s flex h-height1-5 w-xl -translate-y-1/2 items-center pl-s outline-none',
         collapsed ? 'cursor-e-resize' : 'cursor-w-resize',
       )}
     >
-      <span className="block h-full w-px transition-colors group-hover/edge:bg-line-accent group-focus-visible/edge:bg-line-accent" />
-      {/* Centered in the header row (height4), beside the logo. */}
-      <span className="absolute top-0 left-xs flex h-height4 items-center">
-        <span className="h-height1 w-xs rounded-full bg-line-strong transition-colors group-hover/edge:bg-line-accent group-focus-visible/edge:bg-line-accent" />
-      </span>
+      <span className="h-height1 w-xs rounded-full bg-line-strong transition-colors group-hover/handle:bg-line-accent group-focus-visible/handle:bg-line-accent" />
     </button>
   );
 }
