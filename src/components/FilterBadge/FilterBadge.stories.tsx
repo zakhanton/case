@@ -25,7 +25,7 @@ const meta = {
   parameters: { docs: { description: { component: specDescription(spec) } } },
   args: {
     label: 'Assets',
-    icon: 'home',
+    icon: 'building',
     selection: 'switchable',
     badgeText: 'name',
     options: assetOptions,
@@ -57,21 +57,21 @@ export const Default: Story = {};
 /**
  * The badge text. Assets (`badgeText` `name`): one option shows its name, several the count ("3 assets"), every option
  * `allLabel`. Legal entities (`count`): selected of available, "2 of 2" with every one selected; the only entity of an
- * asset shows its name. Icons: `home` for assets, `group-share` for legal entities.
+ * asset shows its name. Icons: `building` for assets, `group-share` for legal entities.
  */
 export const BadgeText: Story = {
   name: 'Badge Text',
   render: () => (
     <div className="flex flex-wrap items-start gap-xxxl">
-      <Example label="Assets" icon="home" options={assetOptions} value={['riverside']} allLabel="All assets" />
+      <Example label="Assets" icon="building" options={assetOptions} value={['riverside']} allLabel="All assets" />
       <Example
         label="Assets"
-        icon="home"
+        icon="building"
         options={assetOptions}
         value={['riverside', 'station', 'linden']}
         allLabel="All assets"
       />
-      <Example label="Assets" icon="home" options={assetOptions} value={assetOptions.map((o) => o.id)} allLabel="All assets" />
+      <Example label="Assets" icon="building" options={assetOptions} value={assetOptions.map((o) => o.id)} allLabel="All assets" />
       <Example
         label="Legal Entities"
         icon="group-share"
@@ -108,7 +108,7 @@ export const SingleSelection: Story = {
   name: 'Single Selection',
   render: () => (
     <div className={roomy}>
-      <Example label="Assets" icon="home" selection="switchable" options={assetOptions} value={['station']} allLabel="All assets" defaultOpen />
+      <Example label="Assets" icon="building" selection="switchable" options={assetOptions} value={['station']} allLabel="All assets" defaultOpen />
     </div>
   ),
 };
@@ -123,7 +123,7 @@ export const MultipleSelection: Story = {
     <div className={roomy}>
       <Example
         label="Assets"
-        icon="home"
+        icon="building"
         selection="switchable"
         options={assetOptions}
         value={['riverside', 'station', 'linden']}

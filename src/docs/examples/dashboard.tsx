@@ -113,7 +113,7 @@ export function PortfolioDashboard({ children, initialAssets, open, loading, col
           />
           <FilterBadge
             label="Assets"
-            icon="home"
+            icon="building"
             selection="switchable"
             options={assetOptions}
             value={filters.assets}

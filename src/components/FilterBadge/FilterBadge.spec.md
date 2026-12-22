@@ -16,7 +16,7 @@ A size `s` `outline` `Badge` (interactive): leading icon, the selection, `expand
 | `count`, for legal entities | Any number, every option included | Selected of available | 2 of 2, 1 of 2 |
 | | The only available option | Its name | Westbrook Plaza GmbH & Co. KG |
 
-With `count` the icon says what is counted, and the accessible name spells it out ("Legal Entities: 2 of 2"). Badge text is sentence case (it is a badge). Icons: `home` for assets (as the Assets menu item), `group-share` for legal entities.
+With `count` the icon says what is counted, and the accessible name spells it out ("Legal Entities: 2 of 2"). Badge text is sentence case (it is a badge). Icons: `building` for assets (as the Assets menu item), `group-share` for legal entities.
 
 ## Selection
 
@@ -57,4 +57,4 @@ The dropdown opens in `document.body` (see `FloatingPopup` in `src/lib/floating.
 - Only in the `PageHeader` `badges`, after the favorite toggle, before the date badge (`PeriodPicker` `badge`).
 - Option names and descriptions are sentence case (they are list items); the dropdown title is Title Case.
 - Never leave a filter empty: a page always shows at least one asset and one legal entity.
-- Use regular icons only: `home`, `group-share`, `expand-down`, `search`.
+- Use regular icons only: `building`, `group-share`, `expand-down`, `search`.

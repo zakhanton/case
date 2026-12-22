@@ -68,7 +68,7 @@ export const mainGroups: { label: string; items: MenuItem[] }[] = [
   {
     label: 'Partner Portal',
     items: [
-      { id: 'partner-assets', icon: 'home', label: 'Assets' },
+      { id: 'partner-assets', icon: 'building', label: 'Assets' },
       { id: 'funds', icon: 'wallet', label: 'Funds' },
       { id: 'capital', icon: 'database', label: 'Capital' },
       { id: 'documents', icon: 'file', label: 'Documents' },
