@@ -1,8 +1,8 @@
-// Dashboard page header with filters (favorite, assets, legal entities, period) for the DashboardPage stories.
-// The assets are the fictional mixed-use portfolio of realEstate.tsx; names and entities are made up.
+// Dashboard page header with filters (favorite, objects, legal entities, date) for the DashboardPage stories.
+// The assets are the fictional residential portfolio of realEstate.tsx; names and entities are made up.
 import { useMemo, useState, type ReactNode } from 'react';
 import { FavoriteButton, IconButton } from '../../components/Button';
-import { FilterBadge, type FilterOption } from '../../components/FilterBadge';
+import { FilterBadge, type FilterKind, type FilterOption } from '../../components/FilterBadge';
 import { PageHeader } from '../../components/Header';
 import { PeriodPicker, resolvePeriod, type PeriodValue } from '../../components/PeriodPicker';
 import { QuickFilter, type QuickFilterOption } from '../../components/QuickFilter';
@@ -11,45 +11,105 @@ import { DashboardDataContext, assetMetrics, useDashboardData } from './dashboar
 import { PortalNavigation } from './navigation';
 import { asOfPresets, exampleToday, exampleYesterday } from './realEstate';
 
+type AssetType = 'Multifamily' | 'Affordable' | 'Premium';
+
 interface PortfolioAsset {
   id: string;
   name: string;
-  use: string;
+  type: AssetType;
+  /** Residential with retail on the ground floor. */
+  mixedUse?: boolean;
   city: string;
+  state: string;
   /** Usually one or two, rarely three. */
   entities: string[];
 }
 
-/** The 14 assets of the portfolio, each with the legal entities that own or run it. */
+/** The 14 assets of the portfolio, all residential and in the USA, each with the legal entities that own or run it. */
 export const portfolioAssets: PortfolioAsset[] = [
-  { id: 'riverside', name: 'Riverside Offices', use: 'Office', city: 'Hamburg', entities: ['Riverside Offices PropCo GmbH', 'Riverside Parking GmbH'] },
+  { id: 'riverside', name: 'Riverside Lofts', type: 'Premium', mixedUse: true, city: 'Austin', state: 'TX', entities: ['Riverside Lofts Owner LLC', 'Riverside Retail LLC'] },
   {
     id: 'station',
     name: 'Station Square',
-    use: 'Mixed use',
-    city: 'Rotterdam',
-    entities: ['Station Square B.V.', 'Station Square Retail B.V.', 'Station Square Hotel B.V.'],
+    type: 'Multifamily',
+    mixedUse: true,
+    city: 'Denver',
+    state: 'CO',
+    entities: ['Station Square Owner LLC', 'Station Square Retail LLC', 'Station Square Parking LLC'],
   },
-  { id: 'westbrook', name: 'Westbrook Plaza', use: 'Retail', city: 'Munich', entities: ['Westbrook Plaza GmbH & Co. KG'] },
-  { id: 'maple', name: 'Maple Court Residences', use: 'Residential', city: 'Amsterdam', entities: ['Maple Court Residences B.V.'] },
-  { id: 'linden', name: 'Linden Retail Park', use: 'Retail', city: 'Frankfurt', entities: ['Linden Retail Park GmbH', 'Linden Retail Park II GmbH'] },
-  { id: 'northgate', name: 'Northgate Logistics', use: 'Logistics', city: 'Duisburg', entities: ['Northgate Logistics GmbH'] },
-  { id: 'harbour', name: 'Harbour Point Offices', use: 'Office', city: 'Luxembourg', entities: ['Harbour Point S.à r.l.'] },
-  { id: 'elm', name: 'Elm Park Apartments', use: 'Residential', city: 'Utrecht', entities: ['Elm Park Residential B.V.', 'Elm Park Parking B.V.'] },
-  { id: 'kingsway', name: 'Kingsway Shopping Centre', use: 'Retail', city: 'Cologne', entities: ['Kingsway Retail GmbH'] },
-  { id: 'canal', name: 'Canal Wharf Lofts', use: 'Residential', city: 'Amsterdam', entities: ['Canal Wharf B.V.'] },
-  { id: 'southfield', name: 'Southfield Distribution Centre', use: 'Logistics', city: 'Venlo', entities: ['Southfield Logistics B.V.', 'Southfield Solar B.V.'] },
-  { id: 'oakwood', name: 'Oakwood Business Park', use: 'Office', city: 'Düsseldorf', entities: ['Oakwood Business Park GmbH'] },
-  { id: 'market', name: 'Market Hall Arcade', use: 'Retail', city: 'Vienna', entities: ['Market Hall GmbH & Co. KG'] },
-  { id: 'brookside', name: 'Brookside Residences', use: 'Residential', city: 'Berlin', entities: ['Brookside Residences GmbH'] },
+  { id: 'westbrook', name: 'Westbrook Apartments', type: 'Multifamily', city: 'Dallas', state: 'TX', entities: ['Westbrook Apartments LP'] },
+  { id: 'maple', name: 'Maple Court', type: 'Affordable', city: 'Columbus', state: 'OH', entities: ['Maple Court Holdings LLC'] },
+  { id: 'linden', name: 'Linden Terrace', type: 'Affordable', city: 'Charlotte', state: 'NC', entities: ['Linden Terrace Owner LLC', 'Linden Terrace II LLC'] },
+  { id: 'northgate', name: 'Northgate Village', type: 'Multifamily', city: 'Phoenix', state: 'AZ', entities: ['Northgate Village LLC'] },
+  { id: 'harbor', name: 'Harbor Point Residences', type: 'Premium', mixedUse: true, city: 'Tampa', state: 'FL', entities: ['Harbor Point Owner LLC', 'Harbor Point Retail LLC'] },
+  { id: 'elm', name: 'Elm Park Apartments', type: 'Multifamily', city: 'Nashville', state: 'TN', entities: ['Elm Park Owner LLC', 'Elm Park Parking LLC'] },
+  { id: 'kingsway', name: 'Kingsway Towers', type: 'Premium', city: 'Atlanta', state: 'GA', entities: ['Kingsway Towers LP'] },
+  { id: 'canal', name: 'Canal Wharf Lofts', type: 'Premium', mixedUse: true, city: 'Richmond', state: 'VA', entities: ['Canal Wharf Owner LLC'] },
+  { id: 'southfield', name: 'Southfield Commons', type: 'Affordable', city: 'San Antonio', state: 'TX', entities: ['Southfield Commons LP', 'Southfield Solar LLC'] },
+  { id: 'oakwood', name: 'Oakwood Gardens', type: 'Multifamily', city: 'Raleigh', state: 'NC', entities: ['Oakwood Gardens LLC'] },
+  { id: 'market', name: 'Market Street Flats', type: 'Multifamily', mixedUse: true, city: 'Philadelphia', state: 'PA', entities: ['Market Street Flats LLC'] },
+  { id: 'brookside', name: 'Brookside Homes', type: 'Affordable', city: 'Kansas City', state: 'MO', entities: ['Brookside Homes LP'] },
 ];
 
-/** Asset options: name, then use type and city. */
-export const assetOptions: FilterOption[] = portfolioAssets.map((a) => ({
-  id: a.id,
-  label: a.name,
-  description: `${a.use} · ${a.city}`,
-}));
+interface AssetGroup {
+  id: string;
+  name: string;
+  assets: string[];
+  /** Segments can also include funds. */
+  funds?: string[];
+}
+
+/** Funds include several assets. */
+const portfolioFunds: AssetGroup[] = [
+  { id: 'fund-sunbelt', name: 'Sunbelt Growth Fund', assets: ['westbrook', 'northgate', 'elm', 'oakwood'] },
+  { id: 'fund-premium', name: 'Urban Premium Fund II', assets: ['riverside', 'harbor', 'kingsway', 'canal'] },
+  { id: 'fund-affordable', name: 'Affordable Housing Fund', assets: ['maple', 'linden', 'southfield', 'brookside'] },
+];
+
+/** Segments include assets, funds or both. */
+const portfolioSegments: AssetGroup[] = [
+  { id: 'segment-texas', name: 'Texas', assets: ['riverside', 'westbrook', 'southfield'] },
+  { id: 'segment-mixed', name: 'Mixed Use', assets: ['riverside', 'station', 'harbor', 'canal', 'market'] },
+  { id: 'segment-stabilized', name: 'Stabilized Portfolio', assets: ['station', 'market'], funds: ['fund-sunbelt'] },
+  { id: 'segment-institutional', name: 'Institutional Partners', assets: [], funds: ['fund-sunbelt', 'fund-premium'] },
+];
+
+const counted = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
+
+/** The kinds of objects: tabs, groups and leading icons of the Objects filter. */
+export const objectKinds: FilterKind[] = [
+  { value: 'asset', label: 'Assets', icon: 'building', allLabel: 'All assets', canFavorite: true },
+  { value: 'fund', label: 'Funds', icon: 'bubble', allLabel: 'All funds' },
+  { value: 'segment', label: 'Segments', icon: 'pie-chart', allLabel: 'All segments' },
+];
+
+/** Every object: assets with their type, city and legal entities; funds and segments with what they include. */
+export const objectOptions: FilterOption[] = [
+  ...portfolioAssets.map((a) => ({
+    id: a.id,
+    kind: 'asset',
+    label: a.name,
+    description: `${a.type}${a.mixedUse ? ', mixed use' : ''} · ${a.city}, ${a.state}`,
+    contents: { icon: 'group-share' as const, label: 'Legal entities', names: a.entities },
+  })),
+  ...portfolioFunds.map((f) => ({ id: f.id, kind: 'fund', label: f.name, description: counted(f.assets.length, 'asset') })),
+  ...portfolioSegments.map((s) => ({
+    id: s.id,
+    kind: 'segment',
+    label: s.name,
+    description: [s.funds && counted(s.funds.length, 'fund'), s.assets.length > 0 && counted(s.assets.length, 'asset')]
+      .filter(Boolean)
+      .join(', '),
+  })),
+];
+
+/** The assets of a selection of objects, each once, in portfolio order. */
+function assetsOf(objects: string[]) {
+  const ids = new Set(objects);
+  for (const s of portfolioSegments) if (ids.has(s.id)) [...s.assets, ...(s.funds ?? [])].forEach((id) => ids.add(id));
+  for (const f of portfolioFunds) if (ids.has(f.id)) f.assets.forEach((id) => ids.add(id));
+  return portfolioAssets.filter((a) => ids.has(a.id)).map((a) => a.id);
+}
 
 /** Every legal entity with the asset it belongs to. */
 const legalEntities = portfolioAssets.flatMap((a) =>
@@ -63,13 +123,19 @@ export function entityOptions(assets: string[]): FilterOption[] {
 
 type AssetFigures = PortfolioAsset & ReturnType<typeof assetMetrics>;
 
+/** What the header selects: objects (assets, funds, segments) and legal entities of their assets. */
+interface Selection {
+  objects: string[];
+  entities: string[];
+}
+
 interface PortfolioQuickFilter {
   id: string;
   name: string;
   /** Conditions on formulas, variables and asset properties, applied one after the other: each keeps some assets. */
   conditions: ((assets: AssetFigures[]) => AssetFigures[])[];
-  /** Without conditions: the saved assets and legal entities. */
-  saved?: { assets: string[]; entities: string[] };
+  /** Without conditions: the saved objects and legal entities. */
+  saved?: Selection;
 }
 
 const highest = (key: 'noi' | 'occupancy' | 'arrears', count: number) => (assets: AssetFigures[]) =>
@@ -88,36 +154,36 @@ const quickFilters: PortfolioQuickFilter[] = [
   },
   { id: 'top-arrears', name: 'Top 3 Rent Arrears', conditions: [highest('arrears', 3)] },
   {
-    id: 'weak-retail',
-    name: 'Underperforming Retail',
-    conditions: [(assets) => assets.filter((a) => a.use === 'Retail'), (assets) => assets.filter((a) => a.occupancy < 94)],
+    id: 'weak-affordable',
+    name: 'Underperforming Affordable',
+    conditions: [(assets) => assets.filter((a) => a.type === 'Affordable'), (assets) => assets.filter((a) => a.occupancy < 94)],
   },
   {
-    id: 'core-offices',
-    name: 'Core Offices',
+    id: 'texas',
+    name: 'Texas Without Retail',
     conditions: [],
-    // Without Riverside Parking GmbH.
-    saved: { assets: ['riverside', 'harbour', 'oakwood'], entities: ['riverside-0', 'harbour-0', 'oakwood-0'] },
+    // Without Riverside Retail LLC.
+    saved: { objects: ['riverside', 'westbrook', 'southfield'], entities: ['riverside-0', 'westbrook-0', 'southfield-0', 'southfield-1'] },
   },
   {
-    id: 'residential',
-    name: 'Residential Portfolio',
+    id: 'sunbelt-denver',
+    name: 'Sunbelt and Denver',
     conditions: [],
     saved: {
-      assets: ['maple', 'elm', 'canal', 'brookside'],
-      entities: ['maple-0', 'elm-0', 'elm-1', 'canal-0', 'brookside-0'],
+      objects: ['station', 'fund-sunbelt'],
+      entities: ['station-0', 'station-1', 'station-2', 'westbrook-0', 'northgate-0', 'elm-0', 'elm-1', 'oakwood-0'],
     },
   },
 ];
 
-/** What a quick filter selects on a date: its saved set, or the assets that meet its conditions with all their legal entities. */
-function quickFilterSelection(filter: PortfolioQuickFilter, date: string) {
+/** What a quick filter selects on a date: its saved set, or, as objects, the assets that meet its conditions with all their legal entities. */
+function quickFilterSelection(filter: PortfolioQuickFilter, date: string): Selection {
   if (filter.saved) return filter.saved;
   const figures = portfolioAssets.map((a) => ({ ...a, ...assetMetrics(a.id, date) }));
   const met = filter.conditions.reduce((assets, condition) => condition(assets), figures).map((a) => a.id);
   // Portfolio order, as in the asset list.
   const assets = portfolioAssets.filter((a) => met.includes(a.id)).map((a) => a.id);
-  return { assets, entities: entityOptions(assets).map((e) => e.id) };
+  return { objects: assets, entities: entityOptions(assets).map((e) => e.id) };
 }
 
 const sameIds = (a: string[], b: string[]) => a.length === b.length && a.every((id) => b.includes(id));
@@ -129,29 +195,32 @@ const dateKey = (value: PeriodValue) => {
 };
 
 /**
- * Filter state of a dashboard. Legal entities depend on the assets: when assets change, the entities of the assets
+ * Filter state of a dashboard. The selected objects (assets, funds, segments) stand for their assets, and legal
+ * entities depend on those: when the assets change, the entities of the assets
  * still selected keep their choice, a newly selected asset brings all of its entities, and entities of assets no
  * longer selected drop out.
  *
- * A quick filter sets both. It stays applied until assets or legal entities are changed by hand; a new dashboard date
+ * A quick filter sets both. It stays applied until objects or legal entities are changed by hand; a new dashboard date
  * checks its conditions again.
  */
-export function useDashboardFilters(initialAssets: string[] = ['riverside'], initialQuickFilter: string | null = null) {
+export function useDashboardFilters(initialObjects: string[] = ['riverside'], initialQuickFilter: string | null = null) {
   const initial = quickFilters.find((f) => f.id === initialQuickFilter);
-  const [selection, setSelection] = useState(() =>
+  const [selection, setSelection] = useState<Selection>(() =>
     initial
       ? quickFilterSelection(initial, 'yesterday')
-      : { assets: initialAssets, entities: entityOptions(initialAssets).map((e) => e.id) },
+      : { objects: initialObjects, entities: entityOptions(assetsOf(initialObjects)).map((e) => e.id) },
   );
   const [quickFilter, setQuickFilter] = useState(initial?.id ?? null);
   const [date, setDateValue] = useState<PeriodValue>('yesterday');
-  const { assets, entities } = selection;
+  const { objects, entities } = selection;
+  const assets = assetsOf(objects);
 
-  const setAssets = (next: string[]) => {
-    if (sameIds(next, assets)) return;
+  const setObjects = (nextObjects: string[]) => {
+    if (sameIds(nextObjects, objects)) return;
+    const next = assetsOf(nextObjects);
     const added = next.filter((a) => !assets.includes(a));
     setSelection({
-      assets: next,
+      objects: nextObjects,
       entities: [
         ...legalEntities.filter((e) => entities.includes(e.id) && next.includes(e.asset)).map((e) => e.id),
         ...entityOptions(added).map((e) => e.id),
@@ -161,15 +230,15 @@ export function useDashboardFilters(initialAssets: string[] = ['riverside'], ini
   };
   const setEntities = (next: string[]) => {
     if (sameIds(next, entities)) return;
-    setSelection({ assets, entities: next });
+    setSelection({ objects, entities: next });
     setQuickFilter(null);
   };
   const applyQuickFilter = (id: string | null, on = dateKey(date)) => {
     const filter = quickFilters.find((f) => f.id === id);
     const next = filter && quickFilterSelection(filter, on);
     // Nothing meets the conditions: the selection stays, without the filter.
-    if (next?.assets.length) setSelection(next);
-    setQuickFilter(next?.assets.length ? id : null);
+    if (next?.objects.length) setSelection(next);
+    setQuickFilter(next?.objects.length ? id : null);
   };
   const setDate = (value: PeriodValue) => {
     setDateValue(value);
@@ -180,18 +249,18 @@ export function useDashboardFilters(initialAssets: string[] = ['riverside'], ini
   const options = useMemo(
     () =>
       quickFilters.map((f): QuickFilterOption => {
-        const count = quickFilterSelection(f, day).assets.length;
+        const count = assetsOf(quickFilterSelection(f, day).objects).length;
         return {
           id: f.id,
           name: f.name,
           conditions: f.conditions.length,
-          selection: count === 1 ? '1 asset' : `${count} assets`,
+          selection: counted(count, 'asset'),
           disabled: count === 0,
         };
       }),
     [day],
   );
-  return { assets, setAssets, entities, setEntities, date, setDate, day, quickFilter, applyQuickFilter, quickFilters: options };
+  return { objects, setObjects, assets, entities, setEntities, date, setDate, day, quickFilter, applyQuickFilter, quickFilters: options };
 }
 
 /** The selected assets with the part of each that its selected legal entities hold: 80% the main one, the rest evenly. */
@@ -210,10 +279,10 @@ function selectedAssets(assets: string[], entities: string[]) {
 export interface PortfolioDashboardProps {
   /** `DashboardRow`s. Widget date pickers in them follow the date in the header. */
   children?: ReactNode;
-  /** Assets selected at the start. Default one asset, Riverside Offices. */
-  initialAssets?: string[];
+  /** Objects selected at the start. Default one asset, Riverside Lofts. */
+  initialObjects?: string[];
   /** Start with one header dropdown open. For previews. */
-  open?: 'assets' | 'entities' | 'date' | 'quick-filters';
+  open?: 'objects' | 'entities' | 'date' | 'quick-filters';
   /** Id of the quick filter applied at the start. Default none. */
   initialQuickFilter?: string;
   loading?: boolean;
@@ -222,14 +291,15 @@ export interface PortfolioDashboardProps {
 }
 
 /**
- * The Portfolio Overview dashboard: the page header with a favorite toggle and the filters (assets, legal entities,
+ * The Portfolio Overview dashboard: the page header with a favorite toggle and the filters (objects, legal entities,
  * date) after the title and the quick filters on the right, then the rows. Every widget shows data as of the date in the header, in its own date
  * picker, until people pick another date for it; charts over a period also have their own period. A new selection in the
  * header loads new figures for a couple of seconds; until then every widget shows a skeleton in place of its values.
  */
-export function PortfolioDashboard({ children, initialAssets, initialQuickFilter, open, loading, collapsed }: PortfolioDashboardProps) {
+export function PortfolioDashboard({ children, initialObjects, initialQuickFilter, open, loading, collapsed }: PortfolioDashboardProps) {
   const [favorite, setFavorite] = useState(false);
-  const filters = useDashboardFilters(initialAssets, initialQuickFilter);
+  const [favoriteObjects, setFavoriteObjects] = useState(['riverside', 'harbor', 'elm']);
+  const filters = useDashboardFilters(initialObjects, initialQuickFilter);
   const figures = useDashboardData(selectedAssets(filters.assets, filters.entities), filters.day);
   const header = (
     <PageHeader
@@ -238,16 +308,18 @@ export function PortfolioDashboard({ children, initialAssets, initialQuickFilter
         <>
           <FavoriteButton favorite={favorite} onChange={setFavorite} />
           <FilterBadge
-            label="Assets"
-            icon="building"
+            label="Objects"
+            icon="3d-box"
             selection="switchable"
-            options={assetOptions}
-            value={filters.assets}
-            onChange={filters.setAssets}
+            options={objectOptions}
+            kinds={objectKinds}
+            favorites={favoriteObjects}
+            onFavoritesChange={setFavoriteObjects}
+            value={filters.objects}
+            onChange={filters.setObjects}
             // Shows the action only: the saving flow is not specified yet.
             onSaveAsFilter={() => {}}
-            allLabel="All assets"
-            defaultOpen={open === 'assets'}
+            defaultOpen={open === 'objects'}
           />
           <FilterBadge
             label="Legal Entities"

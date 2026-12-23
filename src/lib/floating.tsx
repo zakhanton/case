@@ -34,7 +34,9 @@ export function FloatingPopup({ anchor, align = 'start', onDismiss, popupRef, ch
   useEffect(() => {
     const onDown = (e: PointerEvent) => {
       const target = e.target as Node;
-      if (!anchor.current?.contains(target) && !popup.current?.contains(target)) dismiss.current('outside');
+      // A tooltip opened from the popup renders outside it, but belongs to it.
+      const inTooltip = target instanceof Element && target.closest('[role="tooltip"]');
+      if (!anchor.current?.contains(target) && !popup.current?.contains(target) && !inTooltip) dismiss.current('outside');
     };
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && dismiss.current('escape');
     document.addEventListener('pointerdown', onDown);

@@ -28,32 +28,44 @@ A `PageHeader`: the title, then in `badges`, left to right:
 | Part | Component | Default |
 | --- | --- | --- |
 | Favorite | `FavoriteButton`: a regular star; while on, a filled star in the warning color | Off |
-| Assets | `FilterBadge` `selection="switchable"`, icon `building`, `allLabel` "All assets": one asset at a time, or several with "Select multiple" | One asset; the badge shows its name |
-| Legal entities | `FilterBadge` `selection="multiple"` `badgeText="count"`, icon `group-share`, `allLabel` "All legal entities" (the list's first item): the entities of the selected assets, grouped by asset when there are several. The badge shows selected of available ("2 of 2", "1 of 2"); an asset's only entity shows its name | Every entity of the selected assets |
+| Objects | `FilterBadge` `selection="switchable"` with the `kinds` assets (`building`), funds (`bubble`) and segments (`pie-chart`), icon `3d-box`: one object at a time, or several with "Select multiple" (see Objects) | One asset; the badge shows its name |
+| Legal entities | `FilterBadge` `selection="multiple"` `badgeText="count"`, icon `group-share`, `allLabel` "All legal entities" (the list's first item): the entities of the selected objects' assets, grouped by asset when there are several. The badge shows selected of available ("2 of 2", "1 of 2"); an asset's only entity shows its name | Every entity of the selected assets |
 | Date | `PeriodPicker` `variant="badge"` `selection="single"`, presets Yesterday, End of last month, End of last quarter, End of last year, custom day; shows the date (`MM/DD/YYYY`). One day, never a period; never today (data may not be complete) | Yesterday (`12/14/2026` in the examples) |
 
 Then the actions on the right: quick filters (`QuickFilter`, the "Filter" button) and More. On a phone the header stacks and the favorite and filters take the second line, wrapping (see `PageHeader`).
 
-The filters apply to every widget at once. A new selection of several assets or legal entities reaches the widgets only after Apply in the dropdown's floating footer (see FilterBadge); picking a single asset applies right away. Legal entities depend on the assets (an asset usually has one or two, rarely three):
+The filters apply to every widget at once. A new selection of several objects or legal entities reaches the widgets only after Apply in the dropdown's floating footer (see FilterBadge); picking a single object applies right away. Legal entities depend on the assets of the selected objects (an asset usually has one or two, rarely three):
 
-- An asset picked later brings all of its legal entities, selected.
-- An asset taken out takes its legal entities with it.
+- An asset that comes in later, by itself or with a fund or segment, brings all of its legal entities, selected.
+- An asset no longer in any selected object takes its legal entities with it.
 - The entities of the assets that stay keep their choice.
-- At least one asset and one legal entity stay selected.
+- At least one object and one legal entity stay selected.
+
+### Objects
+
+The dashboard shows data for objects:
+
+| Object | What it is | In the list |
+| --- | --- | --- |
+| Asset | One property. All are in the USA and residential: multifamily, affordable or premium, some mixed use (retail on the ground floor) | Type and place ("Premium, mixed use · Austin, TX"), a badge with the number of its legal entities (names in the tooltip), a favorite star |
+| Fund | Several assets | "4 assets" |
+| Segment | Assets, funds or both | "1 fund, 2 assets" |
+
+The widgets show the assets of every selected object together; an asset that is in several of them counts once. The dropdown has the tabs All, Assets, Funds, Segments and Favorites (see FilterBadge, Kinds).
 
 ### Quick Filters
 
-The "Filter" button (`QuickFilter`) lists the saved quick filters and has an action to create a new one. A quick filter selects assets and legal entities: those that meet its conditions on formulas and variables ("Bottom 5 Occupancy", "NOI Top Performers"), or, without conditions, a fixed set. It is always in sync with the asset and legal entity filters:
+The "Filter" button (`QuickFilter`) lists the saved quick filters and has an action to create a new one. A quick filter selects objects and legal entities: those that meet its conditions on formulas and variables ("Bottom 5 Occupancy", "NOI Top Performers"), or, without conditions, a fixed set. It is always in sync with the object and legal entity filters:
 
 - Applying a quick filter sets both of them, and the widgets load the new values. The button shows the filter's name.
 - With conditions it selects every legal entity of the assets it finds; without, exactly the saved legal entities.
-- Any change made by hand to the assets or legal entities resets the quick filter: the button says "Filter" again and the new selection stays. Opening a dropdown, or closing it without Apply, resets nothing.
+- Any change made by hand to the objects or legal entities resets the quick filter: the button says "Filter" again and the new selection stays. Opening a dropdown, or closing it without Apply, resets nothing.
 - A new dashboard date keeps the filter and checks its conditions again for that date, so its assets can change. When nothing meets them any more, the filter is reset and the selection stays.
-- A new selection of several assets can become a quick filter: "Save as Filter" next to Apply in the asset dropdown's floating footer (`onSaveAsFilter`).
+- A new selection of several objects can become a quick filter: "Save as Filter" next to Apply in the object dropdown's floating footer (`onSaveAsFilter`).
 
 ### Loading New Values
 
-A new selection in the header (assets, legal entities, a quick filter or the dashboard date) loads new values, which usually takes a couple of seconds. Until they arrive:
+A new selection in the header (objects, legal entities, a quick filter or the dashboard date) loads new values, which usually takes a couple of seconds. Until they arrive:
 
 - The page keeps its rows, widgets and scroll position; nothing moves.
 - Every widget keeps its frame, title, date and actions, and shows a skeleton in place of its values: `loading` on `KpiCard` and `Chart`, a `Skeleton` around every value in a table. Its `Widget` gets `aria-busy`.

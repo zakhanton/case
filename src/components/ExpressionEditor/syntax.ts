@@ -11,7 +11,7 @@ export interface ExpressionVariable {
   reference: string;
   /** Display name, sentence case ("Net operating income"). Shown in suggestions, never in the expression. */
   name: string;
-  /** Unit, shown after the name in suggestions ("€", "%", "m²"). */
+  /** Unit, shown after the name in suggestions ("$", "%", "m²"). */
   unit?: string;
 }
 

@@ -23,8 +23,8 @@ type Story = StoryObj<typeof meta>;
 const properties = [
   { value: 'harbor', label: 'Harbor Point' },
   { value: 'elm', label: '12 Elm Street' },
-  { value: 'riverside', label: 'Riverside Offices' },
-  { value: 'north', label: 'North Logistics Park' },
+  { value: 'riverside', label: 'Riverside Lofts' },
+  { value: 'north', label: 'Northgate Village' },
 ];
 
 /** Size `m` with a label and a placeholder. */

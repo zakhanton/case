@@ -5,22 +5,22 @@ import type { ExpressionVariable } from '../../components/ExpressionEditor';
 
 /** Portfolio variables a KPI formula can use. */
 export const portfolioVariables: ExpressionVariable[] = [
-  { reference: 'rentroll.gri', name: 'Gross rental income', unit: '€' },
-  { reference: 'rentroll.vacancy_loss', name: 'Vacancy loss', unit: '€' },
-  { reference: 'rentroll.bad_debt', name: 'Bad debt', unit: '€' },
-  { reference: 'rentroll.noi', name: 'Net operating income', unit: '€' },
+  { reference: 'rentroll.gri', name: 'Gross rental income', unit: '$' },
+  { reference: 'rentroll.vacancy_loss', name: 'Vacancy loss', unit: '$' },
+  { reference: 'rentroll.bad_debt', name: 'Bad debt', unit: '$' },
+  { reference: 'rentroll.noi', name: 'Net operating income', unit: '$' },
   { reference: 'rentroll.lettable_area', name: 'Lettable area', unit: 'm²' },
   { reference: 'rentroll.let_area', name: 'Let area', unit: 'm²' },
-  { reference: 'rentroll.erv', name: 'Estimated rental value', unit: '€' },
+  { reference: 'rentroll.erv', name: 'Estimated rental value', unit: '$' },
   { reference: 'rentroll.walt', name: 'Weighted average lease term', unit: 'years' },
-  { reference: 'operational.other_income', name: 'Other income', unit: '€' },
-  { reference: 'operational.egi', name: 'Effective gross income', unit: '€' },
-  { reference: 'operational.opex', name: 'Operating expenses', unit: '€' },
-  { reference: 'operational.recoverable_opex', name: 'Recoverable operating expenses', unit: '€' },
+  { reference: 'operational.other_income', name: 'Other income', unit: '$' },
+  { reference: 'operational.egi', name: 'Effective gross income', unit: '$' },
+  { reference: 'operational.opex', name: 'Operating expenses', unit: '$' },
+  { reference: 'operational.recoverable_opex', name: 'Recoverable operating expenses', unit: '$' },
   { reference: 'operational.current_physical_occupancy', name: 'Current physical occupancy', unit: '%' },
-  { reference: 'operational.avg_rent_per_unit', name: 'Average rent per unit', unit: '€' },
-  { reference: 'budget.noi', name: 'Net operating income, budget', unit: '€' },
-  { reference: 'valuation.market_value', name: 'Market value', unit: '€' },
+  { reference: 'operational.avg_rent_per_unit', name: 'Average rent per unit', unit: '$' },
+  { reference: 'budget.noi', name: 'Net operating income, budget', unit: '$' },
+  { reference: 'valuation.market_value', name: 'Market value', unit: '$' },
 ];
 
 export const sampleFormulas = {

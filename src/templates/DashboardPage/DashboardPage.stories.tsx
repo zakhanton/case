@@ -20,7 +20,7 @@ const rows = (
       <DashboardItem width="two-thirds">
         <DashboardChart metric="noi" title="Net Operating Income" date="yesterday" period="segmented" />
       </DashboardItem>
-      <DashboardChart metric="rentByUse" title="Rent by Use Type" date="yesterday" />
+      <DashboardChart metric="rentByType" title="Rent by Asset Type" date="yesterday" />
     </DashboardRow>
     <DashboardRow>
       <DashboardChart metric="leaseExpiry" title="Lease Expiry Profile" date="yesterday" />
@@ -54,7 +54,7 @@ type Story = StoryObj<typeof meta>;
  * three charts, two halves, and a full-width table widget. Items in a row have the same height. Collapse the menu:
  * on a 1280px screen the content area passes 1024px and the grid goes from 2 to 3 columns.
  *
- * The header: a favorite toggle, then the filters: one asset (Riverside Offices), its legal entities, and the
+ * The header: a favorite toggle, then the filters: one object (the asset Riverside Lofts), its legal entities, and the
  * dashboard date (yesterday, 12/14/2026, the latest complete data). Change the date: every widget's date follows it; period charts also keep their own period.
  */
 export const Default: Story = {};
@@ -65,14 +65,22 @@ export const CollapsedNavigation: Story = {
 };
 
 /**
- * Asset filter open: one asset at a time by default (a click picks it and closes the list). Turn on "Select
- * multiple" for checkboxes and an "All assets" item; changes wait for Apply in the floating footer. The badge then
- * shows "3 assets" or "All assets". With more than 8 assets the list has a search field. After a new selection every
- * widget shows a skeleton in place of its values for a couple of seconds, then the figures of the selected assets.
+ * Object filter open: assets, funds and segments, one at a time by default (a click picks it and closes the list). The
+ * tabs show all objects, one kind, or the favorites; every kind has its icon. Assets show how many legal entities they
+ * have (names in the tooltip) and a favorite star. Turn on "Select multiple" for checkboxes; changes wait for Apply in
+ * the floating footer. The badge then shows "3 assets", "2 funds" or, for several kinds, "3 objects". After a new
+ * selection every widget shows a skeleton in place of its values for a couple of seconds, then the figures of the
+ * selected objects' assets.
  */
-export const AssetFilter: Story = {
-  name: 'Asset Filter',
-  render: () => <PortfolioDashboard open="assets">{rows}</PortfolioDashboard>,
+export const ObjectFilter: Story = {
+  name: 'Object Filter',
+  render: () => <PortfolioDashboard open="objects">{rows}</PortfolioDashboard>,
+};
+
+/** A fund and an asset selected: the badge counts objects, the legal entities are those of all their assets. */
+export const SeveralObjects: Story = {
+  name: 'Several Objects',
+  render: () => <PortfolioDashboard initialObjects={['station', 'fund-sunbelt']}>{rows}</PortfolioDashboard>,
 };
 
 /**
@@ -82,15 +90,15 @@ export const AssetFilter: Story = {
 export const LegalEntityFilter: Story = {
   name: 'Legal Entity Filter',
   render: () => (
-    <PortfolioDashboard open="entities" initialAssets={['riverside', 'station', 'linden']}>
+    <PortfolioDashboard open="entities" initialObjects={['riverside', 'station', 'linden']}>
       {rows}
     </PortfolioDashboard>
   ),
 };
 
 /**
- * Quick filters open, "Bottom 5 Occupancy" applied: the asset badge shows its 5 assets and the legal entity badge
- * their entities. Pick another filter: both badges and every widget follow. Change the assets or legal entities by
+ * Quick filters open, "Bottom 5 Occupancy" applied: the object badge shows its 5 assets and the legal entity badge
+ * their entities. Pick another filter: both badges and every widget follow. Change the objects or legal entities by
  * hand: the filter is no longer applied and the button says "Filter" again.
  */
 export const QuickFilters: Story = {

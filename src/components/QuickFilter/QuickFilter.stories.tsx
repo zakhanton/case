@@ -7,8 +7,8 @@ import spec from './QuickFilter.spec.md?raw';
 const filters: QuickFilterOption[] = [
   { id: 'occupancy', name: 'Bottom 5 Occupancy', conditions: 1 },
   { id: 'noi', name: 'NOI Top Performers', conditions: 2 },
-  { id: 'retail', name: 'Underperforming Retail', conditions: 3 },
-  { id: 'offices', name: 'Core Offices', conditions: 0, selection: '3 assets' },
+  { id: 'affordable', name: 'Underperforming Affordable', conditions: 3 },
+  { id: 'texas', name: 'Texas Without Retail', conditions: 0, selection: '3 assets' },
 ];
 
 function Example(props: Omit<QuickFilterProps, 'onChange'>) {
@@ -50,7 +50,7 @@ export const Applied: Story = {
     <div className="flex flex-wrap gap-xl">
       <Example filters={filters} value="occupancy" align="start" />
       <Example
-        filters={[{ id: 'long', name: 'Retail With Occupancy Below Target and High Arrears', conditions: 3 }]}
+        filters={[{ id: 'long', name: 'Affordable With Occupancy Below Target and High Arrears', conditions: 3 }]}
         value="long"
         align="start"
       />
@@ -72,7 +72,7 @@ export const NothingMatches: Story = {
   name: 'Nothing Matches',
   render: () => (
     <div className={roomy}>
-      <Example filters={filters.map((f) => (f.id === 'retail' ? { ...f, disabled: true } : f))} value={null} align="start" defaultOpen />
+      <Example filters={filters.map((f) => (f.id === 'affordable' ? { ...f, disabled: true } : f))} value={null} align="start" defaultOpen />
     </div>
   ),
 };

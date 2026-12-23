@@ -177,7 +177,7 @@ export function DashboardPageSkeleton() {
 export interface DashboardPageProps extends Omit<AppShellProps, 'children' | 'skeleton'> {
   /**
    * The `PageHeader`: title, then in `badges` the favorite toggle (`FavoriteButton`) and the
-   * filters: assets and legal entities (`FilterBadge`), then the dashboard date (`PeriodPicker variant="badge"
+   * filters: objects and legal entities (`FilterBadge`), then the dashboard date (`PeriodPicker variant="badge"
    * selection="single"`).
    */
   header?: ReactNode;

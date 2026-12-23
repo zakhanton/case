@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { Avatar } from '../Avatar';
 import { Badge } from '../Badge';
-import { IconButton } from '../Button';
+import { FavoriteButton, IconButton } from '../Button';
 import { Checkbox } from '../Checkbox';
 import { Icon } from '../Icon';
 import { Switch } from '../Switch';
@@ -17,6 +17,7 @@ import {
   ItemMedia,
   ItemSeparator,
   ItemTitle,
+  ItemTrigger,
   itemVariants,
 } from './Item';
 import spec from './Item.spec.md?raw';
@@ -378,9 +379,41 @@ export const WithSeparators: Story = {
   ),
 };
 
+/** Items to pick from that also have a favorite toggle: `ItemTrigger` makes the row one button under the actions. */
+function PickRows() {
+  const names = ['Riverside Lofts', 'Station Square', 'Maple Court'];
+  const [picked, setPicked] = useState(names[0]);
+  const [favorites, setFavorites] = useState([names[1]]);
+  return (
+    <ItemGroup variant="single" className="w-width23">
+      {names.map((name) => (
+        <Item key={name} selected={picked === name} onClick={() => setPicked(name)}>
+          <ItemTrigger aria-label={name} aria-pressed={picked === name} />
+          <ItemMedia>
+            <Icon name="building" />
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>{name}</ItemTitle>
+          </ItemContent>
+          <ItemActions>
+            <FavoriteButton
+              favorite={favorites.includes(name)}
+              onClick={(e) => e.stopPropagation()}
+              onChange={(on) => setFavorites((f) => (on ? [...f, name] : f.filter((n) => n !== name)))}
+            />
+          </ItemActions>
+        </Item>
+      ))}
+    </ItemGroup>
+  );
+}
+
+/** Items to pick from that also have a favorite toggle: `ItemTrigger` makes the row one button under the actions. */
+export const PickWithActions: Story = { render: () => <PickRows /> };
+
 const entityGroups = [
-  { asset: 'Riverside Offices', entities: ['Riverside Offices PropCo GmbH', 'Riverside Parking GmbH'] },
-  { asset: 'Station Square', entities: ['Station Square B.V.', 'Station Square Retail B.V.', 'Station Square Hotel B.V.'] },
+  { asset: 'Riverside Lofts', entities: ['Riverside Lofts Owner LLC', 'Riverside Retail LLC'] },
+  { asset: 'Station Square', entities: ['Station Square Owner LLC', 'Station Square Retail LLC', 'Station Square Parking LLC'] },
 ];
 
 /** A list split into groups: an `ItemGroupLabel` before each `ItemGroup`, an `ItemSeparator` between groups. */

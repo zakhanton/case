@@ -2,7 +2,7 @@
 // show them. A stand-in for the portal's data: every number is made up, but they add up across widgets.
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { KpiCard, type KpiCardProps } from '../../components/KpiCard';
-import { formatEuro, formatPercent, type ChartProps } from '../../components/Chart';
+import { formatDollar, formatPercent, type ChartProps } from '../../components/Chart';
 import type { PeriodValue } from '../../components/PeriodPicker';
 import {
   AsOfDate,
@@ -18,13 +18,13 @@ import {
   sampleCharts,
   statement,
   statementValues,
-  useTypeSeries,
+  assetTypeSeries,
   type Periods,
   type StatementData,
   type StatementLine,
 } from './realEstate';
 
-type UseType = 'office' | 'retail' | 'residential' | 'logistics';
+type RentType = 'multifamily' | 'premium' | 'affordable' | 'retail';
 
 /** One asset of the selection. `share`: how much of it the selected legal entities hold, 0 to 1. */
 export interface SelectedAsset {
@@ -33,22 +33,22 @@ export interface SelectedAsset {
   share: number;
 }
 
-/** Annual contracted rent by use type (€M) and occupancy (%) of each asset. */
-const assetFigures: Record<string, { rent: Partial<Record<UseType, number>>; occupancy: number }> = {
-  riverside: { rent: { office: 2.85, retail: 0.35 }, occupancy: 94.6 },
-  station: { rent: { office: 2.35, retail: 0.9, residential: 0.4 }, occupancy: 96.1 },
-  westbrook: { rent: { retail: 1.3 }, occupancy: 91.2 },
-  maple: { rent: { residential: 1.05 }, occupancy: 98.3 },
-  linden: { rent: { retail: 1.15 }, occupancy: 93.4 },
-  northgate: { rent: { logistics: 1.66 }, occupancy: 100 },
-  harbour: { rent: { office: 2.0 }, occupancy: 89.7 },
-  elm: { rent: { residential: 1.0 }, occupancy: 97.5 },
-  kingsway: { rent: { retail: 1.36, office: 0.2 }, occupancy: 92.8 },
-  canal: { rent: { residential: 0.96 }, occupancy: 99.1 },
-  southfield: { rent: { logistics: 1.25 }, occupancy: 95.0 },
-  oakwood: { rent: { office: 1.7 }, occupancy: 88.9 },
-  market: { rent: { retail: 0.7 }, occupancy: 94.2 },
-  brookside: { rent: { residential: 0.8 }, occupancy: 97.0 },
+/** Annual contracted rent by type ($M) and occupancy (%) of each asset. `retail`: the ground floor of a mixed-use one. */
+const assetFigures: Record<string, { rent: Partial<Record<RentType, number>>; occupancy: number }> = {
+  riverside: { rent: { premium: 2.85, retail: 0.35 }, occupancy: 94.6 },
+  station: { rent: { multifamily: 2.75, retail: 0.9 }, occupancy: 96.1 },
+  westbrook: { rent: { multifamily: 1.3 }, occupancy: 91.2 },
+  maple: { rent: { affordable: 1.05 }, occupancy: 98.3 },
+  linden: { rent: { affordable: 1.15 }, occupancy: 93.4 },
+  northgate: { rent: { multifamily: 1.66 }, occupancy: 97.8 },
+  harbor: { rent: { premium: 1.7, retail: 0.3 }, occupancy: 89.7 },
+  elm: { rent: { multifamily: 1.0 }, occupancy: 97.5 },
+  kingsway: { rent: { premium: 1.56 }, occupancy: 92.8 },
+  canal: { rent: { premium: 0.76, retail: 0.2 }, occupancy: 99.1 },
+  southfield: { rent: { affordable: 1.25 }, occupancy: 90.6 },
+  oakwood: { rent: { multifamily: 1.7 }, occupancy: 88.9 },
+  market: { rent: { multifamily: 0.5, retail: 0.2 }, occupancy: 94.2 },
+  brookside: { rent: { affordable: 0.8 }, occupancy: 97.0 },
 };
 
 /** A number from -1 to 1 that is always the same for a text, so figures vary but don't change between views. */
@@ -61,43 +61,43 @@ const signed = (v: number, unit: string) => `${v < 0 ? '−' : '+'}${Math.abs(v)
 
 export interface DashboardData {
   kpis: Record<'noi' | 'occupancy' | 'arrears', Pick<KpiCardProps, 'value' | 'delta' | 'comparison' | 'trend' | 'target'>>;
-  charts: Record<'noi' | 'rentByUse' | 'leaseExpiry' | 'opex' | 'arrears' | 'occupancy' | 'griEgi', ChartProps>;
+  charts: Record<'noi' | 'rentByType' | 'leaseExpiry' | 'opex' | 'arrears' | 'occupancy' | 'griEgi', ChartProps>;
   statement: StatementData;
 }
 
 /** Every figure of the dashboard for a selection. `date` is the dashboard date as text; `yesterday` is the base case. */
 export function dashboardData(assets: SelectedAsset[], date = 'yesterday'): DashboardData {
   const dateFactor = date === 'yesterday' ? 1 : 1 + vary(date) * 0.03;
-  const uses = useTypeSeries.map((u) => ({ ...u, key: u.key as UseType }));
+  const types = assetTypeSeries.map((u) => ({ ...u, key: u.key as RentType }));
   const holdings = assets.map((a) => {
     const rent = Object.fromEntries(
-      uses.map((u) => [u.key, (assetFigures[a.id].rent[u.key] ?? 0) * 1e6 * a.share * dateFactor]),
-    ) as Record<UseType, number>;
+      types.map((u) => [u.key, (assetFigures[a.id].rent[u.key] ?? 0) * 1e6 * a.share * dateFactor]),
+    ) as Record<RentType, number>;
     return { ...a, rent, total: sum(Object.values(rent)), occupancy: assetFigures[a.id].occupancy };
   });
   const gri = sum(holdings.map((h) => h.total));
   const selection = `${assets.map((a) => `${a.id}${a.share}`).join()}${date}`;
   const occupancy = Math.min(100, sum(holdings.map((h) => h.occupancy * h.total)) / gri + (dateFactor - 1) * 30);
 
-  // Statement: the same lines as the sample statement, with rent per use type and asset, costs scaled to the rent.
+  // Statement: the same lines as the sample statement, with rent per type and asset, costs scaled to the rent.
   const baseRent = 21.65e6;
   const cost = (id: string, base: number) =>
     sum(holdings.map((h) => (base / baseRent) * h.total * (1 + vary(h.id + id) * 0.15)));
-  const rentLines: StatementLine[] = uses
-    .map((u) => ({ use: u, held: holdings.filter((h) => h.rent[u.key] > 0) }))
+  const rentLines: StatementLine[] = types
+    .map((u) => ({ type: u, held: holdings.filter((h) => h.rent[u.key] > 0) }))
     .filter(({ held }) => held.length > 0)
-    .map(({ use, held }) => ({
-      id: use.key,
-      name: use.name,
+    .map(({ type, held }) => ({
+      id: type.key,
+      name: type.name,
       kind: 'formula',
-      info: `Contracted rent of ${use.name.toLowerCase()} units: the sum of the properties below.`,
+      info: `Contracted rent of ${type.name.toLowerCase()} units: the sum of the properties below.`,
       children: held.map((h) => ({
-        id: `${use.key}-${h.id}`,
+        id: `${type.key}-${h.id}`,
         name: h.name,
         kind: 'variable',
         info: 'Contracted rent from the rent roll.',
-        actual: h.rent[use.key],
-        budget: h.rent[use.key] * (0.99 + vary(h.id + use.key) * 0.02),
+        actual: h.rent[type.key],
+        budget: h.rent[type.key] * (0.99 + vary(h.id + type.key) * 0.02),
       })),
     }));
   const offset = occupancy - 94.6;
@@ -147,13 +147,13 @@ export function dashboardData(assets: SelectedAsset[], date = 'yesterday'): Dash
   );
   const arrearsDelta = (arrearsTotal / arrearsTrend[10] - 1) * 100;
 
-  const rentOfUse = (key: UseType) => sum(holdings.map((h) => h.rent[key]));
-  const expiryTotal = (key: UseType) => sum(leaseExpiry.map((y) => y[key]));
+  const rentOfType = (key: RentType) => sum(holdings.map((h) => h.rent[key]));
+  const expiryTotal = (key: RentType) => sum(leaseExpiry.map((y) => y[key]));
 
   return {
     kpis: {
       noi: {
-        value: formatEuro(noi.actual[4]),
+        value: formatDollar(noi.actual[4]),
         delta: { value: signed(noiDelta, '%'), direction: noiDelta < 0 ? 'down' : 'up', good: noiDelta >= 0 },
         comparison: 'vs budget',
       },
@@ -165,7 +165,7 @@ export function dashboardData(assets: SelectedAsset[], date = 'yesterday'): Dash
         target: { label: 'Target 95%', progress: occupancy / 95 },
       },
       arrears: {
-        value: formatEuro(arrearsTotal),
+        value: formatDollar(arrearsTotal),
         delta: { value: signed(arrearsDelta, '%'), direction: arrearsDelta < 0 ? 'down' : 'up', good: arrearsDelta < 0 },
         comparison: 'vs last month',
         trend: arrearsTrend,
@@ -180,13 +180,13 @@ export function dashboardData(assets: SelectedAsset[], date = 'yesterday'): Dash
           budget: (m.budget / monthsBudget) * noi.budget[4],
         })),
       },
-      // Every use type stays in the data, also without rent, so each keeps its color whatever is selected.
-      rentByUse: { ...sampleCharts.rentByUse, size: 's', data: uses.map((u) => ({ use: u.name, rent: rentOfUse(u.key) })) },
+      // Every type stays in the data, also without rent, so each keeps its color whatever is selected.
+      rentByType: { ...sampleCharts.rentByType, size: 's', data: types.map((u) => ({ type: u.name, rent: rentOfType(u.key) })) },
       leaseExpiry: {
         ...sampleCharts.leaseExpiry,
         data: leaseExpiry.map((y) => ({
-          year: y.year,
-          ...Object.fromEntries(uses.map((u) => [u.key, (y[u.key] / expiryTotal(u.key)) * rentOfUse(u.key)])),
+          quarter: y.quarter,
+          ...Object.fromEntries(types.map((u) => [u.key, (y[u.key] / expiryTotal(u.key)) * rentOfType(u.key)])),
         })),
       },
       opex: {
@@ -249,9 +249,9 @@ export function useDashboardData(assets: SelectedAsset[], date: string) {
   return useMemo(() => ({ data, loading }), [data, loading]);
 }
 
-/** The figures the dashboard's widgets show. Without a dashboard around them: Riverside Offices. */
+/** The figures the dashboard's widgets show. Without a dashboard around them: Riverside Lofts. */
 export const DashboardDataContext = createContext<{ data: DashboardData; loading: boolean }>({
-  data: dashboardData([{ id: 'riverside', name: 'Riverside Offices', share: 1 }]),
+  data: dashboardData([{ id: 'riverside', name: 'Riverside Lofts', share: 1 }]),
   loading: false,
 });
 

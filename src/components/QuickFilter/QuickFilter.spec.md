@@ -4,12 +4,12 @@ The "Filter" button of a dashboard's page header: opens the list of saved quick 
 
 ## Quick Filters
 
-A quick filter selects assets and legal entities in one click. It has a name and any number of conditions:
+A quick filter selects objects (assets, funds, segments) and legal entities in one click. It has a name and any number of conditions:
 
 | Conditions | What it selects | Example |
 | --- | --- | --- |
 | 1 or more | The assets that meet its conditions, with all of their legal entities. A condition uses a formula or a variable (occupancy, net operating income, rent arrears), as a limit or a rank | "Bottom 5 Occupancy", "NOI Top Performers" |
-| None | A fixed set: the assets and legal entities that were selected when it was saved | "Core Offices" |
+| None | A fixed set: the objects and legal entities that were selected when it was saved | "Texas Without Retail" |
 
 ## Button
 
@@ -34,7 +34,7 @@ A size `m` `outline` `Button` with the trailing `filter-alt-2` icon, in the `Pag
 ## Behavior
 
 - A click on a filter applies it at once and closes the popup. Only one filter is applied at a time. A click on the applied one only closes the popup.
-- The applied filter and the page's selection are always in sync: applying a filter sets the asset and legal entity filters (`FilterBadge`) to what it stands for; any change made by hand in either of them resets the applied filter (`value` `null`) and keeps the new selection. The page does this (see DashboardPage).
+- The applied filter and the page's selection are always in sync: applying a filter sets the object and legal entity filters (`FilterBadge`) to what it stands for; any change made by hand in either of them resets the applied filter (`value` `null`) and keeps the new selection. The page does this (see DashboardPage).
 - "New Filter" closes the popup and calls `onCreate`.
 - A click outside or Escape closes the popup; Escape returns focus to the button. On open, focus goes to the applied filter, or to the first one.
 

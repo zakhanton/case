@@ -127,7 +127,7 @@ export interface ChartProps extends HTMLAttributes<HTMLDivElement> {
   category: string;
   /** Series to draw. For `donut`: one series; each row is a slice, colored in categorical order. */
   series: ChartSeries[];
-  /** Formats values on the axis, labels and tooltips: "€4.8M", "94.2%". */
+  /** Formats values on the axis, labels and tooltips: "$4.8M", "94.2%". */
   format?: (value: number) => string;
   /** Axis look. Default `grid`. */
   look?: ChartLook;
@@ -147,9 +147,9 @@ export interface ChartProps extends HTMLAttributes<HTMLDivElement> {
 
 /** Default formatter: grouped digits. */
 export const formatNumber = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 1 });
-/** Euro, compact: €4.8M, €312K. */
-export const formatEuro = (v: number) =>
-  '€' + v.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: Math.abs(v) >= 1e6 ? 2 : 1 });
+/** Dollars, compact: $4.8M, $312K. */
+export const formatDollar = (v: number) =>
+  '$' + v.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: Math.abs(v) >= 1e6 ? 2 : 1 });
 /** Percent from a percent value (94.2 → 94.2%). */
 export const formatPercent = (v: number) => `${v.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
 

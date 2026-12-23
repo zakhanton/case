@@ -33,10 +33,10 @@ export const Shapes: Story = {
 export const AroundContent: Story = {
   render: () => (
     <div className="flex items-center gap-xxl text-body-m text-on-surface">
-      <span>€17.6M</span>
-      <Skeleton>€17.6M</Skeleton>
-      <span>Riverside Offices</span>
-      <Skeleton>Riverside Offices</Skeleton>
+      <span>$17.6M</span>
+      <Skeleton>$17.6M</Skeleton>
+      <span>Riverside Lofts</span>
+      <Skeleton>Riverside Lofts</Skeleton>
     </div>
   ),
 };

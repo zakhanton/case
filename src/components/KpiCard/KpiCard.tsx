@@ -8,7 +8,7 @@ import { Tooltip } from '../Tooltip';
 import { Widget } from '../Widget';
 
 export interface KpiDelta {
-  /** Signed change, already formatted: "+4.2%", "−0.8 pp", "+€12K". */
+  /** Signed change, already formatted: "+4.2%", "−0.8 pp", "+$12K". */
   value: string;
   /** Direction of the change: picks the arrow. */
   direction: 'up' | 'down' | 'flat';
@@ -36,9 +36,9 @@ export interface KpiCardProps extends HTMLAttributes<HTMLElement> {
    * and by the tooltip's "More Info" button.
    */
   onMoreInfo?: () => void;
-  /** Current value, already formatted: "€4.82M", "94.2%". */
+  /** Current value, already formatted: "$4.82M", "94.2%". */
   value: string;
-  /** Optional unit after the value, smaller: "/ sq m / month", "years". */
+  /** Optional unit after the value, smaller: "/ month", "years". */
   unit?: string;
   /** Change against the comparison period, as a status `Badge` with an arrow. */
   delta?: KpiDelta;

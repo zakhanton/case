@@ -1,4 +1,4 @@
-import { useContext, type ElementType, type HTMLAttributes, type ReactNode } from 'react';
+import { useContext, type ButtonHTMLAttributes, type ElementType, type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { InsideItemLabel, ItemGroupVariant, ItemVariantContext } from './context';
 
@@ -68,7 +68,7 @@ export function Item({
       aria-current={selected && as === 'a' ? true : undefined}
       {...rest}
       className={clsx(
-        'group/item flex w-full shrink-0 gap-l rounded-md px-l text-left text-body-m transition-colors outline-none',
+        'group/item relative flex w-full shrink-0 gap-l rounded-md px-l text-left text-body-m transition-colors outline-none',
         'focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-line-accent',
         layouts[variant],
         selected && 'bg-surface-accent',
@@ -168,6 +168,30 @@ export function ItemDescription({ className, ...rest }: HTMLAttributes<HTMLParag
   );
 }
 
+export interface ItemTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Accessible name: the item's title. */
+  'aria-label': string;
+}
+
+/**
+ * Makes a whole `div` item one button while its `ItemActions` hold controls of their own (a favorite toggle): an
+ * invisible button stretched over the item, under the actions. Put it first in the item and set `onClick` on the
+ * `Item`, which also gives it the hover and pressed backgrounds.
+ */
+export function ItemTrigger({ className, ...rest }: ItemTriggerProps) {
+  return (
+    <button
+      type="button"
+      data-slot="item-trigger"
+      {...rest}
+      className={clsx(
+        'absolute inset-0 cursor-pointer rounded-md outline-none focus-visible:outline-2 focus-visible:outline-line-accent',
+        className,
+      )}
+    />
+  );
+}
+
 /** Trailing controls: icon buttons, badges, a switch, a chevron. In a `multiline` item they sit at the top. */
 export function ItemActions({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   const multiline = useContext(ItemVariantContext) === 'multiline';
@@ -175,7 +199,8 @@ export function ItemActions({ className, ...rest }: HTMLAttributes<HTMLDivElemen
     <div
       data-slot="item-actions"
       {...rest}
-      className={clsx('flex shrink-0 items-center gap-l', multiline && 'h-height1-25', className)}
+      // `relative`: above an `ItemTrigger`.
+      className={clsx('relative flex shrink-0 items-center gap-l', multiline && 'h-height1-25', className)}
     />
   );
 }

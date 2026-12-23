@@ -19,7 +19,7 @@ const meta = {
     title: 'Net Operating Income',
     defaultValue: sampleFormulas.noi,
     variables: portfolioVariables,
-    hint: 'Q4 2026: €1.58M',
+    hint: 'Q4 2026: $1.58M',
     variableStyle: 'text',
     size: 'm',
   },
@@ -64,7 +64,7 @@ export const MultiLine: Story = {
   args: {
     defaultValue: sampleFormulas.egi,
     title: 'Effective Gross Income',
-    hint: 'Q4 2026: €5.24M',
+    hint: 'Q4 2026: $5.24M',
     lineNumbers: true,
   },
 };
@@ -188,7 +188,7 @@ function FormulaModal() {
           label="Expression"
           defaultValue={sampleFormulas.noi}
           variables={portfolioVariables}
-          hint="Q4 2026: €1.58M"
+          hint="Q4 2026: $1.58M"
           rows={6}
         />
       </div>
