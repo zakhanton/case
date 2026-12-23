@@ -105,8 +105,8 @@ export interface FilterBadgeProps {
   /** Called with the new selection: on a pick in `single`, on Apply in `multiple`. */
   onChange: (value: string[]) => void;
   /**
-   * Shows a "Save as Filter" action after Apply in the floating footer, to save the checked options as a quick filter
-   * (`QuickFilter`). Called with their ids; nothing is applied. For objects. With a save action the footer stays
+   * Shows a "Save as Filter" action after Apply in the floating footer, to save the checked options as a saved filter
+   * (`ObjectFilters`). Called with their ids; nothing is applied. For objects. With a save action the footer stays
    * while 2 or more options are checked, changed or not, and the dropdown is size `xl`.
    */
   onSaveAsFilter?: (value: string[]) => void;
@@ -498,7 +498,7 @@ export function FilterBadge({
       {open && (
         <FloatingPopup anchor={root} align={align} popupRef={popup} onDismiss={(reason) => close(reason === 'escape')}>
           {kinds ? (
-            <Tabs value={tab} onValueChange={openTab}>
+            <Tabs value={tab} onValueChange={openTab} className="min-h-0">
               {container(<TabsContent value={tab}>{list}</TabsContent>)}
             </Tabs>
           ) : (

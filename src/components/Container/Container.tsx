@@ -23,7 +23,8 @@ export interface ContainerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
   header?: ReactNode;
   /**
    * Footer slot. `ModalFooter` for a modal (under the body, always visible);
-   * `FloatingFooter` for a popup, dropdown or drawer (over the body, only while items are selected).
+   * `FloatingFooter` for a popup, dropdown or drawer (over the body, only while items are selected);
+   * `PopupFooter` for a popup or dropdown with one action for the whole list (under the body, always visible).
    */
   footer?: ReactNode;
   /** Body. Scrolls when the container reaches its max height. */
