@@ -67,7 +67,7 @@ The list holds both, by name: `ItemMedia` `icon` tile (`percent` for a formula, 
 | Name | `Input` | In the name row |
 | Reference | `Input`: `namespace.key`, unique | `font-mono` text |
 | Description | `TextArea`, `full` | Text, `full` |
-| Default value type | `SelectInput`: Currency, Number, Date, Sq ft, Text | Text |
+| Default value type | `SelectInput`: Currency, Number, Percentage, Date, Sq ft, Text | Text |
 | Tags | Badges with `close-round` (a click removes the tag), then Add Tag: a dropdown with a checkbox per tag | Static badges |
 | sRE Library | `Switch` in the header of the Settings card | The same `Switch`, disabled |
 | Period aggregation | No | Sum, Sum annualized, First, Last, Avg, Avg time weighted, Min, Max |
@@ -77,6 +77,8 @@ The list holds both, by name: `ItemMedia` `icon` tile (`percent` for a formula, 
 | Used In | Yes | Yes |
 
 Each aggregation has a `description` of what it does ("Adds up the values of all periods").
+
+Sole is the legal entity aggregation of date variables (Acquisition date): dates of several legal entities are never combined, so it works only for an asset with one legal entity.
 
 ### Used In
 
