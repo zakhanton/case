@@ -220,8 +220,8 @@ export function ItemGroup({ variant = 'single', className, ...rest }: ItemGroupP
 }
 
 /**
- * Heading of one group when a list is split into groups (Periods and Values; legal entities by asset): CAPS
- * (`text-caps`), `on-surface-muted`, `px-l` like the item text. Write it in sentence case; the style capitalizes it.
+ * Heading of one group when a list is split into groups (Periods and Values; legal entities by asset): Body S
+ * medium, `on-surface-muted`, `px-l` like the item text, Title Case.
  * Put it before the group's `ItemGroup`, and an `ItemSeparator` before every group after the first.
  */
 export function ItemGroupLabel({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
@@ -229,7 +229,7 @@ export function ItemGroupLabel({ className, ...rest }: HTMLAttributes<HTMLDivEle
     <div
       data-slot="item-group-label"
       {...rest}
-      className={clsx('truncate px-l pt-s pb-xs text-caps text-on-surface-muted', className)}
+      className={clsx('truncate px-l pt-s pb-xs text-body-s font-medium text-on-surface-muted', className)}
     />
   );
 }
