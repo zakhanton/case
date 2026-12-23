@@ -185,6 +185,7 @@
   --color-on-primary-hover: var(--color-cs-neutral-000);
   --color-on-primary-pressed: var(--color-cs-neutral-000);
   --color-on-primary-disabled: var(--color-cs-neutral-050);
+  --color-on-primary-muted: var(--color-cs-primary-050);
   --color-on-primary-accent: var(--color-cs-blue-040);
   --color-on-primary-success: var(--color-cs-green-040);
   --color-on-primary-warning: var(--color-cs-yellow-040);

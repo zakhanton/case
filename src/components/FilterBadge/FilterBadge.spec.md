@@ -52,10 +52,11 @@ With `count` the icon says what is counted, and the accessible name spells it ou
 
 With several options (`multiple`, or `switchable` with "Select multiple" on) the user confirms a new selection before it reaches the page:
 
-- Once the checked options differ from the applied ones, a `FloatingFooter` appears over the list: the number of checked options ("4 selected"), one `primary` button "Apply", and the close button ("Discard Changes"). Checking back to the applied selection hides it.
+- Once the checked options differ from the applied ones, a `FloatingFooter` appears over the list: the number of checked options ("4 selected"), one `primary` button "Apply", and the close button ("Discard Changes"). Checking back to the applied selection hides it (see save actions for the exception).
 - Until Apply, `onChange` isn't called and the badge keeps the applied selection.
 - Apply calls `onChange` once with the whole new selection and closes the dropdown; focus returns to the badge.
-- With `onSaveAsFilter` (objects) a second action follows Apply: "Save as Filter", to save the checked options as a quick filter (see `QuickFilter`). It applies nothing and keeps the dropdown open; the flow it starts is specified later. The count is then the number alone ("4"), so both buttons fit in the dropdown.
+- Save actions (objects) follow Apply: "Save as Filter" (`onSaveAsFilter`), to save the checked options as a quick filter (see `QuickFilter`), and "Save as Segment" (`onSaveAsSegment`), to save them as a segment. They apply nothing and keep the dropdown open; the flows they start are specified later. The count is then the number alone ("4") and the dropdown is size `xl`, so every button fits; on a phone the last ones move into More.
+- With save actions the footer always shows while 2 or more options are checked. When that selection is already applied, Apply and "Discard Changes" are disabled and the save actions stay available.
 - "Discard Changes" brings the applied selection back and keeps the dropdown open.
 - Closing the dropdown (click outside, Escape, the badge) or switching "Select multiple" drops unapplied changes.
 
@@ -65,11 +66,11 @@ A pick in `single` applies at once: there is nothing more to choose.
 
 | | |
 | --- | --- |
-| Surface | `dropdown` `Container` size `m` (`width23`), `s` under the badge, lined up with its start (`align="end"`: its end) |
+| Surface | `dropdown` `Container` size `m` (`width23`), or `xl` (`width32`) with save actions, in both modes, `s` under the badge, lined up with its start (`align="end"`: its end) |
 | Header | `PopupHeader`: `label` as the title (Title Case: "Objects", "Legal Entities"); the "Select multiple" `Switch` on the right for `switchable` |
 | Search | With more than 8 options (or `search`): a size `s` `Input` with the `search` icon under the title, `px-l`, placeholder "Search legal entities". It stays while the list scrolls. It matches names, descriptions and group names. No match: "No matches" (Body M, `on-surface-muted`). The "All" item hides while searching. |
 | Items | `single` items (name), or `double` items when options have a `description` ("Multifamily · Dallas, TX"). One variant for the whole list. |
-| Footer | `FloatingFooter`, only while there are unapplied changes (`multiple`) |
+| Footer | `FloatingFooter` in `multiple`: while there are unapplied changes; with save actions also while 2 or more options are checked |
 | Groups | Without `kinds`: options with a `group` are listed under `ItemGroupLabel`s, an `ItemSeparator` between groups, but only when they come from more than one group: legal entities of several assets, by asset. With one asset the list has no heading. |
 
 The dropdown opens in `document.body` (see `FloatingPopup` in `src/lib/floating.tsx`), so nothing clips it, and stays inside the app: where it would leave the `AppShell` at the badge's edge it lines up with the other edge, and on a screen narrower than the dropdown it takes the screen's width (`max-w-full`).
@@ -83,7 +84,7 @@ The dropdown opens in `document.body` (see `FloatingPopup` in `src/lib/floating.
 
 ## Props
 
-`label`, `icon`, `options` (`id`, `label`, `description`, `group`, `kind`, `contents`), `kinds` (`value`, `label`, `icon`, `allLabel`), `favorites`, `onFavoritesChange`, `value` (selected ids), `onChange`, `onSaveAsFilter`, `selection`, `badgeText`, `allLabel`, `countLabel`, `search`, `align`, `defaultOpen` and `defaultDraft` (checked, not applied yet; previews), `disabled`, `className`.
+`label`, `icon`, `options` (`id`, `label`, `description`, `group`, `kind`, `contents`), `kinds` (`value`, `label`, `icon`, `allLabel`), `favorites`, `onFavoritesChange`, `value` (selected ids), `onChange`, `onSaveAsFilter`, `onSaveAsSegment`, `selection`, `badgeText`, `allLabel`, `countLabel`, `search`, `align`, `defaultOpen` and `defaultDraft` (checked, not applied yet; previews), `disabled`, `className`.
 
 ## Rules
 

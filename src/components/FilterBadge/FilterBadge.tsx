@@ -106,9 +106,12 @@ export interface FilterBadgeProps {
   onChange: (value: string[]) => void;
   /**
    * Shows a "Save as Filter" action after Apply in the floating footer, to save the checked options as a quick filter
-   * (`QuickFilter`). Called with their ids; nothing is applied. For assets.
+   * (`QuickFilter`). Called with their ids; nothing is applied. For objects. With a save action the footer stays
+   * while 2 or more options are checked, changed or not, and the dropdown is size `xl`.
    */
   onSaveAsFilter?: (value: string[]) => void;
+  /** Shows a "Save as Segment" action last in the footer, to save the checked options as a segment. For objects. */
+  onSaveAsSegment?: (value: string[]) => void;
   /** `single`, `multiple` (default) or `switchable` (both, with a switch in the dropdown header). */
   selection?: FilterSelection;
   /** What the badge shows: `name` (default; assets) or `count`, selected of available: "2 of 2" (legal entities). */
@@ -167,6 +170,7 @@ export function FilterBadge({
   value,
   onChange,
   onSaveAsFilter,
+  onSaveAsSegment,
   selection = 'multiple',
   badgeText = 'name',
   allLabel,
@@ -439,26 +443,37 @@ export function FilterBadge({
     </>
   );
 
+  const ids = checked.map((o) => o.id);
+  const saveActions = [
+    ...(onSaveAsFilter ? [{ label: 'Save as Filter', itemLabel: 'Save as filter', onClick: () => onSaveAsFilter(ids) }] : []),
+    ...(onSaveAsSegment
+      ? [{ label: 'Save as Segment', itemLabel: 'Save as segment', onClick: () => onSaveAsSegment(ids) }]
+      : []),
+  ];
+  const canSave = selection !== 'single' && saveActions.length > 0;
+  // An applied selection of several options can still be saved, so the footer stays for it.
+  const footerShown = changed || (multiple && canSave && checked.length > 1);
+
   const container = (body: ReactNode) => (
     <Container
       variant="dropdown"
-      size="m"
+      // Room for the save actions as buttons, in both modes, so switching does not resize the dropdown.
+      size={canSave ? 'xl' : 'm'}
       role="dialog"
       aria-label={label}
       header={header}
       footer={
         <FloatingFooter
-          count={changed ? checked.length : 0}
-          // With two actions the count is the number alone, so both fit in the dropdown as buttons.
-          countLabel={onSaveAsFilter && String(checked.length)}
+          count={footerShown ? checked.length : 0}
+          // With save actions the count is the number alone, so all of them fit in the dropdown as buttons.
+          countLabel={canSave ? String(checked.length) : undefined}
           actions={[
-            { label: 'Apply', onClick: apply },
-            ...(onSaveAsFilter
-              ? [{ label: 'Save as Filter', itemLabel: 'Save as filter', onClick: () => onSaveAsFilter(checked.map((o) => o.id)) }]
-              : []),
+            { label: 'Apply', onClick: apply, disabled: !changed },
+            ...saveActions,
           ]}
           onClose={discard}
           closeLabel="Discard Changes"
+          closeDisabled={!changed}
         />
       }
       className="max-w-full"

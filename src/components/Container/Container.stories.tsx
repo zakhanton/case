@@ -140,7 +140,7 @@ function Text({ children }: { children: ReactNode }) {
   return <p className="px-l text-body-m">{children}</p>;
 }
 
-const sizes: ContainerSize[] = ['s', 'm', 'l'];
+const sizes: ContainerSize[] = ['s', 'm', 'l', 'xl'];
 
 const meta = {
   title: 'Components/Container',
@@ -417,7 +417,7 @@ export const PanelHeaders: Story = {
 export const ModalSizes: Story = {
   render: () => (
     <div className="flex flex-col items-start gap-xxxl bg-backdrop p-xxxl">
-      {sizes.map((size) => (
+      {(['s', 'm', 'l'] as const).map((size) => (
         <Container
           key={size}
           variant="modal"

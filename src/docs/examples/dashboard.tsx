@@ -339,6 +339,7 @@ export function PortfolioDashboard({ children, initialObjects, initialQuickFilte
             onChange={filters.setObjects}
             // Shows the action only: the saving flow is not specified yet.
             onSaveAsFilter={() => {}}
+            onSaveAsSegment={() => {}}
             defaultOpen={open === 'objects'}
           />
           <FilterBadge

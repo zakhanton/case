@@ -18,6 +18,7 @@ The surface every floating piece of UI sits on: popups, dropdowns, modals and dr
 | `s` | `width15` | `width23`: small confirmation | none (falls back to `m`) |
 | `m` (default) | `width23` | `width30`: default confirmation | `width30` |
 | `l` | `width30` | `width40`: settings | `width40` |
+| `xl` | `width32`: a floating footer with three actions | Not used | Not used |
 
 ## Look
 

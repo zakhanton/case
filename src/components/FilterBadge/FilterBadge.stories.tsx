@@ -41,6 +41,7 @@ const meta = {
     value: ['riverside'],
     onChange: () => {},
     onSaveAsFilter: () => {},
+    onSaveAsSegment: () => {},
   },
   argTypes: {
     selection: { control: 'inline-radio', options: filterSelections },
@@ -53,6 +54,7 @@ const meta = {
     onChange: { control: false },
     countLabel: { control: false },
     onSaveAsFilter: { control: false },
+    onSaveAsSegment: { control: false },
     defaultDraft: { control: false },
   },
   render: (args) => (
@@ -76,6 +78,8 @@ const objects = {
   options: objectOptions,
   kinds: objectKinds,
   favorites: ['riverside', 'harbor', 'elm', 'fund-sunbelt', 'segment-texas'],
+  onSaveAsFilter: () => {},
+  onSaveAsSegment: () => {},
 } as const satisfies Partial<FilterBadgeProps>;
 
 /**
@@ -135,8 +139,8 @@ export const SingleSelection: Story = {
 
 /**
  * Multiple selection ("Select multiple" on): checkboxes; the tab of a kind starts with its "All assets" item
- * (indeterminate while some are selected). A change brings the floating footer (see Unapplied Changes). The last
- * selected option can't be unchecked.
+ * (indeterminate while some are selected). With 2 or more objects selected the floating footer always shows; this
+ * selection is applied, so Apply and the close button are disabled. The last selected option can't be unchecked.
  */
 export const MultipleSelection: Story = {
   name: 'Multiple Selection',
@@ -149,7 +153,7 @@ export const MultipleSelection: Story = {
 
 /**
  * Unapplied changes (`multiple`): Station Square and Linden Terrace were just checked. The floating footer shows how
- * many options are checked, Apply, "Save as Filter" (objects only) and a close button; the badge and the page keep the
+ * many options are checked, Apply, "Save as Filter" and "Save as Segment" (objects only) and a close button; the badge and the page keep the
  * old selection until Apply. The close button brings the old selection back; closing the dropdown drops the changes too.
  */
 export const UnappliedChanges: Story = {
@@ -160,7 +164,6 @@ export const UnappliedChanges: Story = {
         {...objects}
         value={['riverside', 'maple']}
         defaultDraft={['riverside', 'maple', 'station', 'linden']}
-        onSaveAsFilter={() => {}}
         defaultOpen
       />
     </div>
