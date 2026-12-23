@@ -37,7 +37,7 @@ const meta = {
     badgeText: 'name',
     options: objectOptions,
     kinds: objectKinds,
-    favorites: ['riverside', 'harbor', 'elm'],
+    favorites: ['riverside', 'harbor', 'elm', 'fund-sunbelt', 'segment-texas'],
     value: ['riverside'],
     onChange: () => {},
     onSaveAsFilter: () => {},
@@ -75,7 +75,7 @@ const objects = {
   selection: 'switchable',
   options: objectOptions,
   kinds: objectKinds,
-  favorites: ['riverside', 'harbor', 'elm'],
+  favorites: ['riverside', 'harbor', 'elm', 'fund-sunbelt', 'segment-texas'],
 } as const satisfies Partial<FilterBadgeProps>;
 
 /**

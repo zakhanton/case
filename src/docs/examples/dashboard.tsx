@@ -78,28 +78,48 @@ const counted = (count: number, noun: string) => `${count} ${noun}${count === 1 
 
 /** The kinds of objects: tabs, groups and leading icons of the Objects filter. */
 export const objectKinds: FilterKind[] = [
-  { value: 'asset', label: 'Assets', icon: 'building', allLabel: 'All assets', canFavorite: true },
+  { value: 'asset', label: 'Assets', icon: 'building', allLabel: 'All assets' },
   { value: 'fund', label: 'Funds', icon: 'bubble', allLabel: 'All funds' },
   { value: 'segment', label: 'Segments', icon: 'pie-chart', allLabel: 'All segments' },
 ];
 
-/** Every object: assets with their type, city and legal entities; funds and segments with what they include. */
+/** The states of assets, each once: "AZ, NC, TN, TX". */
+const statesOf = (assets: string[]) =>
+  [...new Set(portfolioAssets.filter((a) => assets.includes(a.id)).map((a) => a.state))].sort().join(', ');
+
+const assetContents = (ids: string[]) => ({
+  icon: 'building' as const,
+  label: 'Assets',
+  names: portfolioAssets.filter((a) => ids.includes(a.id)).map((a) => a.name),
+});
+const fundContents = (ids: string[]) => ({
+  icon: 'bubble' as const,
+  label: 'Funds',
+  names: portfolioFunds.filter((f) => ids.includes(f.id)).map((f) => f.name),
+});
+
+/** Every object: assets with their type, city and legal entities; funds and segments with their states and what they include. */
 export const objectOptions: FilterOption[] = [
   ...portfolioAssets.map((a) => ({
     id: a.id,
     kind: 'asset',
     label: a.name,
     description: `${a.type}${a.mixedUse ? ', mixed use' : ''} · ${a.city}, ${a.state}`,
-    contents: { icon: 'group-share' as const, label: 'Legal entities', names: a.entities },
+    contents: [{ icon: 'group-share' as const, label: 'Legal entities', names: a.entities }],
   })),
-  ...portfolioFunds.map((f) => ({ id: f.id, kind: 'fund', label: f.name, description: counted(f.assets.length, 'asset') })),
+  ...portfolioFunds.map((f) => ({
+    id: f.id,
+    kind: 'fund',
+    label: f.name,
+    description: statesOf(f.assets),
+    contents: [assetContents(f.assets)],
+  })),
   ...portfolioSegments.map((s) => ({
     id: s.id,
     kind: 'segment',
     label: s.name,
-    description: [s.funds && counted(s.funds.length, 'fund'), s.assets.length > 0 && counted(s.assets.length, 'asset')]
-      .filter(Boolean)
-      .join(', '),
+    description: statesOf(assetsOf([s.id])),
+    contents: [assetContents(s.assets), fundContents(s.funds ?? [])].filter((c) => c.names.length > 0),
   })),
 ];
 
@@ -298,7 +318,7 @@ export interface PortfolioDashboardProps {
  */
 export function PortfolioDashboard({ children, initialObjects, initialQuickFilter, open, loading, collapsed }: PortfolioDashboardProps) {
   const [favorite, setFavorite] = useState(false);
-  const [favoriteObjects, setFavoriteObjects] = useState(['riverside', 'harbor', 'elm']);
+  const [favoriteObjects, setFavoriteObjects] = useState(['riverside', 'harbor', 'elm', 'fund-sunbelt', 'segment-texas']);
   const filters = useDashboardFilters(initialObjects, initialQuickFilter);
   const figures = useDashboardData(selectedAssets(filters.assets, filters.entities), filters.day);
   const header = (

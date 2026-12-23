@@ -32,7 +32,7 @@ The pointer sits on the edge facing the trigger, centered: a 24 × 10px bell cur
 
 `placement`: `top` (default), `bottom`, `left`, `right` of the trigger, centered on it. Choose the side with room; `top` unless the trigger is at the top of the page.
 
-`portal`: renders the tooltip in `document.body` at a fixed position next to the trigger, so a scrolling or `overflow-hidden` parent does not clip it. Used by the collapsed `Navigation` rail. A portaled tooltip closes when anything scrolls.
+`portal`: renders the tooltip in `document.body` at a fixed position next to the trigger, so a scrolling or `overflow-hidden` parent does not clip it. Used by the collapsed `Navigation` rail. A portaled tooltip closes when anything scrolls. On `top` and `bottom` its box stays inside the window: near a side it moves in, while the pointer stays on the trigger.
 
 ## Behavior
 

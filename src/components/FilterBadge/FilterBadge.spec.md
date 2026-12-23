@@ -26,14 +26,14 @@ With `count` the icon says what is counted, and the accessible name spells it ou
 | Kind | Icon (as its menu item) | Second line | At the right |
 | --- | --- | --- | --- |
 | Asset | `building` | Type and place: "Multifamily · Dallas, TX", "Premium, mixed use · Austin, TX" | Legal entity badge, favorite star |
-| Fund | `bubble` | "4 assets" | None |
-| Segment | `pie-chart` | What it includes: "1 fund, 2 assets" | None |
+| Fund | `bubble` | The states of its assets: "AZ, NC, TN, TX" | Asset badge, favorite star |
+| Segment | `pie-chart` | The states of its assets | Asset badge and fund badge (each only when it includes some), favorite star |
 
 - Tab bar (`Tabs` `default`) under the search: "All" as text, then icon-only tabs: Assets, Funds, Segments, and Favorites (`star`, with `onFavoritesChange`). The names of the icon tabs show on hover. The All tab lists the kinds one after the other under `ItemGroupLabel`s. Every opening starts on All.
 - The search looks in the open tab, and its placeholder says so ("Search funds").
 - Every item starts with its kind's icon (after the checkbox in `multiple`).
-- Contents (`contents`): a `secondary` size `xs` `Badge` with an icon and the count (an asset's legal entities, `group-share`); its `Tooltip` lists the names, one per line.
-- Favorites: a `FavoriteButton` at the right end of the items of a kind with `canFavorite` (assets). It only changes the favorite, it never selects the item. The Favorites tab lists them; without any it shows an `Empty` "No Favorites Yet".
+- Contents (`contents`): a `secondary` size `xs` `Badge` with an icon and the count for each type of thing the option includes, `gap-s` apart: legal entities (`group-share`), assets (`building`), funds (`bubble`). Its `Tooltip` lists the names, one per line.
+- Favorites: a `FavoriteButton` at the right end of every item. It only changes the favorite, it never selects the item. The Favorites tab lists them, grouped by kind when there are several; without any it shows an `Empty` "No Favorites Yet".
 - Selected options can be of any kinds together. The page works out what they include.
 
 ## Selection
@@ -82,7 +82,7 @@ The dropdown opens in `document.body` (see `FloatingPopup` in `src/lib/floating.
 
 ## Props
 
-`label`, `icon`, `options` (`id`, `label`, `description`, `group`, `kind`, `contents`), `kinds` (`value`, `label`, `icon`, `allLabel`, `canFavorite`), `favorites`, `onFavoritesChange`, `value` (selected ids), `onChange`, `onSaveAsFilter`, `selection`, `badgeText`, `allLabel`, `countLabel`, `search`, `align`, `defaultOpen` and `defaultDraft` (checked, not applied yet; previews), `disabled`, `className`.
+`label`, `icon`, `options` (`id`, `label`, `description`, `group`, `kind`, `contents`), `kinds` (`value`, `label`, `icon`, `allLabel`), `favorites`, `onFavoritesChange`, `value` (selected ids), `onChange`, `onSaveAsFilter`, `selection`, `badgeText`, `allLabel`, `countLabel`, `search`, `align`, `defaultOpen` and `defaultDraft` (checked, not applied yet; previews), `disabled`, `className`.
 
 ## Rules
 

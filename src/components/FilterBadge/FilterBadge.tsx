@@ -37,8 +37,19 @@ export interface FilterOption {
   group?: string;
   /** Kind of the option (`FilterKind` `value`), when the filter has `kinds`. */
   kind?: string;
-  /** What the option contains (an asset's legal entities): a count badge at the right, the names in its tooltip. */
-  contents?: { icon: IconName; label: string; names: string[] };
+  /**
+   * What the option contains, a count badge at the right for each, with the names in its tooltip: an asset's legal
+   * entities, a fund's assets, a segment's assets and funds.
+   */
+  contents?: FilterContents[];
+}
+
+/** Things of one type an option contains. */
+export interface FilterContents {
+  icon: IconName;
+  /** What they are, plural, for the badge's accessible name: "Legal entities". */
+  label: string;
+  names: string[];
 }
 
 /** One kind of options in a filter over several kinds: assets, funds, segments. */
@@ -50,8 +61,6 @@ export interface FilterKind {
   icon: IconName;
   /** Text of the "select all" item in the kind's tab, and of the badge while all of them are selected: "All funds". */
   allLabel?: string;
-  /** Items of this kind have a favorite toggle (with `favorites`). */
-  canFavorite?: boolean;
 }
 
 /**
@@ -89,7 +98,7 @@ export interface FilterBadgeProps {
   kinds?: FilterKind[];
   /** Ids of the favorite options, with `kinds`. */
   favorites?: string[];
-  /** Called when people add or remove a favorite. Shows the favorite toggles and the favorites tab. */
+  /** Called when people add or remove a favorite. Shows a favorite toggle on every item, and the favorites tab. */
   onFavoritesChange?: (favorites: string[]) => void;
   /** Ids of the selected options. Never empty while there are options. */
   value: string[];
@@ -124,7 +133,7 @@ const ALL_TAB = 'all';
 const FAVORITES_TAB = 'favorites';
 
 /** What an option contains: a count badge whose tooltip lists the names. */
-function Contents({ icon, label, names }: NonNullable<FilterOption['contents']>) {
+function Contents({ icon, label, names }: FilterContents) {
   return (
     <Tooltip
       portal
@@ -290,7 +299,7 @@ export function FilterBadge({
   const row = (o: FilterOption) => {
     const on = checked.includes(o);
     const kind = kinds?.find((k) => k.value === o.kind);
-    const canFavorite = kind?.canFavorite && onFavoritesChange;
+    const canFavorite = kind && onFavoritesChange;
     const content = (
       <>
         {kind && (
@@ -304,7 +313,13 @@ export function FilterBadge({
         </ItemContent>
         {(o.contents || canFavorite) && (
           <ItemActions>
-            {o.contents && <Contents {...o.contents} />}
+            {o.contents && (
+              <div className="flex gap-s">
+                {o.contents.map((c) => (
+                  <Contents key={c.label} {...c} />
+                ))}
+              </div>
+            )}
             {canFavorite && (
               <FavoriteButton
                 favorite={favorites.includes(o.id)}
