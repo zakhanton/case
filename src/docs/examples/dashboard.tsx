@@ -76,7 +76,7 @@ const portfolioSegments: AssetGroup[] = [
 
 const counted = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 
-/** The kinds of objects: tabs, groups and leading icons of the Objects filter. */
+/** The kinds of objects: tabs, order and leading icons of the Objects filter. */
 export const objectKinds: FilterKind[] = [
   { value: 'asset', label: 'Assets', icon: 'building', allLabel: 'All assets' },
   { value: 'fund', label: 'Funds', icon: 'bubble', allLabel: 'All funds' },

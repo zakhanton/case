@@ -51,7 +51,7 @@ The dashboard shows data for objects:
 | Fund | Several assets | States of its assets ("AZ, NC, TN, TX"), a badge with the number of its assets, a favorite star |
 | Segment | Assets, funds or both | States of its assets, a badge with the number of assets and one with the number of funds, a favorite star |
 
-The widgets show the assets of every selected object together; an asset that is in several of them counts once. The dropdown has the tabs All, Assets, Funds, Segments and Favorites (see FilterBadge, Kinds).
+The widgets show the assets of every selected object together; an asset that is in several of them counts once. The dropdown has the tabs All, Assets, Funds, Segments and Favorites. It lists favorites first, then assets, funds and segments, each alphabetically, without group headings (see FilterBadge, Kinds).
 
 ### Quick Filters
 

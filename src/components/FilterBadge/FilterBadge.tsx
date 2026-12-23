@@ -33,7 +33,7 @@ export interface FilterOption {
   label: string;
   /** Second line in the list ("Multifamily · Dallas, TX"). When any option has one, the list uses `double` items. */
   description?: string;
-  /** Group heading the option is listed under (legal entities by asset). Shown only when there is more than one group. */
+  /** Group heading the option is listed under (legal entities by asset), without `kinds`. Shown only when there is more than one group. */
   group?: string;
   /** Kind of the option (`FilterKind` `value`), when the filter has `kinds`. */
   kind?: string;
@@ -55,7 +55,7 @@ export interface FilterContents {
 /** One kind of options in a filter over several kinds: assets, funds, segments. */
 export interface FilterKind {
   value: string;
-  /** Plural, Title Case: "Funds". Names the tab, the group in the All tab, and what the badge counts ("2 funds"). */
+  /** Plural, Title Case: "Funds". Names the tab and what the badge counts ("2 funds"). */
   label: string;
   /** Icon of the tab, of every item of this kind, and of the badge while only this kind is selected. */
   icon: IconName;
@@ -89,10 +89,10 @@ export interface FilterBadgeProps {
    * while several kinds are selected: `3d-box` for objects.
    */
   icon?: IconName;
-  /** The options, in list order. */
+  /** The options, in list order. With `kinds` the list sorts them: favorites, then by kind, each alphabetically. */
   options: FilterOption[];
   /**
-   * Kinds of options, for a filter over several of them (objects: assets, funds, segments). Adds a tab bar under the
+   * Kinds of options, in list order, for a filter over several of them (objects: assets, funds, segments). Adds a tab bar under the
    * search: "All", an icon tab per kind and, with `onFavoritesChange`, a favorites tab. Items get their kind's icon.
    */
   kinds?: FilterKind[];
@@ -184,6 +184,8 @@ export function FilterBadge({
   const [draft, setDraft] = useState<string[] | null>(defaultDraft ?? null);
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState(ALL_TAB);
+  // The favorites listed first: as they were when the list opened, so an item does not jump away when starred.
+  const [pinned, setPinned] = useState(favorites);
   const root = useRef<HTMLDivElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const searchId = useId();
@@ -213,6 +215,7 @@ export function FilterBadge({
 
   const show = () => {
     if (selected.length > 1) setSeveral(true);
+    setPinned(favorites);
     setOpen(true);
   };
   // Closing without Apply drops the changes.
@@ -249,11 +252,21 @@ export function FilterBadge({
   // The options of the open tab: every option without `kinds`.
   const favoritesTab = tab === FAVORITES_TAB;
   const openKind = kinds?.find((k) => k.value === tab);
+  // With `kinds`: favorites first, then by kind, alphabetically inside each.
+  const kindOrder = (o: FilterOption) => kinds?.findIndex((k) => k.value === o.kind) ?? 0;
+  const sorted = kinds
+    ? [...options].sort(
+        (a, b) =>
+          Number(pinned.includes(b.id)) - Number(pinned.includes(a.id)) ||
+          kindOrder(a) - kindOrder(b) ||
+          a.label.localeCompare(b.label, 'en', { numeric: true }),
+      )
+    : options;
   const scope = favoritesTab
-    ? options.filter((o) => favorites.includes(o.id))
+    ? sorted.filter((o) => favorites.includes(o.id))
     : openKind
-      ? options.filter((o) => o.kind === openKind.value)
-      : options;
+      ? sorted.filter((o) => o.kind === openKind.value)
+      : sorted;
   const scopeName = favoritesTab ? 'favorites' : (openKind?.label ?? label).toLowerCase();
   // The All tab mixes kinds that contain each other, so it has no "select all" item.
   const scopeAllLabel = kinds ? (favoritesTab ? 'All favorites' : openKind?.allLabel) : allLabel;
@@ -266,6 +279,7 @@ export function FilterBadge({
   };
   const openTab = (next: string) => {
     setTab(next);
+    setPinned(favorites);
     popup.current?.querySelector('[role="tabpanel"]')?.parentElement?.scrollTo(0, 0);
   };
   // Switching the mode applies nothing: unapplied changes are dropped, and the page changes on the next pick or Apply.
@@ -287,8 +301,8 @@ export function FilterBadge({
   const shown = q
     ? scope.filter((o) => [o.label, o.description, o.group].some((t) => t?.toLowerCase().includes(q)))
     : scope;
-  // The All tab lists the options by kind.
-  const groupOf = (o: FilterOption) => (kinds ? kinds.find((k) => k.value === o.kind)?.label : o.group) ?? '';
+  // Kinds are sorted, never grouped under headings: every item has its kind's icon.
+  const groupOf = (o: FilterOption) => (kinds ? '' : (o.group ?? ''));
   const groups = [...new Set(scope.map(groupOf))];
   const grouped = groups.length > 1;
   const sections = (grouped ? groups : ['']).map((g) => ({

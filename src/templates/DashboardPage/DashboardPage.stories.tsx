@@ -67,8 +67,9 @@ export const CollapsedNavigation: Story = {
 /**
  * Object filter open: assets, funds and segments, one at a time by default (a click picks it and closes the list). The
  * tabs show all objects, one kind, or the favorites; every kind has its icon. Badges count what is inside, with the names
- * in the tooltip: legal entities of an asset, assets of a fund, assets and funds of a segment. Every item has a star. Turn on "Select multiple" for checkboxes; changes wait for Apply in
- * the floating footer. The badge then shows "3 assets", "2 funds" or, for several kinds, "3 objects". After a new
+ * in the tooltip: legal entities of an asset, assets of a fund, assets and funds of a segment. Every item has a star.
+ * Favorites are at the top, then assets, funds and segments, each alphabetically. Turn on "Select multiple" for
+ * checkboxes; changes wait for Apply in the floating footer. The badge then shows "3 assets", "2 funds" or, for several kinds, "3 objects". After a new
  * selection every widget shows a skeleton in place of its values for a couple of seconds, then the figures of the
  * selected objects' assets.
  */

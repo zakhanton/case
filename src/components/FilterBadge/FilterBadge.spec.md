@@ -29,11 +29,12 @@ With `count` the icon says what is counted, and the accessible name spells it ou
 | Fund | `bubble` | The states of its assets: "AZ, NC, TN, TX" | Asset badge, favorite star |
 | Segment | `pie-chart` | The states of its assets | Asset badge and fund badge (each only when it includes some), favorite star |
 
-- Tab bar (`Tabs` `default`) under the search: "All" as text, then icon-only tabs: Assets, Funds, Segments, and Favorites (`star`, with `onFavoritesChange`). The names of the icon tabs show on hover. The All tab lists the kinds one after the other under `ItemGroupLabel`s. Every opening starts on All.
+- Tab bar (`Tabs` `default`) under the search: "All" as text, then icon-only tabs: Assets, Funds, Segments, and Favorites (`star`, with `onFavoritesChange`). The names of the icon tabs show on hover. Every opening starts on All.
+- Order, in every tab: all favorites together at the top, then the rest; both by kind (assets, funds, segments) and alphabetically inside a kind. One list with no group headings or separators: the leading icon tells the kind. Adding or removing a favorite does not move the item while people look at the list; it moves the next time the dropdown or a tab opens.
 - The search looks in the open tab, and its placeholder says so ("Search funds").
 - Every item starts with its kind's icon (after the checkbox in `multiple`).
 - Contents (`contents`): a `secondary` size `xs` `Badge` with an icon and the count for each type of thing the option includes, `gap-s` apart: legal entities (`group-share`), assets (`building`), funds (`bubble`). Its `Tooltip` lists the names, one per line.
-- Favorites: a `FavoriteButton` at the right end of every item. It only changes the favorite, it never selects the item. The Favorites tab lists them, grouped by kind when there are several; without any it shows an `Empty` "No Favorites Yet".
+- Favorites: a `FavoriteButton` at the right end of every item. It only changes the favorite, it never selects the item. The Favorites tab lists only them; without any it shows an `Empty` "No Favorites Yet".
 - Selected options can be of any kinds together. The page works out what they include.
 
 ## Selection
@@ -69,7 +70,7 @@ A pick in `single` applies at once: there is nothing more to choose.
 | Search | With more than 8 options (or `search`): a size `s` `Input` with the `search` icon under the title, `px-l`, placeholder "Search legal entities". It stays while the list scrolls. It matches names, descriptions and group names. No match: "No matches" (Body M, `on-surface-muted`). The "All" item hides while searching. |
 | Items | `single` items (name), or `double` items when options have a `description` ("Multifamily · Dallas, TX"). One variant for the whole list. |
 | Footer | `FloatingFooter`, only while there are unapplied changes (`multiple`) |
-| Groups | Options with a `group` are listed under `ItemGroupLabel`s, an `ItemSeparator` between groups, but only when they come from more than one group: legal entities of several assets, by asset. With one asset the list has no heading. |
+| Groups | Without `kinds`: options with a `group` are listed under `ItemGroupLabel`s, an `ItemSeparator` between groups, but only when they come from more than one group: legal entities of several assets, by asset. With one asset the list has no heading. |
 
 The dropdown opens in `document.body` (see `FloatingPopup` in `src/lib/floating.tsx`), so nothing clips it, and stays inside the app: where it would leave the `AppShell` at the badge's edge it lines up with the other edge, and on a screen narrower than the dropdown it takes the screen's width (`max-w-full`).
 
