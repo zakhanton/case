@@ -142,6 +142,8 @@ export interface PortalNavigationProps {
   defaultSubmenu?: string;
   /** Start in the Settings menu. */
   defaultSettings?: boolean;
+  /** Id of the page open at first. Default `operational`, in the Settings menu `units`. */
+  defaultPage?: string;
 }
 
 export interface MainNavigationProps extends PortalNavigationProps {
@@ -163,10 +165,15 @@ export function MainNavigation({ children, ...rest }: MainNavigationProps) {
 }
 
 /** The menu alone, for an `AppShell` `navigation` slot. */
-export function PortalNavigation({ defaultCollapsed = false, defaultSubmenu, defaultSettings = false }: PortalNavigationProps) {
+export function PortalNavigation({
+  defaultCollapsed = false,
+  defaultSubmenu,
+  defaultSettings = false,
+  defaultPage = defaultSettings ? 'units' : 'operational',
+}: PortalNavigationProps) {
   const [settings, setSettings] = useState(defaultSettings);
   const [submenu, setSubmenu] = useState<string | undefined>(defaultSubmenu);
-  const [current, setCurrent] = useState(defaultSettings ? 'units' : 'operational');
+  const [current, setCurrent] = useState(defaultPage);
   const [dashboard, setDashboard] = useState<string>();
   // In drawer mode (narrow AppShell), opening a page closes the drawer.
   const { setMenuOpen } = useShellLayout();

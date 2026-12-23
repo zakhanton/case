@@ -13,6 +13,10 @@ export interface FloatingPopupProps {
   onDismiss: (reason: 'outside' | 'escape') => void;
   /** Ref to the popup's wrapper, e.g. to move focus into it when it opens. */
   popupRef?: RefObject<HTMLDivElement | null>;
+  /** Never narrower than the anchor: the options of a `SelectInput`. */
+  matchWidth?: boolean;
+  /** Open above the anchor when the popup doesn't fit under it and there is more room above. */
+  flip?: boolean;
   /** The popup: a `popup` or `dropdown` `Container` with `max-w-full`, so it can narrow to the area it opens in. */
   children: ReactNode;
 }
@@ -26,10 +30,19 @@ const MIN_HEIGHT = 240;
  * it opens from, or the viewport. Where it would leave that area at the `align` edge it lines up with the other edge;
  * where the area is narrower than the popup, the popup takes the area's width (its `Container` carries `max-w-full`).
  * On a short screen it ends `s` above the window's bottom edge and its body scrolls, so its footer stays in view.
+ * With `flip` it opens above an anchor near the bottom of the window instead.
  * It follows the anchor when anything scrolls, the window resizes or the anchor changes size. Render it only while
  * the popup is open.
  */
-export function FloatingPopup({ anchor, align = 'start', onDismiss, popupRef, children }: FloatingPopupProps) {
+export function FloatingPopup({
+  anchor,
+  align = 'start',
+  onDismiss,
+  popupRef,
+  matchWidth = false,
+  flip = false,
+  children,
+}: FloatingPopupProps) {
   const own = useRef<HTMLDivElement>(null);
   const popup = popupRef ?? own;
   const dismiss = useRef(onDismiss);
@@ -53,6 +66,8 @@ export function FloatingPopup({ anchor, align = 'start', onDismiss, popupRef, ch
 
   // Positions are measured, so they are set on the element directly, before the first paint.
   useLayoutEffect(() => {
+    // Decided once, while nothing in the popup has scrolled yet, so it never jumps to the other side.
+    let above: boolean | undefined;
     const place = () => {
       const el = popup.current;
       const from = anchor.current;
@@ -64,14 +79,18 @@ export function FloatingPopup({ anchor, align = 'start', onDismiss, popupRef, ch
       // Measure the popup's own width at the left edge, without the previous cap.
       el.style.left = '0px';
       el.style.maxWidth = '';
+      el.style.minWidth = matchWidth ? `${box.width}px` : '';
       const width = Math.min(el.offsetWidth, hi - lo);
       el.style.maxWidth = `${hi - lo}px`;
       let left = align === 'end' ? box.right - width : box.left;
       if (left + width > hi) left = box.right - width;
       if (left < lo) left = box.left;
       el.style.left = `${Math.max(lo, Math.min(left, hi - width))}px`;
-      el.style.top = `${box.bottom}px`;
-      el.style.maxHeight = `${Math.max(window.innerHeight - box.bottom, MIN_HEIGHT)}px`;
+      const below = window.innerHeight - box.bottom;
+      above ??= flip && el.offsetHeight > below && box.top > below;
+      el.style.top = above ? 'auto' : `${box.bottom}px`;
+      el.style.bottom = above ? `${window.innerHeight - box.top}px` : 'auto';
+      el.style.maxHeight = `${Math.max(above ? box.top : below, MIN_HEIGHT)}px`;
       el.style.visibility = '';
     };
     // The anchor can change size while the popup is open (a badge showing the new selection).
@@ -96,7 +115,7 @@ export function FloatingPopup({ anchor, align = 'start', onDismiss, popupRef, ch
       window.removeEventListener('scroll', place, true);
       window.removeEventListener('resize', place);
     };
-  }, [anchor, popup, align]);
+  }, [anchor, popup, align, matchWidth, flip]);
 
   return createPortal(
     <div ref={popup} data-slot="floating-popup" className="fixed z-50 flex flex-col py-s">

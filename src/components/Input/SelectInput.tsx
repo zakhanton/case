@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import clsx from 'clsx';
+import { FloatingPopup } from '../../lib/floating';
 import { Container } from '../Container';
 import { Item, ItemContent, ItemTitle } from '../Item';
 import { Icon, type IconName } from '../Icon';
@@ -36,7 +37,8 @@ export interface SelectInputProps {
 }
 
 /**
- * An input with a trailing arrow. Clicking it opens a list of options in a dropdown `Container`.
+ * An input with a trailing arrow. Clicking it opens a list of options in a dropdown `Container`, which lies over the
+ * page (`FloatingPopup`), so the card or panel around the input never cuts it off.
  */
 export function SelectInput({
   options,
@@ -58,27 +60,41 @@ export function SelectInput({
   const value = valueProp ?? inner;
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const selected = options.find((o) => o.value === value);
   const caption = typeof error === 'string' && error ? error : undefined;
 
+  const close = (refocus: boolean) => {
+    setOpen(false);
+    if (refocus) root.current?.querySelector('button')?.focus();
+  };
+
+  // On open, focus goes to the selected option, or to the first one.
   useEffect(() => {
     if (!open) return;
-    const onPointer = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('pointerdown', onPointer);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onPointer);
-      document.removeEventListener('keydown', onKey);
-    };
+    const el = list.current;
+    const target =
+      el?.querySelector<HTMLElement>('[aria-selected="true"] [data-slot="item"]') ??
+      el?.querySelector<HTMLElement>('[data-slot="item"]');
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'nearest' });
   }, [open]);
 
   const pick = (next: string) => {
     if (valueProp === undefined) setInner(next);
     onChange?.(next);
-    setOpen(false);
+    close(true);
+  };
+
+  const onListKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
+    // The list is outside the form's tab order: Tab closes it and moves on from the input.
+    if (e.key === 'Tab') return close(true);
+    const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[data-slot="item"]')];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const to =
+      e.key === 'ArrowDown' ? at + 1 : e.key === 'ArrowUp' ? at - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : -1;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Home' || e.key === 'End') e.preventDefault();
+    items[to]?.focus();
   };
 
   return (
@@ -118,20 +134,28 @@ export function SelectInput({
           />
         </button>
         {open && (
-          <Container variant="dropdown" className="absolute top-full left-0 z-20 mt-s min-w-full">
-            <ul role="listbox" aria-labelledby={label ? `${id}-label` : undefined}>
-              {options.map((option) => (
-                <li key={option.value} role="option" aria-selected={option.value === value}>
-                  <Item as="button" selected={option.value === value} onClick={() => pick(option.value)}>
-                    <ItemContent>
-                      <ItemTitle>{option.label}</ItemTitle>
-                    </ItemContent>
-                    {option.value === value && <Icon name="done" className="text-on-surface-accent" />}
-                  </Item>
-                </li>
-              ))}
-            </ul>
-          </Container>
+          <FloatingPopup
+            anchor={root}
+            popupRef={list}
+            matchWidth
+            flip
+            onDismiss={(reason) => close(reason === 'escape')}
+          >
+            <Container variant="dropdown" className="max-w-full min-w-full">
+              <ul role="listbox" aria-labelledby={label ? `${id}-label` : undefined} onKeyDown={onListKeyDown}>
+                {options.map((option) => (
+                  <li key={option.value} role="option" aria-selected={option.value === value}>
+                    <Item as="button" selected={option.value === value} onClick={() => pick(option.value)}>
+                      <ItemContent>
+                        <ItemTitle>{option.label}</ItemTitle>
+                      </ItemContent>
+                      {option.value === value && <Icon name="done" className="text-on-surface-accent" />}
+                    </Item>
+                  </li>
+                ))}
+              </ul>
+            </Container>
+          </FloatingPopup>
         )}
       </div>
     </Field>
