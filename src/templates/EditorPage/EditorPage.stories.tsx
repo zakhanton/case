@@ -19,8 +19,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * A formula open (Settings > Formulas & Variables): on the left every formula and variable by name, under the search
- * and the Filter button; on the right the settings of the open one, its expression, and where it is used. Edit
+ * A formula open (Settings > Formulas & Variables): on the left the Formulas and Variables tabs with their list,
+ * under the search and the Filter button; on the right the settings of the open one, its expression, and where it is
+ * used. Another tab changes only the list, so people can look up a variable while they write an expression. Edit
  * anything: the floating footer counts the changes, with Save Changes and Discard Changes. The sRE Library switch
  * applies right away.
  */
@@ -69,7 +70,15 @@ export const NewFormula: Story = {
   render: () => <FormulasPage defaultOpen="new" />,
 };
 
-/** The search finds nothing: an `Empty` in the list. The open formula stays. */
+/**
+ * The search looks in both tabs at once: the results are grouped, the open tab's group first. Pick the other tab to
+ * bring its group to the top.
+ */
+export const Search: Story = {
+  render: () => <FormulasPage defaultQuery="debt" />,
+};
+
+/** The search finds nothing in either tab: an `Empty` in the list. The open formula stays. */
 export const NoResults: Story = {
   render: () => <FormulasPage defaultQuery="absorption" />,
 };
@@ -79,7 +88,7 @@ export const Loading: Story = {
   render: () => <FormulasPage loading />,
 };
 
-/** Phone (384px): the list takes the page, under the search and the Filter button. Open an item to see it in place of the list. */
+/** Phone (384px): the list takes the page, with its tabs, under the search and the Filter button. Open an item to see it in place of the list. */
 export const Mobile: Story = {
   decorators: [deviceFrame('phone')],
 };

@@ -4,6 +4,7 @@ import type { FloatingFooterProps } from '../../components/Footer';
 import { PageHeader } from '../../components/Header';
 import { Item, ItemContent, ItemGroup, ItemMedia } from '../../components/Item';
 import { Skeleton, SkeletonText } from '../../components/Skeleton';
+import { Tabs, TabsContent, TabsList } from '../../components/Tabs';
 import { Widget, WidgetBody } from '../../components/Widget';
 import { ScrollShade, useScrollShades } from '../../lib/scrollShades';
 import { useNarrowerThan } from '../../lib/shellLayout';
@@ -117,37 +118,60 @@ export function EditorRecordSkeleton() {
   );
 }
 
+/** Scrolls the list, never the page around it, until the open record's item is in view. `false`: it isn't there. */
+function showOpenItem(box: HTMLDivElement | null) {
+  const item = box?.querySelector<HTMLElement>('[aria-current="true"]');
+  if (!box || !item || !box.clientHeight) return false;
+  const frame = box.getBoundingClientRect();
+  const row = item.getBoundingClientRect();
+  const pad = parseFloat(getComputedStyle(box).paddingTop) || 0;
+  if (row.top < frame.top + pad) box.scrollTop -= frame.top + pad - row.top;
+  else if (row.bottom > frame.bottom - pad) box.scrollTop += row.bottom - frame.bottom + pad;
+  return true;
+}
+
 /**
  * Keeps the open record's item in view when another record opens from outside the list (a link in the record, a new
- * record). Moves the list only, never the page around it.
+ * record). Another tab starts at the top, or at the open record's item.
  */
-function useOpenItemInView(scroller: { current: HTMLDivElement | null }, recordId: string) {
+function useOpenItemInView(scroller: { current: HTMLDivElement | null }, recordId: string, tab?: string) {
   const last = useRef<string | null>(null);
+  const lastTab = useRef(tab);
+  useLayoutEffect(() => {
+    if (lastTab.current === tab) return;
+    lastTab.current = tab;
+    if (scroller.current) scroller.current.scrollTop = 0;
+    showOpenItem(scroller.current);
+  }, [scroller, tab]);
   // Runs after every render: the item may show up later than the record (a cleared search, the list behind an open
   // record on a narrow screen).
   useLayoutEffect(() => {
-    if (last.current === recordId) return;
-    const box = scroller.current;
-    const item = box?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (!box || !item || !box.clientHeight) return;
-    last.current = recordId;
-    const frame = box.getBoundingClientRect();
-    const row = item.getBoundingClientRect();
-    const pad = parseFloat(getComputedStyle(box).paddingTop) || 0;
-    if (row.top < frame.top + pad) box.scrollTop -= frame.top + pad - row.top;
-    else if (row.bottom > frame.bottom - pad) box.scrollTop += row.bottom - frame.bottom + pad;
+    if (last.current !== recordId && showOpenItem(scroller.current)) last.current = recordId;
   });
 }
 
 export interface EditorPageProps extends Omit<AppShellProps, 'children' | 'skeleton' | 'loading'> {
   /** The `PageHeader` of the whole list: its name, and the button that adds a record as the `primary` action. */
   header?: ReactNode;
-  /** Search over the list: an `Input` with the `search` leading icon. Over the list, it takes the width the filters leave. */
+  /**
+   * Search over the list: an `Input` with the `search` leading icon. Over the list, it takes the width the filters
+   * leave. With `tabs` it covers every tab. Typing starts the list at the top.
+   */
   search?: ReactNode;
   /** Filter controls right after the search: a "Filter" outline `Button` (`filter-alt-2`). */
   filters?: ReactNode;
   /**
-   * The records: one `ItemGroup` of button `Item`s. The open record's item is `selected` with `aria-current`; the
+   * Kinds of records, when the list holds more than one: a text `TabsTrigger` per kind (Formulas, Variables). They
+   * form a `default` tab bar at the top of the list's card; it stays while the list scrolls.
+   */
+  tabs?: ReactNode;
+  /** `value` of the selected tab. */
+  tab?: string;
+  /** Called with the `value` of the tab people select. The open record stays open. */
+  onTabChange?: (tab: string) => void;
+  /**
+   * The records, with `tabs` those of the selected tab: one `ItemGroup` of button `Item`s. While people search, the
+   * results of every tab, in a group per tab (`ItemGroupLabel`), the selected tab's first. The open record's item is `selected` with `aria-current`; the
    * list scrolls to it when it opens from somewhere else.
    */
   list?: ReactNode;
@@ -202,6 +226,9 @@ export function EditorPage({
   header,
   search,
   filters,
+  tabs,
+  tab,
+  onTabChange,
   list,
   listEmpty,
   listTitle,
@@ -221,12 +248,26 @@ export function EditorPage({
   const narrow = useNarrowerThan(root, 'md');
   const listScroll = useScrollShades();
   const recordScroll = useScrollShades();
-  useOpenItemInView(listScroll.ref, recordId);
+  useOpenItemInView(listScroll.ref, recordId, tab);
   const showList = !narrow || !open;
   const showRecord = !narrow || open;
   const footerShown = !!footer && footer.props.count > 0;
   const listLoading = loading === true;
   const recordLoading = Boolean(loading);
+  const items = listLoading ? <EditorListSkeleton /> : listEmpty || list;
+  const listBody = (
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div ref={listScroll.ref} onScroll={listScroll.update} className="min-h-0 flex-1 overflow-y-auto p-l">
+        {tabs && tab !== undefined ? <TabsContent value={tab}>{items}</TabsContent> : items}
+      </div>
+      <ScrollShade edge="top" show={listScroll.shades.start} className="from-surface" />
+      <ScrollShade edge="bottom" show={listScroll.shades.end} className="from-surface" />
+    </div>
+  );
+  /** New results are read from the first one. */
+  const listToTop = () => {
+    if (listScroll.ref.current) listScroll.ref.current.scrollTop = 0;
+  };
 
   return (
     <AppShell
@@ -247,16 +288,27 @@ export function EditorPage({
         >
           {(search || filters) && (
             <div className="flex shrink-0 items-center gap-l">
-              {search && <div className="min-w-0 flex-1">{search}</div>}
+              {search && (
+                <div className="min-w-0 flex-1" onInput={listToTop}>
+                  {search}
+                </div>
+              )}
               {filters}
             </div>
           )}
-          <Widget aria-label={listTitle} aria-busy={listLoading || undefined} className="relative min-h-0 flex-1">
-            <div ref={listScroll.ref} onScroll={listScroll.update} className="min-h-0 flex-1 overflow-y-auto p-l">
-              {listLoading ? <EditorListSkeleton /> : listEmpty || list}
-            </div>
-            <ScrollShade edge="top" show={listScroll.shades.start} className="from-surface" />
-            <ScrollShade edge="bottom" show={listScroll.shades.end} className="from-surface" />
+          <Widget aria-label={listTitle} aria-busy={listLoading || undefined} className="min-h-0 flex-1">
+            {tabs ? (
+              <Tabs value={tab} onValueChange={onTabChange} className="min-h-0 flex-1">
+                <div className="flex min-h-0 flex-1 flex-col">
+                  <div className="shrink-0 px-l pt-l">
+                    <TabsList aria-label={listTitle}>{tabs}</TabsList>
+                  </div>
+                  {listBody}
+                </div>
+              </Tabs>
+            ) : (
+              listBody
+            )}
           </Widget>
         </div>
 

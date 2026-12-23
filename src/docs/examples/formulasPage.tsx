@@ -1,6 +1,6 @@
 // Example of the EditorPage template: the portal's Settings > Formulas & Variables page, working on the sample data in
 // formulasVariables.ts. Built from library components only.
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
@@ -19,10 +19,12 @@ import {
   ItemGroup,
   ItemGroupLabel,
   ItemMedia,
+  ItemSeparator,
   ItemTitle,
 } from '../../components/Item';
 import { Label } from '../../components/Label';
 import { Switch } from '../../components/Switch';
+import { TabsTrigger } from '../../components/Tabs';
 import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
 import { FloatingPopup } from '../../lib/floating';
 import { EditorField, EditorFields, EditorPage, EditorValue } from '../../templates/EditorPage';
@@ -55,10 +57,13 @@ const RESULT_PERIOD = 'Nov 2026';
 /** Names a place shows before "Show All". */
 const USAGE_LIMIT = 5;
 
-const kinds: Record<Entry['kind'], { label: string; icon: IconName }> = {
-  formula: { label: 'Formula', icon: 'database-1' },
-  variable: { label: 'Variable', icon: 'database' },
+type Kind = Entry['kind'];
+/** The two kinds, in the order of their tabs. `plural`: their tab, and their group in search results. */
+const kinds: Record<Kind, { label: string; plural: string; icon: IconName }> = {
+  formula: { label: 'Formula', plural: 'Formulas', icon: 'database-1' },
+  variable: { label: 'Variable', plural: 'Variables', icon: 'database' },
 };
+const kindOrder: Kind[] = ['formula', 'variable'];
 
 const draftFields: (keyof FormulaDraft)[] = ['name', 'reference', 'description', 'valueType', 'tags', 'expression'];
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -68,11 +73,14 @@ const toDraft = (f: Formula): FormulaDraft => Object.fromEntries(draftFields.map
 // The list
 
 function EntryList({
+  label,
   entries,
   current,
   unsaved,
   onOpen,
 }: {
+  /** Name of the list, for screen readers. */
+  label: string;
   entries: Entry[];
   current?: string;
   /** Ids of the formulas with unsaved changes. */
@@ -80,7 +88,7 @@ function EntryList({
   onOpen: (id: string) => void;
 }) {
   return (
-    <ItemGroup variant="double" aria-label={LIST_TITLE}>
+    <ItemGroup variant="double" aria-label={label}>
       {entries.map((e) => (
         <Item
           key={e.id}
@@ -105,6 +113,23 @@ function EntryList({
       ))}
     </ItemGroup>
   );
+}
+
+/** What the search found in both tabs: a group per kind, `first` (the open tab's) on top. */
+function SearchResults({ first, entries, ...rest }: { first: Kind } & Omit<Parameters<typeof EntryList>[0], 'label'>) {
+  const groups = [first, ...kindOrder.filter((k) => k !== first)]
+    .map((kind) => ({ kind, items: entries.filter((e) => e.kind === kind) }))
+    .filter((g) => g.items.length > 0);
+  return groups.map(({ kind, items }, i) => (
+    <Fragment key={kind}>
+      {i > 0 && <ItemSeparator />}
+      <ItemGroupLabel className="flex items-center gap-m">
+        {kinds[kind].plural}
+        <Badge counter size="xxs" label={items.length} />
+      </ItemGroupLabel>
+      <EntryList label={kinds[kind].plural} entries={items} {...rest} />
+    </Fragment>
+  ));
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -402,7 +427,7 @@ export interface FormulasPageProps {
 }
 
 /**
- * Formulas & Variables, working: search the list, open entries, edit a formula and save or discard it, add a formula,
+ * Formulas & Variables, working: switch tabs, search both at once, open entries, edit a formula and save or discard it, add a formula,
  * follow Used In to other formulas. Changes stay with their formula while people look at another one.
  */
 export function FormulasPage({
@@ -422,8 +447,11 @@ export function FormulasPage({
     return { [defaultOpen]: { ...(saved?.kind === 'formula' ? toDraft(saved) : emptyDraft), ...defaultChanges } };
   });
   const [newInLibrary, setNewInLibrary] = useState(false);
-  /** The record to go back to when a new formula is discarded. */
-  const [previous, setPrevious] = useState('operational.egi');
+  const [tab, setTab] = useState<Kind>(() => sampleEntries.find((e) => e.id === defaultOpen)?.kind ?? 'formula');
+  /** Kind of the record picked from search results: its tab opens once the search is cleared. */
+  const [picked, setPicked] = useState<Kind>();
+  /** What to go back to when a new formula is discarded. */
+  const [previous, setPrevious] = useState<{ id: string; tab: Kind }>({ id: 'operational.egi', tab: 'formula' });
 
   const isNew = current === NEW;
   const entry = entries.find((e) => e.id === current);
@@ -434,11 +462,26 @@ export function FormulasPage({
   const problems = draftProblems(draft, entries, formula?.id);
   const editing = isNew || !!formula;
 
+  const openTab = (kind: Kind) => {
+    setTab(kind);
+    setPicked(undefined);
+  };
+  const search = (text: string) => {
+    setQuery(text);
+    if (!text.trim() && picked) openTab(picked);
+  };
+  /** From the list. Search results keep their order: the tab follows when the search is cleared. */
+  const pick = (id: string) => {
+    if (q) setPicked(entries.find((e) => e.id === id)?.kind);
+    setCurrent(id);
+    setRecord(true);
+  };
+  /** From anywhere else (Used In, New Formula): the list shows it, whatever its tab and search were. */
   const open = (id: string) => {
-    // Opened from Used In: the list shows it even when the search would not.
     const next = entries.find((e) => e.id === id);
     if (next && !matches(next)) setQuery('');
-    if (id === NEW && !isNew) setPrevious(current);
+    if (id === NEW && !isNew) setPrevious({ id: current, tab });
+    openTab(next?.kind ?? 'formula');
     setCurrent(id);
     setRecord(true);
   };
@@ -463,14 +506,16 @@ export function FormulasPage({
     dropDraft();
     if (isNew) {
       setNewInLibrary(false);
-      setCurrent(previous);
+      setCurrent(previous.id);
+      openTab(previous.tab);
       setRecord(false);
     }
   };
 
   const q = query.trim().toLowerCase();
   const matches = (e: Entry) => !q || e.name.toLowerCase().includes(q) || e.reference.includes(q);
-  const listed = entries.filter(matches);
+  // The search looks in both tabs at once; without one the list is the open tab's.
+  const listed = entries.filter((e) => (q ? matches(e) : e.kind === tab));
   const unsaved = entries.filter((e) => drafts[e.id] && e.kind === 'formula' && !same(drafts[e.id], toDraft(e))).map((e) => e.id);
 
   return (
@@ -493,11 +538,24 @@ export function FormulasPage({
           placeholder="Search by name or reference"
           aria-label="Search by name or reference"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => search(e.target.value)}
         />
       }
       filters={filterButton}
-      list={<EntryList entries={listed} current={current} unsaved={unsaved} onOpen={open} />}
+      tabs={kindOrder.map((kind) => (
+        <TabsTrigger key={kind} value={kind}>
+          {kinds[kind].plural}
+        </TabsTrigger>
+      ))}
+      tab={tab}
+      onTabChange={(next) => openTab(next as Kind)}
+      list={
+        q ? (
+          <SearchResults first={tab} entries={listed} current={current} unsaved={unsaved} onOpen={pick} />
+        ) : (
+          <EntryList label={kinds[tab].plural} entries={listed} current={current} unsaved={unsaved} onOpen={pick} />
+        )
+      }
       listEmpty={
         listed.length === 0 && (
           <Empty size="s" role="status">
@@ -509,7 +567,7 @@ export function FormulasPage({
               <EmptyDescription>No name or reference matches "{query}".</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <Button size="s" onClick={() => setQuery('')}>
+              <Button size="s" onClick={() => search('')}>
                 Clear Search
               </Button>
             </EmptyContent>
