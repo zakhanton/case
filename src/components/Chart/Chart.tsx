@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import * as am5 from '@amcharts/amcharts5';
 import * as am5xy from '@amcharts/amcharts5/xy';
 import * as am5percent from '@amcharts/amcharts5/percent';
+import { Skeleton } from '../Skeleton';
 
 /** Chart forms. One value axis only: never two y-scales. */
 export type ChartType = 'line' | 'area' | 'column' | 'stacked-column' | 'bar' | 'stacked-bar' | 'donut';
@@ -126,7 +127,7 @@ export interface ChartProps extends HTMLAttributes<HTMLDivElement> {
   category: string;
   /** Series to draw. For `donut`: one series; each row is a slice, colored in categorical order. */
   series: ChartSeries[];
-  /** Formats values on the axis, labels and tooltips: "€4.8M", "94.2%". */
+  /** Formats values on the axis, labels and tooltips: "$4.8M", "94.2%". */
   format?: (value: number) => string;
   /** Axis look. Default `grid`. */
   look?: ChartLook;
@@ -138,15 +139,17 @@ export interface ChartProps extends HTMLAttributes<HTMLDivElement> {
   reference?: ChartReference;
   /** Donut only: text under the total in the middle ("Total rent"). */
   totalLabel?: string;
+  /** New values are loading: a skeleton in place of the plot (a circle for `donut`) and of each legend item. */
+  loading?: boolean;
   /** Accessible summary of the chart (it is also drawn as an image). */
   'aria-label'?: string;
 }
 
 /** Default formatter: grouped digits. */
 export const formatNumber = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 1 });
-/** Euro, compact: €4.8M, €312K. */
-export const formatEuro = (v: number) =>
-  '€' + v.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: Math.abs(v) >= 1e6 ? 2 : 1 });
+/** Dollars, compact: $4.8M, $312K. */
+export const formatDollar = (v: number) =>
+  '$' + v.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: Math.abs(v) >= 1e6 ? 2 : 1 });
 /** Percent from a percent value (94.2 → 94.2%). */
 export const formatPercent = (v: number) => `${v.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
 
@@ -557,6 +560,7 @@ export function Chart({
   legend,
   reference,
   totalLabel,
+  loading = false,
   className,
   ...rest
 }: ChartProps) {
@@ -580,7 +584,7 @@ export function Chart({
   const deps = JSON.stringify({ type, data, category, series, look, reference, totalLabel });
   useLayoutEffect(() => {
     const el = plotRef.current;
-    if (!el) return;
+    if (!el || loading) return;
     const root = am5.Root.new(el);
     const theme = readTheme(el);
     root.interfaceColors.set('grid', theme.line);
@@ -590,7 +594,7 @@ export function Chart({
     return () => root.dispose();
     // `deps` stands for the data props; `format` is usually an inline function.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deps]);
+  }, [deps, loading]);
 
   const toggle = (i: number) => {
     const next = new Set(hidden);
@@ -601,7 +605,7 @@ export function Chart({
   };
 
   return (
-    <div {...rest} role="figure" className={clsx('flex min-w-0 flex-col gap-l', className)}>
+    <div {...rest} role="figure" aria-busy={loading || undefined} className={clsx('flex min-w-0 flex-col gap-l', className)}>
       {showLegend && (
         <ul className={clsx('flex flex-wrap gap-x-xl gap-y-s', donut && 'order-last justify-center')}>
           {items.map((item, i) => (
@@ -609,6 +613,7 @@ export function Chart({
               <button
                 type="button"
                 aria-pressed={!hidden.has(i)}
+                disabled={loading}
                 onClick={() => toggle(i)}
                 className={clsx(
                   // Block-level flex: an inline-flex button would sit on the baseline of its swatch, which differs for a dot and a dash.
@@ -621,13 +626,19 @@ export function Chart({
                 ) : (
                   <span className={clsx('size-2 rounded-full', swatchClass[item.color], hidden.has(i) && 'opacity-30')} />
                 )}
-                {item.name}
+                {loading ? <Skeleton>{item.name}</Skeleton> : item.name}
               </button>
             </li>
           ))}
         </ul>
       )}
-      <div ref={plotRef} className={clsx('relative w-full', heights[size])} />
+      {loading ? (
+        <div className={clsx('flex w-full justify-center', heights[size])}>
+          <Skeleton shape={donut ? 'circle' : 'block'} className={donut ? 'aspect-square h-full' : 'size-full'} />
+        </div>
+      ) : (
+        <div ref={plotRef} className={clsx('relative w-full', heights[size])} />
+      )}
     </div>
   );
 }

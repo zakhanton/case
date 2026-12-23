@@ -41,6 +41,7 @@ These are not in Figma yet (`src/tokens/colors.additions.json`). Create them in 
 - `on-accent-muted` = `cs-blue-100`
 - `on-accent-muted-hover` = `cs-blue-100`
 - `on-accent-muted-pressed` = `cs-blue-100`
+- `on-primary-muted` = `cs-primary-050`
 - `on-primary-accent` = `cs-blue-040`
 - `on-primary-success` = `cs-green-040`
 - `on-primary-warning` = `cs-yellow-040`
@@ -194,6 +195,7 @@ These are still in the Figma export but no longer part of the design system. Del
 | `cs-primary-foreground-hover` | `on-primary-hover` | `text-on-primary-hover` | `cs-neutral-000` |
 | `cs-primary-foreground-pressed` | `on-primary-pressed` | `text-on-primary-pressed` | `cs-neutral-000` |
 | `cs-primary-foreground-disabled` | `on-primary-disabled` | `text-on-primary-disabled` | `cs-neutral-050` |
+| _add in Figma_ | `on-primary-muted` | `text-on-primary-muted` | `cs-primary-050` |
 | _add in Figma_ | `on-primary-accent` | `text-on-primary-accent` | `cs-blue-040` |
 | _add in Figma_ | `on-primary-success` | `text-on-primary-success` | `cs-green-040` |
 | _add in Figma_ | `on-primary-warning` | `text-on-primary-warning` | `cs-yellow-040` |

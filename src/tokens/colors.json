@@ -240,6 +240,13 @@
       "group": "primary"
     },
     {
+      "name": "on-primary-muted",
+      "figma": null,
+      "ref": "cs-primary-050",
+      "hex": "#6f778a",
+      "group": "primary-muted"
+    },
+    {
       "name": "on-primary-accent",
       "figma": null,
       "ref": "cs-blue-040",

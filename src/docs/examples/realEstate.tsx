@@ -1,5 +1,5 @@
 // Sample rental real estate data for the dashboard widget stories (KPI cards, charts, widgets).
-// A fictional mixed-use portfolio of 14 properties; names and figures are made up.
+// A fictional portfolio of 14 residential properties in the USA, some with ground-floor retail; names and figures are made up.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { Badge } from '../../components/Badge';
@@ -8,15 +8,16 @@ import { Checkbox } from '../../components/Checkbox';
 import { Container } from '../../components/Container';
 import { PopupHeader } from '../../components/Header';
 import { Item, ItemContent, ItemGroup, ItemGroupLabel, ItemMedia, ItemSeparator, ItemTitle } from '../../components/Item';
+import { Skeleton } from '../../components/Skeleton';
 import { Table, TableAction, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/Table';
 import { Tooltip } from '../../components/Tooltip';
-import { Chart, formatEuro, formatPercent, type ChartProps } from '../../components/Chart';
+import { Chart, formatDollar, formatPercent, type ChartProps } from '../../components/Chart';
 import { PeriodPicker, useWidgetDate, type PeriodPreset, type PeriodValue } from '../../components/PeriodPicker';
 import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** Monthly net operating income 2026, actual vs budget (€). */
+/** Monthly net operating income 2026, actual vs budget ($). */
 export const noiMonthly = months.map((month, i) => ({
   month,
   actual: [1.38, 1.41, 1.36, 1.44, 1.47, 1.45, 1.5, 1.52, 1.49, 1.55, 1.53, 1.58][i] * 1e6,
@@ -29,7 +30,7 @@ export const occupancyMonthly = months.map((month, i) => ({
   occupancy: [92.1, 92.4, 92.2, 92.9, 93.3, 93.1, 93.6, 93.8, 94.0, 94.1, 94.4, 94.6][i],
 }));
 
-/** Quarterly gross rental income (GRI) and effective gross income (EGI) 2026 (€). */
+/** Quarterly gross rental income (GRI) and effective gross income (EGI) 2026 ($). */
 export const griEgiQuarterly = [
   { quarter: 'Q1', gri: 5.32e6, egi: 4.98e6 },
   { quarter: 'Q2', gri: 5.38e6, egi: 5.06e6 },
@@ -37,7 +38,7 @@ export const griEgiQuarterly = [
   { quarter: 'Q4', gri: 5.51e6, egi: 5.24e6 },
 ];
 
-/** Operating expenses 2026 by category, budget vs actual (€). */
+/** Operating expenses 2026 by category, budget vs actual ($). */
 export const opexByCategory = [
   { category: 'Maintenance', budget: 1.12e6, actual: 1.27e6 },
   { category: 'Utilities', budget: 0.86e6, actual: 0.81e6 },
@@ -47,48 +48,49 @@ export const opexByCategory = [
   { category: 'Cleaning', budget: 0.29e6, actual: 0.33e6 },
 ];
 
-/** Lease expiry profile: annual rent expiring per year, by use type (€). Drives WALT. */
+/** Lease expiry profile: annual rent expiring per quarter, by asset type ($). */
 export const leaseExpiry = [
-  { year: '2027', office: 1.42e6, retail: 0.88e6, residential: 0.61e6, logistics: 0.22e6 },
-  { year: '2028', office: 1.96e6, retail: 0.72e6, residential: 0.58e6, logistics: 0.41e6 },
-  { year: '2029', office: 1.31e6, retail: 1.15e6, residential: 0.64e6, logistics: 0.35e6 },
-  { year: '2030', office: 2.24e6, retail: 0.94e6, residential: 0.55e6, logistics: 0.68e6 },
-  { year: '2031', office: 0.97e6, retail: 0.61e6, residential: 0.49e6, logistics: 0.52e6 },
-  { year: '2032+', office: 1.2e6, retail: 1.1e6, residential: 1.33e6, logistics: 0.72e6 },
+  { quarter: 'Q1 27', multifamily: 1.42e6, premium: 0.88e6, affordable: 0.61e6, retail: 0.22e6 },
+  { quarter: 'Q2 27', multifamily: 2.24e6, premium: 1.35e6, affordable: 0.98e6, retail: 0.41e6 },
+  { quarter: 'Q3 27', multifamily: 2.61e6, premium: 1.55e6, affordable: 1.14e6, retail: 0.35e6 },
+  { quarter: 'Q4 27', multifamily: 1.31e6, premium: 0.79e6, affordable: 0.64e6, retail: 0.68e6 },
+  { quarter: 'Q1 28', multifamily: 0.97e6, premium: 0.51e6, affordable: 0.49e6, retail: 0.52e6 },
+  { quarter: 'Later', multifamily: 0.55e6, premium: 0.32e6, affordable: 0.34e6, retail: 0.72e6 },
 ];
-export const useTypeSeries = [
-  { key: 'office', name: 'Office' },
+/** Types of residential assets, and the retail on the ground floor of mixed-use ones. */
+export const assetTypeSeries = [
+  { key: 'multifamily', name: 'Multifamily' },
+  { key: 'premium', name: 'Premium' },
+  { key: 'affordable', name: 'Affordable' },
   { key: 'retail', name: 'Retail' },
-  { key: 'residential', name: 'Residential' },
-  { key: 'logistics', name: 'Logistics' },
 ];
 
-/** Annual contracted rent by use type (€). */
-export const rentByUseType = [
-  { use: 'Office', rent: 9.1e6 },
-  { use: 'Retail', rent: 5.4e6 },
-  { use: 'Residential', rent: 4.2e6 },
-  { use: 'Logistics', rent: 2.9e6 },
+/** Annual contracted rent by asset type ($). */
+export const rentByAssetType = [
+  { type: 'Multifamily', rent: 9.1e6 },
+  { type: 'Premium', rent: 5.4e6 },
+  { type: 'Affordable', rent: 4.2e6 },
+  { type: 'Retail', rent: 2.9e6 },
 ];
 
-/** Average rent per sq m per month by property (€). */
-export const rentPerSqm = [
-  { property: 'Riverside Offices', rent: 24.6 },
-  { property: 'Station Square', rent: 22.1 },
-  { property: 'Westbrook Plaza', rent: 19.8 },
-  { property: 'Maple Court Residences', rent: 15.4 },
-  { property: 'Linden Retail Park', rent: 13.9 },
-  { property: 'Northgate Logistics', rent: 6.2 },
+/** Average rent per unit per month by property ($). */
+export const rentPerUnit = [
+  { property: 'Harbor Point Residences', rent: 3180 },
+  { property: 'Riverside Lofts', rent: 2940 },
+  { property: 'Station Square', rent: 2210 },
+  { property: 'Westbrook Apartments', rent: 1860 },
+  { property: 'Linden Terrace', rent: 1240 },
+  { property: 'Maple Court', rent: 1090 },
 ];
 
-/** Rent arrears by property and age (€). Ordinal buckets: the sequential ramp, light to dark. */
+/** Rent arrears by property and age ($). Ordinal buckets: the sequential ramp, light to dark. */
 export const arrearsAgeing = [
   { property: 'Station Square', d30: 48e3, d60: 31e3, d90: 12e3, d90plus: 26e3 },
-  { property: 'Westbrook Plaza', d30: 39e3, d60: 18e3, d90: 22e3, d90plus: 9e3 },
-  { property: 'Linden Retail Park', d30: 52e3, d60: 11e3, d90: 6e3, d90plus: 14e3 },
-  { property: 'Riverside Offices', d30: 34e3, d60: 9e3, d90: 0, d90plus: 0 },
-  { property: 'Maple Court Residences', d30: 21e3, d60: 7e3, d90: 4e3, d90plus: 3e3 },
-  { property: 'Northgate Logistics', d30: 12e3, d60: 0, d90: 0, d90plus: 0 },
+  { property: 'Westbrook Apartments', d30: 39e3, d60: 18e3, d90: 22e3, d90plus: 9e3 },
+  { property: 'Linden Terrace', d30: 52e3, d60: 11e3, d90: 6e3, d90plus: 14e3 },
+  { property: 'Riverside Lofts', d30: 34e3, d60: 9e3, d90: 0, d90plus: 0 },
+  { property: 'Maple Court', d30: 21e3, d60: 7e3, d90: 4e3, d90plus: 3e3 },
+  { property: 'Northgate Village', d30: 12e3, d60: 0, d90: 0, d90plus: 0 },
 ];
 export const arrearsSeries = [
   { key: 'd30', name: '0 to 30 days', color: 'chart-sequential-1' as const },
@@ -100,18 +102,18 @@ export const arrearsSeries = [
 /** Short descriptions of the KPI formulas and variables, for the info tooltips. */
 export const kpiInfo = {
   noi: 'Gross rental income minus vacancy, bad debt and non-recoverable operating expenses.',
-  occupancy: 'Let area divided by total lettable area, at month end.',
+  occupancy: 'Leased units divided by all units, at month end.',
   gri: 'Annual contracted rent before vacancy and other losses.',
-  walt: 'Weighted average lease term: remaining lease years, weighted by annual rent.',
+  walt: 'Weighted average lease term: remaining lease months, weighted by annual rent.',
   collected: 'Rent received divided by rent invoiced in the month.',
   arrears: 'Rent invoiced and past its due date, not yet paid.',
-  rentSqm: 'Contracted monthly rent divided by let area.',
+  rentUnit: 'Contracted monthly rent divided by leased units.',
   opex: 'Operating expenses not recovered from tenants.',
   capRate: 'Net operating income divided by the latest market value of the portfolio.',
 };
 
-export const formatRentSqm = (v: number) => `€${v.toFixed(2)}`;
-export { formatEuro, formatPercent };
+export const formatRent = (v: number) => `$${v.toLocaleString('en-US')}`;
+export { formatDollar, formatPercent };
 
 /** Ready-made chart props for the examples. */
 export const sampleCharts = {
@@ -123,7 +125,7 @@ export const sampleCharts = {
       { key: 'actual', name: 'Actual' },
       { key: 'budget', name: 'Budget', color: 'chart-comparison', dashed: true },
     ],
-    format: formatEuro,
+    format: formatDollar,
   },
   occupancy: {
     type: 'area',
@@ -141,7 +143,7 @@ export const sampleCharts = {
       { key: 'gri', name: 'GRI' },
       { key: 'egi', name: 'EGI' },
     ],
-    format: formatEuro,
+    format: formatDollar,
   },
   opex: {
     type: 'column',
@@ -151,35 +153,35 @@ export const sampleCharts = {
       { key: 'budget', name: 'Budget', color: 'chart-comparison' },
       { key: 'actual', name: 'Actual' },
     ],
-    format: formatEuro,
+    format: formatDollar,
   },
   leaseExpiry: {
     type: 'stacked-column',
     data: leaseExpiry,
-    category: 'year',
-    series: useTypeSeries,
-    format: formatEuro,
+    category: 'quarter',
+    series: assetTypeSeries,
+    format: formatDollar,
   },
-  rentPerSqm: {
+  rentPerUnit: {
     type: 'bar',
-    data: rentPerSqm,
+    data: rentPerUnit,
     category: 'property',
-    series: [{ key: 'rent', name: 'Rent per sq m' }],
-    format: formatRentSqm,
+    series: [{ key: 'rent', name: 'Rent per unit' }],
+    format: formatRent,
   },
   arrears: {
     type: 'stacked-bar',
     data: arrearsAgeing,
     category: 'property',
     series: arrearsSeries,
-    format: formatEuro,
+    format: formatDollar,
   },
-  rentByUse: {
+  rentByType: {
     type: 'donut',
-    data: rentByUseType,
-    category: 'use',
+    data: rentByAssetType,
+    category: 'type',
     series: [{ key: 'rent', name: 'Annual rent' }],
-    format: formatEuro,
+    format: formatDollar,
     totalLabel: 'Annual rent',
   },
 } satisfies Record<string, ChartProps>;
@@ -322,6 +324,7 @@ export function ChartWidget({
   date,
   period,
   chart,
+  loading,
   className,
 }: {
   title: string;
@@ -330,12 +333,13 @@ export function ChartWidget({
   date?: PeriodValue;
   period?: 'segmented' | 'dropdown';
   chart: ChartProps;
+  loading?: boolean;
   className?: string;
 }) {
   const asOf = useAsOfDate(date);
   const periodPicker = period === 'segmented' ? <ToolbarPeriod /> : period === 'dropdown' ? <HeaderPeriod align="start" /> : null;
   return (
-    <Widget className={className}>
+    <Widget className={className} aria-busy={loading || undefined}>
       <WidgetHeader
         title={title}
         info={info}
@@ -352,7 +356,7 @@ export function ChartWidget({
         }
       />
       <WidgetBody>
-        <Chart {...chart} />
+        <Chart {...chart} loading={loading} />
       </WidgetBody>
     </Widget>
   );
@@ -375,11 +379,11 @@ export function OptionLabel({ option, name, children }: { option: string; name: 
 // Budget vs actual statement: formulas (subtotals, ratios) and variables (input lines) in rows, nested up to 3 levels;
 // column groups per period (Q1 to Q4, full year), each with Actual, Budget, Variance and Variance %.
 
-type Unit = 'eur' | 'pct' | 'years' | 'eurSqm';
+type Unit = 'usd' | 'pct' | 'months' | 'usdUnit';
 /** Values per period: Q1, Q2, Q3, Q4, full year. */
-type Periods = [number, number, number, number, number];
+export type Periods = [number, number, number, number, number];
 
-interface StatementLine {
+export interface StatementLine {
   id: string;
   name: string;
   /** Short description of the formula or variable. */
@@ -398,21 +402,21 @@ interface StatementLine {
 }
 
 const M = 1e6;
-const statement: StatementLine[] = [
+export const statement: StatementLine[] = [
   {
     id: 'gri', name: 'Gross rental income', kind: 'formula',
     info: 'Contracted rent of all let units: the sum of the use types below.',
     children: [
       {
-        id: 'office', name: 'Office', kind: 'formula', info: 'Contracted rent of office units: the sum of the properties below.',
+        id: 'multifamily', name: 'Multifamily', kind: 'formula', info: 'Contracted rent of multifamily units: the sum of the properties below.',
         children: [
-          { id: 'riverside', name: 'Riverside Offices', kind: 'variable', actual: 5.1 * M, budget: 5.05 * M, info: 'Contracted rent from the rent roll.' },
+          { id: 'westbrook', name: 'Westbrook Apartments', kind: 'variable', actual: 5.1 * M, budget: 5.05 * M, info: 'Contracted rent from the rent roll.' },
           { id: 'station', name: 'Station Square', kind: 'variable', actual: 4.02 * M, budget: 4.0 * M, info: 'Contracted rent from the rent roll.' },
         ],
       },
-      { id: 'retail', name: 'Retail', kind: 'variable', actual: 5.41 * M, budget: 5.35 * M, info: 'Contracted rent of retail units.' },
-      { id: 'residential', name: 'Residential', kind: 'variable', actual: 4.21 * M, budget: 4.15 * M, info: 'Contracted rent of residential units.' },
-      { id: 'logistics', name: 'Logistics', kind: 'variable', actual: 2.91 * M, budget: 2.85 * M, info: 'Contracted rent of logistics units.' },
+      { id: 'premium', name: 'Premium', kind: 'variable', actual: 5.41 * M, budget: 5.35 * M, info: 'Contracted rent of premium units.' },
+      { id: 'affordable', name: 'Affordable', kind: 'variable', actual: 4.21 * M, budget: 4.15 * M, info: 'Contracted rent of affordable units.' },
+      { id: 'retail', name: 'Retail', kind: 'variable', actual: 2.91 * M, budget: 2.85 * M, info: 'Contracted rent of ground-floor retail.' },
     ],
   },
   { id: 'vacancy', name: 'Vacancy loss', kind: 'variable', actual: -1.02 * M, budget: -1.18 * M, info: 'Market rent of vacant units for the time they were empty.' },
@@ -433,16 +437,16 @@ const statement: StatementLine[] = [
       { id: 'margin', name: 'NOI margin', kind: 'formula', unit: 'pct', info: 'Net operating income divided by effective gross income.' },
       { id: 'opexratio', name: 'Opex ratio', kind: 'formula', unit: 'pct', goodWhen: 'lower', info: 'Operating expenses divided by effective gross income.' },
       {
-        id: 'occupancy', name: 'Occupancy', kind: 'variable', unit: 'pct', info: 'Let area divided by total lettable area, at period end.',
+        id: 'occupancy', name: 'Occupancy', kind: 'variable', unit: 'pct', info: 'Leased units divided by all units, at period end.',
         periods: { actual: [93.3, 93.8, 94.2, 94.6, 94.6], budget: [94.5, 94.7, 94.8, 95.0, 95.0] },
       },
       {
-        id: 'rentsqm', name: 'Rent per sq m', kind: 'formula', unit: 'eurSqm', info: 'Contracted monthly rent divided by let area.',
-        periods: { actual: [18.2, 18.3, 18.4, 18.4, 18.4], budget: [18.1, 18.15, 18.2, 18.2, 18.2] },
+        id: 'rentunit', name: 'Rent per unit', kind: 'formula', unit: 'usdUnit', info: 'Contracted monthly rent divided by leased units.',
+        periods: { actual: [1812, 1824, 1838, 1842, 1842], budget: [1805, 1815, 1825, 1825, 1825] },
       },
       {
-        id: 'walt', name: 'WALT', kind: 'formula', unit: 'years', info: 'Weighted average lease term: remaining lease years, weighted by annual rent.',
-        periods: { actual: [5.1, 5.0, 4.9, 4.8, 4.8], budget: [5.2, 5.1, 5.1, 5.0, 5.0] },
+        id: 'walt', name: 'WALT', kind: 'formula', unit: 'months', info: 'Weighted average lease term: remaining lease months, weighted by annual rent.',
+        periods: { actual: [7.4, 7.3, 7.1, 7.0, 7.0], budget: [7.5, 7.4, 7.4, 7.2, 7.2] },
       },
     ],
   },
@@ -457,7 +461,7 @@ const actualShares = (id: string): number[] => {
 };
 
 /** Values of every line per period: inputs spread over quarters, formulas calculated from them. */
-function statementValues() {
+export function statementValues(statement: StatementLine[]) {
   const values = new Map<string, { actual: Periods; budget: Periods }>();
   const add = (a: Periods, b: Periods) => a.map((v, i) => v + b[i]) as Periods;
   const zero = (): Periods => [0, 0, 0, 0, 0];
@@ -500,7 +504,15 @@ function statementValues() {
   for (const r of statement.find((l) => l.id === 'ratios')!.children!) visit(r);
   return values;
 }
-const values = statementValues();
+
+/** A statement's lines with their values. */
+export interface StatementData {
+  lines: StatementLine[];
+  values: ReturnType<typeof statementValues>;
+  /** Money in thousands ($782K) instead of millions, for a selection too small for $0.00M. */
+  thousands?: boolean;
+}
+const sampleStatement: StatementData = { lines: statement, values: statementValues(statement) };
 
 export const statementPeriods = [
   { id: 'q1', name: 'Q1 2026' },
@@ -518,12 +530,13 @@ export const statementMeasures = [
 
 const minus = '−';
 const sign = (v: number) => (v > 0.0005 ? '+' : v < -0.0005 ? minus : '');
-const formatValue = (v: number, unit: Unit = 'eur', signed = false) => {
+const formatValue = (v: number, unit: Unit = 'usd', signed = false, thousands = false) => {
   const s = signed ? sign(v) : v < 0 ? minus : '';
   const a = Math.abs(v);
-  if (unit === 'eur') return `${s}€${(a / M).toFixed(2)}M`;
-  if (unit === 'eurSqm') return `${s}€${a.toFixed(2)}`;
-  if (unit === 'years') return `${s}${a.toFixed(1)} yrs`;
+  if (unit === 'usd' && thousands) return `${s}$${Math.round(a / 1e3).toLocaleString('en-US')}K`;
+  if (unit === 'usd') return `${s}$${(a / M).toFixed(2)}M`;
+  if (unit === 'usdUnit') return `${s}$${Math.round(a).toLocaleString('en-US')}`;
+  if (unit === 'months') return `${s}${a.toFixed(1)} mos`;
   return signed ? `${s}${a.toFixed(1)} pp` : `${a.toFixed(1)}%`;
 };
 
@@ -544,12 +557,12 @@ function LineInfo({ line }: { line: StatementLine }) {
   );
 }
 
-function VarianceBadge({ line, actual, budget }: { line: StatementLine; actual: number; budget: number }) {
+function VarianceBadge({ line, actual, budget, thousands }: { line: StatementLine; actual: number; budget: number; thousands?: boolean }) {
   const diff = actual - budget;
   const flat = Math.abs(diff) < (line.unit ? 0.05 : 500);
   const good = line.goodWhen === 'lower' ? diff < 0 : diff > 0;
   const variant = flat ? 'secondary' : good ? 'success-muted' : 'danger-muted';
-  return <Badge size="xs" variant={variant} label={formatValue(diff, line.unit, true)} />;
+  return <Badge size="xs" variant={variant} label={formatValue(diff, line.unit, true, thousands)} />;
 }
 
 /** Column visibility: which periods and which measures show. */
@@ -564,14 +577,19 @@ export const defaultStatementColumns: StatementColumns = {
 
 /**
  * Budget vs actual statement as an unframed tree table with column groups, for a `flush` `WidgetBody`.
- * The first column is pinned; the table scrolls sideways under it.
+ * The first column is pinned; the table scrolls sideways under it. While `loading` the lines and columns stay and a
+ * skeleton covers every value.
  */
 export function StatementTable({
   columns = defaultStatementColumns,
-  defaultOpen = ['gri', 'office', 'ratios'],
+  defaultOpen = ['gri', 'multifamily', 'ratios'],
+  data = sampleStatement,
+  loading = false,
 }: {
   columns?: StatementColumns;
   defaultOpen?: string[];
+  data?: StatementData;
+  loading?: boolean;
 }) {
   const [open, setOpen] = useState<Set<string>>(new Set(defaultOpen));
   const periods = statementPeriods.map((p, i) => ({ ...p, i })).filter((p) => columns.periods.includes(p.id));
@@ -586,7 +604,7 @@ export function StatementTable({
       const expanded = line.children ? open.has(line.id) : undefined;
       // Formula rows at the top level are subtotals: medium weight.
       const strong = level === 0 && line.kind === 'formula' ? 'font-medium' : undefined;
-      const v = values.get(line.id);
+      const v = data.values.get(line.id);
       rows.push(
         <TableRow key={line.id}>
           <TableCell
@@ -610,9 +628,9 @@ export function StatementTable({
               const b = v?.budget[p.i];
               let content: ReactNode = null;
               if (a !== undefined && b !== undefined) {
-                if (m.id === 'actual') content = formatValue(a, line.unit);
-                else if (m.id === 'budget') content = formatValue(b, line.unit);
-                else if (m.id === 'variance') content = <VarianceBadge line={line} actual={a} budget={b} />;
+                if (m.id === 'actual') content = formatValue(a, line.unit, false, data.thousands);
+                else if (m.id === 'budget') content = formatValue(b, line.unit, false, data.thousands);
+                else if (m.id === 'variance') content = <VarianceBadge line={line} actual={a} budget={b} thousands={data.thousands} />;
                 else if (!line.unit) {
                   const pct = ((a - b) / Math.abs(b)) * 100;
                   content = `${sign(pct)}${Math.abs(pct).toFixed(1)}%`;
@@ -624,7 +642,7 @@ export function StatementTable({
                   align="right"
                   className={clsx('whitespace-nowrap tabular-nums', m.id === 'actual' && strong, groupStart(g, j))}
                 >
-                  {content}
+                  {loading && content ? <Skeleton>{content}</Skeleton> : content}
                 </TableCell>
               );
             }),
@@ -634,7 +652,7 @@ export function StatementTable({
       if (line.children && expanded) walk(line.children, level + 1);
     }
   };
-  walk(statement, 0);
+  walk(data.lines, 0);
 
   return (
     <Table framed={false}>
@@ -731,10 +749,20 @@ function ColumnsMenu({ columns, onChange }: { columns: StatementColumns; onChang
 }
 
 /** Table widget: budget vs actual statement with a Columns action in the header to show and hide column groups and values. */
-export function StatementWidget({ className, toolbar }: { className?: string; toolbar?: ReactNode }) {
+export function StatementWidget({
+  className,
+  toolbar,
+  data,
+  loading,
+}: {
+  className?: string;
+  toolbar?: ReactNode;
+  data?: StatementData;
+  loading?: boolean;
+}) {
   const [columns, setColumns] = useState(defaultStatementColumns);
   return (
-    <Widget className={className}>
+    <Widget className={className} aria-busy={loading || undefined}>
       <WidgetHeader
         title="Budget vs Actual"
         info="Portfolio income statement for 2026: actual against budget per quarter and for the full year, with key ratios."
@@ -749,7 +777,7 @@ export function StatementWidget({ className, toolbar }: { className?: string; to
         toolbar={toolbar}
       />
       <WidgetBody flush>
-        <StatementTable columns={columns} />
+        <StatementTable columns={columns} data={data} loading={loading} />
       </WidgetBody>
     </Widget>
   );

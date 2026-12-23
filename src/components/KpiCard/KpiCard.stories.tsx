@@ -12,7 +12,7 @@ const meta = {
   args: {
     label: 'Net operating income',
     info: kpiInfo.noi,
-    value: '€17.6M',
+    value: '$17.6M',
     delta: { value: '+3.4%', direction: 'up', good: true },
     comparison: 'vs budget',
   },
@@ -65,7 +65,7 @@ export const Settings: Story = {
         <KpiCard
           label="Net operating income"
           info={kpiInfo.noi}
-          value="€1.58M"
+          value="$1.58M"
           unit="Dec"
           delta={{ value: '+5.3%', direction: 'up', good: true }}
           comparison="vs budget"
@@ -75,7 +75,7 @@ export const Settings: Story = {
         <KpiCard
           label="Net operating income"
           info={kpiInfo.noi}
-          value="€1.58M"
+          value="$1.58M"
           unit="Dec"
           delta={{ value: '+5.3%', direction: 'up', good: true }}
           comparison="vs budget"
@@ -86,23 +86,23 @@ export const Settings: Story = {
         <KpiCard
           label="Net operating income"
           info={kpiInfo.noi}
-          value="€1.58M"
+          value="$1.58M"
           unit="Dec"
           delta={{ value: '+5.3%', direction: 'up', good: true }}
           comparison="vs budget"
-          target={{ label: '105% of €1.50M budget', progress: 1 }}
+          target={{ label: '105% of $1.50M budget', progress: 1 }}
         />
       </Setting>
       <Setting name="With Trend and Target" note="Both settings on.">
         <KpiCard
           label="Net operating income"
           info={kpiInfo.noi}
-          value="€1.58M"
+          value="$1.58M"
           unit="Dec"
           delta={{ value: '+5.3%', direction: 'up', good: true }}
           comparison="vs budget"
           trend={noiTrend}
-          target={{ label: '105% of €1.50M budget', progress: 1 }}
+          target={{ label: '105% of $1.50M budget', progress: 1 }}
         />
       </Setting>
     </div>
@@ -126,7 +126,7 @@ export const KpiRow: Story = {
       <KpiCard
         label="Gross rental income"
         info={kpiInfo.gri}
-        value="€21.6M"
+        value="$21.6M"
         delta={{ value: '+2.1%', direction: 'up', good: true }}
         comparison="vs 2025"
         trend={[20.9, 21.0, 21.0, 21.1, 21.2, 21.2, 21.3, 21.4, 21.4, 21.5, 21.5, 21.6]}
@@ -134,9 +134,9 @@ export const KpiRow: Story = {
       <KpiCard
         label="WALT"
         info={kpiInfo.walt}
-        value="4.8"
-        unit="years"
-        delta={{ value: '−0.3 yrs', direction: 'down', good: false }}
+        value="7.0"
+        unit="months"
+        delta={{ value: '−0.4 mos', direction: 'down', good: false }}
         comparison="vs Dec 2025"
       />
       <KpiCard
@@ -150,14 +150,14 @@ export const KpiRow: Story = {
       <KpiCard
         label="Rent arrears"
         info={kpiInfo.arrears}
-        value="€412K"
+        value="$412K"
         delta={{ value: '+8.5%', direction: 'up', good: false }}
         comparison="vs last month"
       />
       <KpiCard
-        label="Rent per sq m"
-        info={kpiInfo.rentSqm}
-        value="€18.40"
+        label="Rent per unit"
+        info={kpiInfo.rentUnit}
+        value="$1,842"
         unit="/ month"
         delta={{ value: '0.0%', direction: 'flat' }}
         comparison="vs last quarter"
@@ -165,7 +165,7 @@ export const KpiRow: Story = {
       <KpiCard
         label="Operating expenses"
         info={kpiInfo.opex}
-        value="€4.19M"
+        value="$4.19M"
         delta={{ value: '+4.0%', direction: 'up', good: false }}
         comparison="vs budget"
       />
@@ -175,6 +175,32 @@ export const KpiRow: Story = {
         value="5.4%"
         delta={{ value: '+0.2 pp', direction: 'up', good: false }}
         comparison="vs last valuation"
+      />
+    </div>
+  ),
+};
+
+/** Loading new values, after a filter change: label, info and labels stay, skeletons stand in for the values. */
+export const Loading: Story = {
+  render: () => (
+    <div className="grid grid-cols-3 gap-xxl">
+      <KpiCard
+        loading
+        label="Net operating income"
+        info={kpiInfo.noi}
+        value="$17.6M"
+        delta={{ value: '+3.4%', direction: 'up', good: true }}
+        comparison="vs budget"
+      />
+      <KpiCard
+        loading
+        label="Occupancy"
+        info={kpiInfo.occupancy}
+        value="94.6%"
+        delta={{ value: '+1.2 pp', direction: 'up', good: true }}
+        comparison="vs Dec 2025"
+        trend={[92.1, 92.4, 92.2, 92.9, 93.3, 93.1, 93.6, 93.8, 94.0, 94.1, 94.4, 94.6]}
+        target={{ label: 'Target 95%', progress: 94.6 / 95 }}
       />
     </div>
   ),

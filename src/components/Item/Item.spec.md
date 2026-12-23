@@ -11,9 +11,10 @@ A row in a list: optional media, one or two lines of text, optional actions. Use
 | `ItemContent` | Text column. Takes the free width; a second `ItemContent` after it (e.g. a value) fits its content. |
 | `ItemTitle` | First text line: `text-body-m`, regular weight, `on-surface`, sentence case. |
 | `ItemDescription` | Second text line: `text-body-s`, `on-surface-muted`. Not used in `single` items. |
+| `ItemTrigger` | Makes a whole `div` item one button while its `ItemActions` hold controls of their own: an invisible button over the item, under the actions. First in the item, named with `aria-label`; `onClick` goes on the `Item`. |
 | `ItemActions` | Trailing controls: icon buttons, badges, a switch, a chevron. |
 | `ItemGroup` | A list of items (`role="list"`). Its `variant` applies to every item in it. |
-| `ItemGroupLabel` | Heading of one group when a list is split into groups (Periods and Values; legal entities by asset): `text-caps`, `on-surface-muted`, `px-l pt-s pb-xs`, one line (truncates). Written in sentence case; the style capitalizes it. |
+| `ItemGroupLabel` | Heading of one group when a list is split into groups (Periods and Values; legal entities by asset): `text-body-s` medium, `on-surface-muted`, `px-l pt-s pb-xs`, one line (truncates). Title Case, like the section titles of the menu. Never `text-caps`: that style is for table column headers. |
 | `ItemSeparator` | 1px `line` divider between items. |
 
 ## Variants
@@ -76,8 +77,8 @@ Items are clickable when `as` is `a`, `button` or `label`, or when they have `on
 - Rows in a container body, menus and settings lists are `Item`s; never build your own rows.
 - One variant per list: set it on the `ItemGroup`.
 - Groups in one list: an `ItemGroupLabel` and an `ItemGroup` per group, an `ItemSeparator` before every group after the first. Every group uses the same variant.
-- Both text lines are regular weight. Text in sentence case, button text in Title Case.
-- One click target per item: either the item is a link, button or label, or its actions are. Never both.
+- Both text lines of an item are regular weight; only group headings are medium. Text in sentence case, button text in Title Case.
+- One click target per item: either the item is a link, button or label, or its actions are. The exception is a list people pick from whose items also have a favorite toggle (the objects of a `FilterBadge`): a `label` item, or a `div` item with an `ItemTrigger`, never a button inside a button.
 - Rows for people (tenants, owners, managers) lead with an `Avatar` in `ItemMedia variant="avatar"`.
 - Selectable rows (with a `Checkbox`) use `as="label"` and `selected` while checked.
 - Use only regular-style icons (2px stroke).

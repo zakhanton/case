@@ -115,7 +115,7 @@ export const ControlsNarrow: Story = {
 
 /**
  * A table widget: budget vs actual statement with formulas and variables in rows, nested up to three levels
- * (Gross Rental Income > Office > properties), and a column group per period with Actual, Budget and Variance.
+ * (Gross Rental Income > Multifamily > properties), and a column group per period with Actual, Budget and Variance.
  * The first column is pinned while the table scrolls sideways. The Columns action in the header shows and hides
  * periods and values (Variance % is off at first). Hover a line name for its info.
  */
@@ -136,7 +136,7 @@ export const Dashboard: Story = {
         label="Net operating income"
         info={kpiInfo.noi}
         date={<AsOfDate align="end" />}
-        value="€17.6M"
+        value="$17.6M"
         delta={{ value: '+3.4%', direction: 'up', good: true }}
         comparison="vs budget"
       />
@@ -152,12 +152,12 @@ export const Dashboard: Story = {
         label="Rent arrears"
         info={kpiInfo.arrears}
         date={<AsOfDate align="end" />}
-        value="€412K"
+        value="$412K"
         delta={{ value: '+8.5%', direction: 'up', good: false }}
         comparison="vs last month"
       />
       <ChartWidget className="col-span-2" title="Net Operating Income" date="yesterday" period="segmented" chart={sampleCharts.noi} />
-      <ChartWidget title="Rent by Use Type" date="yesterday" chart={{ ...sampleCharts.rentByUse, size: 's' }} />
+      <ChartWidget title="Rent by Asset Type" date="yesterday" chart={{ ...sampleCharts.rentByType, size: 's' }} />
       <ChartWidget title="Lease Expiry Profile" date="yesterday" chart={sampleCharts.leaseExpiry} />
       <ChartWidget title="Operating Expenses" date="yesterday" period="dropdown" chart={sampleCharts.opex} />
       <ChartWidget title="Rent Arrears by Age" date="month-end" chart={sampleCharts.arrears} />

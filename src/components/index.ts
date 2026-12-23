@@ -26,6 +26,7 @@ export * from './MessageScroller';
 export * from './Navigation';
 export * from './Pagination';
 export * from './PeriodPicker';
+export * from './QuickFilter';
 export * from './RadioButton';
 export * from './Shortcut';
 export * from './Skeleton';

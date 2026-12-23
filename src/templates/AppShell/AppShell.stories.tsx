@@ -43,7 +43,7 @@ const dashboard = (
         label="Net operating income"
         info={kpiInfo.noi}
         date={<AsOfDate align="end" />}
-        value="€17.6M"
+        value="$17.6M"
         delta={{ value: '+3.4%', direction: 'up', good: true }}
         comparison="vs budget"
       />
@@ -59,7 +59,7 @@ const dashboard = (
         label="Rent arrears"
         info={kpiInfo.arrears}
         date={<AsOfDate align="end" />}
-        value="€412K"
+        value="$412K"
         delta={{ value: '+8.5%', direction: 'up', good: false }}
         comparison="vs last month"
       />
@@ -68,7 +68,7 @@ const dashboard = (
       <DashboardItem width="two-thirds">
         <ChartWidget title="Net Operating Income" date="yesterday" period="segmented" chart={sampleCharts.noi} />
       </DashboardItem>
-      <ChartWidget title="Rent by Use Type" date="yesterday" chart={{ ...sampleCharts.rentByUse, size: 's' }} />
+      <ChartWidget title="Rent by Asset Type" date="yesterday" chart={{ ...sampleCharts.rentByType, size: 's' }} />
     </DashboardRow>
     <DashboardRow>
       <ChartWidget title="Lease Expiry Profile" date="yesterday" chart={sampleCharts.leaseExpiry} />

@@ -11,10 +11,10 @@ A chart drawn with amCharts 5 and themed from the design tokens. Goes in a `Widg
 | `line` | Change over time | NOI by month, actual vs budget |
 | `area` | One series over time | Occupancy by month, with a target line |
 | `column` | Compare a few categories | Opex by category, budget vs actual |
-| `stacked-column` | Parts of a total per category | Lease expiry by year and use type |
-| `bar` | Long category names, rankings | Rent per sq m by property |
+| `stacked-column` | Parts of a total per category | Lease expiry by quarter and asset type |
+| `bar` | Long category names, rankings | Rent per unit by property |
 | `stacked-bar` | Parts of a total per long-named category | Arrears ageing by property |
-| `donut` | Share of a whole, 2 to 6 slices | Rent by use type |
+| `donut` | Share of a whole, 2 to 6 slices | Rent by asset type |
 
 One value axis only: never two y-scales. Two measures of a different scale are two charts.
 
@@ -61,6 +61,10 @@ Both: category labels `text-body-s` `on-surface-muted`; column charts have a 1px
 | `l` | 320px (`h-80`) |
 
 The plot takes the full width of its widget.
+
+## Loading
+
+`loading`: new values are on their way. A `Skeleton` as high as the plot takes its place (a circle for `donut`), and each legend item's name turns into a skeleton of its width, so the widget keeps its size. Keep passing the previous data meanwhile. The figure gets `aria-busy`; the legend can't be clicked. Series hidden in the legend show again with the new values.
 
 ## Theming
 

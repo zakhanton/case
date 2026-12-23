@@ -182,6 +182,11 @@
           "use": "Default confirmation modal, default side panel with a list of items, large popup menu"
         },
         {
+          "token": "width32",
+          "rem": 32,
+          "use": "Dropdown whose floating footer has three actions (dashboard objects)"
+        },
+        {
           "token": "width40",
           "rem": 40,
           "use": "Large side panel, modal with settings"

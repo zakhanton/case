@@ -41,11 +41,11 @@ export const LookOptions: Story = {
       <OptionLabel option="B" name="Minimal">
         No value axis or gridlines; values printed on column caps and line ends. Cleaner, for small widgets.
       </OptionLabel>
-      {(['griEgi', 'noi', 'rentPerSqm'] as const).map((key) =>
+      {(['griEgi', 'noi', 'rentPerUnit'] as const).map((key) =>
         chartLooks.map((look) => (
           <ChartWidget
             key={`${key}-${look}`}
-            title={{ griEgi: 'GRI vs EGI', noi: 'Net Operating Income', rentPerSqm: 'Rent per Sq M' }[key]}
+            title={{ griEgi: 'GRI vs EGI', noi: 'Net Operating Income', rentPerUnit: 'Rent per Unit' }[key]}
             chart={{ ...sampleCharts[key], look }}
           />
         )),
@@ -63,18 +63,18 @@ export const Area: Story = { args: { ...sampleCharts.occupancy } };
 /** Column: compare a few categories. Budget in `chart-comparison`, actual in `chart-1`. */
 export const Column: Story = { args: { ...sampleCharts.opex } };
 
-/** Stacked column: parts of a total per category. Lease expiry profile by use type (drives WALT). */
+/** Stacked column: parts of a total per category. Lease expiry profile by asset type (drives WALT). */
 export const StackedColumn: Story = { args: { ...sampleCharts.leaseExpiry } };
 
 /** Bar: long category names, ranked. One series, so no legend. */
-export const Bar: Story = { args: { ...sampleCharts.rentPerSqm } };
+export const Bar: Story = { args: { ...sampleCharts.rentPerUnit } };
 
 /** Stacked bar with ordered buckets: the sequential ramp, light to dark. Arrears ageing by property. */
 export const StackedBar: Story = { args: { ...sampleCharts.arrears, size: 'l' } };
 
 /** Donut: share of a whole, 2 to 6 slices. Total in the middle; legend below. */
 export const Donut: Story = {
-  args: { ...sampleCharts.rentByUse },
+  args: { ...sampleCharts.rentByType },
   render: (args) => (
     <div className="max-w-width23">
       <Chart {...args} />
@@ -131,6 +131,16 @@ export const Palette: Story = {
         <h3 className="text-h5 text-on-surface">Comparison</h3>
         <Swatch color="chart-comparison" name="Budget, target" />
       </div>
+    </div>
+  ),
+};
+
+/** Loading new values: a skeleton the size of the plot (a circle for a donut), and one for each legend name. */
+export const Loading: Story = {
+  render: () => (
+    <div className="grid grid-cols-2 gap-xxl">
+      <Chart {...sampleCharts.noi} loading />
+      <Chart {...sampleCharts.rentByType} loading />
     </div>
   ),
 };

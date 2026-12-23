@@ -129,6 +129,7 @@ export function Tooltip({
   ...rest
 }: TooltipProps) {
   const triggerRef = useRef<HTMLSpanElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const [point, setPoint] = useState<{ left: number; top: number }>();
   const [openState, setOpenState] = useState(defaultOpen);
   const controlled = openProp !== undefined;
@@ -164,6 +165,16 @@ export function Tooltip({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [portal, open, placement]);
 
+  // Above or below a trigger near the window's side, the box moves back inside; the pointer stays on the trigger.
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!portal || !point || !box || placement === 'left' || placement === 'right') return;
+    box.style.translate = '';
+    const { left, right } = box.getBoundingClientRect();
+    const shift = Math.max(-left, Math.min(0, document.documentElement.clientWidth - right));
+    if (shift) box.style.translate = `${shift}px`;
+  }, [portal, open, point, placement, content]);
+
   const { position, layout } = sides[placement];
   const rich = Boolean(title || actions);
   const place = (node: ReactNode) => (portal ? createPortal(node, document.body) : node);
@@ -186,6 +197,7 @@ export function Tooltip({
           style={portal ? point : undefined}
         >
           <div
+            ref={boxRef}
             id={id}
             role="tooltip"
             {...rest}

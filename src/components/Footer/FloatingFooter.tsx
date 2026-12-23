@@ -39,6 +39,8 @@ export interface FloatingFooterProps extends HTMLAttributes<HTMLDivElement> {
   onClose?: () => void;
   /** Accessible name and tooltip of the close button. Default "Cancel Selection". */
   closeLabel?: string;
+  /** Turns the close button off while there is nothing to cancel. Default `false`. */
+  closeDisabled?: boolean;
 }
 
 function Divider() {
@@ -103,6 +105,9 @@ function CollapsedItems({ actions }: { actions: FloatingFooterAction[] }) {
   );
 }
 
+/** Turned-off `primary` buttons keep the footer's background: the usual light fill would stand out the most on it. */
+const quietDisabled = 'disabled:bg-primary! disabled:text-on-primary-muted!';
+
 function ActionButton({ action }: { action: FloatingFooterAction }) {
   return (
     <Button
@@ -110,6 +115,7 @@ function ActionButton({ action }: { action: FloatingFooterAction }) {
       leadingIcon={action.icon}
       disabled={action.disabled}
       onClick={action.onClick}
+      className={(action.variant ?? 'primary') === 'primary' ? quietDisabled : undefined}
     >
       {action.label}
     </Button>
@@ -171,6 +177,7 @@ export function FloatingFooter({
   moreLabel = 'More Actions',
   onClose,
   closeLabel = 'Cancel Selection',
+  closeDisabled = false,
   className,
   ...rest
 }: FloatingFooterProps) {
@@ -225,7 +232,14 @@ export function FloatingFooter({
           {moreContent && <More label={moreLabel}>{moreContent}</More>}
         </div>
         <Divider />
-        <IconButton icon="close-round" label={closeLabel} variant="primary" onClick={onClose} />
+        <IconButton
+          icon="close-round"
+          label={closeLabel}
+          variant="primary"
+          disabled={closeDisabled}
+          onClick={onClose}
+          className={quietDisabled}
+        />
       </div>
     </div>
   );

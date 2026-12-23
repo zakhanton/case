@@ -42,6 +42,17 @@ type Story = StoryObj<typeof meta>;
 /** Floating footer over a body: count badge, primary actions, close button. Set `count` to 0 to hide it. */
 export const Default: Story = {};
 
+/** Disabled: an action and the close button that have nothing to do (an applied selection) keep the footer's background. */
+export const DisabledActions: Story = {
+  name: 'Disabled Actions',
+  args: {
+    countLabel: '3',
+    actions: [{ label: 'Apply', disabled: true }, { label: 'Save as Filter' }, { label: 'Save as Segment' }],
+    closeLabel: 'Discard Changes',
+    closeDisabled: true,
+  },
+};
+
 /** Rows for the "More" popup: button items, sentence case. */
 function MoreList({ items }: { items: string[] }) {
   return (

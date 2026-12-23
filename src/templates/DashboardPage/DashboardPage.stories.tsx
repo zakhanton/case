@@ -4,70 +4,35 @@ import { specDescription } from '../../docs/spec';
 import { templateFrame } from '../../docs/templateFrame';
 import { deviceFrame } from '../../docs/deviceFrame';
 import { PortfolioDashboard } from '../../docs/examples/dashboard';
-import {
-  AsOfDate,
-  ChartWidget,
-  StatementWidget,
-  kpiInfo,
-  sampleCharts,
-} from '../../docs/examples/realEstate';
-import { KpiCard } from '../../components/KpiCard';
+import { DashboardChart, DashboardKpi, DashboardStatement } from '../../docs/examples/dashboardData';
 import { DashboardGrid, DashboardItem, DashboardPage, DashboardRow } from './DashboardPage';
 import spec from './DashboardPage.spec.md?raw';
 
-/** KPI cards with different settings: the plain one stretches to the height of the one with a trend and a target. */
-const kpiRow = (
-  <DashboardRow>
-    <KpiCard
-      label="Net operating income"
-      info={kpiInfo.noi}
-      date={<AsOfDate align="end" />}
-      value="€17.6M"
-      delta={{ value: '+3.4%', direction: 'up', good: true }}
-      comparison="vs budget"
-    />
-    <KpiCard
-      label="Occupancy"
-      info={kpiInfo.occupancy}
-      date={<AsOfDate align="end" />}
-      value="94.6%"
-      delta={{ value: '+1.2 pp', direction: 'up', good: true }}
-      comparison="vs Dec 2025"
-      trend={[92.1, 92.4, 92.2, 92.9, 93.3, 93.1, 93.6, 93.8, 94.0, 94.1, 94.4, 94.6]}
-      target={{ label: 'Target 95%', progress: 94.6 / 95 }}
-    />
-    <KpiCard
-      label="Rent arrears"
-      info={kpiInfo.arrears}
-      date={<AsOfDate align="end" />}
-      value="€412K"
-      delta={{ value: '+8.5%', direction: 'up', good: false }}
-      comparison="vs last month"
-      trend={[380, 371, 395, 402, 388, 391, 399, 405, 398, 401, 380, 412]}
-    />
-  </DashboardRow>
-);
-
 const rows = (
   <>
-    {kpiRow}
+    {/* Different settings: the plain card stretches to the height of the one with a trend and a target. */}
+    <DashboardRow>
+      <DashboardKpi metric="noi" />
+      <DashboardKpi metric="occupancy" />
+      <DashboardKpi metric="arrears" />
+    </DashboardRow>
     <DashboardRow>
       <DashboardItem width="two-thirds">
-        <ChartWidget title="Net Operating Income" date="yesterday" period="segmented" chart={sampleCharts.noi} />
+        <DashboardChart metric="noi" title="Net Operating Income" date="yesterday" period="segmented" />
       </DashboardItem>
-      <ChartWidget title="Rent by Use Type" date="yesterday" chart={{ ...sampleCharts.rentByUse, size: 's' }} />
+      <DashboardChart metric="rentByType" title="Rent by Asset Type" date="yesterday" />
     </DashboardRow>
     <DashboardRow>
-      <ChartWidget title="Lease Expiry Profile" date="yesterday" chart={sampleCharts.leaseExpiry} />
-      <ChartWidget title="Operating Expenses" date="yesterday" period="dropdown" chart={sampleCharts.opex} />
-      <ChartWidget title="Rent Arrears by Age" date="month-end" chart={sampleCharts.arrears} />
+      <DashboardChart metric="leaseExpiry" title="Lease Expiry Profile" date="yesterday" />
+      <DashboardChart metric="opex" title="Operating Expenses" date="yesterday" period="dropdown" />
+      <DashboardChart metric="arrears" title="Rent Arrears by Age" date="month-end" />
     </DashboardRow>
     <DashboardRow>
-      <ChartWidget title="Occupancy" date="yesterday" period="segmented" chart={sampleCharts.occupancy} />
-      <ChartWidget title="Gross and Effective Income" date="yesterday" period="segmented" chart={sampleCharts.griEgi} />
+      <DashboardChart metric="occupancy" title="Occupancy" date="yesterday" period="segmented" />
+      <DashboardChart metric="griEgi" title="Gross and Effective Income" date="yesterday" period="segmented" />
     </DashboardRow>
     <DashboardRow>
-      <StatementWidget />
+      <DashboardStatement />
     </DashboardRow>
   </>
 );
@@ -89,7 +54,7 @@ type Story = StoryObj<typeof meta>;
  * three charts, two halves, and a full-width table widget. Items in a row have the same height. Collapse the menu:
  * on a 1280px screen the content area passes 1024px and the grid goes from 2 to 3 columns.
  *
- * The header: a favorite toggle, then the filters: one asset (Riverside Offices), its legal entities, and the
+ * The header: a favorite toggle, then the filters: one object (the asset Riverside Lofts), its legal entities, and the
  * dashboard date (yesterday, 12/14/2026, the latest complete data). Change the date: every widget's date follows it; period charts also keep their own period.
  */
 export const Default: Story = {};
@@ -100,13 +65,24 @@ export const CollapsedNavigation: Story = {
 };
 
 /**
- * Asset filter open: one asset at a time by default (a click picks it and closes the list). Turn on "Select
- * multiple" for checkboxes and an "All assets" item; the badge then shows "3 assets" or "All assets". With more than
- * 8 assets the list has a search field.
+ * Object filter open: assets, funds and segments, one at a time by default (a click picks it and closes the list). The
+ * tabs show all objects, one kind, or the favorites; every kind has its icon. Badges count what is inside, with the names
+ * in the tooltip: legal entities of an asset, assets of a fund, assets and funds of a segment. Every item has a star.
+ * Favorites are at the top, then assets, funds and segments, each alphabetically. Turn on "Select multiple" for
+ * checkboxes; changes wait for Apply in the floating footer, which stays while 2 or more objects are selected, to save them as a
+ * filter or a segment. The badge then shows "3 assets", "2 funds" or, for several kinds, "3 objects". After a new
+ * selection every widget shows a skeleton in place of its values for a couple of seconds, then the figures of the
+ * selected objects' assets.
  */
-export const AssetFilter: Story = {
-  name: 'Asset Filter',
-  render: () => <PortfolioDashboard open="assets">{rows}</PortfolioDashboard>,
+export const ObjectFilter: Story = {
+  name: 'Object Filter',
+  render: () => <PortfolioDashboard open="objects">{rows}</PortfolioDashboard>,
+};
+
+/** A fund and an asset selected: the badge counts objects, the legal entities are those of all their assets. */
+export const SeveralObjects: Story = {
+  name: 'Several Objects',
+  render: () => <PortfolioDashboard initialObjects={['station', 'fund-sunbelt']}>{rows}</PortfolioDashboard>,
 };
 
 /**
@@ -116,7 +92,21 @@ export const AssetFilter: Story = {
 export const LegalEntityFilter: Story = {
   name: 'Legal Entity Filter',
   render: () => (
-    <PortfolioDashboard open="entities" initialAssets={['riverside', 'station', 'linden']}>
+    <PortfolioDashboard open="entities" initialObjects={['riverside', 'station', 'linden']}>
+      {rows}
+    </PortfolioDashboard>
+  ),
+};
+
+/**
+ * Quick filters open, "Bottom 5 Occupancy" applied: the object badge shows its 5 assets and the legal entity badge
+ * their entities. Pick another filter: both badges and every widget follow. Change the objects or legal entities by
+ * hand: the filter is no longer applied and the button says "Filter" again.
+ */
+export const QuickFilters: Story = {
+  name: 'Quick Filters',
+  render: () => (
+    <PortfolioDashboard open="quick-filters" initialQuickFilter="bottom-occupancy">
       {rows}
     </PortfolioDashboard>
   ),
@@ -166,7 +156,7 @@ export const Breakpoints: Story = {
   render: () => <ResizableGrid />,
 };
 
-/** Loading: a `DashboardPageSkeleton` (KPI row and chart row) in the same grid, so nothing moves when the data arrives. */
+/** First load, before the widgets are known: a `DashboardPageSkeleton` (KPI row and chart row) in the same grid, so nothing moves when the data arrives. */
 export const Loading: Story = {
   render: () => <PortfolioDashboard loading />,
 };

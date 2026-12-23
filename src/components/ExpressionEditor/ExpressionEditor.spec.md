@@ -105,7 +105,7 @@ Checked 400ms after typing stops, so half-typed text isn't flagged at every key.
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Height | At least `h-height1-5` (24px), `px-l`, no top stroke                                                                                |
 | Text   | `text-body-s`                                                                                                                       |
-| Valid  | `check-ring` and "Valid formula" / "Valid JSON" in `on-surface-success`, then `hint` in `on-surface-muted` (e.g. "Q4 2026: €1.58M") |
+| Valid  | `check-ring` and "Valid formula" / "Valid JSON" in `on-surface-success`, then `hint` in `on-surface-muted` (e.g. "Q4 2026: $1.58M") |
 | Empty  | "Type a variable name or reference, or press Ctrl+Space" (formulas with variables)                                                  |
 
 Read-only editors have no status bar.
@@ -134,5 +134,5 @@ Undo works for typing, suggestions and Format JSON.
 
 - Use it for formulas and JSON only; plain multi-line text is a `TextArea`.
 - Header title Title Case; label, placeholder, hint and messages sentence case.
-- Hints give the formula's result for a named period ("Q4 2026: €1.58M"), not an explanation.
+- Hints give the formula's result for a named period ("Q4 2026: $1.58M"), not an explanation.
 - Don't hide the status bar on editable editors: it is where problems are explained.

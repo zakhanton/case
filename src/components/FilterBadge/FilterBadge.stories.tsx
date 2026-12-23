@@ -1,16 +1,23 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
-import { assetOptions, entityOptions } from '../../docs/examples/dashboard';
+import { entityOptions, objectKinds, objectOptions } from '../../docs/examples/dashboard';
 import { FilterBadge, filterBadgeTexts, filterSelections, type FilterBadgeProps } from './FilterBadge';
 import spec from './FilterBadge.spec.md?raw';
 
 /** A controlled filter badge that prints the selected ids under it. */
 function Example(props: Omit<FilterBadgeProps, 'onChange'>) {
   const [value, setValue] = useState(props.value);
+  const [favorites, setFavorites] = useState(props.favorites);
   return (
     <div className="flex flex-col items-start gap-s">
-      <FilterBadge {...props} value={value} onChange={setValue} />
+      <FilterBadge
+        {...props}
+        value={value}
+        onChange={setValue}
+        favorites={favorites}
+        onFavoritesChange={favorites && setFavorites}
+      />
       <p className="text-caption text-on-surface-muted">Value: {value.join(', ')}</p>
     </div>
   );
@@ -24,22 +31,31 @@ const meta = {
   component: FilterBadge,
   parameters: { docs: { description: { component: specDescription(spec) } } },
   args: {
-    label: 'Assets',
-    icon: 'building',
+    label: 'Objects',
+    icon: '3d-box',
     selection: 'switchable',
     badgeText: 'name',
-    options: assetOptions,
+    options: objectOptions,
+    kinds: objectKinds,
+    favorites: ['riverside', 'harbor', 'elm', 'fund-sunbelt', 'segment-texas'],
     value: ['riverside'],
     onChange: () => {},
-    allLabel: 'All assets',
+    onSaveAsFilter: () => {},
+    onSaveAsSegment: () => {},
   },
   argTypes: {
     selection: { control: 'inline-radio', options: filterSelections },
     badgeText: { control: 'inline-radio', options: filterBadgeTexts },
     options: { control: false },
+    kinds: { control: false },
+    favorites: { control: false },
+    onFavoritesChange: { control: false },
     value: { control: false },
     onChange: { control: false },
     countLabel: { control: false },
+    onSaveAsFilter: { control: false },
+    onSaveAsSegment: { control: false },
+    defaultDraft: { control: false },
   },
   render: (args) => (
     <div className="flex">
@@ -51,27 +67,35 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Assets, one at a time or several (switchable). Click the badge. */
+/** Objects (assets, funds, segments), one at a time or several (switchable). Click the badge. */
 export const Default: Story = {};
 
+/** Props of the Objects filter of a dashboard. */
+const objects = {
+  label: 'Objects',
+  icon: '3d-box',
+  selection: 'switchable',
+  options: objectOptions,
+  kinds: objectKinds,
+  favorites: ['riverside', 'harbor', 'elm', 'fund-sunbelt', 'segment-texas'],
+  onSaveAsFilter: () => {},
+  onSaveAsSegment: () => {},
+} as const satisfies Partial<FilterBadgeProps>;
+
 /**
- * The badge text. Assets (`badgeText` `name`): one option shows its name, several the count ("3 assets"), every option
- * `allLabel`. Legal entities (`count`): selected of available, "2 of 2" with every one selected; the only entity of an
- * asset shows its name. Icons: `building` for assets, `group-share` for legal entities.
+ * The badge text. Objects (`badgeText` `name`): one shows its name, several of one kind their count ("3 assets", "2
+ * funds") with the kind's icon, every one of a kind its `allLabel`, several kinds "3 objects" with `3d-box`. Legal
+ * entities (`count`): selected of available, "2 of 2" with every one selected; the only entity of an asset shows its name.
  */
 export const BadgeText: Story = {
   name: 'Badge Text',
   render: () => (
     <div className="flex flex-wrap items-start gap-xxxl">
-      <Example label="Assets" icon="building" options={assetOptions} value={['riverside']} allLabel="All assets" />
-      <Example
-        label="Assets"
-        icon="building"
-        options={assetOptions}
-        value={['riverside', 'station', 'linden']}
-        allLabel="All assets"
-      />
-      <Example label="Assets" icon="building" options={assetOptions} value={assetOptions.map((o) => o.id)} allLabel="All assets" />
+      <Example {...objects} value={['riverside']} />
+      <Example {...objects} value={['fund-sunbelt']} />
+      <Example {...objects} value={['riverside', 'station', 'linden']} />
+      <Example {...objects} value={['fund-sunbelt', 'fund-premium', 'fund-affordable']} />
+      <Example {...objects} value={['station', 'market', 'fund-premium']} />
       <Example
         label="Legal Entities"
         icon="group-share"
@@ -101,33 +125,45 @@ export const BadgeText: Story = {
 };
 
 /**
- * Single selection (`switchable`, "Select multiple" off): the options are buttons; a click picks one and closes the
- * list. More than 8 options bring a search field.
+ * Single selection (`switchable`, "Select multiple" off): a click on an item picks it and closes the list; the star
+ * only changes the favorite. More than 8 options bring a search field.
  */
 export const SingleSelection: Story = {
   name: 'Single Selection',
   render: () => (
     <div className={roomy}>
-      <Example label="Assets" icon="building" selection="switchable" options={assetOptions} value={['station']} allLabel="All assets" defaultOpen />
+      <Example {...objects} value={['station']} defaultOpen />
     </div>
   ),
 };
 
 /**
- * Multiple selection ("Select multiple" on): checkboxes, an "All assets" item (indeterminate while some are
- * selected), changes apply at once. The last selected option can't be unchecked.
+ * Multiple selection ("Select multiple" on): checkboxes; the tab of a kind starts with its "All assets" item
+ * (indeterminate while some are selected). With 2 or more objects selected the floating footer always shows; this
+ * selection is applied, so Apply and the close button are disabled. The last selected option can't be unchecked.
  */
 export const MultipleSelection: Story = {
   name: 'Multiple Selection',
   render: () => (
     <div className={roomy}>
+      <Example {...objects} value={['riverside', 'station', 'linden']} defaultOpen />
+    </div>
+  ),
+};
+
+/**
+ * Unapplied changes (`multiple`): Station Square and Linden Terrace were just checked. The floating footer shows how
+ * many options are checked, Apply, "Save as Filter" and "Save as Segment" (objects only) and a close button; the badge and the page keep the
+ * old selection until Apply. The close button brings the old selection back; closing the dropdown drops the changes too.
+ */
+export const UnappliedChanges: Story = {
+  name: 'Unapplied Changes',
+  render: () => (
+    <div className={roomy}>
       <Example
-        label="Assets"
-        icon="building"
-        selection="switchable"
-        options={assetOptions}
-        value={['riverside', 'station', 'linden']}
-        allLabel="All assets"
+        {...objects}
+        value={['riverside', 'maple']}
+        defaultDraft={['riverside', 'maple', 'station', 'linden']}
         defaultOpen
       />
     </div>

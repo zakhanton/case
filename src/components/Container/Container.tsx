@@ -5,7 +5,7 @@ import { ScrollShade, useScrollShades } from '../../lib/scrollShades';
 import { useSidePanelPlacement } from '../../lib/shellLayout';
 
 export type ContainerVariant = 'popup' | 'dropdown' | 'modal' | 'drawer';
-export type ContainerSize = 's' | 'm' | 'l';
+export type ContainerSize = 's' | 'm' | 'l' | 'xl';
 
 export interface ContainerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /**
@@ -14,9 +14,9 @@ export interface ContainerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
    */
   variant?: ContainerVariant;
   /**
-   * Width. Popup and dropdown: `s` width15, `m` width23 (default), `l` width30.
+   * Width. Popup and dropdown: `s` width15, `m` width23 (default), `l` width30, `xl` width32 (a floating footer with three actions).
    * Modal: `s` width23 (small confirmation), `m` width30 (default confirmation), `l` width40 (settings).
-   * Drawer: `m` width30 (default), `l` width40; it has no `s` (falls back to `m`).
+   * Drawer: `m` width30 (default), `l` width40; it has no `s` (falls back to `m`). Modal and drawer have no `xl` (falls back to `l`).
    */
   size?: ContainerSize;
   /** Header slot, above the body: `PanelHeader` for a modal or drawer, `PopupHeader` for a popup or dropdown. */
@@ -53,12 +53,12 @@ export function useConfirmation() {
   return useContext(ConfirmationContext);
 }
 
-const floating = { s: 'w-width15', m: 'w-width23', l: 'w-width30' };
+const floating = { s: 'w-width15', m: 'w-width23', l: 'w-width30', xl: 'w-width32' };
 const widths: Record<ContainerVariant, Record<ContainerSize, string>> = {
   popup: floating,
   dropdown: floating,
-  modal: { s: 'w-width23', m: 'w-width30', l: 'w-width40' },
-  drawer: { s: 'w-width30', m: 'w-width30', l: 'w-width40' },
+  modal: { s: 'w-width23', m: 'w-width30', l: 'w-width40', xl: 'w-width40' },
+  drawer: { s: 'w-width30', m: 'w-width30', l: 'w-width40', xl: 'w-width40' },
 };
 
 const looks: Record<ContainerVariant, string> = {
