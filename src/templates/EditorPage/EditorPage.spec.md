@@ -13,10 +13,9 @@ Page template for a list whose records are edited right next to it: Settings > F
 | --- | --- |
 | `navigation` | The main menu: a `Navigation` (as in `AppShell`), in its Settings menu. |
 | `header` | A `PageHeader` for the whole list: the Settings section in `on-surface-disabled` ("Builders"), then the page ("Formulas & Variables"). The button that adds a record is its `primary` action (New Formula). |
-| `search` | An `Input` with the `search` leading icon ("Search by name or reference"). Over the list; takes the width the filters leave. It covers every tab, so it sits above them. Typing starts the list at the top. |
+| `search` | An `Input` with the `search` leading icon ("Search by name or reference"). Over the list; takes the width the filters leave. |
 | `filters` | Right after the search: a "Filter" outline `Button` with the `filter-alt-2` (funnel) trailing icon. What it opens is not specified yet. |
-| `tabs`, `tab`, `onTabChange` | The kinds of records, when the list holds more than one: a text `TabsTrigger` per kind (Formulas, Variables), and the selected one. They form a `default` tab bar at the top of the list's card, `p-l` from its edges; it stays while the list scrolls. Leave out for one kind. |
-| `list` | One `ItemGroup` of `double` button `Item`s, with `tabs` those of the selected tab; while people search, the results of every tab (see Tabs and Search). The open record's item is `selected` with `aria-current="true"`. |
+| `list` | One `ItemGroup` of `double` button `Item`s. The open record's item is `selected` with `aria-current="true"`. |
 | `listEmpty` | An `Empty` size `s` in place of the list: no records, or no search results with a Clear Search button. The open record stays. |
 | `listTitle` | Name of the list. On a narrow screen the back button leads to it. |
 | `recordId` | Id of the open record. When it changes, the editor starts at the top and the list scrolls to the record's item. |
@@ -40,7 +39,7 @@ Page template for a list whose records are edited right next to it: Settings > F
 | | Value |
 | --- | --- |
 | Shell | `AppShell`: menu, page header, content area clipped `xxl` left and right, `pb-xxl`. The page itself never scrolls |
-| List | `width23` (368px), full height, in a `Widget` frame with `p-l`; `gap-xl` under its toolbar. The tab bar is inside the frame, over the items |
+| List | `width23` (368px), full height, in a `Widget` frame with `p-l`; `gap-xl` under its toolbar |
 | List to editor | `gap-xxl` |
 | Editor | The rest of the width. The name row is `height2`, like the toolbar, then `gap-xl`; cards are `gap-xxl` apart |
 | `aside` | Under the other cards. From `lg` (1024px editor width, about a 1920px screen) beside them, `width23` wide |
@@ -59,7 +58,7 @@ Fields go one to a line when two don't fit, and a card's header puts its switch 
 
 ## Formulas & Variables
 
-The list has a tab for each, Formulas and Variables, sorted by name: `ItemMedia` `icon` tile (`database-1` for a formula, `database` for a variable; never `percent`, which reads as the Percentage value type), the name, then the reference in `font-mono`. The search matches names and references.
+The list holds both, by name: `ItemMedia` `icon` tile (`database-1` for a formula, `database` for a variable; never `percent`, which reads as the Percentage value type), the name, then the reference in `font-mono`. The search matches names and references.
 
 | | Formula | Variable |
 | --- | --- | --- |
@@ -80,13 +79,6 @@ The list has a tab for each, Formulas and Variables, sorted by name: `ItemMedia`
 Each aggregation has a `description` of what it does ("Adds up the values of all periods").
 
 Sole is the legal entity aggregation of date variables (Acquisition date): dates of several legal entities are never combined, so it works only for an asset with one legal entity.
-
-### Tabs and Search
-
-- A tab changes only the list. The open record stays, so people can look up a variable while they write an expression. A tab opens at the top, or at the open record's item.
-- The search looks in both tabs at once. The results are in two groups, Formulas and Variables, each an `ItemGroupLabel` with an `xxs` `counter` badge, an `ItemSeparator` between them. The selected tab's group is first; picking the other tab brings its group to the top. A group without results is left out.
-- Clearing the search shows the selected tab's list again, or the tab of the record picked from the results.
-- A record opened from elsewhere (Used In, New Formula) selects its tab.
 
 ### Used In
 
