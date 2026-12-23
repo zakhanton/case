@@ -105,8 +105,8 @@ export interface FilterBadgeProps {
   /** Called with the new selection: on a pick in `single`, on Apply in `multiple`. */
   onChange: (value: string[]) => void;
   /**
-   * Shows a "Save as Filter" action after Apply in the floating footer, to save the checked options as a quick filter
-   * (`QuickFilter`). Called with their ids; nothing is applied. For objects. With a save action the footer stays
+   * Shows a "Save as Filter" action after Apply in the floating footer, to save the checked options as a saved filter
+   * (`ObjectFilters`). Called with their ids; nothing is applied. For objects. With a save action the footer stays
    * while 2 or more options are checked, changed or not, and the dropdown is size `xl`.
    */
   onSaveAsFilter?: (value: string[]) => void;

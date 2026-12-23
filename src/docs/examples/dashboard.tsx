@@ -4,8 +4,8 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { FavoriteButton, IconButton } from '../../components/Button';
 import { FilterBadge, type FilterKind, type FilterOption } from '../../components/FilterBadge';
 import { PageHeader } from '../../components/Header';
+import { ObjectFilters, type QuickFilterOption, type SavedFilterOption } from '../../components/ObjectFilters';
 import { PeriodPicker, resolvePeriod, type PeriodValue } from '../../components/PeriodPicker';
-import { QuickFilter, type QuickFilterOption } from '../../components/QuickFilter';
 import { DashboardPage } from '../../templates/DashboardPage';
 import { DashboardDataContext, assetMetrics, useDashboardData } from './dashboardData';
 import { PortalNavigation } from './navigation';
@@ -149,7 +149,7 @@ interface Selection {
   entities: string[];
 }
 
-interface PortfolioQuickFilter {
+interface PortfolioSavedFilter {
   id: string;
   name: string;
   /** Conditions on formulas, variables and asset properties, applied one after the other: each keeps some assets. */
@@ -163,8 +163,8 @@ const highest = (key: 'noi' | 'occupancy' | 'arrears', count: number) => (assets
 const lowest = (key: 'noi' | 'occupancy' | 'arrears', count: number) => (assets: AssetFigures[]) =>
   [...assets].sort((a, b) => a[key] - b[key]).slice(0, count);
 
-/** The saved quick filters of the example. */
-const quickFilters: PortfolioQuickFilter[] = [
+/** The saved filters of the example. */
+const savedFilters: PortfolioSavedFilter[] = [
   { id: 'bottom-occupancy', name: 'Bottom 5 Occupancy', conditions: [lowest('occupancy', 5)] },
   {
     id: 'top-noi',
@@ -196,8 +196,18 @@ const quickFilters: PortfolioQuickFilter[] = [
   },
 ];
 
-/** What a quick filter selects on a date: its saved set, or, as objects, the assets that meet its conditions with all their legal entities. */
-function quickFilterSelection(filter: PortfolioQuickFilter, date: string): Selection {
+/** The filters people use most often, as the "Quick Filters" group. */
+const quickFilters: QuickFilterOption[] = [
+  { id: 'state', name: 'State' },
+  { id: 'city', name: 'City' },
+  { id: 'class', name: 'Class' },
+  { id: 'occupancy', name: 'Occupancy' },
+  { id: 'unit-count', name: 'Unit Count' },
+  { id: 'noi', name: 'NOI' },
+];
+
+/** What a saved filter selects on a date: its saved set, or, as objects, the assets that meet its conditions with all their legal entities. */
+function savedFilterSelection(filter: PortfolioSavedFilter, date: string): Selection {
   if (filter.saved) return filter.saved;
   const figures = portfolioAssets.map((a) => ({ ...a, ...assetMetrics(a.id, date) }));
   const met = filter.conditions.reduce((assets, condition) => condition(assets), figures).map((a) => a.id);
@@ -220,17 +230,17 @@ const dateKey = (value: PeriodValue) => {
  * still selected keep their choice, a newly selected asset brings all of its entities, and entities of assets no
  * longer selected drop out.
  *
- * A quick filter sets both. It stays applied until objects or legal entities are changed by hand; a new dashboard date
+ * A saved filter sets both. It stays applied until objects or legal entities are changed by hand; a new dashboard date
  * checks its conditions again.
  */
-export function useDashboardFilters(initialObjects: string[] = ['riverside'], initialQuickFilter: string | null = null) {
-  const initial = quickFilters.find((f) => f.id === initialQuickFilter);
+export function useDashboardFilters(initialObjects: string[] = ['riverside'], initialSavedFilter: string | null = null) {
+  const initial = savedFilters.find((f) => f.id === initialSavedFilter);
   const [selection, setSelection] = useState<Selection>(() =>
     initial
-      ? quickFilterSelection(initial, 'yesterday')
+      ? savedFilterSelection(initial, 'yesterday')
       : { objects: initialObjects, entities: entityOptions(assetsOf(initialObjects)).map((e) => e.id) },
   );
-  const [quickFilter, setQuickFilter] = useState(initial?.id ?? null);
+  const [savedFilter, setSavedFilter] = useState(initial?.id ?? null);
   const [date, setDateValue] = useState<PeriodValue>('yesterday');
   const { objects, entities } = selection;
   const assets = assetsOf(objects);
@@ -246,30 +256,30 @@ export function useDashboardFilters(initialObjects: string[] = ['riverside'], in
         ...entityOptions(added).map((e) => e.id),
       ],
     });
-    setQuickFilter(null);
+    setSavedFilter(null);
   };
   const setEntities = (next: string[]) => {
     if (sameIds(next, entities)) return;
     setSelection({ objects, entities: next });
-    setQuickFilter(null);
+    setSavedFilter(null);
   };
-  const applyQuickFilter = (id: string | null, on = dateKey(date)) => {
-    const filter = quickFilters.find((f) => f.id === id);
-    const next = filter && quickFilterSelection(filter, on);
+  const applySavedFilter = (id: string | null, on = dateKey(date)) => {
+    const filter = savedFilters.find((f) => f.id === id);
+    const next = filter && savedFilterSelection(filter, on);
     // Nothing meets the conditions: the selection stays, without the filter.
     if (next?.objects.length) setSelection(next);
-    setQuickFilter(next?.objects.length ? id : null);
+    setSavedFilter(next?.objects.length ? id : null);
   };
   const setDate = (value: PeriodValue) => {
     setDateValue(value);
-    if (quickFilter) applyQuickFilter(quickFilter, dateKey(value));
+    if (savedFilter) applySavedFilter(savedFilter, dateKey(value));
   };
 
   const day = dateKey(date);
   const options = useMemo(
     () =>
-      quickFilters.map((f): QuickFilterOption => {
-        const count = assetsOf(quickFilterSelection(f, day).objects).length;
+      savedFilters.map((f): SavedFilterOption => {
+        const count = assetsOf(savedFilterSelection(f, day).objects).length;
         return {
           id: f.id,
           name: f.name,
@@ -280,7 +290,7 @@ export function useDashboardFilters(initialObjects: string[] = ['riverside'], in
       }),
     [day],
   );
-  return { objects, setObjects, assets, entities, setEntities, date, setDate, day, quickFilter, applyQuickFilter, quickFilters: options };
+  return { objects, setObjects, assets, entities, setEntities, date, setDate, day, savedFilter, applySavedFilter, savedFilters: options };
 }
 
 /** The selected assets with the part of each that its selected legal entities hold: 80% the main one, the rest evenly. */
@@ -302,9 +312,9 @@ export interface PortfolioDashboardProps {
   /** Objects selected at the start. Default one asset, Riverside Lofts. */
   initialObjects?: string[];
   /** Start with one header dropdown open. For previews. */
-  open?: 'objects' | 'entities' | 'date' | 'quick-filters';
-  /** Id of the quick filter applied at the start. Default none. */
-  initialQuickFilter?: string;
+  open?: 'objects' | 'entities' | 'date' | 'object-filters';
+  /** Id of the saved filter applied at the start. Default none. */
+  initialSavedFilter?: string;
   loading?: boolean;
   /** Start with the menu collapsed. */
   collapsed?: boolean;
@@ -312,14 +322,14 @@ export interface PortfolioDashboardProps {
 
 /**
  * The Portfolio Overview dashboard: the page header with a favorite toggle and the filters (objects, legal entities,
- * date) after the title and the quick filters on the right, then the rows. Every widget shows data as of the date in the header, in its own date
+ * date) after the title and the object filters on the right, then the rows. Every widget shows data as of the date in the header, in its own date
  * picker, until people pick another date for it; charts over a period also have their own period. A new selection in the
  * header loads new figures for a couple of seconds; until then every widget shows a skeleton in place of its values.
  */
-export function PortfolioDashboard({ children, initialObjects, initialQuickFilter, open, loading, collapsed }: PortfolioDashboardProps) {
+export function PortfolioDashboard({ children, initialObjects, initialSavedFilter, open, loading, collapsed }: PortfolioDashboardProps) {
   const [favorite, setFavorite] = useState(false);
   const [favoriteObjects, setFavoriteObjects] = useState(['riverside', 'harbor', 'elm', 'fund-sunbelt', 'segment-texas']);
-  const filters = useDashboardFilters(initialObjects, initialQuickFilter);
+  const filters = useDashboardFilters(initialObjects, initialSavedFilter);
   const figures = useDashboardData(selectedAssets(filters.assets, filters.entities), filters.day);
   const header = (
     <PageHeader
@@ -357,11 +367,13 @@ export function PortfolioDashboard({ children, initialObjects, initialQuickFilte
       }
       actions={
         <>
-          <QuickFilter
-            filters={filters.quickFilters}
-            value={filters.quickFilter}
-            onChange={filters.applyQuickFilter}
-            defaultOpen={open === 'quick-filters'}
+          <ObjectFilters
+            savedFilters={filters.savedFilters}
+            // Shows the list only: how each one picks its values is not specified yet.
+            quickFilters={quickFilters}
+            value={filters.savedFilter}
+            onChange={filters.applySavedFilter}
+            defaultOpen={open === 'object-filters'}
           />
           <IconButton icon="meatballs-menu" label="More" variant="outline" size="m" />
         </>

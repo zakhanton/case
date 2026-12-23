@@ -32,7 +32,7 @@ A `PageHeader`: the title, then in `badges`, left to right:
 | Legal entities | `FilterBadge` `selection="multiple"` `badgeText="count"`, icon `group-share`, `allLabel` "All legal entities" (the list's first item): the entities of the selected objects' assets, grouped by asset when there are several. The badge shows selected of available ("2 of 2", "1 of 2"); an asset's only entity shows its name | Every entity of the selected assets |
 | Date | `PeriodPicker` `variant="badge"` `selection="single"`, presets Yesterday, End of last month, End of last quarter, End of last year, custom day; shows the date (`MM/DD/YYYY`). One day, never a period; never today (data may not be complete) | Yesterday (`12/14/2026` in the examples) |
 
-Then the actions on the right: quick filters (`QuickFilter`, the "Filter" button) and More. On a phone the header stacks and the favorite and filters take the second line, wrapping (see `PageHeader`).
+Then the actions on the right: object filters (`ObjectFilters`, the "Filter" button) and More. On a phone the header stacks and the favorite and filters take the second line, wrapping (see `PageHeader`).
 
 The filters apply to every widget at once. A new selection of several objects or legal entities reaches the widgets only after Apply in the dropdown's floating footer (see FilterBadge); picking a single object applies right away. Legal entities depend on the assets of the selected objects (an asset usually has one or two, rarely three):
 
@@ -53,19 +53,24 @@ The dashboard shows data for objects:
 
 The widgets show the assets of every selected object together; an asset that is in several of them counts once. The dropdown has the tabs All, Assets, Funds, Segments and Favorites. It lists favorites first, then assets, funds and segments, each alphabetically, without group headings (see FilterBadge, Kinds).
 
-### Quick Filters
+### Object Filters
 
-The "Filter" button (`QuickFilter`) lists the saved quick filters and has an action to create a new one. A quick filter selects objects and legal entities: those that meet its conditions on formulas and variables ("Bottom 5 Occupancy", "NOI Top Performers"), or, without conditions, a fixed set. It is always in sync with the object and legal entity filters:
+The "Filter" button (`ObjectFilters`) opens the object filters in two groups, with an action to create a new filter:
 
-- Applying a quick filter sets both of them, and the widgets load the new values. The button shows the filter's name.
+- **Saved Filters**: filters people saved, applied in one click.
+- **Quick Filters**: the filters used most often: State, City, Class, Occupancy, Unit Count, NOI, then More Filters for all the others. How each one picks its values is specified later.
+
+A saved filter selects objects and legal entities: those that meet its conditions on formulas and variables ("Bottom 5 Occupancy", "NOI Top Performers"), or, without conditions, a fixed set. It is always in sync with the object and legal entity filters:
+
+- Applying a saved filter sets both of them, and the widgets load the new values. The button shows the filter's name.
 - With conditions it selects every legal entity of the assets it finds; without, exactly the saved legal entities.
-- Any change made by hand to the objects or legal entities resets the quick filter: the button says "Filter" again and the new selection stays. Opening a dropdown, or closing it without Apply, resets nothing.
+- Any change made by hand to the objects or legal entities resets the saved filter: the button says "Filter" again and the new selection stays. Opening a dropdown, or closing it without Apply, resets nothing.
 - A new dashboard date keeps the filter and checks its conditions again for that date, so its assets can change. When nothing meets them any more, the filter is reset and the selection stays.
-- A selection of several objects, applied or not, can become a quick filter or a segment: "Save as Filter" and "Save as Segment" next to Apply in the object dropdown's floating footer (`onSaveAsFilter`, `onSaveAsSegment`), which always shows while 2 or more objects are selected.
+- A selection of several objects, applied or not, can become a saved filter or a segment: "Save as Filter" and "Save as Segment" next to Apply in the object dropdown's floating footer (`onSaveAsFilter`, `onSaveAsSegment`), which always shows while 2 or more objects are selected.
 
 ### Loading New Values
 
-A new selection in the header (objects, legal entities, a quick filter or the dashboard date) loads new values, which usually takes a couple of seconds. Until they arrive:
+A new selection in the header (objects, legal entities, a saved filter or the dashboard date) loads new values, which usually takes a couple of seconds. Until they arrive:
 
 - The page keeps its rows, widgets and scroll position; nothing moves.
 - Every widget keeps its frame, title, date and actions, and shows a skeleton in place of its values: `loading` on `KpiCard` and `Chart`, a `Skeleton` around every value in a table. Its `Widget` gets `aria-busy`.

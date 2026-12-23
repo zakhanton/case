@@ -211,7 +211,7 @@ export function dashboardData(assets: SelectedAsset[], date = 'yesterday'): Dash
   };
 }
 
-/** The figures quick filter conditions use, of one asset as a whole on a date. */
+/** The figures saved filter conditions use, of one asset as a whole on a date. */
 export function assetMetrics(id: string, date?: string) {
   const { statement: s, charts } = dashboardData([{ id, name: id, share: 1 }], date);
   const { actual, budget } = s.values.get('noi')!;

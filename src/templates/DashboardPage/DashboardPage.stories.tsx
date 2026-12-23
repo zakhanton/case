@@ -65,7 +65,7 @@ export const CollapsedNavigation: Story = {
 };
 
 /**
- * Object filter open: assets, funds and segments, one at a time by default (a click picks it and closes the list). The
+ * Objects filter open: assets, funds and segments, one at a time by default (a click picks it and closes the list). The
  * tabs show all objects, one kind, or the favorites; every kind has its icon. Badges count what is inside, with the names
  * in the tooltip: legal entities of an asset, assets of a fund, assets and funds of a segment. Every item has a star.
  * Favorites are at the top, then assets, funds and segments, each alphabetically. Turn on "Select multiple" for
@@ -74,8 +74,7 @@ export const CollapsedNavigation: Story = {
  * selection every widget shows a skeleton in place of its values for a couple of seconds, then the figures of the
  * selected objects' assets.
  */
-export const ObjectFilter: Story = {
-  name: 'Object Filter',
+export const Objects: Story = {
   render: () => <PortfolioDashboard open="objects">{rows}</PortfolioDashboard>,
 };
 
@@ -99,14 +98,14 @@ export const LegalEntityFilter: Story = {
 };
 
 /**
- * Quick filters open, "Bottom 5 Occupancy" applied: the object badge shows its 5 assets and the legal entity badge
- * their entities. Pick another filter: both badges and every widget follow. Change the objects or legal entities by
+ * Object filters open: the saved filters, then the quick filters (the most often used ones). "Bottom 5 Occupancy" is applied: the object badge shows its 5 assets and the legal entity badge
+ * their entities. Pick another saved filter: both badges and every widget follow. Change the objects or legal entities by
  * hand: the filter is no longer applied and the button says "Filter" again.
  */
-export const QuickFilters: Story = {
-  name: 'Quick Filters',
+export const ObjectFilters: Story = {
+  name: 'Object Filters',
   render: () => (
-    <PortfolioDashboard open="quick-filters" initialQuickFilter="bottom-occupancy">
+    <PortfolioDashboard open="object-filters" initialSavedFilter="bottom-occupancy">
       {rows}
     </PortfolioDashboard>
   ),

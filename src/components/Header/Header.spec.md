@@ -16,7 +16,7 @@ Structure, left to right, `gap-xxl` between the parts:
 2. Title (`title`): `text-h3`, `on-surface`. It can have two text layers, `gap-l` apart: first `backTitle` in `on-surface-disabled`, then the current page name in `on-surface`. With a back button, `backTitle` is the previous page name; without one, it is the section or list the page belongs to ("Operational Budgets" + "Internal · 2027", "Mapping" + "Units").
    - Title control (`titleAction`, optional): attached to the title, `gap-xs` after it, so it reads as part of the title rather than a separate control. A size `s` `ghost` `IconButton` with `expand-down` that switches what the page shows (another stage and year of a budget list).
 3. Badges (`badges`, optional): size `s` `Badge`s for actions or more information, `gap-xl` apart. A badge that switches a value (status, version) has a trailing `expand-down` and opens a dropdown `Container` under it, its options as `Item`s.
-   - Dashboards: first a favorite toggle (`FavoriteButton`), then the filters: objects (assets, funds, segments) and legal entities (`FilterBadge`), then the dashboard date (`PeriodPicker` `variant="badge"` `selection="single"`). Their quick filters (`QuickFilter`) come first in the actions.
+   - Dashboards: first a favorite toggle (`FavoriteButton`), then the filters: objects (assets, funds, segments) and legal entities (`FilterBadge`), then the dashboard date (`PeriodPicker` `variant="badge"` `selection="single"`). Their object filters (`ObjectFilters`) come first in the actions.
 4. Actions (`actions`, optional): size `m` `Button`s at the right side, `gap-xl` apart. No more than 3; when more actions are needed, the last one is a "More" icon button (`meatballs-menu`) that opens a popup.
 
 | | |
@@ -65,7 +65,7 @@ The header has the container's `surface` background. By default nothing separate
 Structure:
 
 1. Title (`title`): `text-h5`, `on-surface`.
-2. Actions (`actions`, optional): `s` `ghost` `IconButton`s at the right side, `gap-s` apart. Or one `Switch` that changes how the popup works ("Select multiple" in a `FilterBadge` dropdown), or one `s` `ghost` `Button` with an icon that adds to its list ("New Filter" in the `QuickFilter` popup).
+2. Actions (`actions`, optional): `s` `ghost` `IconButton`s at the right side, `gap-s` apart. Or one `Switch` that changes how the popup works ("Select multiple" in a `FilterBadge` dropdown), or one `s` `ghost` `Button` with an icon that adds to its list ("New Filter" in the `ObjectFilters` popup).
 
 | | |
 | --- | --- |

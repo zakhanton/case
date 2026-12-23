@@ -5,10 +5,20 @@ import { Button } from '../Button';
 import { Container } from '../Container';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../Empty';
 import { PopupHeader } from '../Header';
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '../Item';
+import { Icon } from '../Icon';
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemGroupLabel,
+  ItemSeparator,
+  ItemTitle,
+} from '../Item';
 
 /** A saved filter: conditions on formulas and variables, or a fixed selection without conditions. */
-export interface QuickFilterOption {
+export interface SavedFilterOption {
   id: string;
   /** Name people gave it: "Bottom 5 Occupancy", "NOI Top Performers". Shown in the list and on the button while applied. */
   name: string;
@@ -20,13 +30,26 @@ export interface QuickFilterOption {
   disabled?: boolean;
 }
 
-export interface QuickFilterProps {
-  /** The saved filters, in list order. */
-  filters: QuickFilterOption[];
-  /** Id of the applied filter; `null` when none is. Reset it when people change by hand what the filter selected. */
+/** One of the most often used filters: a property or figure of the objects to filter by. */
+export interface QuickFilterOption {
+  id: string;
+  /** What it filters by, Title Case: "State", "Unit Count". */
+  name: string;
+}
+
+export interface ObjectFiltersProps {
+  /** The "Saved Filters" group, in list order. */
+  savedFilters: SavedFilterOption[];
+  /** The "Quick Filters" group: the most often used filters, in list order. "More Filters" always follows them. */
+  quickFilters: QuickFilterOption[];
+  /** Id of the applied saved filter; `null` when none is. Reset it when people change by hand what the filter selected. */
   value: string | null;
-  /** Called with the picked filter's id. The page then selects what the filter stands for. */
+  /** Called with the picked saved filter's id. The page then selects what the filter stands for. */
   onChange: (id: string) => void;
+  /** Called with the id of a clicked quick filter, to set its values. The popup stays open. */
+  onQuickFilter?: (id: string) => void;
+  /** Called by "More Filters", the last quick filter item, to show every other filter. The popup stays open. */
+  onMoreFilters?: () => void;
   /** Called by the "New Filter" button in the popup header. */
   onCreate?: () => void;
   /** The button edge the popup lines up with: `end` (default) or `start`. */
@@ -36,30 +59,47 @@ export interface QuickFilterProps {
   className?: string;
 }
 
-/** Second line of a filter: "1 condition", "3 conditions", "No conditions · 4 assets". */
-function details({ conditions, selection, disabled }: QuickFilterOption) {
+/** Second line of a saved filter: "1 condition", "3 conditions", "No conditions · 4 assets". */
+function details({ conditions, selection, disabled }: SavedFilterOption) {
   const count = conditions === 0 ? 'No conditions' : conditions === 1 ? '1 condition' : `${conditions} conditions`;
   const extra = disabled ? 'nothing matches' : conditions === 0 ? selection : undefined;
   return extra ? `${count} · ${extra}` : count;
 }
 
+/** A quick filter: a chevron, as it leads to the filter's values instead of applying something at once. */
+function QuickFilterItem({ name, onClick }: { name: string; onClick: () => void }) {
+  return (
+    <Item as="button" onClick={onClick}>
+      <ItemContent>
+        <ItemTitle>{name}</ItemTitle>
+      </ItemContent>
+      <ItemActions>
+        <Icon name="expand-right" className="text-on-surface-muted" />
+      </ItemActions>
+    </Item>
+  );
+}
+
 /**
- * The page's "Filter" button: opens the list of saved quick filters with an action to create a new one. While a filter
- * is applied the button is On and shows its name.
+ * The page's "Filter" button: opens the object filters in two groups, the saved filters and the quick filters (the most
+ * often used ones), with an action to create a new one. While a saved filter is applied the button is On and shows its name.
  */
-export function QuickFilter({
-  filters,
+export function ObjectFilters({
+  savedFilters,
+  quickFilters,
   value,
   onChange,
+  onQuickFilter,
+  onMoreFilters,
   onCreate,
   align = 'end',
   defaultOpen = false,
   className,
-}: QuickFilterProps) {
+}: ObjectFiltersProps) {
   const [open, setOpen] = useState(defaultOpen);
   const root = useRef<HTMLDivElement>(null);
   const popup = useRef<HTMLDivElement>(null);
-  const applied = filters.find((f) => f.id === value);
+  const applied = savedFilters.find((f) => f.id === value);
 
   const close = (refocus: boolean) => {
     setOpen(false);
@@ -105,10 +145,10 @@ export function QuickFilter({
             variant="popup"
             size="m"
             role="dialog"
-            aria-label="Quick Filters"
+            aria-label="Object Filters"
             header={
               <PopupHeader
-                title="Quick Filters"
+                title="Object Filters"
                 actions={
                   <Button variant="ghost" size="s" leadingIcon="add-round" onClick={create}>
                     New Filter
@@ -118,16 +158,17 @@ export function QuickFilter({
             }
             className="max-w-full"
           >
-            {filters.length === 0 ? (
+            <ItemGroupLabel>Saved Filters</ItemGroupLabel>
+            {savedFilters.length === 0 ? (
               <Empty size="s">
                 <EmptyHeader>
-                  <EmptyTitle>No Quick Filters Yet</EmptyTitle>
+                  <EmptyTitle>No Saved Filters Yet</EmptyTitle>
                   <EmptyDescription>Create one to get back to the same assets in one click.</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             ) : (
-              <ItemGroup variant="double" aria-label="Quick Filters">
-                {filters.map((f) => (
+              <ItemGroup variant="double" aria-label="Saved Filters">
+                {savedFilters.map((f) => (
                   <Item
                     key={f.id}
                     as="button"
@@ -144,6 +185,14 @@ export function QuickFilter({
                 ))}
               </ItemGroup>
             )}
+            <ItemSeparator />
+            <ItemGroupLabel>Quick Filters</ItemGroupLabel>
+            <ItemGroup variant="single" aria-label="Quick Filters">
+              {quickFilters.map((f) => (
+                <QuickFilterItem key={f.id} name={f.name} onClick={() => onQuickFilter?.(f.id)} />
+              ))}
+              <QuickFilterItem name="More Filters" onClick={() => onMoreFilters?.()} />
+            </ItemGroup>
           </Container>
         </FloatingPopup>
       )}
