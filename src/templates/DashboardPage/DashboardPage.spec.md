@@ -55,10 +55,10 @@ The widgets show the assets of every selected object together; an asset that is 
 
 ### Object Filters
 
-The "Filter" button (`ObjectFilters`) opens the object filters in two groups, with an action to create a new filter:
+The "Filter" button (`ObjectFilters`) opens the object filters in two groups, with a "More Filters" button at the bottom for all the others:
 
 - **Saved Filters**: filters people saved, applied in one click.
-- **Quick Filters**: the filters used most often: State, City, Class, Occupancy, Unit Count, NOI, then More Filters for all the others. How each one picks its values is specified later.
+- **Quick Filters**: the filters used most often: State, City, Class, Occupancy, Unit Count, NOI. How each one picks its values is specified later.
 
 A saved filter selects objects and legal entities: those that meet its conditions on formulas and variables ("Bottom 5 Occupancy", "NOI Top Performers"), or, without conditions, a fixed set. It is always in sync with the object and legal entity filters:
 

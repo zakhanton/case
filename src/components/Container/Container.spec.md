@@ -63,7 +63,7 @@ A modal that asks the user to confirm one action ("Delete Property"): `variant="
 1. Header (`header`, optional): stays at the top. `PanelHeader` for a modal or drawer, `PopupHeader` for a popup or dropdown (see Header).
 2. Body (`children`): scrolls when the container reaches its max height, with scroll shades on the edges that have hidden content.
    With `scroll={false}` the body neither scrolls nor gets padding: its content fills it and scrolls itself, with its own shades (a `MessageScroller` in a `ThreadPanel`).
-3. Footer (`footer`, optional): `ModalFooter` for a modal, under the body and always visible. `FloatingFooter` for a popup, dropdown or drawer: over the body, `xxl` from the container edges, only while items are selected (see Footer). While it shows, the body gets `height5` bottom padding so the last items can scroll out from under it.
+3. Footer (`footer`, optional): `ModalFooter` for a modal, under the body and always visible. `FloatingFooter` for a popup, dropdown or drawer: over the body, `xxl` from the container edges, only while items are selected (see Footer). While it shows, the body gets `height5` bottom padding so the last items can scroll out from under it. `PopupFooter` for a popup or dropdown with one action for the whole list: under the body and always visible.
 
 ## Behavior
 
@@ -81,5 +81,5 @@ A modal that asks the user to confirm one action ("Delete Property"): `variant="
 - Headers are always `PanelHeader` (modal, drawer) or `PopupHeader` (popup, dropdown); never build your own.
 - Rows in a body are `Item`s in an `ItemGroup` (one variant per list); never build your own rows.
 - A modal that only confirms one action is a confirmation modal (`confirmation`): one title line in the header (no subtitle), no header icon buttons, actions in the footer only.
-- Footers are always `ModalFooter` (modal) or `FloatingFooter` (popup, dropdown, drawer); never build your own.
+- Footers are always `ModalFooter` (modal) or `FloatingFooter` (popup, dropdown, drawer), or `PopupFooter` (popup, dropdown) for one action for the whole list; never build your own.
 - Pick the width from the size table; never set your own width. Two exceptions: a dropdown grows to the width of its field when the field is wider (`min-w-full`), and a popup on a narrow screen may be capped at the width of the area it opens in (`max-w-full`, with its positioning wrapper spanning that area), so it never runs off the page.

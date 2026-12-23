@@ -17,11 +17,15 @@ export interface FloatingPopupProps {
   children: ReactNode;
 }
 
+/** Lowest the popup gets, in px, when its anchor is near the bottom of the window; then it runs past the edge. */
+const MIN_HEIGHT = 240;
+
 /**
  * A popup or dropdown opened from a control: rendered in `document.body` (frames that clip their content, such as a
  * widget, never cut it off), fixed `s` under the anchor at its `align` edge, and kept inside the app: the `AppShell`
  * it opens from, or the viewport. Where it would leave that area at the `align` edge it lines up with the other edge;
  * where the area is narrower than the popup, the popup takes the area's width (its `Container` carries `max-w-full`).
+ * On a short screen it ends `s` above the window's bottom edge and its body scrolls, so its footer stays in view.
  * It follows the anchor when anything scrolls, the window resizes or the anchor changes size. Render it only while
  * the popup is open.
  */
@@ -67,6 +71,7 @@ export function FloatingPopup({ anchor, align = 'start', onDismiss, popupRef, ch
       if (left < lo) left = box.left;
       el.style.left = `${Math.max(lo, Math.min(left, hi - width))}px`;
       el.style.top = `${box.bottom}px`;
+      el.style.maxHeight = `${Math.max(window.innerHeight - box.bottom, MIN_HEIGHT)}px`;
       el.style.visibility = '';
     };
     // The anchor can change size while the popup is open (a badge showing the new selection).
@@ -94,7 +99,7 @@ export function FloatingPopup({ anchor, align = 'start', onDismiss, popupRef, ch
   }, [anchor, popup, align]);
 
   return createPortal(
-    <div ref={popup} data-slot="floating-popup" className="fixed z-50 pt-s">
+    <div ref={popup} data-slot="floating-popup" className="fixed z-50 flex flex-col py-s">
       {children}
     </div>,
     document.body,

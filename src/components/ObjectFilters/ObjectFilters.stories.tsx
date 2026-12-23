@@ -41,7 +41,6 @@ const meta = {
     onChange: { control: false },
     onQuickFilter: { control: false },
     onMoreFilters: { control: false },
-    onCreate: { control: false },
   },
   render: (args) => (
     <div className="flex">
@@ -72,7 +71,7 @@ export const Applied: Story = {
 
 /**
  * The list open. "Saved Filters": name and number of conditions, the applied one is selected. "Quick Filters": the most
- * often used filters, then "More Filters"; the chevron leads to a filter's values. "New Filter" is in the header.
+ * often used filters, the chevron leads to a filter's values. "More Filters", at the bottom, leads to all the others.
  */
 export const Open: Story = {
   render: () => (

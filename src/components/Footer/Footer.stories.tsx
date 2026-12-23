@@ -4,9 +4,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { Button } from '../Button';
 import { Checkbox } from '../Checkbox';
+import { Container } from '../Container';
+import { PopupHeader } from '../Header';
 import { Item, ItemContent, ItemGroup, ItemTitle } from '../Item';
 import { FloatingFooter, type FloatingFooterAction } from './FloatingFooter';
 import { ModalFooter } from './ModalFooter';
+import { PopupFooter } from './PopupFooter';
 import spec from './Footer.spec.md?raw';
 
 /** Stand-in for a page body or container body: the floating footer sits over it. */
@@ -171,5 +174,34 @@ export const ModalFooters: Story = {
         }
       />
     </div>
+  ),
+};
+
+/** Popup footer: one full-width primary button under the list, always visible. */
+export const PopupFooters: Story = {
+  name: 'Popup Footer',
+  render: () => (
+    <Container
+      variant="popup"
+      size="m"
+      header={<PopupHeader title="Object Filters" />}
+      footer={
+        <PopupFooter>
+          <Button variant="primary" fullWidth>
+            More Filters
+          </Button>
+        </PopupFooter>
+      }
+    >
+      <ItemGroup variant="single">
+        {['State', 'City', 'Class'].map((name) => (
+          <Item key={name} as="button">
+            <ItemContent>
+              <ItemTitle>{name}</ItemTitle>
+            </ItemContent>
+          </Item>
+        ))}
+      </ItemGroup>
+    </Container>
   ),
 };

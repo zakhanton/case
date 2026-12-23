@@ -4,6 +4,7 @@ import { FloatingPopup } from '../../lib/floating';
 import { Button } from '../Button';
 import { Container } from '../Container';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../Empty';
+import { PopupFooter } from '../Footer';
 import { PopupHeader } from '../Header';
 import { Icon } from '../Icon';
 import {
@@ -40,7 +41,7 @@ export interface QuickFilterOption {
 export interface ObjectFiltersProps {
   /** The "Saved Filters" group, in list order. */
   savedFilters: SavedFilterOption[];
-  /** The "Quick Filters" group: the most often used filters, in list order. "More Filters" always follows them. */
+  /** The "Quick Filters" group: the most often used filters, in list order. */
   quickFilters: QuickFilterOption[];
   /** Id of the applied saved filter; `null` when none is. Reset it when people change by hand what the filter selected. */
   value: string | null;
@@ -48,10 +49,8 @@ export interface ObjectFiltersProps {
   onChange: (id: string) => void;
   /** Called with the id of a clicked quick filter, to set its values. The popup stays open. */
   onQuickFilter?: (id: string) => void;
-  /** Called by "More Filters", the last quick filter item, to show every other filter. The popup stays open. */
+  /** Called by the "More Filters" button at the bottom of the popup, to show every other filter. The popup stays open. */
   onMoreFilters?: () => void;
-  /** Called by the "New Filter" button in the popup header. */
-  onCreate?: () => void;
   /** The button edge the popup lines up with: `end` (default) or `start`. */
   align?: 'start' | 'end';
   /** Start with the popup open. For previews. */
@@ -82,7 +81,7 @@ function QuickFilterItem({ name, onClick }: { name: string; onClick: () => void 
 
 /**
  * The page's "Filter" button: opens the object filters in two groups, the saved filters and the quick filters (the most
- * often used ones), with an action to create a new one. While a saved filter is applied the button is On and shows its name.
+ * often used ones), with a "More Filters" button for all the others. While a saved filter is applied the button is On and shows its name.
  */
 export function ObjectFilters({
   savedFilters,
@@ -91,7 +90,6 @@ export function ObjectFilters({
   onChange,
   onQuickFilter,
   onMoreFilters,
-  onCreate,
   align = 'end',
   defaultOpen = false,
   className,
@@ -120,10 +118,6 @@ export function ObjectFilters({
     if (id !== value) onChange(id);
     close(true);
   };
-  const create = () => {
-    close(true);
-    onCreate?.();
-  };
 
   return (
     <div ref={root} className={clsx('relative inline-flex min-w-0', className)}>
@@ -146,15 +140,13 @@ export function ObjectFilters({
             size="m"
             role="dialog"
             aria-label="Object Filters"
-            header={
-              <PopupHeader
-                title="Object Filters"
-                actions={
-                  <Button variant="ghost" size="s" leadingIcon="add-round" onClick={create}>
-                    New Filter
-                  </Button>
-                }
-              />
+            header={<PopupHeader title="Object Filters" />}
+            footer={
+              <PopupFooter>
+                <Button variant="primary" fullWidth onClick={() => onMoreFilters?.()}>
+                  More Filters
+                </Button>
+              </PopupFooter>
             }
             className="max-w-full"
           >
@@ -163,7 +155,7 @@ export function ObjectFilters({
               <Empty size="s">
                 <EmptyHeader>
                   <EmptyTitle>No Saved Filters Yet</EmptyTitle>
-                  <EmptyDescription>Create one to get back to the same assets in one click.</EmptyDescription>
+                  <EmptyDescription>Save the selected objects as a filter to get back to them in one click.</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             ) : (
@@ -191,7 +183,6 @@ export function ObjectFilters({
               {quickFilters.map((f) => (
                 <QuickFilterItem key={f.id} name={f.name} onClick={() => onQuickFilter?.(f.id)} />
               ))}
-              <QuickFilterItem name="More Filters" onClick={() => onMoreFilters?.()} />
             </ItemGroup>
           </Container>
         </FloatingPopup>

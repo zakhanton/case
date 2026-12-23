@@ -498,7 +498,7 @@ export function FilterBadge({
       {open && (
         <FloatingPopup anchor={root} align={align} popupRef={popup} onDismiss={(reason) => close(reason === 'escape')}>
           {kinds ? (
-            <Tabs value={tab} onValueChange={openTab}>
+            <Tabs value={tab} onValueChange={openTab} className="min-h-0">
               {container(<TabsContent value={tab}>{list}</TabsContent>)}
             </Tabs>
           ) : (

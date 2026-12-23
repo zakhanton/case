@@ -65,7 +65,7 @@ The header has the container's `surface` background. By default nothing separate
 Structure:
 
 1. Title (`title`): `text-h5`, `on-surface`.
-2. Actions (`actions`, optional): `s` `ghost` `IconButton`s at the right side, `gap-s` apart. Or one `Switch` that changes how the popup works ("Select multiple" in a `FilterBadge` dropdown), or one `s` `ghost` `Button` with an icon that adds to its list ("New Filter" in the `ObjectFilters` popup).
+2. Actions (`actions`, optional): `s` `ghost` `IconButton`s at the right side, `gap-s` apart. Or one `Switch` that changes how the popup works ("Select multiple" in a `FilterBadge` dropdown).
 
 | | |
 | --- | --- |

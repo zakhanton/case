@@ -2,10 +2,11 @@
 
 The bottom row of a page, a popup, a dropdown, a drawer or a modal: the actions for what is selected or edited there.
 
-Two parts:
+Three parts:
 
 - **`FloatingFooter`**: pages, popups, dropdowns and drawers. Appears only while items are selected (in a `FilterBadge` dropdown: while the selection has unapplied changes, or can be saved).
 - **`ModalFooter`**: modals. Always visible.
+- **`PopupFooter`**: popups and dropdowns with one action for the whole list. Always visible.
 
 ## Floating Footer (Page, Popup, Dropdown, Drawer)
 
@@ -56,15 +57,28 @@ Structure:
 
 In a confirmation modal the footer holds all the actions: the header has no icon buttons.
 
+## Popup Footer
+
+Always visible, under the body, for one action that goes beyond the list: "More Filters" in the `ObjectFilters` popup. Not for acting on selected items (`FloatingFooter`).
+
+It holds one full-width size `m` `Button` (`fullWidth`), usually `primary`.
+
+| | |
+| --- | --- |
+| Padding | `px-l`, `pb-l`; the body's own bottom padding (`l`) is above it |
+| Background | `surface` |
+| Top stroke | none, as in a modal footer |
+
 ## Props
 
 - `FloatingFooter`: `count`, `countLabel` (default "{count} selected"), `actions` (`label`, `itemLabel`, `icon`, `variant`, `onClick`, `disabled`), `more`, `moreLabel` (default "More Actions"), `onClose`, `closeLabel` (default "Cancel Selection"), `closeDisabled`, plus native `<div>` attributes. Renders `role="toolbar"`.
 - `ModalFooter`: `onCancel`, `cancelLabel` (default "Cancel"), `actions`, plus native `<div>` attributes.
+- `PopupFooter`: `children` (one `Button`), plus native `<div>` attributes.
 
 ## Rules
 
 - Button labels use Title Case ("Save Changes", "Move to Portfolio"); the count uses sentence case ("3 selected").
-- Pages, popups, dropdowns and drawers use `FloatingFooter`; modals use `ModalFooter`. Never build your own footer.
+- Pages, popups, dropdowns and drawers use `FloatingFooter`; modals use `ModalFooter`; one action for a whole popup list goes in a `PopupFooter`. Never build your own footer.
 - Show the floating footer only while something is selected; the close button clears the selection. In a `FilterBadge` dropdown it shows while the selection has unapplied changes (with save actions also while 2 or more options are selected); Apply confirms them and the close button ("Discard Changes") brings the applied selection back.
 - Floating footer actions are `primary` unless `success` or `danger` is asked for. Usually up to 3 actions; the rest go in `more`, unless they are specified to show on wide pages. Never two lines: what doesn't fit goes into More.
 - Use only regular-style icons (2px stroke).
