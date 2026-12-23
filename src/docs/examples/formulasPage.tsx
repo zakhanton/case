@@ -56,7 +56,7 @@ const RESULT_PERIOD = 'Nov 2026';
 const USAGE_LIMIT = 5;
 
 const kinds: Record<Entry['kind'], { label: string; icon: IconName }> = {
-  formula: { label: 'Formula', icon: 'percent' },
+  formula: { label: 'Formula', icon: 'database-1' },
   variable: { label: 'Variable', icon: 'database' },
 };
 

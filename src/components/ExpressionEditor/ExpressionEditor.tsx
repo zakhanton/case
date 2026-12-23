@@ -740,7 +740,7 @@ export function ExpressionEditor({
                     }}
                   >
                     <ItemMedia variant="icon">
-                      <Icon name={s.kind === 'function' ? 'code' : 'database'} />
+                      <Icon name={s.kind === 'function' ? 'code' : s.item.formula ? 'database-1' : 'database'} />
                     </ItemMedia>
                     <ItemContent>
                       {s.kind === 'variable' ? (

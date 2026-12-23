@@ -40,7 +40,7 @@ export type SourceProduct = 'Yardi' | 'AppFolio' | 'RealPage' | 'Entrata' | 'MRI
 
 /** Where a formula or a variable can be used, in the order of the menu. Icons as in the menu. */
 export const usagePlaces = {
-  formulas: { label: 'Formulas', icon: 'percent' },
+  formulas: { label: 'Formulas', icon: 'database-1' },
   portfolio: { label: 'Portfolio Dashboards', icon: 'bag' },
   object: { label: 'Object Dashboards', icon: '3d-box' },
   financial: { label: 'Financial Dashboards', icon: 'money' },
@@ -586,7 +586,12 @@ export const renameReference = (expression: string, from: string, to: string) =>
 export const expressionVariables = (all: Entry[], except?: string): ExpressionVariable[] =>
   all
     .filter((e) => e.id !== except)
-    .map((e) => ({ reference: e.reference, name: e.name, unit: valueTypes.find((t) => t.value === e.valueType)?.unit }));
+    .map((e) => ({
+      reference: e.reference,
+      name: e.name,
+      unit: valueTypes.find((t) => t.value === e.valueType)?.unit,
+      formula: e.kind === 'formula',
+    }));
 
 /** The settings of a formula people edit, saved together. (The sRE Library switch applies right away.) */
 export type FormulaDraft = Pick<Formula, 'name' | 'reference' | 'description' | 'valueType' | 'tags' | 'expression'>;

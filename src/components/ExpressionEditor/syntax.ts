@@ -13,6 +13,8 @@ export interface ExpressionVariable {
   name: string;
   /** Unit, shown after the name in suggestions ("$", "%", "m²"). */
   unit?: string;
+  /** It is another formula: its suggestion shows the formula icon (`database-1`) instead of the variable one. */
+  formula?: boolean;
 }
 
 /** Shape of a reference: `namespace.key`, lowercase. */

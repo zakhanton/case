@@ -70,7 +70,7 @@ export const mainGroups: { label: string; items: MenuItem[] }[] = [
     items: [
       { id: 'partner-assets', icon: 'building', label: 'Assets' },
       { id: 'funds', icon: 'bubble', label: 'Funds' },
-      { id: 'capital', icon: 'database', label: 'Capital' },
+      { id: 'capital', icon: 'pyramid-chart', label: 'Capital' },
       { id: 'documents', icon: 'file', label: 'Documents' },
     ],
   },
@@ -103,7 +103,7 @@ export const settingsGroups: { label: string; items: MenuItem[] }[] = [
       { id: 'report-templates', icon: 'file-dock', label: 'Report Templates' },
       { id: 'widgets', icon: 'widget-alt', label: 'Widget Configurations' },
       { id: 'tables', icon: 'table', label: 'Tables', tag: 'Legacy' },
-      { id: 'formulas', icon: 'percent', label: 'Formulas & Variables' },
+      { id: 'formulas', icon: 'database-1', label: 'Formulas & Variables' },
       { id: 'manual-variables', icon: 'pen', label: 'Manual Variables' },
     ],
   },

@@ -58,7 +58,7 @@ Fields go one to a line when two don't fit, and a card's header puts its switch 
 
 ## Formulas & Variables
 
-The list holds both, by name: `ItemMedia` `icon` tile (`percent` for a formula, `database` for a variable), the name, then the reference in `font-mono`. The search matches names and references.
+The list holds both, by name: `ItemMedia` `icon` tile (`database-1` for a formula, `database` for a variable; never `percent`, which reads as the Percentage value type), the name, then the reference in `font-mono`. The search matches names and references.
 
 | | Formula | Variable |
 | --- | --- | --- |
