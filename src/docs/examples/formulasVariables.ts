@@ -579,6 +579,18 @@ const referenceIn = (reference: string) => new RegExp(`(?<![\\w.])${reference.re
 export const formulasUsing = (entry: Entry, all: Entry[]) =>
   all.filter((e): e is Formula => e.kind === 'formula' && e.id !== entry.id && referenceIn(entry.reference).test(e.expression));
 
+/** Where an entry is used: a group per place that uses it, in the order of the menu. Formulas come with their id. */
+export const usageOf = (entry: Entry, all: Entry[]): { place: UsagePlace; items: { name: string; id?: string }[] }[] =>
+  (Object.keys(usagePlaces) as UsagePlace[])
+    .map((place) => ({
+      place,
+      items:
+        place === 'formulas'
+          ? formulasUsing(entry, all).map(({ name, id }) => ({ name, id }))
+          : (entry.usage[place] ?? []).map((name) => ({ name })),
+    }))
+    .filter((g) => g.items.length > 0);
+
 /** An expression after one of its references was renamed. */
 export const renameReference = (expression: string, from: string, to: string) => expression.replace(referenceIn(from), to);
 

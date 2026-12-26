@@ -58,7 +58,13 @@ Fields go one to a line when two don't fit, and a card's header puts its switch 
 
 ## Formulas & Variables
 
-The list holds both, by name: `ItemMedia` `icon` tile (`database-1` for a formula, `database` for a variable; never `percent`, which reads as the Percentage value type), the name, then the reference in `font-mono`. The search matches names and references.
+The list holds both, sorted by name. Its items look like the objects in a `FilterBadge` dropdown:
+
+- `ItemMedia` with a plain icon, no tile: `database-1` for a formula, `database` for a variable. Never `percent`, which reads as the Percentage value type.
+- The name, then the reference in `font-mono`.
+- At the right end, in how many places it is used: an `in-use-muted` `xs` `Badge` with the number alone, no icon. Its `Tooltip` counts them by place ("Portfolio Dashboards: 3"). No badge while nothing uses it.
+
+The search matches names and references.
 
 | | Formula | Variable |
 | --- | --- | --- |
@@ -92,7 +98,7 @@ One card, a group per place, in this order: Formulas, Portfolio Dashboards, Obje
 ## Saving
 
 - Fields and the expression are saved together. The `FloatingFooter` shows from the first change: the number of changed settings ("2 changes"), Save Changes, and Discard Changes as its close button.
-- Unsaved changes stay with their record while people look at another one; its item in the list shows an "Unsaved" `warning-muted` `xs` badge.
+- Unsaved changes stay with their record while people look at another one; its item in the list shows an "Unsaved" `warning-muted` `xs` badge, before the number of places.
 - A problem shows at its field (no name, a reference that is taken or has no namespace) or in the expression editor. Save Changes is disabled until all are fixed.
 - A `Switch` applies right away, as everywhere (see the Switch spec), so sRE Library is not part of the unsaved changes.
 - A renamed reference is updated in every formula that uses it.

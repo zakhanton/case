@@ -23,6 +23,7 @@ import {
 } from '../../components/Item';
 import { Label } from '../../components/Label';
 import { Switch } from '../../components/Switch';
+import { Tooltip } from '../../components/Tooltip';
 import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
 import { FloatingPopup } from '../../lib/floating';
 import { EditorField, EditorFields, EditorPage, EditorValue } from '../../templates/EditorPage';
@@ -34,15 +35,14 @@ import {
   entityAggregations,
   entries as sampleEntries,
   expressionVariables,
-  formulasUsing,
   periodAggregations,
   renameReference,
+  usageOf,
   usagePlaces,
   valueTypes,
   type Entry,
   type Formula,
   type FormulaDraft,
-  type UsagePlace,
   type ValueType,
   type Variable,
 } from './formulasVariables';
@@ -67,13 +67,42 @@ const toDraft = (f: Formula): FormulaDraft => Object.fromEntries(draftFields.map
 // ---------------------------------------------------------------------------------------------------------------
 // The list
 
+/** In how many places an entry is used; the tooltip counts them by kind. Nothing while it is not used. */
+function UsedInBadge({ entry, all }: { entry: Entry; all: Entry[] }) {
+  const groups = usageOf(entry, all);
+  const count = groups.reduce((n, g) => n + g.items.length, 0);
+  if (!count) return null;
+  return (
+    <Tooltip
+      portal
+      title="Used In"
+      content={
+        <ul>
+          {groups.map((g) => (
+            <li key={g.place}>
+              {usagePlaces[g.place].label}: {g.items.length}
+            </li>
+          ))}
+        </ul>
+      }
+    >
+      <span className="inline-flex" aria-label={`Used in: ${count}`}>
+        <Badge variant="in-use-muted" size="xs" label={count} />
+      </span>
+    </Tooltip>
+  );
+}
+
 function EntryList({
   entries,
+  all,
   current,
   unsaved,
   onOpen,
 }: {
   entries: Entry[];
+  /** Every formula and variable, listed or not: where the listed ones are used. */
+  all: Entry[];
   current?: string;
   /** Ids of the formulas with unsaved changes. */
   unsaved: string[];
@@ -89,18 +118,17 @@ function EntryList({
           aria-current={e.id === current || undefined}
           onClick={() => onOpen(e.id)}
         >
-          <ItemMedia variant="icon">
+          <ItemMedia>
             <Icon name={kinds[e.kind].icon} label={kinds[e.kind].label} />
           </ItemMedia>
           <ItemContent>
             <ItemTitle>{e.name}</ItemTitle>
             <ItemDescription className="font-mono">{e.reference}</ItemDescription>
           </ItemContent>
-          {unsaved.includes(e.id) && (
-            <ItemActions>
-              <Badge variant="warning-muted" size="xs" label="Unsaved" />
-            </ItemActions>
-          )}
+          <ItemActions>
+            {unsaved.includes(e.id) && <Badge variant="warning-muted" size="xs" label="Unsaved" />}
+            <UsedInBadge entry={e} all={all} />
+          </ItemActions>
         </Item>
       ))}
     </ItemGroup>
@@ -316,7 +344,7 @@ function Sources({ variable }: { variable: Variable }) {
   );
 }
 
-function UsageGroup({ place, items }: { place: UsagePlace; items: { name: string; onOpen?: () => void }[] }) {
+function UsageGroup({ place, items, onOpen }: ReturnType<typeof usageOf>[number] & { onOpen: (id: string) => void }) {
   const [all, setAll] = useState(false);
   const { label, icon } = usagePlaces[place];
   const shown = all ? items : items.slice(0, USAGE_LIMIT);
@@ -328,7 +356,7 @@ function UsageGroup({ place, items }: { place: UsagePlace; items: { name: string
       </ItemGroupLabel>
       <ItemGroup aria-label={label}>
         {shown.map((item) => (
-          <Item key={item.name} as="button" onClick={item.onOpen}>
+          <Item key={item.name} as="button" onClick={() => item.id && onOpen(item.id)}>
             <ItemMedia>
               <Icon name={icon} />
             </ItemMedia>
@@ -348,15 +376,7 @@ function UsageGroup({ place, items }: { place: UsagePlace; items: { name: string
 }
 
 function UsedIn({ entry, entries, onOpen }: { entry: Entry; entries: Entry[]; onOpen: (id: string) => void }) {
-  const groups = (Object.keys(usagePlaces) as UsagePlace[])
-    .map((place) => ({
-      place,
-      items:
-        place === 'formulas'
-          ? formulasUsing(entry, entries).map((f) => ({ name: f.name, onOpen: () => onOpen(f.id) }))
-          : (entry.usage[place] ?? []).map((name) => ({ name })),
-    }))
-    .filter((g) => g.items.length > 0);
+  const groups = usageOf(entry, entries);
   return (
     <Widget>
       <WidgetHeader title="Used In" />
@@ -366,7 +386,7 @@ function UsedIn({ entry, entries, onOpen }: { entry: Entry; entries: Entry[]; on
           <div className="@container px-l">
             <div className="gap-l cq-sm:columns-2">
               {groups.map((g) => (
-                <UsageGroup key={g.place} {...g} />
+                <UsageGroup key={g.place} {...g} onOpen={onOpen} />
               ))}
             </div>
           </div>
@@ -497,7 +517,7 @@ export function FormulasPage({
         />
       }
       filters={filterButton}
-      list={<EntryList entries={listed} current={current} unsaved={unsaved} onOpen={open} />}
+      list={<EntryList entries={listed} all={entries} current={current} unsaved={unsaved} onOpen={open} />}
       listEmpty={
         listed.length === 0 && (
           <Empty size="s" role="status">

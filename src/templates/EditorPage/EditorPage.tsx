@@ -67,14 +67,14 @@ export function EditorValue({ label, description, full = false, className, child
   );
 }
 
-/** The list's loading shape: `double` items with an icon tile and two lines. */
+/** The list's loading shape: `double` items with an icon and two lines. */
 export function EditorListSkeleton({ rows = 12 }: { rows?: number }) {
   return (
     <ItemGroup variant="double">
       {Array.from({ length: rows }, (_, i) => (
         <Item key={i}>
           <ItemMedia>
-            <Skeleton className="size-height2 rounded-sm" />
+            <Skeleton className="size-height1 rounded-sm" />
           </ItemMedia>
           <ItemContent>
             <SkeletonText className={i % 3 === 0 ? 'w-1/2' : 'w-2/3'} />
