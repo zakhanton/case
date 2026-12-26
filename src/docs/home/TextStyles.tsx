@@ -1,3 +1,4 @@
+import { Badge } from '../../components';
 import typography from '../../tokens/typography.json';
 import { useCopy } from './useCopy';
 
@@ -10,6 +11,9 @@ type Style = {
   line: number;
   weights: number[];
   uppercase?: boolean;
+  font?: 'mono';
+  /** The one component allowed to use the style. */
+  onlyIn?: string;
   use: string;
 };
 
@@ -34,6 +38,8 @@ const CLASS: Record<string, string> = {
   'body-s': 'text-body-s',
   caps: 'text-caps',
   caption: 'text-caption',
+  'code-m': 'text-code-m',
+  'code-s': 'text-code-s',
 };
 
 export function TextStyles() {
@@ -45,10 +51,14 @@ export function TextStyles() {
         return (
           <div key={s.token} className="flex flex-col gap-3 px-4 py-4 md:flex-row md:items-start md:gap-6">
             <div className="shrink-0 md:w-64">
-              <div className="text-body-m font-medium text-on-surface">{s.name}</div>
+              <div className="flex flex-wrap items-center gap-m">
+                <span className="text-body-m font-medium text-on-surface">{s.name}</span>
+                {s.onlyIn && <Badge variant="warning-muted" size="xs" leadingIcon="info" label={`Only in ${s.onlyIn}`} />}
+              </div>
               <div className="font-mono text-body-s text-on-surface-muted">
                 {s.size}/{s.line} · {s.weights.map((w) => `${WEIGHT[w].label} ${w}`).join(', ')}
                 {s.uppercase ? ' · all caps' : ''}
+                {s.font === 'mono' ? ' · Noto Sans Mono' : ''}
               </div>
               <div className="mt-1 text-body-s text-on-surface-muted">{s.use}</div>
             </div>
@@ -64,7 +74,7 @@ export function TextStyles() {
                     className="flex w-full min-w-0 items-baseline gap-4 rounded-md p-1 text-left hover:bg-surface-muted"
                   >
                     <span className={`min-w-0 flex-1 truncate text-on-surface ${full}`}>
-                      Net operating income, Q3 2026
+                      {s.font === 'mono' ? 'ROUND(operational.noi / rentroll.units, 2)' : 'Net operating income, Q3 2026'}
                     </span>
                     <span className="shrink-0 font-mono text-body-s text-on-surface-muted">
                       {copied === full ? 'Copied' : full}

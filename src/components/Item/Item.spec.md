@@ -74,6 +74,7 @@ Items are clickable when `as` is `a`, `button` or `label`, or when they have `on
 
 ## Rules
 
+- Both texts are always Noto Sans: Body M, then Body S, references and other keys included. Never a monospace font or another text style.
 - Rows in a container body, menus and settings lists are `Item`s; never build your own rows.
 - One variant per list: set it on the `ItemGroup`.
 - Groups in one list: an `ItemGroupLabel` and an `ItemGroup` per group, an `ItemSeparator` before every group after the first. Every group uses the same variant.

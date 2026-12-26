@@ -145,7 +145,7 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-/** Sizes `m` (Body M code, default) and `s` (Body S code). */
+/** Sizes `m` (Code M, default) and `s` (Code S). */
 export const Sizes: Story = {
   render: (args) => (
     <div className="flex max-w-width40 flex-col gap-xxl">

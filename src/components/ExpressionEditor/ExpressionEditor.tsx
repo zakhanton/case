@@ -58,7 +58,7 @@ export interface ExpressionEditorProps {
   functions?: ExpressionFunction[];
   /** How variables look in a formula: `text` (colored text, default) or `pill` (colored text on a tinted background). */
   variableStyle?: ExpressionVariableStyle;
-  /** `m` (default): Body M code. `s`: Body S code, for narrow panels and read-only snippets. */
+  /** `m` (default): Code M. `s`: Code S, for narrow panels and read-only snippets. */
   size?: ExpressionEditorSize;
   /** Line numbers in a gutter. Default: on for JSON, off for formulas. */
   lineNumbers?: boolean;
@@ -89,13 +89,13 @@ const languageNames: Record<ExpressionLanguage, string> = {
   json: 'JSON',
 };
 
-/** Code text: Noto Sans Mono in the size's text style. */
+/** Code text: Noto Sans Mono. These two text styles are only for this component. */
 const fontClasses: Record<ExpressionEditorSize, string> = {
-  m: 'font-mono text-body-m',
-  s: 'font-mono text-body-s',
+  m: 'text-code-m',
+  s: 'text-code-s',
 };
 
-// Height of `rows` lines plus py-l (8px top and bottom), on the 4px scale: Body M lines are 20px, Body S 16px.
+// Height of `rows` lines plus py-l (8px top and bottom), on the 4px scale: Code M lines are 20px, Code S 16px.
 const minHeights: Record<ExpressionEditorSize, Record<ExpressionEditorRows, string>> = {
   m: {
     1: 'min-h-9',
@@ -740,7 +740,7 @@ export function ExpressionEditor({
                     }}
                   >
                     <ItemMedia variant="icon">
-                      <Icon name={s.kind === 'function' ? 'code' : 'database'} />
+                      <Icon name={s.kind === 'function' ? 'code' : s.item.formula ? 'database-1' : 'database'} />
                     </ItemMedia>
                     <ItemContent>
                       {s.kind === 'variable' ? (
@@ -749,12 +749,12 @@ export function ExpressionEditor({
                             {s.item.name}
                             {s.item.unit && <span className="text-on-surface-muted">, {s.item.unit}</span>}
                           </ItemTitle>
-                          <ItemDescription className="font-mono">{s.item.reference}</ItemDescription>
+                          <ItemDescription>{s.item.reference}</ItemDescription>
                         </>
                       ) : (
                         <>
-                          <ItemTitle className="font-mono">{s.item.name}</ItemTitle>
-                          <ItemDescription className="font-mono">{s.item.signature}</ItemDescription>
+                          <ItemTitle>{s.item.name}</ItemTitle>
+                          <ItemDescription>{s.item.signature}</ItemDescription>
                         </>
                       )}
                     </ItemContent>

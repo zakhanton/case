@@ -5,7 +5,7 @@ Page template of the portal: the main `Navigation` on the left, the `PageHeader`
 ## When to Use
 
 - For every portal page (dashboards, budgets, inbox, reviews, settings). Put the page's components in the content area.
-- Dashboards use `DashboardPage` (rows of KPI cards and widgets on a responsive grid), lists of records `ListPage`, one record (budget review) `DetailPage`; all build on `AppShell`.
+- Dashboards use `DashboardPage` (rows of KPI cards and widgets on a responsive grid), lists of records `ListPage`, one record (budget review) `DetailPage`, a list with an editor next to it (formulas and variables) `EditorPage`; all build on `AppShell`.
 - Not inside a `Container`: modals and drawers have their own `PanelHeader`.
 
 ## Parts

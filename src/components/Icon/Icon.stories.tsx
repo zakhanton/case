@@ -39,7 +39,7 @@ export const Styles: Story = {
       {(['user', 'user-light', 'user-fill', 'user-duotone', 'user-duotone-line'] as const).map((name) => (
         <div key={name} className="flex flex-col items-center gap-2">
           <Icon {...args} name={name} size={24} />
-          <span className="font-mono text-body-s text-on-surface-muted">{name}</span>
+          <span className="text-body-s text-on-surface-muted">{name}</span>
         </div>
       ))}
     </div>
