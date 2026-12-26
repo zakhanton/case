@@ -321,17 +321,20 @@ function Sources({ variable }: { variable: Variable }) {
       <WidgetHeader title="Sources" />
       <WidgetBody flush>
         <div className="@container px-l pb-l">
-          <ItemGroup variant="double" aria-label="Sources" className="cq-sm:grid cq-sm:grid-cols-2 cq-sm:gap-x-l">
+          <ItemGroup aria-label="Sources" className="cq-sm:grid cq-sm:grid-cols-2 cq-sm:gap-x-l">
             {variable.sources.map((s) => (
               <Item key={s.product}>
-                <ItemMedia variant="icon">
+                <ItemMedia>
                   <Icon name="link" />
                 </ItemMedia>
                 <ItemContent>
-                  <ItemTitle>{s.product}</ItemTitle>
-                  <ItemDescription>
-                    {s.report} · {s.assets} {s.assets === 1 ? 'asset' : 'assets'}
-                  </ItemDescription>
+                  <ItemTitle>
+                    {s.product}
+                    <span className="text-on-surface-muted">
+                      {' '}
+                      · {s.report} · {s.assets} {s.assets === 1 ? 'asset' : 'assets'}
+                    </span>
+                  </ItemTitle>
                 </ItemContent>
               </Item>
             ))}

@@ -79,7 +79,7 @@ The search matches names and references.
 | Period aggregation | No | Sum, Sum annualized, First, Last, Avg, Avg time weighted, Min, Max |
 | Legal entity aggregation | No | Sum, Avg, Sole |
 | Expression | Its own card with an `ExpressionEditor`; it suggests every other formula and every variable | No |
-| Sources | No | A card with an `Item` per product the data comes from (Yardi, AppFolio, RealPage, Entrata, MRI Software, ResMan): the report it is read from and the number of assets |
+| Sources | No | A card with a `single` `Item` per product the data comes from (Yardi, AppFolio, RealPage, Entrata, MRI Software, ResMan), one line like the items of Used In: a plain `link` icon, the product, then in `on-surface-muted` the report it is read from and the number of assets ("MRI Software · Loan schedule · 9 assets") |
 | Used In | Yes | Yes |
 
 Each aggregation has a `description` of what it does ("Adds up the values of all periods").
