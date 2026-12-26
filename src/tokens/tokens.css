@@ -23,7 +23,9 @@
   --spacing: 0.25rem;
 
   /* ------------------------------------------------------------------
-   * FONTS: Noto Sans, and Noto Sans Mono for code (ExpressionEditor),
+   * FONTS: Noto Sans for everything in the design. Noto Sans Mono is
+   * only for class and token names on the documentation pages, never in
+   * components, templates or portal pages. Both are
    * loaded from Google Fonts in index.html, .storybook/preview-head.html
    * and the artifact build.
    * ------------------------------------------------------------------ */

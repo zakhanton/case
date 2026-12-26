@@ -40,13 +40,14 @@ In a form, give the editor a `label` (shown above it like an `Input` label, `s` 
 
 |              |                                                                                                                                                     |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Font         | Noto Sans Mono (`font-mono`)                                                                                                                        |
-| Text style   | `m`: Body M (14/20). `s`: Body S (12/16)                                                                                                            |
+| Text style   | `m`: Body M (14/20). `s`: Body S (12/16). Noto Sans like all other text, never monospace; colors set code apart                                     |
 | Padding      | `px-l py-l`                                                                                                                                         |
 | Line numbers | `w-10` gutter, right aligned, `on-surface-muted` on `surface-muted`, stays in place while scrolling sideways. Default on for JSON, off for formulas |
 | Wrapping     | Default on for formulas, off for JSON (scrolls sideways)                                                                                            |
 | Height       | At least `rows` lines (default 3 formula, 10 JSON), scrolls after `maxRows` (default 6 formula, 20 JSON)                                            |
 | Selection    | `secondary-hover` (translucent, so the colors show through)                                                                                         |
+
+The colored text lies under the text area people type in. Both turn kerning and ligatures off (`letters-apart` in `src/styles/index.css`), so every letter keeps its width and the two always line up.
 
 ### Colors
 
@@ -83,8 +84,8 @@ Two options, pick one:
 Formulas with `variables` suggest while a word is typed, or on Ctrl+Space:
 
 - A `dropdown` `Container`, size `m`, under the start of the word (above it near the bottom of the window), with `double` `Item`s and an `icon` media tile:
-  - Variable (`database`) or another formula (`database-1`, with `formula` set): display name and unit, then the reference in `font-mono`.
-  - Function (`code`): name, then call shape, both in `font-mono`.
+  - Variable (`database`) or another formula (`database-1`, with `formula` set): display name and unit, then the reference.
+  - Function (`code`): name, then call shape.
 - Variables first, matched by the start of the reference (`rentroll.` lists a namespace), its key (`noi`), a part after `_` (`occupancy`) or a word of the name (`net`); then functions by name. At most 6.
 - Picking inserts the reference, never the name.
 - Up and Down move, Enter or Tab inserts, Escape closes. A function is inserted with `()` and the caret between them.

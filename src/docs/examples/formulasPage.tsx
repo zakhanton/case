@@ -123,7 +123,7 @@ function EntryList({
           </ItemMedia>
           <ItemContent>
             <ItemTitle>{e.name}</ItemTitle>
-            <ItemDescription className="font-mono">{e.reference}</ItemDescription>
+            <ItemDescription>{e.reference}</ItemDescription>
           </ItemContent>
           <ItemActions>
             {unsaved.includes(e.id) && <Badge variant="warning-muted" size="xs" label="Unsaved" />}
@@ -284,9 +284,7 @@ function VariableSettings({ variable: v }: { variable: Variable }) {
       />
       <WidgetBody>
         <EditorFields>
-          <EditorValue label="Reference">
-            <span className="font-mono">{v.reference}</span>
-          </EditorValue>
+          <EditorValue label="Reference">{v.reference}</EditorValue>
           <EditorValue label="Default value type">{valueTypes.find((t) => t.value === v.valueType)?.label}</EditorValue>
           <EditorValue label="Description" full>
             {v.description}

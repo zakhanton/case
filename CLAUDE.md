@@ -26,6 +26,7 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 
 - `src/tokens/typography.json` is the source of truth for type: 10 styles (`text-h1` … `text-h5`, `text-body-l`, `text-body-m`, `text-body-s`, `text-caps`, `text-caption`), each with size/line height, allowed weights and use. `npm run tokens` generates `typography.css` from it; never edit that by hand.
 - Each class sets size, line height and the default weight. Add `font-*` only for a weight the style allows. Tailwind's `text-xs` … `text-9xl` are removed.
+- One font, Noto Sans, in components, templates and pages, code and references included. `font-mono` is only for class and token names on the documentation pages (`src/docs`).
 
 ## Icons pipeline
 

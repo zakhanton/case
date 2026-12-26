@@ -61,7 +61,7 @@ Fields go one to a line when two don't fit, and a card's header puts its switch 
 The list holds both, sorted by name. Its items look like the objects in a `FilterBadge` dropdown:
 
 - `ItemMedia` with a plain icon, no tile: `database-1` for a formula, `database` for a variable. Never `percent`, which reads as the Percentage value type.
-- The name, then the reference in `font-mono`.
+- The name, then the reference: the item's own text styles, Body M and Body S.
 - At the right end, in how many places it is used: an `in-use-muted` `xs` `Badge` with the number alone, no icon. Its `Tooltip` counts them by place ("Portfolio Dashboards: 3"). No badge while nothing uses it.
 
 The search matches names and references.
@@ -71,7 +71,7 @@ The search matches names and references.
 | Badges | "Formula" | "Variable", "Predefined" with `lock` |
 | Settings | Can be changed (`EditorField`) | Predefined, read only (`EditorValue`); the header's `info` says why, and that widgets use them |
 | Name | `Input` | In the name row |
-| Reference | `Input`: `namespace.key`, unique | `font-mono` text |
+| Reference | `Input`: `namespace.key`, unique | Text |
 | Description | `TextArea`, `full` | Text, `full` |
 | Default value type | `SelectInput`: Currency, Number, Percentage, Date, Sq ft, Text | Text |
 | Tags | Badges with `close-round` (a click removes the tag), then Add Tag: a dropdown with a checkbox per tag | Static badges |
@@ -109,6 +109,6 @@ One card, a group per place, in this order: Formulas, Portfolio Dashboards, Obje
 - One list and one open record. A record is always open; on a wide page the editor is never empty.
 - Cards keep one order: what people edit, then where the data comes from, then where it is used.
 - Read-only settings are text, never disabled inputs.
-- Card titles, names of groups and buttons are Title Case; labels, values and placeholders are sentence case. References are always `font-mono` outside inputs.
+- Card titles, names of groups and buttons are Title Case; labels, values and placeholders are sentence case. References use the text style of their place, never a monospace font.
 - While loading, show skeletons shaped like the list and the cards.
 - Only library components; no one-off markup.

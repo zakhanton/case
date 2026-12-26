@@ -89,10 +89,10 @@ const languageNames: Record<ExpressionLanguage, string> = {
   json: 'JSON',
 };
 
-/** Code text: Noto Sans Mono in the size's text style. */
+/** Code text: the size's text style, in the same font as everything else. */
 const fontClasses: Record<ExpressionEditorSize, string> = {
-  m: 'font-mono text-body-m',
-  s: 'font-mono text-body-s',
+  m: 'text-body-m',
+  s: 'text-body-s',
 };
 
 // Height of `rows` lines plus py-l (8px top and bottom), on the 4px scale: Body M lines are 20px, Body S 16px.
@@ -573,7 +573,7 @@ export function ExpressionEditor({
               maxHeights[size][Math.max(rows, maxRows) as ExpressionEditorRows],
             )}
           >
-            <div className={clsx('relative shrink-0 grow', !wrap && 'w-max min-w-full', fontClasses[size])}>
+            <div className={clsx('relative shrink-0 grow letters-apart', !wrap && 'w-max min-w-full', fontClasses[size])}>
               <div aria-hidden className="pointer-events-none py-l">
                 {lines.map((segments, i) => {
                   const lineNo = i + 1;
@@ -749,12 +749,12 @@ export function ExpressionEditor({
                             {s.item.name}
                             {s.item.unit && <span className="text-on-surface-muted">, {s.item.unit}</span>}
                           </ItemTitle>
-                          <ItemDescription className="font-mono">{s.item.reference}</ItemDescription>
+                          <ItemDescription>{s.item.reference}</ItemDescription>
                         </>
                       ) : (
                         <>
-                          <ItemTitle className="font-mono">{s.item.name}</ItemTitle>
-                          <ItemDescription className="font-mono">{s.item.signature}</ItemDescription>
+                          <ItemTitle>{s.item.name}</ItemTitle>
+                          <ItemDescription>{s.item.signature}</ItemDescription>
                         </>
                       )}
                     </ItemContent>

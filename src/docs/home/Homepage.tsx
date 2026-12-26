@@ -82,8 +82,8 @@ export function Homepage() {
         title="Text Styles"
         intro={
           <>
-            Noto Sans (<Code>font-sans</Code>); code in the expression editor uses Noto Sans Mono
-            (<Code>font-mono</Code>) in the same styles. Each class sets size, line height and the
+            Noto Sans (<Code>font-sans</Code>) for all text, formulas and JSON in the expression
+            editor included. Each class sets size, line height and the
             style's default weight: <Code>text-h3</Code>, <Code>text-body-m</Code>. Add a weight
             only where the style allows a second one: <Code>text-body-m font-medium</Code>. Click a
             sample to copy its classes. Capitalization rules are below the styles.

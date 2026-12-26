@@ -8,3 +8,12 @@
     display: none;
   }
 }
+
+/*
+ * Every letter keeps its own width, whatever is next to it: no kerning, no ligatures. For text drawn twice, once cut
+ * into colored pieces and once whole (the ExpressionEditor and its text area), so the two always line up.
+ */
+@utility letters-apart {
+  font-kerning: none;
+  font-variant-ligatures: none;
+}
