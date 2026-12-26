@@ -5,7 +5,7 @@
 // default weight: text-h1, text-body-m, text-caps, ... Add font-medium etc.
 // only for a weight the style allows. Tailwind's own text-xs..text-9xl are
 // removed so only these styles exist. A style with `font` also sets the font
-// family; one with `onlyIn` belongs to that component alone.
+// family.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const file = (p) => new URL(`../src/tokens/${p}`, import.meta.url);
@@ -15,7 +15,7 @@ const rem = (px) => `${px / 16}rem`;
 const theme = styles
   .map(
     (s) =>
-      `  /* ${s.name}, ${s.size}/${s.line}: ${s.use}. Weights: ${s.weights.join(', ')}.${s.onlyIn ? ` ONLY in ${s.onlyIn}.` : ''} */\n` +
+      `  /* ${s.name}, ${s.size}/${s.line}: ${s.use}. Weights: ${s.weights.join(', ')}. */\n` +
       `  --text-${s.token}: ${rem(s.size)};\n` +
       `  --text-${s.token}--line-height: ${rem(s.line)};\n` +
       `  --text-${s.token}--font-weight: ${s.weights[0]};`,

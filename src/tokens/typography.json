@@ -1,5 +1,5 @@
 {
-  "$description": "sRE text styles (Anton, 2026-12-03). Source of truth for type. `npm run tokens` generates typography.css from it. size/line are px; weights are the allowed font weights, the first is the default the class applies. font \"mono\" sets Noto Sans Mono (all others are Noto Sans); onlyIn names the one component allowed to use the style.",
+  "$description": "sRE text styles (Anton, 2026-12-03). Source of truth for type. `npm run tokens` generates typography.css from it. size/line are px; weights are the allowed font weights, the first is the default the class applies. font \"mono\" sets Noto Sans Mono (all others are Noto Sans).",
   "styles": [
     { "token": "h1", "name": "Header 1", "size": 36, "line": 48, "weights": [500], "use": "Banners and hero section titles" },
     { "token": "h2", "name": "Header 2", "size": 28, "line": 36, "weights": [500], "use": "KPI card labels" },
@@ -11,7 +11,7 @@
     { "token": "body-s", "name": "Body S", "size": 12, "line": 16, "weights": [400, 500], "use": "Small buttons and badges, secondary text" },
     { "token": "caps", "name": "CAPS", "size": 12, "line": 16, "weights": [500], "uppercase": true, "use": "Table column headers" },
     { "token": "caption", "name": "Caption", "size": 10, "line": 14, "weights": [400], "use": "Component descriptions, state messages" },
-    { "token": "code-m", "name": "Code M", "size": 14, "line": 20, "weights": [400], "font": "mono", "onlyIn": "ExpressionEditor", "use": "Formulas and JSON in the editor, size m" },
-    { "token": "code-s", "name": "Code S", "size": 12, "line": 16, "weights": [400], "font": "mono", "onlyIn": "ExpressionEditor", "use": "Formulas and JSON in the editor, size s" }
+    { "token": "code-m", "name": "Code M", "size": 14, "line": 20, "weights": [400], "font": "mono", "use": "Only in the ExpressionEditor, size m: formulas and JSON" },
+    { "token": "code-s", "name": "Code S", "size": 12, "line": 16, "weights": [400], "font": "mono", "use": "Only in the ExpressionEditor, size s: formulas and JSON" }
   ]
 }

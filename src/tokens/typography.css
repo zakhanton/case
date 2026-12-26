@@ -44,11 +44,11 @@
   --text-caption: 0.625rem;
   --text-caption--line-height: 0.875rem;
   --text-caption--font-weight: 400;
-  /* Code M, 14/20: Formulas and JSON in the editor, size m. Weights: 400. ONLY in ExpressionEditor. */
+  /* Code M, 14/20: Only in the ExpressionEditor, size m: formulas and JSON. Weights: 400. */
   --text-code-m: 0.875rem;
   --text-code-m--line-height: 1.25rem;
   --text-code-m--font-weight: 400;
-  /* Code S, 12/16: Formulas and JSON in the editor, size s. Weights: 400. ONLY in ExpressionEditor. */
+  /* Code S, 12/16: Only in the ExpressionEditor, size s: formulas and JSON. Weights: 400. */
   --text-code-s: 0.75rem;
   --text-code-s--line-height: 1rem;
   --text-code-s--font-weight: 400;

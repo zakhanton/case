@@ -1,4 +1,3 @@
-import { Badge } from '../../components';
 import typography from '../../tokens/typography.json';
 import { useCopy } from './useCopy';
 
@@ -12,8 +11,6 @@ type Style = {
   weights: number[];
   uppercase?: boolean;
   font?: 'mono';
-  /** The one component allowed to use the style. */
-  onlyIn?: string;
   use: string;
 };
 
@@ -51,10 +48,7 @@ export function TextStyles() {
         return (
           <div key={s.token} className="flex flex-col gap-3 px-4 py-4 md:flex-row md:items-start md:gap-6">
             <div className="shrink-0 md:w-64">
-              <div className="flex flex-wrap items-center gap-m">
-                <span className="text-body-m font-medium text-on-surface">{s.name}</span>
-                {s.onlyIn && <Badge variant="warning-muted" size="xs" leadingIcon="info" label={`Only in ${s.onlyIn}`} />}
-              </div>
+              <div className="text-body-m font-medium text-on-surface">{s.name}</div>
               <div className="font-mono text-body-s text-on-surface-muted">
                 {s.size}/{s.line} · {s.weights.map((w) => `${WEIGHT[w].label} ${w}`).join(', ')}
                 {s.uppercase ? ' · all caps' : ''}
