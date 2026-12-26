@@ -24,9 +24,10 @@
 
   /* ------------------------------------------------------------------
    * FONTS: Noto Sans for everything in the design. Noto Sans Mono is
-   * only for class and token names on the documentation pages, never in
-   * components, templates or portal pages. Both are
-   * loaded from Google Fonts in index.html, .storybook/preview-head.html
+   * only for the code in the ExpressionEditor, through its text styles
+   * (text-code-m, text-code-s), and for class and token names on the
+   * documentation pages. Never use font-mono in components, templates
+   * or portal pages. Both are loaded from Google Fonts in index.html, .storybook/preview-head.html
    * and the artifact build.
    * ------------------------------------------------------------------ */
   --font-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;

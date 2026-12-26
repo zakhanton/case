@@ -58,7 +58,7 @@ export interface ExpressionEditorProps {
   functions?: ExpressionFunction[];
   /** How variables look in a formula: `text` (colored text, default) or `pill` (colored text on a tinted background). */
   variableStyle?: ExpressionVariableStyle;
-  /** `m` (default): Body M code. `s`: Body S code, for narrow panels and read-only snippets. */
+  /** `m` (default): Code M. `s`: Code S, for narrow panels and read-only snippets. */
   size?: ExpressionEditorSize;
   /** Line numbers in a gutter. Default: on for JSON, off for formulas. */
   lineNumbers?: boolean;
@@ -89,13 +89,13 @@ const languageNames: Record<ExpressionLanguage, string> = {
   json: 'JSON',
 };
 
-/** Code text: the size's text style, in the same font as everything else. */
+/** Code text: Noto Sans Mono. These two text styles are only for this component. */
 const fontClasses: Record<ExpressionEditorSize, string> = {
-  m: 'text-body-m',
-  s: 'text-body-s',
+  m: 'text-code-m',
+  s: 'text-code-s',
 };
 
-// Height of `rows` lines plus py-l (8px top and bottom), on the 4px scale: Body M lines are 20px, Body S 16px.
+// Height of `rows` lines plus py-l (8px top and bottom), on the 4px scale: Code M lines are 20px, Code S 16px.
 const minHeights: Record<ExpressionEditorSize, Record<ExpressionEditorRows, string>> = {
   m: {
     1: 'min-h-9',
@@ -573,7 +573,7 @@ export function ExpressionEditor({
               maxHeights[size][Math.max(rows, maxRows) as ExpressionEditorRows],
             )}
           >
-            <div className={clsx('relative shrink-0 grow letters-apart', !wrap && 'w-max min-w-full', fontClasses[size])}>
+            <div className={clsx('relative shrink-0 grow', !wrap && 'w-max min-w-full', fontClasses[size])}>
               <div aria-hidden className="pointer-events-none py-l">
                 {lines.map((segments, i) => {
                   const lineNo = i + 1;
