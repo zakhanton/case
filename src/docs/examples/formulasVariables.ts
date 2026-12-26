@@ -96,7 +96,7 @@ const rentRoll: Variable['sources'] = [
 ];
 const ledger: Variable['sources'] = [
   { product: 'Yardi', report: 'Income statement', assets: 5 },
-  { product: 'AppFolio', report: 'Income statement, 12 months', assets: 3 },
+  { product: 'AppFolio', report: 'Income statement', assets: 3 },
   { product: 'RealPage', report: 'General ledger', assets: 2 },
   { product: 'Entrata', report: 'Income statement', assets: 2 },
   { product: 'MRI Software', report: 'General ledger', assets: 1 },
