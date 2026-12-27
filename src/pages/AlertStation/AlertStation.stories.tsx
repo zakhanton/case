@@ -106,9 +106,13 @@ export const NotOnADashboard: Story = {
   },
 };
 
-/** Deleting asks first: the alert and what it triggered are gone for good. */
+/**
+ * Deleting asks first: the alert and what it triggered are gone for good. A modal covers the whole window, so on this
+ * page it is closed: open it with Delete Alert at the top of the settings.
+ */
 export const DeleteAlert: Story = {
-  args: { defaultView: { page: 'setup', alert: 'occupancy' }, setup: { defaultDeleting: true } },
+  args: { defaultView: { page: 'setup', alert: 'occupancy' } },
+  render: (args, { viewMode }) => <AlertStation {...args} setup={{ defaultDeleting: viewMode !== 'docs' }} />,
 };
 
 /** The search finds nothing. */

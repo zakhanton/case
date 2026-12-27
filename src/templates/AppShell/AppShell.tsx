@@ -160,8 +160,9 @@ export function AppShell({
             data-over={panelOver || undefined}
             className={clsx(
               'flex justify-end *:max-w-full',
+              // Closer to the edges than the page's own content, so no corner of a header button shows past its round corner.
               panelOver
-                ? 'pointer-events-none absolute inset-xxl z-10 *:pointer-events-auto'
+                ? 'pointer-events-none absolute inset-xl z-10 *:pointer-events-auto'
                 : 'shrink-0 py-xxl pr-xxl',
             )}
           >
