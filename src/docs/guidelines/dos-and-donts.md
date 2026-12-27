@@ -45,12 +45,14 @@ The mistakes that are easiest to make, side by side. The component specs have th
 | Buttons, titles, field labels: "Lease Start Date" | "Lease start date" | Yes |
 | Everything else: "Search by asset" | "Search By Asset Name" | Partly |
 | "Report could not be exported" | "Oops! Something went wrong" | Yes |
-| Dates as 12/15/2026, money as $17.6M | 15.12.2026, $17,600,000 on a KPI card | No |
+| 12/15/2026 in fields and text, Dec 15, 2026 in table cells | 15.12.2026, Dec 5, 2026 | No |
+| Money as $17.6M on a KPI card | $17,600,000 on a KPI card | No |
 
 ## Layout
 
 | Do | Don't | Lint |
 | --- | --- | --- |
+| Rows that open with a click and with the keyboard | A row only a mouse can open | No |
 | Start from a template | A new page layout in a page file | No |
 | Rearrange on narrow screens: stack, wrap, scroll a table | Hide columns or actions on a phone | No |
 | A skeleton shaped like the content | A spinner in the middle of the page | No |

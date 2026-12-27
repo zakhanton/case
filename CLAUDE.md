@@ -16,7 +16,7 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 
 ## Guidelines and review
 
-- `src/docs/guidelines/` has the rules that span components: `choosing-components.md`, `error-messages.md`, `dos-and-donts.md`, `capitalization.md` and `ui-review.md` (review checklist). Read `choosing-components.md` before building a page. They are shown on the homepage (Guidelines tab; capitalization on the Text Styles tab).
+- `src/docs/guidelines/` has the rules that span components: `choosing-components.md`, `error-messages.md`, `dates.md`, `dos-and-donts.md`, `capitalization.md` and `ui-review.md` (review checklist). Read `choosing-components.md` before building a page. They are shown on the homepage (Guidelines tab; capitalization on the Text Styles tab).
 - `npm run lint:ui` checks the rules a script can decide (`scripts/lint-ui.mjs`); it runs on every pull request. Fix the code rather than the check. A deliberate exception gets a comment on the line above: `// lint-ui-ignore <rule>: <reason>`.
 - The `ui-review` agent (`.claude/agents/ui-review.md`) reviews a screen, branch or pull request against the guidelines and specs. Run it on new screens and flows before publishing.
 - When a review question gets an answer, write it into the guideline or spec in the same change. Specs hold the rules of one component, guidelines the rules between components; never state a rule in both.

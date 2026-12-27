@@ -125,8 +125,8 @@ export const PageNarrow: Story = {
         titleAction={<IconButton icon="expand-down" label="Change Stage and Year" variant="ghost" size="s" />}
         badges={
           <>
-            <Badge variant="outline" interactive={false} leadingIcon="wallet-alt" label="22 of 22" />
-            <Badge variant="secondary" interactive={false} label="27% published" />
+            <Badge variant="outline" interactive={false} leadingIcon="wallet-alt" label="14 of 14" />
+            <Badge variant="secondary" interactive={false} label="29% published" />
           </>
         }
         actions={<IconButton icon="meatballs-menu" label="More Actions" variant="outline" size="m" />}

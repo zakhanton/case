@@ -16,7 +16,7 @@ Run `npm run lint:ui` and `npm run typecheck`. They find hardcoded values, color
 6. **Narrow screens.** At 1440, 1024, 768 and 390px nothing is hidden, overlapping or cut off (except text a spec lets truncate), and the page itself does not scroll sideways.
 7. **Text.** Capitalization, and error messages that say what happened and what to do. The same thing has the same name everywhere.
 8. **Accessibility.** Everything works with the keyboard, focus is visible, icon buttons have a `label`, fields have a label, and nothing is told by color alone.
-9. **Data formats.** US dates (`MM/DD/YYYY`), compact money and one decimal for percentages on KPI cards (`KpiCard` spec), numbers right aligned in tables (`Table` spec). Where a spec sets its own format, follow the spec.
+9. **Data formats.** Dates as in Dates (`dates.md`), compact money and one decimal for percentages on KPI cards (`KpiCard` spec), numbers right aligned in tables (`Table` spec). Where a spec sets its own format, follow the spec.
 10. **Specs in sync.** A changed component has its spec and stories changed in the same commit.
 
 ## Severity

@@ -10,12 +10,15 @@ import {
   UnitsTable,
   budgetsActions,
   budgetsHeader,
+  budgetsHeaderEmpty,
+  budgetsHeaderNoResults,
   budgetsSearch,
   filterButton,
   unitsHeader,
   unitsSearch,
   unitsSelectionActions,
 } from '../../docs/examples/lists';
+import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { FloatingFooter } from '../../components/Footer';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../../components/Empty';
@@ -123,7 +126,7 @@ export const Loading: Story = {
       filters={filterButton}
       actions={budgetsActions}
       loading
-      skeleton={<ListPageSkeleton size="xl" columns={6} rows={8} media />}
+      skeleton={<ListPageSkeleton size="xl" columns={7} rows={8} media pinned />}
     />
   ),
 };
@@ -149,6 +152,87 @@ export const NoResults: Story = {
             <Button>Clear Search</Button>
           </EmptyContent>
         </Empty>
+      }
+    />
+  ),
+};
+
+/** Budgets, no search results: the count badge shows none of all budgets. */
+export const BudgetsNoResults: Story = {
+  render: () => (
+    <ListPage
+      navigation={<PortalNavigation defaultCollapsed />}
+      header={budgetsHeaderNoResults}
+      search={<Input leadingIcon="search" defaultValue="Bayside" aria-label="Search budgets" />}
+      filters={filterButton}
+      actions={budgetsActions}
+      empty={
+        <Empty outline>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Icon name="search" size={24} />
+            </EmptyMedia>
+            <EmptyTitle>No Budgets Found</EmptyTitle>
+            <EmptyDescription>No asset, entity or PMC matches "Bayside". Check the spelling or clear the search.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button>Clear Search</Button>
+          </EmptyContent>
+        </Empty>
+      }
+    />
+  ),
+};
+
+/** No budgets for this stage and year yet: the next step is to import the first files. */
+export const NoBudgetsYet: Story = {
+  render: () => (
+    <ListPage
+      navigation={<PortalNavigation defaultCollapsed />}
+      header={budgetsHeaderEmpty}
+      search={budgetsSearch}
+      filters={filterButton}
+      actions={budgetsActions}
+      empty={
+        <Empty outline>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Icon name="wallet-alt" size={24} />
+            </EmptyMedia>
+            <EmptyTitle>No Budgets Yet</EmptyTitle>
+            <EmptyDescription>Import the budget files of your assets to start the internal budgets for 2027.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button variant="primary" leadingIcon="upload">
+              Import Budgets
+            </Button>
+          </EmptyContent>
+        </Empty>
+      }
+    />
+  ),
+};
+
+/** The budgets could not be loaded: a `danger` alert where the table would be, with a way to try again. */
+export const LoadFailed: Story = {
+  render: () => (
+    <ListPage
+      navigation={<PortalNavigation defaultCollapsed />}
+      header={budgetsHeaderEmpty}
+      search={budgetsSearch}
+      filters={filterButton}
+      actions={budgetsActions}
+      empty={
+        <Alert
+          variant="danger"
+          title="Budgets could not be loaded"
+          description="Check your connection and try again."
+          actions={
+            <Button size="s" variant="outline">
+              Try Again
+            </Button>
+          }
+        />
       }
     />
   ),

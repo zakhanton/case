@@ -23,7 +23,10 @@ export interface ListPageProps extends Omit<AppShellProps, 'children' | 'skeleto
   actions?: ReactNode;
   /** The list: one `Table`. It fills the rest of the page and scrolls inside its own container. */
   children?: ReactNode;
-  /** Nothing to show (no records yet, no search results): an `Empty` in place of the table. The toolbar stays. */
+  /**
+   * Shown in place of the table when there is nothing to show: an `Empty` (no records yet, no search results), or a
+   * `danger` `Alert` when the records could not be loaded. The toolbar stays.
+   */
   empty?: ReactNode;
   /** Records are loading: the toolbar stays, the table area shows `skeleton` and gets `aria-busy`. */
   loading?: boolean;
@@ -43,15 +46,17 @@ export interface ListPageSkeletonProps {
   rows?: number;
   /** Row height of the table it stands for. Default `m`. */
   size?: TableSize;
+  /** The first column of the table is pinned: the placeholder gives it the same width rules. */
+  pinned?: boolean;
   /** The first column has media (image, avatar): a block before the text. */
   media?: boolean;
 }
 
 /**
  * Default loading content of a list page: a real `Table` frame (empty header row) with `Skeleton` text in the rows,
- * so the page does not move when the records arrive. Match `columns`, `size` and `media` to the real table.
+ * so the page does not move when the records arrive. Match `columns`, `size`, `media` and `pinned` to the real table.
  */
-export function ListPageSkeleton({ columns = 6, rows = 12, size = 'm', media = false }: ListPageSkeletonProps) {
+export function ListPageSkeleton({ columns = 6, rows = 12, size = 'm', media = false, pinned = false }: ListPageSkeletonProps) {
   const cols = Array.from({ length: columns }, (_, i) => i);
   const twoLines = size === 'l' || size === 'xl';
   return (
@@ -59,7 +64,7 @@ export function ListPageSkeleton({ columns = 6, rows = 12, size = 'm', media = f
       <TableHeader>
         <TableRow>
           {cols.map((c) => (
-            <TableHead key={c}>
+            <TableHead key={c} pinned={pinned && c === 0} resizable={false}>
               <span className="sr-only">Loading</span>
             </TableHead>
           ))}
@@ -70,7 +75,7 @@ export function ListPageSkeleton({ columns = 6, rows = 12, size = 'm', media = f
           <TableRow key={r}>
             {cols.map((c) =>
               c === 0 ? (
-                <TableCell key={c}>
+                <TableCell key={c} pinned={pinned}>
                   <div className="flex items-center gap-l">
                     {media && <Skeleton className={size === 'xl' ? 'h-height3 w-height4' : 'size-height2'} />}
                     <div className="flex w-width15 flex-col">
