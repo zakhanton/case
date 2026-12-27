@@ -150,6 +150,11 @@ interface TabsTriggerBase extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   value: string;
   /** Icon before the label (16px), by name from the Icons tab. Regular icons only. */
   icon?: IconName;
+  /**
+   * One size `s` icon button at the right end of the tab, for the record it stands for (`ItemPin`). A button of its
+   * own next to the tab: a click on it does not select the tab.
+   */
+  trailing?: ReactNode;
 }
 /** Text tab, optionally with an icon: `children` is the Title Case label. */
 interface TabsTriggerWithText extends TabsTriggerBase {
@@ -183,7 +188,7 @@ const triggers: Record<TabsVariant, { base: string; text: string; iconOnly: stri
 };
 
 /** One tab in the bar: text, icon + text, or icon only. */
-export function TabsTrigger({ value, icon, label, disabled, className, children, onClick, ...rest }: TabsTriggerProps) {
+export function TabsTrigger({ value, icon, trailing, label, disabled, className, children, onClick, ...rest }: TabsTriggerProps) {
   const { value: selectedValue, select, deselectable, idFor, variant } = useTabs('TabsTrigger');
   const selected = selectedValue === value;
   const iconOnly = children === undefined || children === null;
@@ -193,15 +198,15 @@ export function TabsTrigger({ value, icon, label, disabled, className, children,
   // Keep the selected tab inside the visible part of a scrolling bar, without scrolling the page.
   useLayoutEffect(() => {
     const el = ref.current;
-    const scroller = el?.parentElement;
+    const scroller = el?.closest('[role="tablist"]');
     if (!selected || !el || !scroller) return;
-    const start = el.offsetLeft - scroller.offsetLeft;
+    const start = el.getBoundingClientRect().left - scroller.getBoundingClientRect().left + scroller.scrollLeft;
     const end = start + el.offsetWidth;
     if (start < scroller.scrollLeft) scroller.scrollLeft = start;
     else if (end > scroller.scrollLeft + scroller.clientWidth) scroller.scrollLeft = end - scroller.clientWidth;
   }, [selected]);
 
-  return (
+  const tab = (
     <button
       ref={ref}
       type="button"
@@ -225,6 +230,8 @@ export function TabsTrigger({ value, icon, label, disabled, className, children,
         'disabled:cursor-not-allowed disabled:text-on-surface-disabled',
         t.base,
         iconOnly ? t.iconOnly : t.text,
+        // Room for the trailing button, `right-l` from the edge.
+        trailing && 'pr-9',
         selected ? t.on : t.off,
         variant === 'line' && 'disabled:hover:border-transparent',
         className,
@@ -233,6 +240,13 @@ export function TabsTrigger({ value, icon, label, disabled, className, children,
       {icon && <Icon name={icon} />}
       {children}
     </button>
+  );
+  if (!trailing) return tab;
+  return (
+    <div role="presentation" className={clsx('relative flex shrink-0 items-stretch', variant === 'default' && 'flex-1')}>
+      {tab}
+      <span className="absolute inset-y-0 right-l flex items-center">{trailing}</span>
+    </div>
   );
 }
 

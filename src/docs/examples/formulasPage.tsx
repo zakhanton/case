@@ -101,12 +101,14 @@ function PinnedTabs({
   current,
   onOpen,
   onClose,
+  onUnpin,
 }: {
   ids: string[];
   entries: Entry[];
   current: string;
   onOpen: (id: string) => void;
   onClose: () => void;
+  onUnpin: (id: string) => void;
 }) {
   if (!ids.length)
     return <p className="text-body-s text-on-surface-muted">Pin formulas and variables in the list to open them from here.</p>;
@@ -123,7 +125,12 @@ function PinnedTabs({
           const entry = entries.find((e) => e.id === id);
           return (
             entry && (
-              <TabsTrigger key={id} value={id} icon={kinds[entry.kind].icon}>
+              <TabsTrigger
+                key={id}
+                value={id}
+                icon={kinds[entry.kind].icon}
+                trailing={<ItemPin pinned onChange={() => onUnpin(id)} />}
+              >
                 {entry.name}
               </TabsTrigger>
             )
@@ -520,6 +527,7 @@ export function FormulasPage({
     setCurrent(id);
     setRecord(true);
   };
+  const pin = (id: string, on: boolean) => setPinned((p) => (on ? [...p, id] : p.filter((x) => x !== id)));
   /** Nothing open. Unsaved changes stay with their formula. */
   const close = () => {
     setCurrent('');
@@ -579,7 +587,16 @@ export function FormulasPage({
           New Formula
         </Button>
       }
-      pinned={<PinnedTabs ids={pinned} entries={entries} current={current} onOpen={open} onClose={close} />}
+      pinned={
+        <PinnedTabs
+          ids={pinned}
+          entries={entries}
+          current={current}
+          onOpen={open}
+          onClose={close}
+          onUnpin={(id) => pin(id, false)}
+        />
+      }
       list={
         <EntryList
           entries={listed}
@@ -587,7 +604,7 @@ export function FormulasPage({
           current={current}
           unsaved={unsaved}
           pinned={pinned}
-          onPin={(id, on) => setPinned((p) => (on ? [...p, id] : p.filter((x) => x !== id)))}
+          onPin={pin}
           onOpen={open}
         />
       }

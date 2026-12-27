@@ -26,6 +26,8 @@ Switches between views of the same subject inside a page or a container: a tab b
 | Icon + text | `icon`, `children` | 16px icon before the label, `gap-s`. |
 | Icon only | `icon`, `label` | `label` is required: it is the accessible name and the native tooltip. `px-l` padding. |
 
+Any text tab can have a `trailing` icon button (size `s`, `right-l`) for the record it stands for: the pin of a pinned formula. It is a button of its own, so a click on it does not select the tab. Only in `line` tabs: the `default` bar is too low for it.
+
 Use regular icons only (2px stroke), and don't mix text, icon + text and icon-only tabs in one bar. One exception: a text "All" tab before icon-only tabs for each type (the objects of a `FilterBadge`).
 
 Label text: `body-m` medium. Text tabs have `px-xl`.

@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { Container } from '../Container';
 import { PanelHeader } from '../Header';
 import type { IconName } from '../Icon';
+import { ItemPin } from '../Item';
 import { Tabs, TabsContent, TabsList, TabsTrigger, tabsVariants, type TabsVariant } from './Tabs';
 import spec from './Tabs.spec.md?raw';
 
@@ -144,6 +146,31 @@ export const Deselectable: Story = {
     </div>
   ),
 };
+
+function PinnedTabs() {
+  const [pinned, setPinned] = useState(['Net operating income', 'Cap rate', 'Debt yield']);
+  return (
+    <div className="w-width40">
+      <Tabs variant="line" defaultValue="Net operating income" deselectable>
+        <TabsList aria-label="Pinned">
+          {pinned.map((name) => (
+            <TabsTrigger
+              key={name}
+              value={name}
+              icon="database-1"
+              trailing={<ItemPin pinned onChange={() => setPinned((p) => p.filter((n) => n !== name))} />}
+            >
+              {name}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </div>
+  );
+}
+
+/** `trailing`: an icon button of its own in the tab. A click on the pin unpins the formula and removes its tab. */
+export const WithTrailingButton: Story = { render: () => <PinnedTabs /> };
 
 /** More tabs than fit: the bar scrolls inside itself, with a shade on the side that has hidden tabs. */
 export const Scrolling: Story = {
