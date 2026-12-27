@@ -94,21 +94,21 @@ function UsedInBadge({ entry, all }: { entry: Entry; all: Entry[] }) {
   );
 }
 
-/** The pinned entries, over the open one: a click opens it, a click on the open one closes it. */
+/** The pinned entries, over the open one: a click opens it, a click on the open one closes it. The close button unpins. */
 function PinnedTabs({
   ids,
   entries,
   current,
   onOpen,
   onClose,
-  onUnpin,
+  onRemove,
 }: {
   ids: string[];
   entries: Entry[];
   current: string;
   onOpen: (id: string) => void;
   onClose: () => void;
-  onUnpin: (id: string) => void;
+  onRemove: (id: string) => void;
 }) {
   return (
     <Tabs
@@ -127,7 +127,7 @@ function PinnedTabs({
                 key={id}
                 value={id}
                 icon={kinds[entry.kind].icon}
-                trailing={<ItemPin pinned onChange={() => onUnpin(id)} />}
+                trailing={<IconButton icon="close-round" label={`Close ${entry.name}`} variant="ghost" size="s" onClick={() => onRemove(id)} />}
               >
                 {entry.name}
               </TabsTrigger>
@@ -590,7 +590,10 @@ export function FormulasPage({
             current={current}
             onOpen={open}
             onClose={close}
-            onUnpin={(id) => pin(id, false)}
+            onRemove={(id) => {
+              pin(id, false);
+              if (id === current) close();
+            }}
           />
         )
       }

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
+import { IconButton } from '../Button';
 import { Container } from '../Container';
 import { PanelHeader } from '../Header';
 import type { IconName } from '../Icon';
-import { ItemPin } from '../Item';
 import { Tabs, TabsContent, TabsList, TabsTrigger, tabsVariants, type TabsVariant } from './Tabs';
 import spec from './Tabs.spec.md?raw';
 
@@ -158,7 +158,15 @@ function PinnedTabs() {
               key={name}
               value={name}
               icon="database-1"
-              trailing={<ItemPin pinned onChange={() => setPinned((p) => p.filter((n) => n !== name))} />}
+              trailing={
+                <IconButton
+                  icon="close-round"
+                  label={`Close ${name}`}
+                  variant="ghost"
+                  size="s"
+                  onClick={() => setPinned((p) => p.filter((n) => n !== name))}
+                />
+              }
             >
               {name}
             </TabsTrigger>
@@ -169,7 +177,7 @@ function PinnedTabs() {
   );
 }
 
-/** `trailing`: an icon button of its own in the tab. A click on the pin unpins the formula and removes its tab. */
+/** `trailing`: an icon button of its own in the tab. Close removes the tab. */
 export const WithTrailingButton: Story = { render: () => <PinnedTabs /> };
 
 /** More tabs than fit: the bar scrolls inside itself, with a shade on the side that has hidden tabs. */

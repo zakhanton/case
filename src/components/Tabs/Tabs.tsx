@@ -151,7 +151,7 @@ interface TabsTriggerBase extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   /** Icon before the label (16px), by name from the Icons tab. Regular icons only. */
   icon?: IconName;
   /**
-   * One size `s` icon button at the right end of the tab, for the record it stands for (`ItemPin`), its icon in the color of the tab's own icon. A button of its
+   * One size `s` icon button at the right end of the tab, for the record it stands for (Close, `close-round`), its icon in the color of the tab's own icon. A button of its
    * own next to the tab: a click on it does not select the tab.
    */
   trailing?: ReactNode;
