@@ -151,7 +151,7 @@ interface TabsTriggerBase extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   /** Icon before the label (16px), by name from the Icons tab. Regular icons only. */
   icon?: IconName;
   /**
-   * One size `s` icon button at the right end of the tab, for the record it stands for (`ItemPin`). A button of its
+   * One size `s` icon button at the right end of the tab, for the record it stands for (`ItemPin`), its icon in the color of the tab's own icon. A button of its
    * own next to the tab: a click on it does not select the tab.
    */
   trailing?: ReactNode;
@@ -243,9 +243,17 @@ export function TabsTrigger({ value, icon, trailing, label, disabled, className,
   );
   if (!trailing) return tab;
   return (
-    <div role="presentation" className={clsx('relative flex shrink-0 items-stretch', variant === 'default' && 'flex-1')}>
+    <div role="presentation" className={clsx('group/tab relative flex shrink-0 items-stretch', variant === 'default' && 'flex-1')}>
       {tab}
-      <span className="absolute inset-y-0 right-l flex items-center">{trailing}</span>
+      <span
+        className={clsx(
+          'absolute inset-y-0 right-l flex items-center',
+          // The color of the tab's own icon, instead of the button's.
+          selected ? '[&_svg]:text-on-surface' : '[&_svg]:text-on-surface-muted group-hover/tab:[&_svg]:text-on-surface',
+        )}
+      >
+        {trailing}
+      </span>
     </div>
   );
 }

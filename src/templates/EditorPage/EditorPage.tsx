@@ -146,7 +146,7 @@ export interface EditorPageProps extends Omit<AppShellProps, 'children' | 'skele
   search?: ReactNode;
   /** Filter control right after the search: a "Filter" outline `IconButton` (`filter-alt-2`). */
   filters?: ReactNode;
-  /** The button that adds a record, `primary`, after the filters: "New Formula" with `add-round`. */
+  /** The button that adds a record, `primary`, after the filters: an `IconButton` with `add-round`, labeled "New Formula". */
   add?: ReactNode;
   /**
    * Pinned records, over the cards: `line` `Tabs` with `deselectable`, one tab each, the open record's selected. While

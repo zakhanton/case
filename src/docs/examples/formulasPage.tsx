@@ -574,18 +574,15 @@ export function FormulasPage({
       search={
         <Input
           leadingIcon="search"
-          placeholder="Search"
+          placeholder="Search by name or reference"
           aria-label="Search by name or reference"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       }
-      // Icon only: next to New Formula the label would leave the search too little room.
       filters={<IconButton icon="filter-alt-2" label="Filter" />}
       add={
-        <Button variant="primary" leadingIcon="add-round" onClick={() => open(NEW)}>
-          New Formula
-        </Button>
+        <IconButton icon="add-round" label="New Formula" variant="primary" onClick={() => open(NEW)} />
       }
       pinned={
         <PinnedTabs

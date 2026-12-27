@@ -214,22 +214,21 @@ export interface ItemPinProps {
 }
 
 /**
- * Pin toggle in `ItemActions`: a size `s` `ghost` `IconButton` with `pin-1`. Off, it shows only while people hover the
+ * Pin toggle in `ItemActions`: a size `s` `ghost` `IconButton`, `pin-1` while off and `pined` while on. Off, it shows only while people hover the
  * item or reach it with the keyboard (always on a touch screen, which has no hover) and keeps its room. On, it always
- * shows, in `on-surface-accent`.
+ * shows.
  */
 export function ItemPin({ pinned, onChange }: ItemPinProps) {
   return (
     <IconButton
       data-slot="item-pin"
-      icon="pin-1"
+      icon={pinned ? 'pined' : 'pin-1'}
       label={pinned ? 'Unpin' : 'Pin'}
       variant="ghost"
       size="s"
       className={
         pinned
-          ? // On the icon itself, so it stays while the button's hover and pressed colors apply.
-            '*:text-on-surface-accent'
+          ? undefined
           : 'pointer-fine:opacity-0 pointer-fine:group-hover/item:opacity-100 pointer-fine:group-has-focus-visible/item:opacity-100'
       }
       onClick={(e) => {
