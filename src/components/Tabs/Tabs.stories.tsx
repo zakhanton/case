@@ -127,6 +127,24 @@ export const Disabled: Story = {
   ),
 };
 
+/** `deselectable`: a click on the selected tab unselects it. For shortcuts to records, where nothing has to be open. */
+export const Deselectable: Story = {
+  render: () => (
+    <div className="w-width40">
+      <Tabs variant="line" defaultValue="noi" deselectable>
+        <TabsList aria-label="Pinned">
+          <TabsTrigger value="noi" icon="database-1">
+            Net operating income
+          </TabsTrigger>
+          <TabsTrigger value="cap-rate" icon="database-1">
+            Cap rate
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </div>
+  ),
+};
+
 /** More tabs than fit: the bar scrolls inside itself, with a shade on the side that has hidden tabs. */
 export const Scrolling: Story = {
   render: () => (

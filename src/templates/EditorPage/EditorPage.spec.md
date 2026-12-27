@@ -16,12 +16,13 @@ Page template for a list whose records are edited right next to it: Settings > F
 | `search` | An `Input` with the `search` leading icon ("Search"; its accessible name says what it matches, "Search by name or reference"). Over the list; takes the width the buttons leave. |
 | `filters` | Right after the search: a "Filter" outline `IconButton` with `filter-alt-2` (funnel), no label so the search keeps its room. What it opens is not specified yet. |
 | `add` | After the filters, over the list: the `primary` button that adds a record (New Formula, `add-round`). |
-| `pinned` | Over the cards, in line with the list's toolbar: a size `s` `Badge` button per pinned record, in the order they were pinned (see Pinned). |
+| `pinned` | Over the cards, in line with the list's toolbar: `line` `Tabs` with `deselectable`, a tab per pinned record, in the order they were pinned (see Pinned). |
 | `list` | One `ItemGroup` of `double` `Item`s with an `ItemTrigger`, so the pin can sit in the item. The open record's item is `selected`, its trigger has `aria-current="true"`. |
 | `listEmpty` | An `Empty` size `s` in place of the list: no records, or no search results with a Clear Search button. The open record stays. |
 | `listTitle` | Name of the list. On a narrow screen it is the page title next to the back button. |
-| `recordId` | Id of the open record. When it changes, the editor starts at the top and the list scrolls to the record's item. |
+| `recordId` | Id of the open record, `''` while none is. When it changes, the editor starts at the top and the list scrolls to the record's item. |
 | `children` | What people edit or read first: a `Widget` per subject. The first has the record's name as its title, never "Settings", its kind as size `s` static badges in the header, and its fields in `EditorFields`. |
+| `recordEmpty` | An `Empty` in place of the cards while no record is open ("Nothing Selected"). |
 | `aside` | `Widget`s that inform about the record: Sources, Used In. Under `children`, or beside them on a wide page. |
 | `footer` | A `FloatingFooter` with the unsaved changes (see Saving). Over the editor, not the list; `height5` stays free under the last card while it shows. |
 | `open`, `onBack` | Narrow screens only: show the record instead of the list, and go back. |
@@ -42,15 +43,16 @@ Page template for a list whose records are edited right next to it: Settings > F
 | Shell | `AppShell`: menu, page header, content area clipped `xxl` left and right, `pb-xxl`. The page itself never scrolls |
 | List | `width23` (368px), full height, in a `Widget` frame with `p-l`; `gap-xl` under its toolbar |
 | List to editor | `gap-xxl` |
-| Editor | The rest of the width. The pinned row is at least `height2`, like the toolbar, then `gap-xl`; cards are `gap-xxl` apart |
+| Editor | The rest of the width. The pinned row is `height3`; the list's toolbar takes the same height, so the list and the cards start on one line. Then `gap-xl`; cards are `gap-xxl` apart |
 | `aside` | Under the other cards. From `lg` (1024px editor width, about a 1920px screen) beside them, `width23` wide |
 | Scroll | The list and the editor each scroll under their own first row, with scroll shades |
 
 ## Pinned
 
 - Hovering an item shows its pin; a click pins the record and does not open it. The pin of a pinned item always shows, in `on-surface-accent`; a click unpins it.
-- Each pinned record is a badge over the cards: its kind's icon and its name, `secondary`, the open one `accent-muted`. A click opens it.
-- Badges wrap to a second line, none is hidden. Nothing pinned: a muted Body S line says how to pin, so the cards stay in place.
+- Each pinned record is a tab over the cards: its kind's icon and its name. A click opens it. The open record's tab is selected; none is while the open record isn't pinned.
+- A click on the selected tab unselects it: nothing is open, its item in the list is not selected either, and the editor shows `recordEmpty`. Unsaved changes stay with the record.
+- When the tabs don't fit, the bar scrolls inside itself. Nothing pinned: a muted Body S line says how to pin, so the cards stay in place.
 
 ## Narrow Screens
 
@@ -59,7 +61,7 @@ The template measures its own content area, not the window.
 | Content area width | Page |
 | --- | --- |
 | From `md` (768px) | List and editor side by side |
-| Below `md` | One at a time. The list takes the page; opening an item shows the record in its place, with the back button and the name of the list in the page header. The pinned badges are between the toolbar and the list. The list keeps its scroll position |
+| Below `md` | One at a time. The list takes the page; opening an item shows the record in its place, with the back button and the name of the list in the page header. The pinned tabs are between the toolbar and the list. Back closes the record, so no item or tab is selected. The list keeps its scroll position |
 
 Fields go one to a line when two don't fit, and a card's header puts its badges under the title.
 
@@ -112,7 +114,7 @@ One card, a group per place, in this order: Formulas, Portfolio Dashboards, Obje
 
 ## Rules
 
-- One list and one open record. A record is always open; on a wide page the editor is never empty.
+- One list and at most one open record. The page starts with one open; only a click on its pinned tab (or Back on a narrow screen) closes it.
 - Cards keep one order: what people edit, then where the data comes from, then where it is used.
 - Read-only settings are text, never disabled inputs.
 - Card titles, names of groups and buttons are Title Case; labels, values and placeholders are sentence case. References use the text style of their place, never a monospace font.

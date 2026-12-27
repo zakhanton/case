@@ -40,6 +40,10 @@ Label text: `body-m` medium. Text tabs have `px-xl`.
 | Disabled | `on-surface-disabled` text, no hover; skipped by the arrow keys | same |
 | Focus | 2px `line-accent` outline inside the tab | same |
 
+## Unselecting
+
+With `deselectable` a click (or Enter, Space) on the selected tab unselects it: `onValueChange` gets `''` and no tab is selected. Only for tabs that are shortcuts to records, such as the pinned formulas of an `EditorPage`, where nothing has to be open. Tabs that switch the views of a page always have one selected.
+
 ## Overflow
 
 When the tabs don't fit, the bar scrolls horizontally inside itself. The scrollbar is hidden; a `height1-5` (24px) shade in the bar's background color covers the edge that has hidden tabs (the shared scroll shades, as in `Container` and `Tooltip`). Selecting a tab (by click or keys) scrolls it into view. Labels never wrap or truncate.
@@ -50,7 +54,7 @@ Tab moves focus to the selected tab and then into the panel. Left and Right arro
 
 ## Rules
 
-- At least two tabs. Keep labels short (one or two words).
+- At least two tabs. Keep labels short (one or two words). `deselectable` tabs that people add themselves are the exception: there can be one, and its label is the record's name as written.
 - Tabs switch content in place; to go to another page use links or buttons.
 - `line` on pages, `default` in containers.
 - One bar per area; don't nest tab bars of the same variant.

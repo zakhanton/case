@@ -149,8 +149,8 @@ export interface EditorPageProps extends Omit<AppShellProps, 'children' | 'skele
   /** The button that adds a record, `primary`, after the filters: "New Formula" with `add-round`. */
   add?: ReactNode;
   /**
-   * Pinned records, over the cards: one size `s` `Badge` button each, the open one `accent-muted`. They wrap when they
-   * don't fit. While nothing is pinned, a muted line that says how to pin. On a narrow screen they are over the list.
+   * Pinned records, over the cards: `line` `Tabs` with `deselectable`, one tab each, the open record's selected. While
+   * nothing is pinned, a muted line that says how to pin. On a narrow screen they are over the list.
    */
   pinned?: ReactNode;
   /**
@@ -162,13 +162,15 @@ export interface EditorPageProps extends Omit<AppShellProps, 'children' | 'skele
   listEmpty?: ReactNode;
   /** Name of the list ("Formulas & Variables"): the page title next to the back button on a narrow screen. */
   listTitle: string;
-  /** Id of the open record. When it changes the editor starts at the top, and the list scrolls to its item. */
+  /** Id of the open record, `''` while none is. When it changes the editor starts at the top, and the list scrolls to its item. */
   recordId: string;
   /**
    * The open record: a `Widget` per subject, top to bottom. The first has the record's name as its title and holds its
    * settings in `EditorFields`.
    */
   children?: ReactNode;
+  /** No record is open: an `Empty` that says to pick one, in place of the cards. */
+  recordEmpty?: ReactNode;
   /**
    * `Widget`s that inform about the record rather than edit it (where it is used). Under `children`; beside them,
    * `width23` wide, once the editor is at least `lg` (1024px).
@@ -213,6 +215,7 @@ export function EditorPage({
   listTitle,
   recordId,
   children,
+  recordEmpty,
   aside,
   open = false,
   onBack,
@@ -231,9 +234,9 @@ export function EditorPage({
   const listLoading = loading === true;
   const recordLoading = Boolean(loading);
 
-  // Always at least as high as the toolbar, so the cards don't move when the first record is pinned.
+  // As high with tabs as without, so the cards don't move when the first record is pinned.
   const pinnedRow = pinned && (
-    <div data-slot="editor-page-pinned" className="flex min-h-height2 shrink-0 flex-wrap items-center gap-l">
+    <div data-slot="editor-page-pinned" className="flex h-height3 shrink-0 items-center gap-l">
       {listLoading
         ? ['w-32', 'w-24', 'w-40'].map((width) => <Skeleton key={width} className={clsx('h-height1-5 rounded-full', width)} />)
         : pinned}
@@ -258,7 +261,8 @@ export function EditorPage({
           className={clsx('min-w-0 flex-col gap-xl', showList ? 'flex' : 'hidden', narrow ? 'flex-1' : 'w-width23 shrink-0')}
         >
           {(search || filters || add) && (
-            <div className="flex shrink-0 items-center gap-l">
+            // With the pinned tabs beside it the toolbar takes their height, so the list and the cards start on one line.
+            <div className={clsx('flex shrink-0 items-center gap-l', !narrow && pinned && 'h-height3')}>
               {search && <div className="min-w-0 flex-1">{search}</div>}
               {filters}
               {add}
@@ -287,7 +291,7 @@ export function EditorPage({
               >
                 <div className={clsx('flex flex-col gap-xxl cq-lg:flex-row cq-lg:items-start', footerShown && 'pb-height5')}>
                   <div className="flex min-w-0 flex-col gap-xxl cq-lg:flex-1">
-                    {recordLoading ? <EditorRecordSkeleton /> : children}
+                    {recordLoading ? <EditorRecordSkeleton /> : recordEmpty || children}
                   </div>
                   {aside && !recordLoading && (
                     <div className="flex min-w-0 flex-col gap-xxl cq-lg:w-width23 cq-lg:shrink-0">{aside}</div>

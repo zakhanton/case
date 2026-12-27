@@ -21,6 +21,7 @@ export const tabsVariants: TabsVariant[] = ['default', 'line'];
 interface TabsContextValue {
   value: string | undefined;
   select: (value: string) => void;
+  deselectable: boolean;
   idFor: (kind: 'tab' | 'panel', value: string) => string;
   variant: TabsVariant;
 }
@@ -37,14 +38,16 @@ export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'default
   value?: string;
   /** Uncontrolled: `value` of the tab selected at first. */
   defaultValue?: string;
-  /** Called with the `value` of the tab the user selects. */
+  /** Called with the `value` of the tab the user selects, or `''` when they unselect it (`deselectable`). */
   onValueChange?: (value: string) => void;
+  /** A click on the selected tab unselects it. For shortcuts to records (pinned formulas), not for views of a page. `''` is no tab. */
+  deselectable?: boolean;
   /** Tab bar look. `default`: segmented pill bar filling the width, for containers. `line`: underline bar, for pages. One size each. */
   variant?: TabsVariant;
 }
 
 /** Root: holds the selected tab and the variant. Contains one `TabsList` and a `TabsContent` per tab, `gap-xxl` apart. */
-export function Tabs({ variant = 'default', value: valueProp, defaultValue, onValueChange, className, children, ...rest }: TabsProps) {
+export function Tabs({ variant = 'default', value: valueProp, defaultValue, onValueChange, deselectable = false, className, children, ...rest }: TabsProps) {
   const [inner, setInner] = useState(defaultValue);
   const value = valueProp ?? inner;
   const base = useId();
@@ -60,7 +63,7 @@ export function Tabs({ variant = 'default', value: valueProp, defaultValue, onVa
     [base],
   );
   return (
-    <TabsContext.Provider value={{ value, select, idFor, variant }}>
+    <TabsContext.Provider value={{ value, select, deselectable, idFor, variant }}>
       <div {...rest} className={clsx('flex min-w-0 flex-col gap-xxl', className)}>
         {children}
       </div>
@@ -113,7 +116,8 @@ export function TabsList({ className, children, ...rest }: TabsListProps) {
     if (!next) return;
     e.preventDefault();
     next.focus();
-    next.click();
+    // The only tab: a click would unselect it.
+    if (next !== tabs[i]) next.click();
   };
 
   return (
@@ -180,7 +184,7 @@ const triggers: Record<TabsVariant, { base: string; text: string; iconOnly: stri
 
 /** One tab in the bar: text, icon + text, or icon only. */
 export function TabsTrigger({ value, icon, label, disabled, className, children, onClick, ...rest }: TabsTriggerProps) {
-  const { value: selectedValue, select, idFor, variant } = useTabs('TabsTrigger');
+  const { value: selectedValue, select, deselectable, idFor, variant } = useTabs('TabsTrigger');
   const selected = selectedValue === value;
   const iconOnly = children === undefined || children === null;
   const ref = useRef<HTMLButtonElement>(null);
@@ -207,11 +211,12 @@ export function TabsTrigger({ value, icon, label, disabled, className, children,
       aria-controls={idFor('panel', value)}
       aria-label={iconOnly ? label : undefined}
       title={iconOnly ? label : undefined}
-      tabIndex={selected ? 0 : -1}
+      // Nothing selected: every tab takes focus, so the keyboard still reaches the bar.
+      tabIndex={selected || !selectedValue ? 0 : -1}
       disabled={disabled}
       onClick={(e) => {
         onClick?.(e);
-        if (!e.defaultPrevented) select(value);
+        if (!e.defaultPrevented) select(selected && deselectable ? '' : value);
       }}
       {...rest}
       className={clsx(

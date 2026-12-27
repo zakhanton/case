@@ -24,6 +24,7 @@ import {
   ItemTrigger,
 } from '../../components/Item';
 import { Label } from '../../components/Label';
+import { Tabs, TabsList, TabsTrigger } from '../../components/Tabs';
 import { Tooltip } from '../../components/Tooltip';
 import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
 import { FloatingPopup } from '../../lib/floating';
@@ -93,35 +94,44 @@ function UsedInBadge({ entry, all }: { entry: Entry; all: Entry[] }) {
   );
 }
 
-/** The pinned entries, over the open one: a click opens it. */
-function PinnedBadges({
+/** The pinned entries, over the open one: a click opens it, a click on the open one closes it. */
+function PinnedTabs({
   ids,
   entries,
   current,
   onOpen,
+  onClose,
 }: {
   ids: string[];
   entries: Entry[];
   current: string;
   onOpen: (id: string) => void;
+  onClose: () => void;
 }) {
   if (!ids.length)
     return <p className="text-body-s text-on-surface-muted">Pin formulas and variables in the list to open them from here.</p>;
-  return ids.map((id) => {
-    const entry = entries.find((e) => e.id === id);
-    if (!entry) return null;
-    return (
-      <Badge
-        key={id}
-        variant={id === current ? 'accent-muted' : 'secondary'}
-        interactive
-        leadingIcon={kinds[entry.kind].icon}
-        label={entry.name}
-        aria-current={id === current || undefined}
-        onClick={() => onOpen(id)}
-      />
-    );
-  });
+  return (
+    <Tabs
+      variant="line"
+      deselectable
+      value={ids.includes(current) ? current : ''}
+      onValueChange={(id) => (id ? onOpen(id) : onClose())}
+      className="flex-1"
+    >
+      <TabsList aria-label="Pinned">
+        {ids.map((id) => {
+          const entry = entries.find((e) => e.id === id);
+          return (
+            entry && (
+              <TabsTrigger key={id} value={id} icon={kinds[entry.kind].icon}>
+                {entry.name}
+              </TabsTrigger>
+            )
+          );
+        })}
+      </TabsList>
+    </Tabs>
+  );
 }
 
 /** What kind of entry it is, in the header of its first card. */
@@ -455,7 +465,7 @@ function UsedIn({ entry, entries, onOpen }: { entry: Entry; entries: Entry[]; on
 const NEW = 'new';
 
 export interface FormulasPageProps {
-  /** Id (reference) of the formula or variable open at first; `new` for a new formula. */
+  /** Id (reference) of the formula or variable open at first; `new` for a new formula, `''` for none. */
   defaultOpen?: string;
   /** Unsaved changes of that formula at first. */
   defaultChanges?: Partial<FormulaDraft>;
@@ -509,6 +519,11 @@ export function FormulasPage({
     if (id === NEW && !isNew) setPrevious(current);
     setCurrent(id);
     setRecord(true);
+  };
+  /** Nothing open. Unsaved changes stay with their formula. */
+  const close = () => {
+    setCurrent('');
+    setRecord(false);
   };
   const change = (part: Partial<FormulaDraft>) => setDrafts({ ...drafts, [current]: { ...draft, ...part } });
   const dropDraft = () => setDrafts(({ [current]: _, ...rest }) => rest);
@@ -564,7 +579,7 @@ export function FormulasPage({
           New Formula
         </Button>
       }
-      pinned={<PinnedBadges ids={pinned} entries={entries} current={current} onOpen={open} />}
+      pinned={<PinnedTabs ids={pinned} entries={entries} current={current} onOpen={open} onClose={close} />}
       list={
         <EntryList
           entries={listed}
@@ -596,8 +611,22 @@ export function FormulasPage({
       }
       listTitle={LIST_TITLE}
       recordId={current}
+      recordEmpty={
+        !entry &&
+        !isNew && (
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Icon name="database-1" />
+              </EmptyMedia>
+              <EmptyTitle>Nothing Selected</EmptyTitle>
+              <EmptyDescription>Select a formula or variable in the list to see its settings.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )
+      }
       open={record}
-      onBack={() => setRecord(false)}
+      onBack={close}
       loading={loading}
       aside={
         entry && (

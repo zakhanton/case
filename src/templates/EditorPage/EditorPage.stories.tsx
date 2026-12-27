@@ -21,7 +21,8 @@ type Story = StoryObj<typeof meta>;
 /**
  * A formula open (Settings > Formulas & Variables): on the left every formula and variable by name, under the search,
  * the Filter button and New Formula; on the right the settings of the open one under its name, its expression, and
- * where it is used. Hover an item in the list to pin it: pinned ones are badges over the cards. Edit anything: the
+ * where it is used. Hover an item in the list to pin it: pinned ones are tabs over the cards, a click on the
+ * selected tab closes the formula. Edit anything: the
  * floating footer counts the changes, with Save Changes and Discard Changes.
  */
 export const Default: Story = {};
@@ -64,9 +65,14 @@ export const WithErrors: Story = {
   ),
 };
 
-/** Nothing pinned: a line in place of the badges says how to pin. */
+/** Nothing pinned: a line in place of the tabs says how to pin. */
 export const NothingPinned: Story = {
   render: () => <FormulasPage defaultPinned={[]} />,
+};
+
+/** Nothing open, after a click on the selected tab: an `Empty` in place of the cards. */
+export const NothingSelected: Story = {
+  render: () => <FormulasPage defaultOpen="" />,
 };
 
 /** New Formula: the same editor, empty, without Used In. Save Formula turns on once it has a name, a reference and a valid expression. */
@@ -84,9 +90,10 @@ export const Loading: Story = {
   render: () => <FormulasPage loading />,
 };
 
-/** Phone (384px): the list takes the page, under the toolbar and the pinned badges. Open an item to see it in place of the list. */
+/** Phone (384px): the list takes the page, under the toolbar and the pinned tabs. Open an item to see it in place of the list. */
 export const Mobile: Story = {
   decorators: [deviceFrame('phone')],
+  render: () => <FormulasPage defaultOpen="" />,
 };
 
 /** Phone, a formula open: a back button to the list in the page header, one field to a line. */
