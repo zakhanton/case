@@ -214,7 +214,7 @@ export interface ItemPinProps {
 }
 
 /**
- * Pin toggle in `ItemActions`: a size `s` `ghost` `IconButton`, `pin-1` while off and `pined` while on. Off, it shows only while people hover the
+ * Pin toggle in `ItemActions`: a size `s` `ghost` `IconButton`, `pin-1` while off and `pined-fill` while on. Off, it shows only while people hover the
  * item or reach it with the keyboard (always on a touch screen, which has no hover) and keeps its room. On, it always
  * shows.
  */
@@ -222,7 +222,7 @@ export function ItemPin({ pinned, onChange }: ItemPinProps) {
   return (
     <IconButton
       data-slot="item-pin"
-      icon={pinned ? 'pined' : 'pin-1'}
+      icon={pinned ? 'pined-fill' : 'pin-1'}
       label={pinned ? 'Unpin' : 'Pin'}
       variant="ghost"
       size="s"

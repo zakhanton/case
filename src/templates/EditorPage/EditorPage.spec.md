@@ -49,7 +49,7 @@ Page template for a list whose records are edited right next to it: Settings > F
 
 ## Pinned
 
-- Hovering an item shows its pin; a click pins the record and does not open it. The pin of a pinned item always shows, with the `pined` icon; a click unpins it.
+- Hovering an item shows its pin; a click pins the record and does not open it. The pin of a pinned item always shows, with the `pined-fill` icon; a click unpins it.
 - Each pinned record is a tab over the cards: its kind's icon, its name, then its pin (`ItemPin` as the tab's `trailing` button). A click on the pin unpins the record: its tab goes, and it stays open if it was. A click on the tab opens it. The open record's tab is selected; none is while the open record isn't pinned.
 - A click on the selected tab unselects it: nothing is open, its item in the list is not selected either, and the editor shows `recordEmpty`. Unsaved changes stay with the record.
 - When the tabs don't fit, the bar scrolls inside itself. Nothing pinned: a muted Body S line says how to pin, so the cards stay in place.
