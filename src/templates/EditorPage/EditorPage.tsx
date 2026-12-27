@@ -149,8 +149,9 @@ export interface EditorPageProps extends Omit<AppShellProps, 'children' | 'skele
   /** The button that adds a record, `primary`, after the filters: an `IconButton` with `add-round`, labeled "New Formula". */
   add?: ReactNode;
   /**
-   * Pinned records, over the cards: `line` `Tabs` with `deselectable`, one tab each, the open record's selected. While
-   * nothing is pinned, a muted line that says how to pin. On a narrow screen they are over the list.
+   * Pinned records, over the cards: `line` `Tabs` with `deselectable`, one tab each, the open record's selected. `false`
+   * while nothing is pinned: their row stays empty, so the cards don't move with the first pin. On a narrow screen
+   * they are over the list, without an empty row.
    */
   pinned?: ReactNode;
   /**
@@ -235,7 +236,7 @@ export function EditorPage({
   const recordLoading = Boolean(loading);
 
   // As high with tabs as without, so the cards don't move when the first record is pinned.
-  const pinnedRow = pinned && (
+  const pinnedRow = pinned !== undefined && (pinned || !narrow) && (
     <div data-slot="editor-page-pinned" className="flex h-height3 shrink-0 items-center gap-l">
       {listLoading
         ? ['w-32', 'w-24', 'w-40'].map((width) => <Skeleton key={width} className={clsx('h-height1-5 rounded-full', width)} />)
@@ -262,7 +263,7 @@ export function EditorPage({
         >
           {(search || filters || add) && (
             // With the pinned tabs beside it the toolbar takes their height, so the list and the cards start on one line.
-            <div className={clsx('flex shrink-0 items-center gap-l', !narrow && pinned && 'h-height3')}>
+            <div className={clsx('flex shrink-0 items-center gap-l', !narrow && pinnedRow && 'h-height3')}>
               {search && <div className="min-w-0 flex-1">{search}</div>}
               {filters}
               {add}

@@ -65,7 +65,7 @@ export const WithErrors: Story = {
   ),
 };
 
-/** Nothing pinned: a line in place of the tabs says how to pin. */
+/** Nothing pinned: the row of the tabs stays empty, so the cards don't move with the first pin. */
 export const NothingPinned: Story = {
   render: () => <FormulasPage defaultPinned={[]} />,
 };

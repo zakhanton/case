@@ -110,8 +110,6 @@ function PinnedTabs({
   onClose: () => void;
   onUnpin: (id: string) => void;
 }) {
-  if (!ids.length)
-    return <p className="text-body-s text-on-surface-muted">Pin formulas and variables in the list to open them from here.</p>;
   return (
     <Tabs
       variant="line"
@@ -585,14 +583,16 @@ export function FormulasPage({
         <IconButton icon="add-round" label="New Formula" variant="primary" onClick={() => open(NEW)} />
       }
       pinned={
-        <PinnedTabs
-          ids={pinned}
-          entries={entries}
-          current={current}
-          onOpen={open}
-          onClose={close}
-          onUnpin={(id) => pin(id, false)}
-        />
+        pinned.length > 0 && (
+          <PinnedTabs
+            ids={pinned}
+            entries={entries}
+            current={current}
+            onOpen={open}
+            onClose={close}
+            onUnpin={(id) => pin(id, false)}
+          />
+        )
       }
       list={
         <EntryList
