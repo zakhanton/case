@@ -2,12 +2,14 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type HTMLAttributes,
   type MouseEventHandler,
   type ReactNode,
 } from 'react';
 import clsx from 'clsx';
+import { popupIsOpen } from '../../lib/layers';
 import { ScrollShade, useScrollShades } from '../../lib/scrollShades';
 import { useShellLayout } from '../../lib/shellLayout';
 import { Avatar } from '../Avatar';
@@ -459,15 +461,25 @@ export interface NavigationSubmenuProps extends Omit<HTMLAttributes<HTMLDivEleme
 export function NavigationSubmenu({ title, onClose, actions, className, children, ...rest }: NavigationSubmenuProps) {
   const { ref, shades, update } = useScrollShades();
   const { drawer } = useNavigation();
+  const opener = useRef<HTMLElement | null>(null);
+  const latest = useRef(onClose);
+  latest.current = onClose;
+  // Closed without opening a page: the focus goes back to the menu item.
+  const close = () => {
+    latest.current?.();
+    requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }));
+  };
+  const closeOnEscape = useRef(close);
+  closeOnEscape.current = close;
   useEffect(() => {
-    if (!onClose) return;
+    if (document.activeElement !== document.body) opener.current = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => {
       // A popup opened from the panel closes first.
-      if (e.key === 'Escape' && !document.querySelector('[data-slot="floating-popup"]')) onClose();
+      if (e.key === 'Escape' && latest.current && !popupIsOpen()) closeOnEscape.current();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, []);
   return (
     <div
       role="dialog"
@@ -480,13 +492,13 @@ export function NavigationSubmenu({ title, onClose, actions, className, children
       {drawer ? (
         // In a drawer the submenu covers the menu: Back to Menu on the left returns to it, the actions move right.
         <div className="flex h-height4 shrink-0 items-center gap-l px-xl">
-          <NavigationBack onClick={onClose} />
+          <NavigationBack onClick={close} />
           <div className="ml-auto flex items-center gap-l">{actions}</div>
         </div>
       ) : (
         <div className="flex h-height4 shrink-0 items-center gap-l px-xl">
           {actions}
-          <IconButton icon="close-round" label="Close" variant="ghost" className="ml-auto" onClick={onClose} />
+          <IconButton icon="close-round" label="Close" variant="ghost" className="ml-auto" onClick={close} />
         </div>
       )}
       <div className="relative flex min-h-0 flex-1 flex-col">

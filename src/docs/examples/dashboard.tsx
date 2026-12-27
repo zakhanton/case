@@ -5,7 +5,7 @@ import { FavoriteButton, IconButton } from '../../components/Button';
 import { FilterBadge, type FilterKind, type FilterOption } from '../../components/FilterBadge';
 import { PageHeader } from '../../components/Header';
 import { ObjectFilters, type QuickFilterOption, type SavedFilterOption } from '../../components/ObjectFilters';
-import { PeriodPicker, resolvePeriod, type PeriodValue } from '../../components/PeriodPicker';
+import { PeriodPicker, periodFromDate, resolvePeriod, type PeriodValue } from '../../components/PeriodPicker';
 import { DashboardPage } from '../../templates/DashboardPage';
 import { DashboardDataContext, assetMetrics, useDashboardData } from './dashboardData';
 import { PortalNavigation } from './navigation';
@@ -233,7 +233,11 @@ const dateKey = (value: PeriodValue) => {
  * A saved filter sets both. It stays applied until objects or legal entities are changed by hand; a new dashboard date
  * checks its conditions again.
  */
-export function useDashboardFilters(initialObjects: string[] = ['riverside'], initialSavedFilter: string | null = null) {
+export function useDashboardFilters(
+  initialObjects: string[] = ['riverside'],
+  initialSavedFilter: string | null = null,
+  initialDate: PeriodValue = 'yesterday',
+) {
   const initial = savedFilters.find((f) => f.id === initialSavedFilter);
   const [selection, setSelection] = useState<Selection>(() =>
     initial
@@ -241,7 +245,7 @@ export function useDashboardFilters(initialObjects: string[] = ['riverside'], in
       : { objects: initialObjects, entities: entityOptions(assetsOf(initialObjects)).map((e) => e.id) },
   );
   const [savedFilter, setSavedFilter] = useState(initial?.id ?? null);
-  const [date, setDateValue] = useState<PeriodValue>('yesterday');
+  const [date, setDateValue] = useState<PeriodValue>(initialDate);
   const { objects, entities } = selection;
   const assets = assetsOf(objects);
 
@@ -309,6 +313,8 @@ function selectedAssets(assets: string[], entities: string[]) {
 export interface PortfolioDashboardProps {
   /** `DashboardRow`s. Widget date pickers in them follow the date in the header. */
   children?: ReactNode | ((selection: { objects: string[]; loading: boolean }) => ReactNode);
+  /** Date at the start: the day an alert was triggered on. Default yesterday. */
+  initialDate?: Date;
   /** Objects selected at the start. Default one asset, Riverside Lofts. */
   initialObjects?: string[];
   /** Start with one header dropdown open. For previews. */
@@ -338,6 +344,7 @@ export interface PortfolioDashboardProps {
 export function PortfolioDashboard({
   children,
   initialObjects,
+  initialDate,
   initialSavedFilter,
   open,
   loading,
@@ -350,7 +357,11 @@ export function PortfolioDashboard({
 }: PortfolioDashboardProps) {
   const [favorite, setFavorite] = useState(false);
   const [favoriteObjects, setFavoriteObjects] = useState(['riverside', 'harbor', 'elm', 'fund-sunbelt', 'segment-texas']);
-  const filters = useDashboardFilters(initialObjects, initialSavedFilter);
+  const filters = useDashboardFilters(
+    initialObjects,
+    initialSavedFilter,
+    initialDate && periodFromDate(initialDate, asOfPresets),
+  );
   const figures = useDashboardData(selectedAssets(filters.assets, filters.entities), filters.day);
   const header = (
     <PageHeader

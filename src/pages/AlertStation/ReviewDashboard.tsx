@@ -1,22 +1,36 @@
 import type { ReactNode } from 'react';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
+import { Chart } from '../../components/Chart';
 import { KpiCard, type KpiDelta } from '../../components/KpiCard';
 import { crossedThreshold } from '../../components/ThresholdBuilder';
+import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
 import { PortfolioDashboard } from '../../docs/examples/dashboard';
 import { DashboardChart, DashboardKpi, DashboardStatement } from '../../docs/examples/dashboardData';
-import { AsOfDate, ChartWidget } from '../../docs/examples/realEstate';
+import { useAsOfDate, widgetActions } from '../../docs/examples/realEstate';
 import { DashboardItem, DashboardRow } from '../../templates/DashboardPage';
-import { chartRows, dashboardOf, formatValue, seriesOf, thresholdText, type TriggeredAlert } from './alerts';
+import { chartRows, dashboardOf, formatValue, levelText, yearOf, type TriggeredAlert } from './alerts';
 import type { Review } from './AlertPanel';
-import { sentence, thresholdLines, titleCase } from './parts';
+import { chartFormat, sentence, thresholdLines, titleCase, yearTitle } from './parts';
 
-const occupancy = 'operational.current_physical_occupancy';
+/** The dashboard's own KPI cards, by the formula they show: the alert's card takes the place of its own. */
+const ownKpis = [
+  { metric: 'noi', reference: 'operational.noi' },
+  { metric: 'occupancy', reference: 'operational.current_physical_occupancy' },
+  { metric: 'arrears', reference: '' },
+] as const;
+
+interface AlertWidgetProps {
+  triggered: TriggeredAlert;
+  objects: string[];
+  loading: boolean;
+}
 
 /** The KPI card of the alert's formula or variable, marked while its value is past a threshold. */
-function AlertKpi({ triggered: t, objects, loading }: { triggered: TriggeredAlert; objects: string[]; loading: boolean }) {
+function AlertKpi({ triggered: t, objects, loading }: AlertWidgetProps) {
+  const { picker, day } = useAsOfDate('yesterday', 'end');
   const { entry, alert } = t;
-  const series = seriesOf(alert.reference, objects);
+  const series = yearOf(alert.reference, objects, day);
   const [value, before] = [series[11], series[10]];
   const crossed = crossedThreshold(value, alert.thresholds);
   const change = value - before;
@@ -34,14 +48,42 @@ function AlertKpi({ triggered: t, objects, loading }: { triggered: TriggeredAler
     <KpiCard
       label={entry.name}
       info={entry.description}
-      date={<AsOfDate align="end" />}
+      date={picker}
       loading={loading}
       value={formatValue(entry, value)}
-      alert={crossed && { label: thresholdText(entry, crossed), level: crossed.level }}
+      alert={crossed && { label: levelText(entry, crossed), level: crossed.level }}
       delta={delta}
       comparison="vs last month"
       trend={series}
     />
+  );
+}
+
+/** The 12 months behind that card, with the thresholds. */
+function AlertChart({ triggered: t, objects, loading }: AlertWidgetProps) {
+  const { picker, day, changed } = useAsOfDate();
+  return (
+    <Widget aria-busy={loading || undefined}>
+      <WidgetHeader
+        title={`${titleCase(t.entry.name)}, ${yearTitle(day)}`}
+        info={t.entry.description}
+        actions={widgetActions}
+        date={picker}
+        dateChanged={changed}
+      />
+      <WidgetBody>
+        <Chart
+          type="area"
+          data={chartRows(t.alert.reference, objects, day)}
+          category="month"
+          series={[{ key: 'value', name: t.entry.name }]}
+          format={chartFormat(t.entry)}
+          reference={thresholdLines(t.entry, t.alert.thresholds)}
+          loading={loading}
+          aria-label={`${t.entry.name} by month with the thresholds`}
+        />
+      </WidgetBody>
+    </Widget>
   );
 }
 
@@ -82,6 +124,7 @@ export function ReviewDashboard({
       backTitle="Alert Station"
       onBack={onBack}
       initialObjects={[t.object.id]}
+      initialDate={t.day}
       alert={
         review ? (
           <Alert
@@ -124,26 +167,16 @@ export function ReviewDashboard({
         <>
           <DashboardRow>
             <AlertKpi triggered={t} objects={objects} loading={loading} />
-            <DashboardKpi metric="noi" />
-            <DashboardKpi metric={t.alert.reference === occupancy ? 'arrears' : 'occupancy'} />
+            {ownKpis
+              .filter((k) => k.reference !== t.alert.reference)
+              .slice(0, 2)
+              .map((k) => (
+                <DashboardKpi key={k.metric} metric={k.metric} />
+              ))}
           </DashboardRow>
           <DashboardRow>
             <DashboardItem width="two-thirds">
-              <ChartWidget
-                title={titleCase(t.entry.name)}
-                info={t.entry.description}
-                date="yesterday"
-                period="segmented"
-                loading={loading}
-                chart={{
-                  type: 'area',
-                  data: chartRows(t.alert.reference, objects),
-                  category: 'month',
-                  series: [{ key: 'value', name: t.entry.name }],
-                  format: (v) => formatValue(t.entry, v),
-                  reference: thresholdLines(t.entry, t.alert.thresholds),
-                }}
-              />
+              <AlertChart triggered={t} objects={objects} loading={loading} />
             </DashboardItem>
             <DashboardChart metric="leaseExpiry" title="Lease Expiry Profile" date="yesterday" />
           </DashboardRow>

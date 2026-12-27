@@ -1,7 +1,7 @@
 // Small parts the Alert Station's pages share.
 import { useCallback, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Badge, type BadgeSize } from '../../components/Badge';
-import type { ChartReference } from '../../components/Chart';
+import { formatPercent, type ChartReference } from '../../components/Chart';
 import { Container } from '../../components/Container';
 import { PopupHeader } from '../../components/Header';
 import { Icon } from '../../components/Icon';
@@ -9,7 +9,8 @@ import { Item, ItemContent, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } fro
 import { levelLabel, thresholdNumber, type Threshold, type ThresholdLevel } from '../../components/ThresholdBuilder';
 import type { Entry } from '../../docs/examples/formulasVariables';
 import { FloatingPopup } from '../../lib/floating';
-import { dashboardOf, formatValue, textDate, thresholdPhrase, type TriggeredAlert } from './alerts';
+import { exampleYesterday } from '../../docs/examples/realEstate';
+import { dashboardOf, formatLimit, formatValue, levelText, textDate, thresholdPhrase, type TriggeredAlert } from './alerts';
 
 /** Status badge of a level: "Critical" or "Warning". */
 export function LevelBadge({ level, size = 'xs' }: { level: ThresholdLevel; size?: BadgeSize }) {
@@ -24,7 +25,7 @@ export const thresholdLines = (entry: Entry | undefined, thresholds: Threshold[]
     return [
       {
         value,
-        label: `${levelLabel[t.level]} ${thresholdPhrase(entry, t)}`,
+        label: levelText(entry, t),
         tone: t.level === 'critical' ? 'danger' : 'warning',
       } as const,
     ];
@@ -34,8 +35,39 @@ export const thresholdLines = (entry: Entry | undefined, thresholds: Threshold[]
 export const valueText = (t: TriggeredAlert) =>
   `${formatValue(t.entry, t.value)}, ${thresholdPhrase(t.entry, t.threshold)}`;
 
-/** "Current physical occupancy is 88.9%, below 90% since 12/04/2026." */
-export const sentence = (t: TriggeredAlert) => `${t.entry.name} is ${valueText(t)} since ${textDate(t.since)}.`;
+/** Whether a triggered alert is from an earlier day than the latest values. */
+const isPast = (t: TriggeredAlert) => t.day < exampleYesterday;
+
+/** "Current physical occupancy is 88.9%, below 90% since 12/04/2026.", or how it was on an earlier day. */
+export const sentence = (t: TriggeredAlert) =>
+  isPast(t)
+    ? `${t.entry.name} was ${formatValue(t.entry, t.value)} on ${textDate(t.day)}, ${thresholdPhrase(t.entry, t.threshold)} since ${textDate(t.since)}.`
+    : `${t.entry.name} is ${valueText(t)} since ${textDate(t.since)}.`;
+
+/** Title of 12 months of values up to a day. */
+export const yearTitle = (day: Date) => (day < exampleYesterday ? `12 Months to ${textDate(day)}` : 'Last 12 Months');
+
+/** How a chart writes the values of an entry: like a limit, percentages with one decimal at most. */
+export const chartFormat = (entry: Entry | undefined) => (v: number) =>
+  entry?.valueType === 'percentage' ? formatPercent(v) : formatLimit(entry, v);
+
+/**
+ * Moves the focus when the control that had it is gone after a change: to the first of these places that is on the
+ * page. Call it with the change, while the control still has the focus.
+ */
+export function keepFocus(...selectors: string[]) {
+  // Within this app: a page of examples can show several.
+  const scope = document.activeElement?.closest('[data-slot="app-shell"]')?.parentElement ?? document;
+  requestAnimationFrame(() => {
+    if (document.activeElement && document.activeElement !== document.body) return;
+    const found = selectors.map((s) => scope.querySelector<HTMLElement>(s)).find(Boolean);
+    found?.focus({ preventScroll: true });
+  });
+}
+/** Where the focus goes on a new page: the alert to review, else the content. */
+export const PAGE = ['[data-slot="dashboard-page-alert"]', 'main'];
+/** The settings of the open alert. */
+export const RECORD = ['[data-slot="editor-page-record"]', 'main'];
 
 /** Short words that stay lowercase inside a title. */
 const minor = new Set('a an the and or of on per to in by for vs'.split(' '));

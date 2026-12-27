@@ -108,8 +108,13 @@ export function SelectInput({
     const field = e.currentTarget.querySelector<HTMLElement>('input');
     const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[data-slot="item"]')];
     const searching = field !== null && document.activeElement === field;
-    // Enter in the search field picks the first match; Home and End move the text cursor there.
-    if (searching && e.key === 'Enter') return items[0]?.click();
+    // Enter in the search field picks the first match, and nothing before people type; Home and End move the text
+    // cursor there. The key press must not reach the input's button, which gets the focus as the list closes.
+    if (searching && e.key === 'Enter') {
+      e.preventDefault();
+      if (q) items[0]?.click();
+      return;
+    }
     if (searching && e.key !== 'ArrowDown') return;
     const at = items.indexOf(document.activeElement as HTMLElement);
     const to =

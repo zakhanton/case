@@ -73,7 +73,8 @@ export function ThresholdBuilder({
   };
   const remove = (at: string) => {
     onChange(value.filter((t) => t.id !== at));
-    root.current?.querySelector<HTMLElement>('[data-slot="threshold-add"] button')?.focus();
+    // After the update: with all pairs in use the button was still disabled.
+    requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('[data-slot="threshold-add"] button')?.focus());
   };
 
   return (

@@ -152,11 +152,36 @@ function ChartSkeleton() {
   );
 }
 
+/** A table widget's loading shape inside a real `Widget` frame: title, then rows of `height2` like its records. */
+function TableSkeleton({ rows }: { rows: number }) {
+  return (
+    <Widget>
+      <div className="flex h-height3 items-center px-xxl">
+        <SkeletonText textStyle="h5" className="w-1/4" />
+      </div>
+      {Array.from({ length: rows }, (_, r) => (
+        <div key={r} className="flex h-height2 items-center gap-xxl border-t border-line px-xxl">
+          {['w-1/4', 'w-1/3', 'w-1/4', 'w-1/3'].map((width, c) => (
+            <div key={c} className="min-w-0 flex-1">
+              <SkeletonText className={width} />
+            </div>
+          ))}
+        </div>
+      ))}
+    </Widget>
+  );
+}
+
+export interface DashboardPageSkeletonProps {
+  /** Rows of a full-width table widget between the KPI cards and the charts, for a dashboard that has one there. */
+  tableRows?: number;
+}
+
 /**
  * Default loading content of a dashboard: a row of three KPI cards and a row with a two-thirds and a one-third
  * chart widget, as `Skeleton`s in real `Widget` frames, laid out by the same grid as the real dashboard.
  */
-export function DashboardPageSkeleton() {
+export function DashboardPageSkeleton({ tableRows = 0 }: DashboardPageSkeletonProps) {
   return (
     <DashboardGrid>
       <DashboardRow>
@@ -164,6 +189,11 @@ export function DashboardPageSkeleton() {
         <KpiSkeleton />
         <KpiSkeleton />
       </DashboardRow>
+      {tableRows > 0 && (
+        <DashboardRow>
+          <TableSkeleton rows={tableRows} />
+        </DashboardRow>
+      )}
       <DashboardRow>
         <DashboardItem width="two-thirds">
           <ChartSkeleton />
@@ -210,7 +240,8 @@ export function DashboardPage({ skeleton, date, alert, children, ...shell }: Das
     <AppShell {...shell} skeleton={skeleton ?? <DashboardPageSkeleton />}>
       <DashboardDateProvider date={date}>
         {alert && (
-          <div data-slot="dashboard-page-alert" className="pb-xxl">
+          // `tabIndex`: people came for the alert, so it gets the focus when the page opens from another one.
+          <div data-slot="dashboard-page-alert" tabIndex={-1} className="pb-xxl outline-none">
             {alert}
           </div>
         )}

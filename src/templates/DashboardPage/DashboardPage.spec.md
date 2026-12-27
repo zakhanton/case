@@ -20,7 +20,7 @@ Page template for dashboards: an `AppShell` whose content area holds a grid of r
 | `DashboardItem` | Wraps an item to set its `width`: `third`, `half`, `two-thirds` or `full`. Items without a `width` share what the others leave, evenly: 1 item full, 2 halves, 3 thirds, and next to a `two-thirds` item a third. |
 | `DashboardGrid` | The rows' container (used by `DashboardPage`; on its own only outside a page, like the Breakpoints example). |
 | `loading` | First load, before the rows are known: the content area shows `skeleton` and gets `aria-busy`. Menu and page header stay. |
-| `skeleton` | Placeholder while `loading`. Default `DashboardPageSkeleton`: a row of three KPI cards and a two-thirds + one-third chart row, `Skeleton`s in real `Widget` frames. |
+| `skeleton` | Placeholder while `loading`. Default `DashboardPageSkeleton`: a row of three KPI cards and a two-thirds + one-third chart row, `Skeleton`s in real `Widget` frames. `tableRows` adds a full-width table widget between them. |
 
 ## Header
 

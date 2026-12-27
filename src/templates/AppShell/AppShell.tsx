@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
+import { popupIsOpen } from '../../lib/layers';
 import { ScrollShade, useScrollShades } from '../../lib/scrollShades';
 import { ShellLayoutContext, SidePanelContext, useNarrowerThan } from '../../lib/shellLayout';
 import { Skeleton, SkeletonText } from '../../components/Skeleton';
@@ -112,8 +113,8 @@ export function AppShell({
     if (!menuOpen) return;
     opener.current = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => {
-      // A popup opened from the drawer closes first.
-      if (e.key === 'Escape' && !document.querySelector('[data-slot="floating-popup"]')) setOpen(false);
+      // A popup or submenu opened from the drawer closes first.
+      if (e.key === 'Escape' && !popupIsOpen() && !root.current?.querySelector('[data-slot="navigation-submenu"]')) setOpen(false);
     };
     document.addEventListener('keydown', onKey);
     return () => {
@@ -139,7 +140,14 @@ export function AppShell({
           {header}
           {/* `isolate`: the content is one layer, under the header's dropdowns and an overlaid side panel. */}
           <div className="relative isolate mx-xxl min-h-0 flex-1">
-            <main ref={ref} onScroll={update} aria-busy={loading || undefined} className="h-full overflow-auto pb-xxl">
+            {/* `tabIndex`: a page opened by a control that is gone gets the focus here. */}
+            <main
+              ref={ref}
+              tabIndex={-1}
+              onScroll={update}
+              aria-busy={loading || undefined}
+              className="h-full overflow-auto pb-xxl outline-none"
+            >
               {loading ? (skeleton ?? <AppShellSkeleton />) : children}
             </main>
             <ScrollShade edge="top" show={shades.start} className="from-surface" />

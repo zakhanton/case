@@ -38,6 +38,13 @@ export interface MultiSelectProps {
   onChange: (value: string[]) => void;
   /** Placeholder of the search field in the list, sentence case. Give it for more than 8 options. */
   search?: string;
+  /**
+   * Text for a whole group, by `group`: `{ Assets: 'All assets' }`, sentence case. The group's list starts with it, and
+   * once everything in the group is picked one badge stands for all of it.
+   */
+  allLabels?: Record<string, string>;
+  /** Most badges the field shows. The rest are behind an "8 more" badge that opens the list. Default: every badge. */
+  limit?: number;
   /** Caption under the field, sentence case: what is missing. */
   error?: string;
   disabled?: boolean;
@@ -57,6 +64,8 @@ export function MultiSelect({
   value,
   onChange,
   search,
+  allLabels = {},
+  limit = Infinity,
   error,
   disabled = false,
   defaultOpen = false,
@@ -80,8 +89,8 @@ export function MultiSelect({
     setQuery('');
     if (refocus) button.current?.querySelector('button')?.focus();
   };
-  const remove = (picked: string) => {
-    onChange(value.filter((v) => v !== picked));
+  const remove = (picked: string[]) => {
+    onChange(value.filter((v) => !picked.includes(v)));
     // The badge is gone: the focus goes to the button, not to the top of the page.
     button.current?.querySelector('button')?.focus();
   };
@@ -90,6 +99,23 @@ export function MultiSelect({
   const shown = q ? options.filter((o) => `${o.label} ${o.description ?? ''}`.toLowerCase().includes(q)) : options;
   const groups = [...new Set(shown.map((o) => o.group ?? ''))];
   const variant = options.some((o) => o.description) ? 'double' : 'single';
+
+  /** Values of a group that has a text for all of it. */
+  const wholeGroup = (group?: string) => (group && allLabels[group] ? options.filter((o) => o.group === group).map((o) => o.value) : []);
+  const isWhole = (values: string[]) => values.length > 0 && values.every((v) => value.includes(v));
+  // One badge per pick, and one for a group that is picked as a whole, in the place of its first pick.
+  const badges: { key: string; label: string; icon?: IconName; values: string[] }[] = [];
+  for (const v of value) {
+    const option = options.find((o) => o.value === v);
+    if (!option || badges.some((b) => b.values.includes(v))) continue;
+    const all = wholeGroup(option.group);
+    badges.push(
+      isWhole(all)
+        ? { key: `all-${option.group}`, label: allLabels[option.group!], icon: option.icon, values: all }
+        : { key: v, label: option.label, icon: option.icon, values: [v] },
+    );
+  }
+  const hidden = badges.length > limit ? badges.length - limit : 0;
 
   // Up and Down move between the search field and the options, as in every list.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -110,22 +136,21 @@ export function MultiSelect({
         {label}
       </Label>
       <div ref={row} className="flex min-h-height2 flex-wrap items-center gap-s">
-        {value.map((v) => {
-          const option = options.find((o) => o.value === v);
-          if (!option) return null;
-          return (
-            <Badge
-              key={v}
-              variant="secondary"
-              label={option.label}
-              leadingIcon={option.icon}
-              trailingIcon="close-round"
-              disabled={disabled}
-              aria-label={`Remove ${option.label}`}
-              onClick={() => remove(v)}
-            />
-          );
-        })}
+        {badges.slice(0, limit).map((b) => (
+          <Badge
+            key={b.key}
+            variant="secondary"
+            label={b.label}
+            leadingIcon={b.icon}
+            trailingIcon="close-round"
+            disabled={disabled}
+            aria-label={`Remove ${b.label}`}
+            onClick={() => remove(b.values)}
+          />
+        ))}
+        {hidden > 0 && (
+          <Badge variant="ghost" label={`${hidden} more`} disabled={disabled} aria-haspopup="dialog" onClick={() => setOpen(true)} />
+        )}
         <div ref={button} className="inline-flex">
           <Button
             size="s"
@@ -133,6 +158,8 @@ export function MultiSelect({
             disabled={disabled}
             aria-haspopup="dialog"
             aria-expanded={open}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${id}-caption` : undefined}
             onClick={() => (open ? close(false) : setOpen(true))}
           >
             {addLabel}
@@ -142,7 +169,8 @@ export function MultiSelect({
           <FloatingPopup anchor={row} popupRef={list} flip onDismiss={(reason) => close(reason === 'escape')}>
             <Container
               variant="dropdown"
-              size={variant === 'double' ? 'm' : 's'}
+              // Icons take room from the names.
+              size={variant === 'double' || options.some((o) => o.icon) ? 'm' : 's'}
               role="dialog"
               aria-label={label}
               onKeyDown={onKeyDown}
@@ -171,6 +199,23 @@ export function MultiSelect({
                   {i > 0 && <ItemSeparator />}
                   {group && <ItemGroupLabel>{group}</ItemGroupLabel>}
                   <ItemGroup variant={variant} aria-label={group || label}>
+                    {!q && allLabels[group] && (
+                      <Item as="label" selected={isWhole(wholeGroup(group))}>
+                        <ItemMedia>
+                          <Checkbox
+                            checked={isWhole(wholeGroup(group))}
+                            indeterminate={!isWhole(wholeGroup(group)) && wholeGroup(group).some((v) => value.includes(v))}
+                            onChange={(e) => {
+                              const rest = value.filter((v) => !wholeGroup(group).includes(v));
+                              onChange(e.target.checked ? [...rest, ...wholeGroup(group)] : rest);
+                            }}
+                          />
+                        </ItemMedia>
+                        <ItemContent>
+                          <ItemTitle>{allLabels[group]}</ItemTitle>
+                        </ItemContent>
+                      </Item>
+                    )}
                     {shown
                       .filter((o) => (o.group ?? '') === group)
                       .map((o) => {

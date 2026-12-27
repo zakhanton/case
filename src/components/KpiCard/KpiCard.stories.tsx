@@ -52,7 +52,7 @@ export const WithAlert: Story = {
         label="Occupancy"
         info={kpiInfo.occupancy}
         value="92.1%"
-        alert={{ label: 'Below 93%', level: 'warning' }}
+        alert={{ label: 'Warning below 93%', level: 'warning' }}
         delta={{ value: '−0.8 pp', direction: 'down', good: false }}
         comparison="vs Nov 2026"
       />
@@ -60,7 +60,7 @@ export const WithAlert: Story = {
         label="Occupancy"
         info={kpiInfo.occupancy}
         value="88.9%"
-        alert={{ label: 'Below 90%', level: 'critical' }}
+        alert={{ label: 'Critical below 90%', level: 'critical' }}
         delta={{ value: '−2.4 pp', direction: 'down', good: false }}
         comparison="vs Nov 2026"
       />
@@ -68,7 +68,7 @@ export const WithAlert: Story = {
         label="Occupancy"
         info={kpiInfo.occupancy}
         value="88.9%"
-        alert={{ label: 'Below 90%', level: 'critical' }}
+        alert={{ label: 'Critical below 90%', level: 'critical' }}
         delta={{ value: '−2.4 pp', direction: 'down', good: false }}
         comparison="vs Nov 2026"
         loading

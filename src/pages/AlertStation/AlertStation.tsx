@@ -1,13 +1,23 @@
 import { useMemo, useRef, useState } from 'react';
 import { PortalNavigation } from '../../docs/examples/navigation';
 import { exampleToday } from '../../docs/examples/realEstate';
-import { AlertDashboard, rowId } from './AlertDashboard';
-import { AlertEditor, NEW, type AlertEditorProps } from './AlertEditor';
+import { AlertDashboard } from './AlertDashboard';
+import { AlertEditor, type AlertEditorProps } from './AlertEditor';
 import { AlertPanel, type Review } from './AlertPanel';
-import { byName, colleagues, sampleAlerts, triggeredAlerts, type AlertRule } from './alerts';
+import {
+  byName,
+  colleagues,
+  emptyAlert,
+  sampleAlerts,
+  settingsOf,
+  triggeredAlerts,
+  type AlertRule,
+  type AlertSettings,
+  type TriggeredAlert,
+} from './alerts';
 import { alertNotification, Inbox, otherNotifications, type Notification } from './Inbox';
 import { ReviewDashboard } from './ReviewDashboard';
-import type { ReviewPlace } from './parts';
+import { keepFocus, PAGE, type ReviewPlace } from './parts';
 
 /** The person using the portal in the example. */
 const me = colleagues[0];
@@ -22,9 +32,9 @@ const unreadAtFirst = ['mention', 'bad-debt/brookside', 'occupancy/kingsway', 'o
 
 /** Which page of the flow is open. */
 export type AlertStationView =
-  | { page: 'station'; /** Triggered alert in the side panel. */ alert?: string }
-  | { page: 'setup'; /** Alert to open; `new` for a new one. */ alert?: string }
-  | { page: 'review'; /** Triggered alert. */ alert: string; /** `portfolio/Summary`. */ dashboard: string };
+  | { page: 'station'; /** Triggered alert in the side panel. */ alert?: string; /** Day it was triggered on. */ day?: Date }
+  | { page: 'setup'; /** Alert to open, default the first; `new` for a new one. */ alert?: string }
+  | { page: 'review'; /** Triggered alert. */ alert: string; day?: Date; /** `portfolio/Summary`. */ dashboard: string };
 
 export interface AlertStationProps {
   /** Page open at first. */
@@ -38,7 +48,10 @@ export interface AlertStationProps {
   /** Every triggered alert is reviewed. */
   allReviewed?: boolean;
   /** Settings of the setup page at first (previews). */
-  setup?: Pick<AlertEditorProps, 'defaultChanges' | 'defaultChecked' | 'defaultQuery' | 'defaultDeleting'>;
+  setup?: Pick<AlertEditorProps, 'defaultChecked' | 'defaultQuery' | 'defaultDeleting'> & {
+    /** Unsaved changes of the open alert. */
+    defaultChanges?: Partial<AlertSettings>;
+  };
   collapsed?: boolean;
   /** First load of the page. */
   loading?: boolean;
@@ -56,13 +69,21 @@ export function AlertStation({
   defaultInbox = false,
   notifications: atFirst = 'unread',
   allReviewed = false,
-  setup,
+  setup: { defaultChanges, ...setup } = {},
   collapsed: defaultCollapsed = false,
   loading = false,
   failed: defaultFailed = false,
 }: AlertStationProps) {
   const [view, setView] = useState<AlertStationView>(defaultView);
   const [rules, setRules] = useState(() => [...defaultAlerts].sort(byName));
+  /** Unsaved changes in the setup, by alert id. They stay while people look at other pages. */
+  const [drafts, setDrafts] = useState<Record<string, AlertSettings>>(() => {
+    if (!defaultChanges || defaultView.page !== 'setup' || !defaultView.alert) return {};
+    const saved = defaultAlerts.find((r) => r.id === defaultView.alert);
+    return { [defaultView.alert]: { ...(saved ? settingsOf(saved) : emptyAlert()), ...defaultChanges } };
+  });
+  const created = useRef(0);
+  const newId = () => `added-${++created.current}`;
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [failed, setFailed] = useState(defaultFailed);
   const [reviews, setReviews] = useState<Record<string, Review>>(() =>
@@ -92,11 +113,30 @@ export function AlertStation({
     setReviews(({ [id]: _, ...rest }) => (on ? { ...rest, [id]: { by: me.label, date: exampleToday } } : rest));
     if (on) read(id);
   };
+  /** Another page of the flow. The control people used is gone with the old one, so the focus goes to the new page. */
+  const go = (next: AlertStationView) => {
+    keepFocus(...PAGE);
+    setView(next);
+  };
   /** Opens a triggered alert in a dashboard, or in the Alert Station's side panel. Seeing it is reading it. */
-  const openAlert = (id: string, place: ReviewPlace) => {
+  const openAlert = (t: TriggeredAlert, place: ReviewPlace) => {
     opened.current = true;
-    read(id);
-    setView(place ? { page: 'review', alert: id, dashboard: place } : { page: 'station', alert: id });
+    read(t.id);
+    const at = { alert: t.id, day: t.day };
+    if (place) go({ page: 'review', ...at, dashboard: place });
+    else setView({ page: 'station', ...at });
+  };
+  /** Back to the row the alert was opened from, or to the one that took its place. */
+  const closePanel = (id: string) => {
+    const root = document.querySelector(`[data-alert="${CSS.escape(id)}"]`)?.closest('[data-slot="app-shell"]') ?? document;
+    const rows = () => [...root.querySelectorAll<HTMLElement>('[data-alert]')];
+    const at = rows().findIndex((r) => r.dataset.alert === id);
+    setView({ page: 'station' });
+    requestAnimationFrame(() => {
+      const left = rows();
+      const row = left.find((r) => r.dataset.alert === id) ?? left[Math.min(Math.max(at, 0), left.length - 1)];
+      (row ?? root.querySelector<HTMLElement>('main'))?.focus({ preventScroll: !row });
+    });
   };
 
   const save = (rule: AlertRule) => {
@@ -110,7 +150,7 @@ export function AlertStation({
   };
   const remove = (id: string) => setRules((all) => all.filter((r) => r.id !== id));
 
-  const station = () => setView({ page: 'station' });
+  const station = () => go({ page: 'station' });
   const navigation = (
     <PortalNavigation
       page="alerts"
@@ -119,7 +159,7 @@ export function AlertStation({
       onCollapsedChange={setCollapsed}
       counts={{ inbox: unreadNow.length, alerts: failed || loading ? 0 : waiting.length }}
       defaultSubmenu={defaultInbox ? 'inbox' : undefined}
-      inbox={(close) => (
+      inbox={({ back, close }) => (
         <Inbox
           notifications={notifications}
           unread={unreadNow}
@@ -127,11 +167,11 @@ export function AlertStation({
           onOpen={(n, place) => {
             close();
             // The other notifications open pages outside this flow.
-            if (n.triggered) openAlert(n.id, place);
+            if (n.triggered) openAlert(n.triggered, place);
             else read(n.id);
           }}
           onReadAll={() => setUnread([])}
-          onClose={close}
+          onClose={back}
         />
       )}
     />
@@ -144,7 +184,10 @@ export function AlertStation({
         key={view.alert ?? ''}
         navigation={navigation}
         rules={rules}
+        drafts={drafts}
+        onDrafts={setDrafts}
         defaultOpen={view.alert}
+        newId={newId}
         {...setup}
         onSave={save}
         onDelete={remove}
@@ -154,9 +197,10 @@ export function AlertStation({
     );
   }
 
-  const open = triggered.find((t) => t.id === view.alert);
+  // On the day it was opened for: a widget can show an earlier date.
+  const open = (view.day ? triggeredAlerts(rules, view.day) : triggered).find((t) => t.id === view.alert);
   if (view.page === 'review' && open) {
-    const next = waiting.find((t) => t.id !== open.id && t.alert.dashboards.length > 0);
+    const next = waiting.find((t) => t.id !== open.id);
     return (
       <ReviewDashboard
         navigation={navigation}
@@ -165,8 +209,9 @@ export function AlertStation({
         review={reviews[open.id]}
         next={next}
         onReviewed={(on) => review(open.id, on)}
-        onNext={() => next && openAlert(next.id, next.alert.dashboards[0])}
-        onEdit={() => setView({ page: 'setup', alert: open.alert.id })}
+        // An alert that no dashboard shows opens in the Alert Station.
+        onNext={() => next && openAlert(next, next.alert.dashboards[0] ?? null)}
+        onEdit={() => go({ page: 'setup', alert: open.alert.id })}
         onBack={station}
       />
     );
@@ -177,7 +222,8 @@ export function AlertStation({
       navigation={navigation}
       rules={rules}
       reviews={reviews}
-      open={open?.id ?? null}
+      open={open}
+      defaultDate={view.day}
       panel={
         open && (
           <AlertPanel
@@ -186,20 +232,16 @@ export function AlertStation({
             review={reviews[open.id]}
             focus={opened.current}
             onReviewed={(on) => review(open.id, on)}
-            onReviewIn={(dashboard) => openAlert(open.id, dashboard)}
-            onEdit={() => setView({ page: 'setup', alert: open.alert.id })}
-            onClose={() => {
-              station();
-              // Back to the row it was opened from.
-              requestAnimationFrame(() => document.getElementById(rowId(open.id))?.focus());
-            }}
+            onReviewIn={(dashboard) => openAlert(open, dashboard)}
+            onEdit={() => go({ page: 'setup', alert: open.alert.id })}
+            onClose={() => closePanel(open.id)}
           />
         )
       }
-      onOpen={(id) => openAlert(id, null)}
+      onOpen={(t) => openAlert(t, null)}
       onReviewIn={openAlert}
-      onManage={() => setView({ page: 'setup' })}
-      onNew={() => setView({ page: 'setup', alert: NEW })}
+      onManage={() => go({ page: 'setup' })}
+      onNew={() => go({ page: 'setup', alert: newId() })}
       loading={loading}
       failed={failed}
       onRetry={() => setFailed(false)}

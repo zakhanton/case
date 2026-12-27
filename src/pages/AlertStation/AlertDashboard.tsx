@@ -8,7 +8,7 @@ import { FilterBadge } from '../../components/FilterBadge';
 import { PageHeader } from '../../components/Header';
 import { Icon } from '../../components/Icon';
 import { KpiCard, type KpiDelta } from '../../components/KpiCard';
-import { PeriodPicker, resolvePeriod, type PeriodValue } from '../../components/PeriodPicker';
+import { PeriodPicker, periodFromDate, resolvePeriod, type PeriodValue } from '../../components/PeriodPicker';
 import { Skeleton } from '../../components/Skeleton';
 import { Switch } from '../../components/Switch';
 import {
@@ -23,14 +23,14 @@ import {
 import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
 import { DateBadge, objectKinds, objectOptions } from '../../docs/examples/dashboard';
 import { asOfPresets, exampleToday, exampleYesterday, periodPresets, useAsOfDate, widgetActions } from '../../docs/examples/realEstate';
-import { DashboardItem, DashboardPage, DashboardRow } from '../../templates/DashboardPage';
+import { DashboardItem, DashboardPage, DashboardPageSkeleton, DashboardRow } from '../../templates/DashboardPage';
 import {
   allAssets,
   bySeverity,
   cellDate,
   formatValue,
   inScope,
-  months,
+  lastYear,
   textDate,
   thresholdText,
   triggeredAlerts,
@@ -39,7 +39,7 @@ import {
   type TriggeredAlert,
 } from './alerts';
 import type { Review } from './AlertPanel';
-import { LevelBadge, ReviewInBadge, type ReviewPlace } from './parts';
+import { keepFocus, LevelBadge, ReviewInBadge, type ReviewPlace } from './parts';
 
 /** How long the example "server" takes, in ms, as in the portal's other dashboards. */
 const LOADING_TIME = 2000;
@@ -56,9 +56,6 @@ function useLoaded<T>(selection: T) {
   }, [query, loaded]);
   return { loaded: useMemo(() => JSON.parse(loaded) as T, [loaded]), loading };
 }
-
-/** Id of the button that opens an alert from its row. */
-export const rowId = (id: string) => `triggered-${id}`;
 
 /** What every widget of the dashboard needs. */
 interface WidgetData {
@@ -105,11 +102,11 @@ function CountKpi({
       loading={loading}
       value={String(value)}
       {...(reviewed
-        ? { target: all ? { label: `${all - value} of ${all} reviewed`, progress: (all - value) / all } : undefined }
+        ? { target: all ? { label: loading ? 'Reviewed' : `${all - value} of ${all} reviewed`, progress: (all - value) / all } : undefined }
         : {
             delta,
             comparison: 'vs last month',
-            trend: months.map((_, i) => countOn(i === 11 ? exampleYesterday : new Date(2026, i + 1, 0))),
+            trend: lastYear(day).map(countOn),
           })}
     />
   );
@@ -126,16 +123,18 @@ function TriggeredTable({
   onReviewIn,
 }: {
   data: WidgetData;
-  open: string | null;
-  onOpen: (id: string) => void;
-  onReviewIn: (id: string, dashboard: string) => void;
+  open?: TriggeredAlert;
+  onOpen: (triggered: TriggeredAlert) => void;
+  onReviewIn: (triggered: TriggeredAlert, dashboard: string) => void;
 }) {
   const { picker, day } = useAsOfDate('yesterday', 'end');
   const [withReviewed, setWithReviewed] = useState(false);
   const [sort, setSort] = useState<Sort>(null);
   const { rules, objects, reviews, loading } = data;
   const all = triggeredAlerts(rules, day).filter(inScope(objects));
-  const listed = all.filter((t) => withReviewed || !reviews[t.id] || t.id === open);
+  // The panel can still show the alert of another day.
+  const isOpen = (t: TriggeredAlert) => t.id === open?.id && t.day.getTime() === open.day.getTime();
+  const listed = all.filter((t) => withReviewed || !reviews[t.id] || isOpen(t));
 
   const by: Record<SortKey, (a: TriggeredAlert, b: TriggeredAlert) => number> = {
     alert: (a, b) => a.alert.name.localeCompare(b.alert.name),
@@ -146,12 +145,42 @@ function TriggeredTable({
     // Workflow order: new, then reviewed.
     status: (a, b) => Number(!!reviews[a.id]) - Number(!!reviews[b.id]),
   };
-  const rows = sort ? [...listed].sort((a, b) => by[sort.key](a, b) * (sort.dir === 'asc' ? 1 : -1)) : listed;
+  const sorted = sort ? [...listed].sort((a, b) => by[sort.key](a, b) * (sort.dir === 'asc' ? 1 : -1)) : listed;
+  // While new values load after an empty table, a few rows of any alerts give the skeletons their shape.
+  const rows = loading && !sorted.length ? triggeredAlerts(rules).slice(0, 3) : sorted;
   const head = (key: SortKey) => ({
     sort: sort?.key === key && sort.dir,
     onSort: () => setSort(sort?.key !== key ? { key, dir: 'asc' } : sort.dir === 'asc' ? { key, dir: 'desc' } : null),
   });
   const value = (content: ReactNode) => (loading ? <Skeleton>{content}</Skeleton> : content);
+  const empty = (
+    <Empty role="status">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <Icon name="check-ring" size={24} />
+        </EmptyMedia>
+        <EmptyTitle>{all.length ? 'All Alerts Reviewed' : 'Nothing Triggered'}</EmptyTitle>
+        <EmptyDescription>
+          {all.length
+            ? `${all.length === 1 ? '1 alert is' : `${all.length} alerts are`} still past a threshold, and someone has looked at ${all.length === 1 ? 'it' : 'each of them'}.`
+            : `Every value of the selected objects was within its thresholds on ${textDate(day)}.`}
+        </EmptyDescription>
+      </EmptyHeader>
+      {all.length > 0 && (
+        <EmptyContent>
+          <Button
+            size="s"
+            onClick={() => {
+              keepFocus('[data-alert]', 'main');
+              setWithReviewed(true);
+            }}
+          >
+            Show Reviewed Alerts
+          </Button>
+        </EmptyContent>
+      )}
+    </Empty>
+  );
 
   return (
     <Widget aria-busy={loading || undefined}>
@@ -167,86 +196,55 @@ function TriggeredTable({
         }
       />
       <WidgetBody flush>
-        {rows.length ? (
-          <Table framed={false} size="m">
-            <TableHeader>
-              <TableRow>
-                <TableHead pinned {...head('alert')}>
-                  Alert
-                </TableHead>
-                <TableHead {...head('object')}>Object</TableHead>
-                <TableHead {...head('level')}>Level</TableHead>
-                <TableHead align="right">Value</TableHead>
-                <TableHead>Threshold</TableHead>
-                <TableHead {...head('since')}>Since</TableHead>
-                <TableHead {...head('status')}>Status</TableHead>
-                <TableHead>Review in</TableHead>
+        <Table framed={false} size="m" empty={rows.length === 0 && (loading ? <Skeleton className="m-xxl h-height3" /> : empty)}>
+          <TableHeader>
+            <TableRow>
+              <TableHead pinned {...head('alert')}>
+                Alert
+              </TableHead>
+              <TableHead {...head('object')}>Object</TableHead>
+              <TableHead {...head('level')}>Level</TableHead>
+              <TableHead align="right">Value</TableHead>
+              <TableHead>Threshold</TableHead>
+              <TableHead {...head('since')}>Since</TableHead>
+              <TableHead {...head('status')}>Status</TableHead>
+              <TableHead>Review in</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((t) => (
+              <TableRow key={t.id} selected={isOpen(t)} onClick={loading ? undefined : () => onOpen(t)}>
+                <TableCell pinned className="whitespace-nowrap">
+                  {loading ? value(t.alert.name) : <TableRowTrigger data-alert={t.id}>{t.alert.name}</TableRowTrigger>}
+                </TableCell>
+                <TableCell className="whitespace-nowrap">{value(t.object.label)}</TableCell>
+                <TableCell>{value(<LevelBadge level={t.level} />)}</TableCell>
+                <TableCell align="right" className="whitespace-nowrap tabular-nums">
+                  {value(formatValue(t.entry, t.value))}
+                </TableCell>
+                <TableCell className="whitespace-nowrap">{value(thresholdText(t.entry, t.threshold))}</TableCell>
+                <TableCell className="whitespace-nowrap">{value(cellDate(t.since))}</TableCell>
+                <TableCell>
+                  {value(
+                    reviews[t.id] ? (
+                      <Badge size="xs" variant="success-muted" label="Reviewed" />
+                    ) : (
+                      <Badge size="xs" variant="accent-muted" label="New" />
+                    ),
+                  )}
+                </TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {value(
+                    <ReviewInBadge
+                      dashboards={t.alert.dashboards}
+                      onPick={(place: ReviewPlace) => place && onReviewIn(t, place)}
+                    />,
+                  )}
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((t) => (
-                <TableRow key={t.id} selected={t.id === open} onClick={loading ? undefined : () => onOpen(t.id)}>
-                  <TableCell pinned className="whitespace-nowrap">
-                    {loading ? value(t.alert.name) : <TableRowTrigger id={rowId(t.id)}>{t.alert.name}</TableRowTrigger>}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">{value(t.object.label)}</TableCell>
-                  <TableCell>{value(<LevelBadge level={t.level} />)}</TableCell>
-                  <TableCell align="right" className="whitespace-nowrap tabular-nums">
-                    {value(formatValue(t.entry, t.value))}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">{value(thresholdText(t.entry, t.threshold))}</TableCell>
-                  <TableCell className="whitespace-nowrap">{value(cellDate(t.since))}</TableCell>
-                  <TableCell>
-                    {value(
-                      reviews[t.id] ? (
-                        <Badge size="xs" variant="success-muted" label="Reviewed" />
-                      ) : (
-                        <Badge size="xs" variant="accent-muted" label="New" />
-                      ),
-                    )}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    {value(
-                      <ReviewInBadge
-                        dashboards={t.alert.dashboards}
-                        onPick={(place: ReviewPlace) => place && onReviewIn(t.id, place)}
-                      />,
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        ) : (
-          <Empty role="status">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <Icon name="check-ring" size={24} />
-              </EmptyMedia>
-              {all.length ? (
-                <>
-                  <EmptyTitle>All Alerts Reviewed</EmptyTitle>
-                  <EmptyDescription>
-                    {all.length === 1 ? '1 alert is' : `${all.length} alerts are`} still past a threshold, and someone has looked at
-                    {all.length === 1 ? ' it.' : ' each of them.'}
-                  </EmptyDescription>
-                </>
-              ) : (
-                <>
-                  <EmptyTitle>Nothing Triggered</EmptyTitle>
-                  <EmptyDescription>Every value the alerts watch was within its thresholds on {textDate(day)}.</EmptyDescription>
-                </>
-              )}
-            </EmptyHeader>
-            {all.length > 0 && (
-              <EmptyContent>
-                <Button size="s" onClick={() => setWithReviewed(true)}>
-                  Show Reviewed Alerts
-                </Button>
-              </EmptyContent>
-            )}
-          </Empty>
-        )}
+            ))}
+          </TableBody>
+        </Table>
       </WidgetBody>
     </Widget>
   );
@@ -264,7 +262,7 @@ function MonthlyChart({ data }: { data: WidgetData }) {
   const asOf = useAsOfDate();
   const [period, setPeriod] = useState<PeriodValue>('year');
   const range = resolvePeriod(period, periodPresets);
-  const rows = triggeredByMonth(data.rules, data.objects).filter((_, i) => {
+  const rows = triggeredByMonth(data.rules, data.objects, asOf.day).filter((_, i) => {
     const month = new Date(2026, i, 1);
     return month <= asOf.day && (!range || (month >= range.start && month <= range.end));
   });
@@ -281,7 +279,7 @@ function MonthlyChart({ data }: { data: WidgetData }) {
         }
       />
       <WidgetBody>
-        {rows.some((r) => r.warning + r.critical > 0) ? (
+        {data.loading || rows.some((r) => r.warning + r.critical > 0) ? (
           <Chart
             type="stacked-column"
             data={rows}
@@ -332,7 +330,7 @@ function ObjectChart({ data }: { data: WidgetData }) {
         dateChanged={asOf.changed}
       />
       <WidgetBody>
-        {rows.length ? (
+        {data.loading || rows.length ? (
           <Chart
             type="stacked-bar"
             data={rows}
@@ -359,12 +357,14 @@ export interface AlertDashboardProps {
   navigation: ReactNode;
   rules: AlertRule[];
   reviews: Record<string, Review>;
-  /** Id of the triggered alert open in the side panel. */
-  open: string | null;
+  /** The triggered alert open in the side panel. */
+  open?: TriggeredAlert;
+  /** Date in the header at first. Default yesterday. */
+  defaultDate?: Date;
   /** The side panel of the open alert. */
   panel?: ReactNode;
-  onOpen: (id: string) => void;
-  onReviewIn: (id: string, dashboard: string) => void;
+  onOpen: (triggered: TriggeredAlert) => void;
+  onReviewIn: (triggered: TriggeredAlert, dashboard: string) => void;
   onManage: () => void;
   onNew: () => void;
   /** First load. */
@@ -380,6 +380,7 @@ export function AlertDashboard({
   rules,
   reviews,
   open,
+  defaultDate,
   panel,
   onOpen,
   onReviewIn,
@@ -391,7 +392,7 @@ export function AlertDashboard({
 }: AlertDashboardProps) {
   const [objects, setObjects] = useState(allAssets);
   const [favorites, setFavorites] = useState(['riverside', 'harbor', 'elm', 'fund-sunbelt', 'segment-texas']);
-  const [date, setDate] = useState<PeriodValue>('yesterday');
+  const [date, setDate] = useState<PeriodValue>(defaultDate ? periodFromDate(defaultDate, asOfPresets) : 'yesterday');
   const day = resolvePeriod(date, asOfPresets)?.end ?? exampleYesterday;
   const shown = useLoaded({ objects, day: day.getTime() });
   const data: WidgetData = { rules, reviews, objects: shown.loaded.objects, loading: shown.loading };
@@ -434,7 +435,14 @@ export function AlertDashboard({
   );
 
   return (
-    <DashboardPage navigation={navigation} header={header} date={new Date(shown.loaded.day)} loading={loading} panel={panel}>
+    <DashboardPage
+      navigation={navigation}
+      header={header}
+      date={new Date(shown.loaded.day)}
+      loading={loading}
+      skeleton={<DashboardPageSkeleton tableRows={10} />}
+      panel={panel}
+    >
       {failed ? (
         <Alert
           variant="danger"

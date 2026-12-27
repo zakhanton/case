@@ -13,7 +13,7 @@ Each variant is a semantic color set: background `X`, text and icons `on-X`. Sur
 
 There are two kinds of badges:
 
-- **Status badges** show a state (Leased, Expiring, Overdue). They use only the `-muted` sets: `accent-muted`, `success-muted`, `warning-muted`, `danger-muted`, `discovery-muted`, `in-use-muted`. They are static by default.
+- **Status badges** show a state (Leased, Expiring, Overdue). They use only the `-muted` sets: `accent-muted`, `success-muted`, `warning-muted`, `danger-muted`, `discovery-muted`, `in-use-muted`. They are static by default. A neutral state that needs no attention (Draft, Paused) is a `secondary` badge with `interactive={false}`: no `-muted` set is neutral.
 - **Action badges** do something when clicked, more like a small button. They use the contrasting sets: `primary`, `secondary`, `outline`, `ghost`, `ghost-action`, `accent`, `success`, `warning`, `danger`, `discovery`, `in-use`. They are interactive by default.
 
 | Variant | Tokens |
@@ -59,5 +59,5 @@ Use `xxs` inside size `s` buttons (counters) and other tight 24px rows, where `x
 
 - Keep labels to one or two words. Counters show a number; cap long ones as `99+`.
 - In table cells, a badge that does something (open a tenant, view a lease) is a size `s` `ghost`, never `ghost-action`. Outside tables, use `ghost-action` when the text should read as a link.
-- Status badges (success, warning, danger and the like) use only `-muted` sets. Contrasting sets are only for action badges.
+- Status badges (success, warning, danger and the like) use only `-muted` sets, neutral ones a static `secondary`. The other contrasting sets are only for action badges.
 - Color icons only through the variant; never set their color separately.

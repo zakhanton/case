@@ -277,7 +277,8 @@ export function EditorPage({
         </div>
 
         {showRecord && (
-          <div data-slot="editor-page-record" className="flex min-w-0 flex-1 flex-col gap-xl">
+          // `tabIndex`: gets the focus when the control people used is gone (a saved footer, a deleted record).
+          <div data-slot="editor-page-record" tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-xl outline-none">
             {/* In line with the list's toolbar. */}
             {!narrow && pinnedRow}
             <div key={recordId} className="relative flex min-h-0 flex-1 flex-col">

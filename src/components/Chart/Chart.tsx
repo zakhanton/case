@@ -158,6 +158,19 @@ export const formatDollar = (v: number) =>
 /** Percent from a percent value (94.2 → 94.2%). */
 export const formatPercent = (v: number) => `${v.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
 
+/** Whether a line through these points (left to right, px) runs through a box. */
+function crossesBox(points: { x: number; y: number }[], box: { left: number; right: number; top: number; bottom: number }) {
+  return points.slice(1).some((to, i) => {
+    const from = points[i];
+    const left = Math.max(from.x, box.left);
+    const right = Math.min(to.x, box.right);
+    if (left > right) return false;
+    // Height of the line at the two ends of the part that is over the box.
+    const y = (x: number) => (to.x === from.x ? to.y : from.y + ((to.y - from.y) * (x - from.x)) / (to.x - from.x));
+    return Math.min(y(left), y(right)) < box.bottom && Math.max(y(left), y(right)) > box.top;
+  });
+}
+
 /** Reads token values off hidden probe elements, so the chart uses exactly what the CSS defines. */
 function readTheme(host: HTMLElement) {
   const probe = (cls: string) => {
@@ -404,15 +417,10 @@ function build(
   }
 
   // Reference lines: dashed, secondary text color (or a threshold's status color), with their name and number at the
-  // far end. The label is always in the text color; it sits above its line, or under it for the lower of two close
-  // lines, so the labels never lie over each other. Over a line or area it moves to the near end when the values come
-  // closer to it at the far one.
-  const quarter = Math.max(1, Math.round(props.data.length / 4));
-  const distance = (rows: ChartProps['data'], value: number) =>
-    Math.min(...rows.flatMap((r) => series.map((x) => Math.abs(Number(r[x.key] ?? 0) - value))));
+  // far end. The label is always in the text color. It takes the first of these places where nothing runs through it, no
+  // data line, other reference line or label: above its line at the far end, above it at the near end, then under it at
+  // the far and the near end.
   const labels = references.map((reference) => {
-    const near =
-      !columns && distance(props.data.slice(0, quarter), reference.value) > distance(props.data.slice(-quarter), reference.value);
     // `above`: over the gridlines and the area wash, so a line on a gridline's value stays readable.
     const ref = valAxis.makeDataItem({ value: reference.value, above: true });
     valAxis.createAxisRange(ref);
@@ -432,8 +440,8 @@ function build(
         ...(horizontal
           ? { centerX: am5.p0, y: 0, paddingLeft: t.padS }
           : {
-              x: near ? am5.p0 : am5.p100,
-              centerX: near ? am5.p0 : am5.p100,
+              x: am5.p100,
+              centerX: am5.p100,
               centerY: am5.p100,
               paddingBottom: t.padS,
               paddingTop: t.padS,
@@ -448,12 +456,47 @@ function build(
     root.events.on('frameended', () => {
       const renderer = valAxis.get('renderer');
       const at = (value: number) => renderer.positionToCoordinate(valAxis.valueToPosition(value));
-      byValue.forEach(({ value, label }, i) => {
-        const position = at(value);
-        if (horizontal) return label.set('x', position);
-        const above = byValue[i - 1];
-        const close = above !== undefined && position - at(above.value) < label.height();
-        label.setAll({ y: position, centerY: close ? am5.p0 : am5.p100 });
+      if (horizontal) return byValue.forEach(({ value, label }) => label.set('x', at(value)));
+      const width = chart.plotContainer.width();
+      const height = chart.plotContainer.height();
+      // The data lines in px. Columns are wide and start at the axis, so their labels only avoid each other.
+      const lines = columns
+        ? []
+        : series.map((x) =>
+            props.data.map((r, i) => ({
+              x: catAxis.get('renderer').positionToCoordinate((catAxis as am5xy.CategoryAxis<am5xy.AxisRenderer>).indexToPosition(i, 0.5)),
+              y: at(Number(r[x.key] ?? 0)),
+            })),
+          );
+      const placed: { left: number; right: number; top: number; bottom: number }[] = [];
+      byValue.forEach(({ value, label }) => {
+        const line = at(value);
+        const ends = columns ? [false] : [false, true];
+        const box = ({ near, under }: { near: boolean; under: boolean }) => ({
+          left: near ? 0 : width - label.width(),
+          right: near ? label.width() : width,
+          top: under ? line : line - label.height(),
+          bottom: under ? line + label.height() : line,
+        });
+        const free = (place: { near: boolean; under: boolean }) => {
+          const b = box(place);
+          return (
+            b.top >= 0 &&
+            b.bottom <= height &&
+            !placed.some((p) => p.left < b.right && p.right > b.left && p.top < b.bottom && p.bottom > b.top) &&
+            !byValue.some((o) => o.value !== value && at(o.value) > b.top && at(o.value) < b.bottom) &&
+            !lines.some((points) => crossesBox(points, b))
+          );
+        };
+        const places = [false, true].flatMap((under) => ends.map((near) => ({ near, under })));
+        const place = places.find(free) ?? { near: false, under: true };
+        placed.push(box(place));
+        label.setAll({
+          y: line,
+          x: place.near ? am5.p0 : am5.p100,
+          centerX: place.near ? am5.p0 : am5.p100,
+          centerY: place.under ? am5.p0 : am5.p100,
+        });
       });
     });
   }

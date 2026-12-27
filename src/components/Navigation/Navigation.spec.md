@@ -83,7 +83,7 @@ In an `AppShell` narrower than `lg` (1024px: phones and tablets in portrait) the
 ## Dashboards Submenu
 
 - A click on a dashboard type (`submenu` item) opens its `NavigationSubmenu` in the `Navigation` `submenu` slot: beside the menu, full height, `width20` (320px), over the page. No shadow: a 1px `line` vertical divider separates menu and submenu, and another closes the submenu's right edge. Long titles truncate. The item shows `expanded` (selected background, `aria-expanded`).
-- A click on the same type, the close button or Escape closes it. A click on another type switches it. While a popup opened from the panel is open, Escape closes the popup first.
+- A click on the same type, the close button or Escape closes it. A click on another type switches it. While a popup opened from the panel is open, Escape closes the popup first. The focus goes back to the menu item.
 - No header. A top row, `height4` (64px) like the menu header, holds the actions on the left and a ghost `m` close button (`close-round`) on the right. Only the groups below it scroll.
 - Actions: primary `IconButton` `add-round` ("Add Dashboard") and outline `Button` "Show All", size `m`.
 - `title` ("<Type> Dashboards") is not shown; it names the panel for screen readers.

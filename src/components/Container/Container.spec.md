@@ -79,7 +79,7 @@ A modal that asks the user to confirm one action ("Delete Property"): `variant="
 - Modal: a click on the backdrop also calls `onClose`; the page under it does not scroll (`aria-modal`).
 - Drawer: the page next to it stays usable and scrolls; close it with Escape or a control inside it.
 - `confirmation` (modal only) makes a confirmation modal (see above). Ignored on other variants.
-- `inline` renders a modal or drawer in place, without the backdrop or fixed position, for previews and docs.
+- `inline` renders a modal or drawer in place, without the backdrop or fixed position: a side panel next to the page (`AppShell` `panel`), previews and docs. An inline drawer with `onClose` also closes on Escape, once nothing is open over it and while people are not typing in a field.
 - Popup and dropdown only draw the surface. The component that opens them positions them and closes them (outside click, Escape), as `SelectInput` does.
 
 ## Rules

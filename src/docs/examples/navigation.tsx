@@ -154,10 +154,11 @@ export interface PortalNavigationProps {
   /** Counters of the Inbox and the Alert Station. 0: no counter. */
   counts?: { inbox: number; alerts: number };
   /**
-   * The notifications: a `NavigationSubmenu` that opens from the Inbox item. Gets a function that closes it, also the
-   * drawer on a narrow screen. `defaultSubmenu="inbox"` starts with it open.
+   * The notifications: a `NavigationSubmenu` that opens from the Inbox item. `back` closes it (its `onClose`); `close`
+   * also closes the drawer on a narrow screen, for a notification that opens a page. `defaultSubmenu="inbox"` starts
+   * with it open.
    */
-  inbox?: (close: () => void) => ReactNode;
+  inbox?: (menu: { back: () => void; close: () => void }) => ReactNode;
 }
 
 export interface MainNavigationProps extends PortalNavigationProps {
@@ -258,7 +259,7 @@ export function PortalNavigation({
       defaultCollapsed={defaultCollapsed}
       collapsed={collapsed}
       onCollapsedChange={onCollapsedChange}
-      submenu={!settings && (submenu === 'inbox' && inbox ? inbox(closeSubmenu) : panel)}
+      submenu={!settings && (submenu === 'inbox' && inbox ? inbox({ back: () => setSubmenu(undefined), close: closeSubmenu }) : panel)}
     >
       <NavigationHeader>
         {settings ? (

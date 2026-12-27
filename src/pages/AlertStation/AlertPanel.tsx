@@ -6,8 +6,8 @@ import { Container } from '../../components/Container';
 import { PanelHeader } from '../../components/Header';
 import { Icon } from '../../components/Icon';
 import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemTitle } from '../../components/Item';
-import { chartRows, clientContacts, colleagues, dashboardOf, formatValue, textDate, type TriggeredAlert } from './alerts';
-import { PanelSection, sentence, thresholdLines } from './parts';
+import { chartRows, clientsOf, colleagues, dashboardOf, textDate, type TriggeredAlert } from './alerts';
+import { chartFormat, PanelSection, sentence, thresholdLines, yearTitle } from './parts';
 
 /** Who reviewed an alert, and when. */
 export interface Review {
@@ -15,11 +15,7 @@ export interface Review {
   date: Date;
 }
 
-const names = (ids: string[], people: { value: string; label: string }[]) =>
-  people
-    .filter((p) => ids.includes(p.value))
-    .map((p) => p.label)
-    .join(', ');
+const names = (people: { label: string }[]) => people.map((p) => p.label).join(', ');
 
 /** A triggered alert next to the page: what happened, the last 12 months, where to review it and who knows about it. */
 export function AlertPanel({
@@ -44,12 +40,13 @@ export function AlertPanel({
   useEffect(() => {
     if (focus) document.getElementById(id)?.focus({ preventScroll: true });
   }, [focus, id]);
-  const inbox = names(t.alert.people, colleagues);
-  const email = names(t.alert.clients, clientContacts);
+  const inbox = names(colleagues.filter((p) => t.alert.people.includes(p.value)));
+  const email = names(clientsOf(t));
   return (
     <Container
       variant="drawer"
       inline
+      onClose={onClose}
       id={id}
       tabIndex={-1}
       aria-label={`${t.alert.name}, ${t.object.label}`}
@@ -73,14 +70,14 @@ export function AlertPanel({
             </>
           }
         />
-        <PanelSection title="Last 12 Months">
+        <PanelSection title={yearTitle(t.day)}>
           <Chart
             type="area"
             size="s"
-            data={chartRows(t.alert.reference, [t.object.id])}
+            data={chartRows(t.alert.reference, [t.object.id], t.day)}
             category="month"
             series={[{ key: 'value', name: t.entry.name }]}
-            format={(v) => formatValue(t.entry, v)}
+            format={chartFormat(t.entry)}
             reference={thresholdLines(t.entry, t.alert.thresholds)}
             aria-label={`${t.entry.name} of ${t.object.label} in the last 12 months`}
             className="px-l"

@@ -67,6 +67,29 @@ export const Groups: Story = {
   args: { label: 'Objects', addLabel: 'Add Object', options: objects, value: ['harbor', 'sunbelt'] },
 };
 
+/**
+ * `allLabels`: everything in a group is one pick in the list and one badge in the field. `limit`: the badges past it are
+ * behind "1 more", which opens the list.
+ */
+export const WholeGroupsAndLimit: Story = {
+  args: {
+    label: 'Objects',
+    addLabel: 'Add Object',
+    search: 'Search objects',
+    options: [
+      ...objects.slice(0, 3),
+      { value: 'sunbelt', label: 'Sunbelt Income Fund', icon: 'bubble', group: 'Funds' },
+      { value: 'urban', label: 'Urban Premium Fund II', icon: 'bubble', group: 'Funds' },
+      { value: 'affordable', label: 'Affordable Housing Fund', icon: 'bubble', group: 'Funds' },
+      { value: 'premium', label: 'Premium', icon: 'pie-chart', group: 'Segments' },
+      { value: 'texas', label: 'Texas', icon: 'pie-chart', group: 'Segments' },
+    ],
+    allLabels: { Assets: 'All assets', Funds: 'All funds', Segments: 'All segments' },
+    limit: 3,
+    value: ['harbor', 'elm', 'riverside', 'sunbelt', 'urban', 'premium'],
+  },
+};
+
 /** Something is missing: shown once people try to save. */
 export const WithError: Story = {
   args: { label: 'Notify in Inbox', addLabel: 'Add Person', options: people, value: [], error: 'Select at least one person' },

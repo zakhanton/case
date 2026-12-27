@@ -153,7 +153,7 @@ export const WithAlert: Story = {
           info="Occupied units as a share of all units."
           date={<AsOfDate align="end" />}
           value="88.9%"
-          alert={{ label: 'Below 90%', level: 'critical' }}
+          alert={{ label: 'Critical below 90%', level: 'critical' }}
           delta={{ value: '−1.4 pp', direction: 'down', good: false }}
           comparison="vs last month"
         />

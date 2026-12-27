@@ -24,7 +24,7 @@ export interface KpiTarget {
 }
 
 export interface KpiAlert {
-  /** The threshold the value crosses, sentence case: "Below 90%". */
+  /** The level and the threshold the value crosses, sentence case: "Critical below 90%". */
   label: string;
   /** `warning` or `critical`: the alert's level. */
   level: 'warning' | 'critical';

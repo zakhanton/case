@@ -45,6 +45,11 @@ export const ReviewInDashboard: Story = {
   args: { defaultView: { page: 'review', alert: 'occupancy/oakwood', dashboard: 'portfolio/Summary' } },
 };
 
+/** On an earlier date everything is as it was on that day: the counts, the table, the charts and the open alert. */
+export const TriggeredEarlier: Story = {
+  args: { defaultView: { page: 'station', alert: 'ltv/kingsway', day: new Date(2026, 8, 30) }, collapsed: true },
+};
+
 /** The same alert once it is reviewed, with the way to the next one. */
 export const ReviewedInDashboard: Story = {
   args: { defaultView: { page: 'review', alert: 'ltv/canal', dashboard: 'financial/Financial Covenant' } },
@@ -55,8 +60,10 @@ export const ManageAlerts: Story = {
   args: { defaultView: { page: 'setup', alert: 'occupancy' } },
 };
 
-/** Manage Alerts as it opens: nothing is selected yet. */
-export const NothingSelected: Story = { args: { defaultView: { page: 'setup' } } };
+/** The setup before the first alert: nothing in the list, nothing open. */
+export const NoAlertsInSetup: Story = {
+  args: { defaultView: { page: 'setup' }, defaultAlerts: [], notifications: 'none' },
+};
 
 /** A new alert. Pick a formula or variable: the name, the dashboards and the unit of the values follow. */
 export const NewAlert: Story = { args: { defaultView: { page: 'setup', alert: 'new' } } };

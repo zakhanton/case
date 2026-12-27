@@ -2,6 +2,7 @@ import { createContext, isValidElement, useContext, useEffect, useRef, type HTML
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import { ScrollShade, useScrollShades } from '../../lib/scrollShades';
+import { isTyping, layerIsOpen } from '../../lib/layers';
 import { useSidePanelPlacement } from '../../lib/shellLayout';
 
 export type ContainerVariant = 'popup' | 'dropdown' | 'modal' | 'drawer';
@@ -138,6 +139,17 @@ export function Container({
       previous?.focus?.();
     };
   }, [live, modal]);
+
+  // A side panel in the page closes on Escape too, after everything over it and never while people type in it.
+  const closable = Boolean(inline && variant === 'drawer' && open && onClose);
+  useEffect(() => {
+    if (!closable) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !isTyping(e.target) && !layerIsOpen()) close.current?.();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [closable]);
 
   if (overlay && !inline && !open) return null;
 

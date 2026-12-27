@@ -5,7 +5,6 @@ import { Chart } from '../../components/Chart';
 import { Checkbox } from '../../components/Checkbox';
 import { Container } from '../../components/Container';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../../components/Empty';
-import { FilterBadge } from '../../components/FilterBadge';
 import { FloatingFooter, ModalFooter } from '../../components/Footer';
 import { PageHeader, PanelHeader, PopupHeader } from '../../components/Header';
 import { Icon } from '../../components/Icon';
@@ -21,8 +20,7 @@ import {
   ItemTitle,
   ItemTrigger,
 } from '../../components/Item';
-import { Label } from '../../components/Label';
-import { MultiSelect } from '../../components/MultiSelect';
+import { MultiSelect, type MultiSelectOption } from '../../components/MultiSelect';
 import { RadioButton, RadioGroup } from '../../components/RadioButton';
 import { Switch } from '../../components/Switch';
 import { ThresholdBuilder, thresholdNumber, thresholdProblems, type ThresholdLevel } from '../../components/ThresholdBuilder';
@@ -40,30 +38,34 @@ import {
   colleagues,
   counted,
   dashboardsWith,
+  alertFields,
   emptyAlert,
   entryOf,
+  formatLimit,
   formatValue,
   hasProblems,
   kindIcon,
   levelOf,
   repeats,
-  seriesOf,
+  settingsOf,
   thresholdPhrase,
   thresholdText,
   unitsOf,
   worseSide,
+  yearOf,
   type AlertRule,
   type AlertSettings,
   type Repeat,
 } from './alerts';
-import { LevelBadge, thresholdLines, titleCase, usePopup } from './parts';
+import { chartFormat, keepFocus, LevelBadge, RECORD, thresholdLines, titleCase, usePopup } from './parts';
 
-/** Id of the alert being added, while it is not saved. */
-export const NEW = 'new';
+/** The objects of the portal as options of a field, in groups. */
+const objectChoices: MultiSelectOption[] = objectKinds.flatMap((k) =>
+  objectOptions.filter((o) => o.kind === k.value).map((o) => ({ value: o.id, label: o.label, icon: k.icon, group: k.label })),
+);
+const allOf = Object.fromEntries(objectKinds.map((k) => [k.label, k.allLabel ?? `All ${k.label.toLowerCase()}`]));
 
-const fields: (keyof AlertSettings)[] = ['name', 'reference', 'objects', 'thresholds', 'dashboards', 'people', 'clients', 'repeat'];
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-const settingsOf = (r: AlertRule): AlertSettings => Object.fromEntries(fields.map((f) => [f, r[f]])) as unknown as AlertSettings;
 
 /** The objects past a threshold now, the most serious first. */
 const pastNow = (alert: AlertSettings) =>
@@ -71,7 +73,7 @@ const pastNow = (alert: AlertSettings) =>
     .flatMap((id) => {
       const level = entryOf(alert.reference) && levelOf(alert, id);
       const object = objectOptions.find((o) => o.id === id);
-      return level && object ? [{ id, object, level, value: seriesOf(alert.reference, [id])[11] }] : [];
+      return level && object ? [{ id, object, level, value: yearOf(alert.reference, [id])[11] }] : [];
     })
     .sort((a, b) => bySeverity(a, b) || a.object.label.localeCompare(b.object.label));
 
@@ -127,51 +129,83 @@ function StatusFilter({ shown, onChange }: { shown: Status[]; onChange: (shown: 
   );
 }
 
-/** How many objects are past a threshold, in the color of the most serious one. */
-function TriggeredCount({ alert }: { alert: AlertRule }) {
+/** "2 critical, 3 warnings". */
+const levelCounts = (alert: AlertSettings) => {
   const past = pastNow(alert);
-  if (!past.length) return null;
   const critical = past.filter((o) => o.level === 'critical').length;
-  const text = `${critical ? `${critical} critical, ` : ''}${counted(past.length - critical, 'warning')}`;
+  const warning = past.length - critical;
+  return { critical, warning, text: [critical && `${critical} critical`, warning && counted(warning, 'warning')].filter(Boolean).join(', ') };
+};
+
+/** How many objects are past the most serious threshold, with its name; the tooltip has both levels. */
+function TriggeredCount({ alert }: { alert: AlertRule }) {
+  const { critical, warning, text } = levelCounts(alert);
+  if (!text) return null;
   return (
     <Tooltip portal title="Triggered Now" content={text}>
-      <span className="inline-flex" aria-label={`Triggered now: ${past.length}`}>
-        <Badge size="xs" variant={past[0].level === 'critical' ? 'danger-muted' : 'warning-muted'} label={past.length} />
+      <span className="inline-flex">
+        <Badge
+          size="xs"
+          variant={critical ? 'danger-muted' : 'warning-muted'}
+          label={critical ? `${critical} critical` : counted(warning, 'warning')}
+        />
       </span>
     </Tooltip>
   );
 }
 
+/** The alerts by name. New ones that are not saved yet come first, so nobody loses sight of them. */
 function AlertList({
   rules,
+  added,
   current,
   unsaved,
   onOpen,
 }: {
   rules: AlertRule[];
+  /** Alerts people are adding, not saved yet. */
+  added: { id: string; draft: AlertSettings }[];
   current: string;
   unsaved: string[];
   onOpen: (id: string) => void;
 }) {
+  const limits = (a: AlertSettings) =>
+    a.thresholds
+      .filter((t) => thresholdNumber(t.value) !== undefined)
+      .map((t, i) => (i ? thresholdPhrase : thresholdText)(entryOf(a.reference), t))
+      .join(', ');
+  const unsavedBadge = <Badge variant="warning-muted" size="xs" label="Unsaved" />;
+  const item = (id: string, name: string, state: string, alert: AlertSettings, badges: ReactNode) => {
+    const entry = entryOf(alert.reference);
+    return (
+      <Item key={id} selected={id === current} onClick={() => onOpen(id)}>
+        {/* The state is part of the name: the badges are next to the button, not in it. */}
+        <ItemTrigger aria-label={state ? `${name}, ${state}` : name} aria-current={id === current || undefined} />
+        <ItemMedia>
+          <Icon name={entry ? kindIcon[entry.kind] : 'bell'} />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>{name}</ItemTitle>
+          <ItemDescription>{limits(alert) || 'No thresholds yet'}</ItemDescription>
+        </ItemContent>
+        <ItemActions>{badges}</ItemActions>
+      </Item>
+    );
+  };
   return (
     <ItemGroup variant="double" aria-label="Alerts">
+      {added.map(({ id, draft }) => item(id, draft.name.trim() || 'New alert', 'unsaved', draft, unsavedBadge))}
       {rules.map((r) => {
-        const entry = entryOf(r.reference);
-        return (
-          <Item key={r.id} selected={r.id === current} onClick={() => onOpen(r.id)}>
-            <ItemTrigger aria-label={r.name} aria-current={r.id === current || undefined} />
-            <ItemMedia>
-              <Icon name={entry ? kindIcon[entry.kind] : 'database'} />
-            </ItemMedia>
-            <ItemContent>
-              <ItemTitle>{r.name}</ItemTitle>
-              <ItemDescription>{r.thresholds.map((t, i) => (i ? thresholdPhrase : thresholdText)(entry, t)).join(', ')}</ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              {unsaved.includes(r.id) && <Badge variant="warning-muted" size="xs" label="Unsaved" />}
-              {r.active ? <TriggeredCount alert={r} /> : <Badge variant="secondary" size="xs" interactive={false} label="Paused" />}
-            </ItemActions>
-          </Item>
+        const changed = unsaved.includes(r.id);
+        return item(
+          r.id,
+          r.name,
+          [changed && 'unsaved', r.active ? levelCounts(r).text : 'paused'].filter(Boolean).join(', '),
+          r,
+          <>
+            {changed && unsavedBadge}
+            {r.active ? <TriggeredCount alert={r} /> : <Badge variant="secondary" size="xs" interactive={false} label="Paused" />}
+          </>,
         );
       })}
     </ItemGroup>
@@ -197,7 +231,7 @@ function SettingsCard({
   title: string;
   controls?: ReactNode;
   actions?: ReactNode;
-  problems: { reference?: string; name?: string };
+  problems: { reference?: string; name?: string; objects?: string };
 }) {
   const pick = (reference: string) => {
     const before = entryOf(draft.reference);
@@ -241,20 +275,17 @@ function SettingsCard({
             />
           </EditorField>
           <EditorField full>
-            <fieldset className="min-w-0">
-              <Label as="legend" className="mb-s">
-                Objects
-              </Label>
-              <FilterBadge
-                label="Objects"
-                icon="3d-box"
-                selection="multiple"
-                options={objectOptions}
-                kinds={objectKinds}
-                value={draft.objects}
-                onChange={(objects) => onChange({ objects })}
-              />
-            </fieldset>
+            <MultiSelect
+              label="Objects"
+              addLabel="Add Object"
+              search="Search objects"
+              options={objectChoices}
+              allLabels={allOf}
+              limit={5}
+              value={draft.objects}
+              onChange={(objects) => onChange({ objects })}
+              error={problems.objects}
+            />
           </EditorField>
         </EditorFields>
       </WidgetBody>
@@ -273,8 +304,8 @@ function ThresholdsCard({
   problems: Record<string, string>;
   /** How many objects are past a threshold with these settings. */
   past: number;
-  /** Object whose values the chart shows. */
-  object: string;
+  /** Object whose values the chart shows; none while the alert has no objects. */
+  object?: string;
   onObject: (id: string) => void;
 }) {
   const entry = entryOf(draft.reference);
@@ -287,23 +318,24 @@ function ThresholdsCard({
       />
       <WidgetBody className="gap-xxl">
         <ThresholdBuilder {...units} value={draft.thresholds} onChange={(thresholds) => onChange({ thresholds })} problems={problems} />
-        {entry && (
+        {entry && object && (
           <div className="flex flex-col gap-l">
-            <div className="flex flex-wrap items-center gap-l">
-              <h4 className="text-body-m font-medium text-on-surface">{titleCase(entry.name)}, Last 12 Months</h4>
-              <FilterBadge
+            <div className="flex flex-wrap items-end justify-between gap-l">
+              <div className="flex min-w-0 flex-col gap-xs">
+                <h4 className="text-body-m font-medium text-on-surface">{titleCase(entry.name)}, Last 12 Months</h4>
+                {/* The card with the list may be far below. */}
+                <p className="text-body-s text-on-surface-muted">
+                  {past} of {counted(draft.objects.length, 'object')} past a threshold now
+                </p>
+              </div>
+              <SelectInput
                 label="Object"
-                icon="3d-box"
-                selection="single"
-                options={objectOptions.filter((o) => draft.objects.includes(o.id))}
-                kinds={objectKinds.filter((k) => objectOptions.some((o) => o.kind === k.value && draft.objects.includes(o.id)))}
-                value={[object]}
-                onChange={([id]) => onObject(id)}
+                search="Search objects"
+                options={objectChoices.filter((o) => draft.objects.includes(o.value))}
+                value={object}
+                onChange={onObject}
+                className="w-width15 max-w-full"
               />
-              {/* The card with the list may be far below. */}
-              <p className="text-body-s text-on-surface-muted">
-                {past} of {counted(draft.objects.length, 'object')} past a threshold now
-              </p>
             </div>
             <Chart
               type="area"
@@ -311,7 +343,7 @@ function ThresholdsCard({
               data={chartRows(entry.id, [object])}
               category="month"
               series={[{ key: 'value', name: entry.name }]}
-              format={(v) => formatValue(entry, v)}
+              format={chartFormat(entry)}
               reference={thresholdLines(entry, draft.thresholds)}
               aria-label={`${entry.name} in the last 12 months with the thresholds`}
             />
@@ -382,7 +414,10 @@ function ReviewInCard({ draft, onChange }: CardProps) {
 function NotificationsCard({ draft, onChange, problem }: CardProps & { problem?: string }) {
   return (
     <Widget>
-      <WidgetHeader title="Notifications" />
+      <WidgetHeader
+        title="Notifications"
+        info="People get the alert in the Inbox. Clients get it by email, only for the objects of their own fund."
+      />
       <WidgetBody>
         <EditorFields>
           <EditorField>
@@ -418,7 +453,7 @@ function NotificationsCard({ draft, onChange, problem }: CardProps & { problem?:
 }
 
 /** The objects past a threshold with the settings as they are on screen, saved or not. A click shows the object in the chart. */
-function PastNowCard({ draft, object, onObject }: { draft: AlertSettings; object: string; onObject: (id: string) => void }) {
+function PastNowCard({ draft, object, onObject }: { draft: AlertSettings; object?: string; onObject: (id: string) => void }) {
   const entry = entryOf(draft.reference);
   const past = pastNow(draft);
   const ready = entry && draft.thresholds.some((t) => thresholdNumber(t.value) !== undefined);
@@ -476,10 +511,13 @@ function PastNowCard({ draft, object, onObject }: { draft: AlertSettings; object
 export interface AlertEditorProps {
   navigation: ReactNode;
   rules: AlertRule[];
-  /** Id of the alert open at first; `new` for a new one, `''` for none. */
+  /** Unsaved changes by alert id, of new alerts too. Kept outside the page, so they are still there when people come back. */
+  drafts: Record<string, AlertSettings>;
+  onDrafts: (update: (drafts: Record<string, AlertSettings>) => Record<string, AlertSettings>) => void;
+  /** Id of the alert open at first; an id without an alert starts a new one. Default: the first of the list. */
   defaultOpen?: string;
-  /** Unsaved changes of that alert at first (previews). */
-  defaultChanges?: Partial<AlertSettings>;
+  /** Gives the id of one more alert. */
+  newId: () => string;
   /** Start with what is missing shown (previews). */
   defaultChecked?: boolean;
   /** Search text at first. */
@@ -496,8 +534,10 @@ export interface AlertEditorProps {
 export function AlertEditor({
   navigation,
   rules,
-  defaultOpen = '',
-  defaultChanges,
+  drafts,
+  onDrafts,
+  defaultOpen,
+  newId,
   defaultChecked = false,
   defaultQuery = '',
   defaultDeleting = false,
@@ -506,27 +546,21 @@ export function AlertEditor({
   onBack,
   loading,
 }: AlertEditorProps) {
-  const [current, setCurrent] = useState(defaultOpen);
-  // An alert picked before the page opened is what people came for, also on a phone.
+  const [current, setCurrent] = useState(defaultOpen ?? rules[0]?.id ?? '');
+  // An alert picked before the page opened is what people came for, also on a phone. Else a phone starts with the list.
   const [record, setRecord] = useState(!!defaultOpen);
   const [query, setQuery] = useState(defaultQuery);
   const [shown, setShown] = useState<Status[]>(statuses.map((s) => s.value));
-  const [drafts, setDrafts] = useState<Record<string, AlertSettings>>(() => {
-    if (!defaultChanges) return {};
-    const saved = rules.find((r) => r.id === defaultOpen);
-    return { [defaultOpen]: { ...(saved ? settingsOf(saved) : emptyAlert()), ...defaultChanges } };
-  });
   /** People tried to save: everything that is missing shows. */
   const [checked, setChecked] = useState(defaultChecked);
   const [deleting, setDeleting] = useState(defaultDeleting);
   const [previewed, setPreviewed] = useState<string>();
-  const [created, setCreated] = useState(0);
 
-  const isNew = current === NEW;
   const rule = rules.find((r) => r.id === current);
+  const isNew = !!current && !rule;
   const saved = rule ? settingsOf(rule) : emptyAlert();
   const draft = drafts[current] ?? saved;
-  const changes = fields.filter((f) => !same(draft[f], saved[f])).length;
+  const changes = alertFields.filter((f) => !same(draft[f], saved[f])).length;
   const all = alertProblems(draft);
   const blocked = hasProblems(all);
   // Before people try to save, only a value they typed can be wrong; empty fields are not filled in yet.
@@ -534,7 +568,7 @@ export function AlertEditor({
     ? all
     : {
         thresholds: Object.fromEntries(
-          Object.entries(thresholdProblems(draft.thresholds, (v) => formatValue(entryOf(draft.reference), v))).filter(
+          Object.entries(thresholdProblems(draft.thresholds, (v) => formatLimit(entryOf(draft.reference), v))).filter(
             ([id]) => draft.thresholds.find((t) => t.id === id)?.value,
           ),
         ),
@@ -552,47 +586,54 @@ export function AlertEditor({
     }
     setRecord(true);
   };
-  const close = () => {
-    setRecord(false);
-    if (isNew) setCurrent('');
+  const change = (part: Partial<AlertSettings>) => onDrafts((d) => ({ ...d, [current]: { ...draft, ...part } }));
+  const drop = (id: string) => onDrafts(({ [id]: _, ...rest }) => rest);
+  const add = () => {
+    // An empty new alert is already open.
+    if (isNew && !drafts[current]) return setRecord(true);
+    open(newId());
   };
-  const change = (part: Partial<AlertSettings>) => setDrafts({ ...drafts, [current]: { ...draft, ...part } });
-  const drop = (id: string) => setDrafts(({ [id]: _, ...rest }) => rest);
+  /** The alert is gone: the next one in the list takes its place. On a phone people are back at the list. */
+  const leave = () => {
+    keepFocus('[data-slot="editor-page-list"] [aria-current="true"]', ...RECORD);
+    drop(current);
+    setCurrent(rules.find((r) => r.id !== current)?.id ?? '');
+    setChecked(false);
+    setPreviewed(undefined);
+    setRecord(false);
+  };
   const save = () => {
     if (blocked) {
+      const root = document.activeElement?.closest('[data-slot="app-shell"]') ?? document;
       setChecked(true);
       // The first field to fix gets the focus.
       requestAnimationFrame(() => {
-        const field = document.querySelector<HTMLElement>('[data-slot="editor-page-record"] [aria-invalid="true"]');
+        const field = root.querySelector<HTMLElement>('[data-slot="editor-page-record"] [aria-invalid="true"]');
         field?.focus({ preventScroll: true });
         field?.scrollIntoView({ block: 'center' });
       });
       return;
     }
-    const id = isNew ? `alert-${created + 1}` : current;
-    onSave({ ...draft, name: draft.name.trim(), id, active: rule?.active ?? true });
-    if (isNew) setCreated(created + 1);
+    keepFocus(...RECORD);
+    onSave({ ...draft, name: draft.name.trim(), id: current, active: rule?.active ?? true });
     drop(current);
     setChecked(false);
-    setCurrent(id);
   };
   const discard = () => {
+    if (isNew) return leave();
+    keepFocus(...RECORD);
     drop(current);
     setChecked(false);
-    if (isNew) {
-      setCurrent('');
-      setRecord(false);
-    }
   };
   const duplicate = () => {
-    setDrafts({ ...drafts, [NEW]: { ...draft, name: `${draft.name} copy` } });
-    open(NEW);
+    keepFocus(...RECORD);
+    const id = newId();
+    onDrafts((d) => ({ ...d, [id]: { ...draft, name: `${draft.name} copy` } }));
+    open(id);
   };
   const remove = () => {
     setDeleting(false);
-    drop(current);
-    setCurrent('');
-    setRecord(false);
+    leave();
     onDelete(current);
   };
 
@@ -602,7 +643,11 @@ export function AlertEditor({
       shown.includes(statusOf(r)) && (!q || `${r.name} ${entryOf(r.reference)?.name ?? ''}`.toLowerCase().includes(q)),
   );
   const unsaved = rules.filter((r) => drafts[r.id] && !same(drafts[r.id], settingsOf(r))).map((r) => r.id);
+  const added = [...new Set([...Object.keys(drafts), ...(isNew ? [current] : [])])]
+    .filter((id) => !rules.some((r) => r.id === id))
+    .map((id) => ({ id, draft: drafts[id] ?? emptyAlert() }));
   const showAll = () => {
+    keepFocus('[data-slot="editor-page-list"] [data-slot="item-trigger"]');
     setQuery('');
     setShown(statuses.map((s) => s.value));
   };
@@ -650,9 +695,9 @@ export function AlertEditor({
         />
       }
       filters={<StatusFilter shown={shown} onChange={setShown} />}
-      add={<IconButton icon="add-round" label="New Alert" variant="primary" onClick={() => open(NEW)} />}
-      list={<AlertList rules={listed} current={current} unsaved={unsaved} onOpen={open} />}
-      listEmpty={listed.length === 0 && listEmpty}
+      add={<IconButton icon="add-round" label="New Alert" variant="primary" onClick={add} />}
+      list={<AlertList rules={listed} added={added} current={current} unsaved={unsaved} onOpen={open} />}
+      listEmpty={listed.length + added.length === 0 && listEmpty}
       listTitle="Alerts"
       recordId={current}
       recordEmpty={
@@ -664,13 +709,13 @@ export function AlertEditor({
                 <Icon name="bell" size={24} />
               </EmptyMedia>
               <EmptyTitle>Nothing Selected</EmptyTitle>
-              <EmptyDescription>Select an alert in the list to see its settings, or add a new one.</EmptyDescription>
+              <EmptyDescription>Add an alert to choose what it watches and who hears about it.</EmptyDescription>
             </EmptyHeader>
           </Empty>
         )
       }
       open={record}
-      onBack={close}
+      onBack={() => setRecord(false)}
       loading={loading}
       aside={(rule || isNew) && <PastNowCard draft={draft} object={object} onObject={setPreviewed} />}
       footer={

@@ -59,8 +59,8 @@ export const InboxSubmenu: Story = {
     <MainNavigation
       defaultSubmenu="inbox"
       counts={{ inbox: 1, alerts: 15 }}
-      inbox={(close) => (
-        <NavigationSubmenu title="Inbox" onClose={close} actions={<Button>Mark All as Read</Button>}>
+      inbox={({ back, close }) => (
+        <NavigationSubmenu title="Inbox" onClose={back} actions={<Button>Mark All as Read</Button>}>
           <NavigationSubmenuGroup label="New">
             <ItemGroup variant="multiline" aria-label="New">
               <Item as="button" onClick={close}>

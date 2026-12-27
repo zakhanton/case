@@ -8,6 +8,7 @@ import type { MultiSelectOption } from '../../components/MultiSelect';
 import {
   crossedThreshold,
   crosses,
+  levelLabel,
   thresholdNumber,
   thresholdProblems,
   type Threshold,
@@ -33,20 +34,30 @@ export function unitsOf(entry?: Entry) {
   return entry?.valueType === 'currency' ? { unitBefore: unit } : { unitAfter: unit };
 }
 
-/** A value the way widgets show it: "88.9%", "$1,726", "1.18". */
-export function formatValue(entry: Entry | undefined, value: number) {
-  const number = (digits: number) => value.toLocaleString('en-US', { maximumFractionDigits: digits }).replace('-', '−');
-  if (entry?.valueType === 'percentage') return `${number(1)}%`;
-  if (entry?.valueType === 'currency') return Math.abs(value) >= 10000 ? formatDollar(value) : `$${number(value < 10 ? 2 : 0)}`;
-  if (entry?.valueType === 'sqft') return `${number(0)} sq ft`;
-  return number(Math.abs(value) < 10 ? 2 : 0);
+const plain = (value: number, digits: number) =>
+  value.toLocaleString('en-US', { maximumFractionDigits: digits }).replace('-', '−');
+
+/** A limit or an axis label, as short as it can be: "90%", "$18K", "1.2". */
+export function formatLimit(entry: Entry | undefined, value: number) {
+  const size = Math.abs(value);
+  if (entry?.valueType === 'percentage') return `${plain(value, 2)}%`;
+  if (entry?.valueType === 'currency')
+    return `${value < 0 ? '−' : ''}${size >= 10000 ? formatDollar(size) : `$${plain(size, size < 10 ? 2 : 0)}`}`;
+  if (entry?.valueType === 'sqft') return `${plain(value, 0)} sq ft`;
+  return plain(value, size < 10 ? 2 : 0);
 }
+
+/** A value the way KPI cards show it: "88.9%", "6.0%", "$1,726", "1.18". */
+export const formatValue = (entry: Entry | undefined, value: number) =>
+  entry?.valueType === 'percentage'
+    ? `${value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace('-', '−')}%`
+    : formatLimit(entry, value);
 
 /** A threshold in words, as badges and lines name it: "Below 90%". */
 export const thresholdText = (entry: Entry | undefined, t: Pick<Threshold, 'condition' | 'value'>) => {
   const limit = thresholdNumber(t.value);
   const side = t.condition === 'below' ? 'Below' : 'Above';
-  return limit === undefined ? side : `${side} ${formatValue(entry, limit)}`;
+  return limit === undefined ? side : `${side} ${formatLimit(entry, limit)}`;
 };
 
 /** The same inside a sentence: "below 90%". */
@@ -54,6 +65,10 @@ export const thresholdPhrase = (entry: Entry | undefined, t: Pick<Threshold, 'co
   const text = thresholdText(entry, t);
   return text[0].toLowerCase() + text.slice(1);
 };
+
+/** With its level: "Critical below 90%". */
+export const levelText = (entry: Entry | undefined, t: Pick<Threshold, 'condition' | 'value' | 'level'>) =>
+  `${levelLabel[t.level]} ${thresholdPhrase(entry, t)}`;
 
 /** Typical value of an asset, how far assets are apart, and whether several assets add up or average. */
 interface Shape {
@@ -147,8 +162,15 @@ const worseAbove = new Set([
 /** The side a new threshold starts on: where the value gets worse. */
 export const worseSide = (reference: string) => (worseAbove.has(reference) ? 'above' : 'below');
 
+/** Months of history: 2025 and 2026. */
+const HISTORY = 24;
+/** Index of the month a day is in; days before the history count as its start. */
+const monthIndex = (day: Date) => Math.min(HISTORY - 1, (day.getFullYear() - 2025) * 12 + day.getMonth());
+/** Last day of a month of the history; December 2026 ends yesterday. */
+const monthEnd = (index: number) => (index === HISTORY - 1 ? exampleYesterday : new Date(2025, index + 1, 0));
+
 const known = new Map<string, number[]>();
-/** The months of one asset, Jan to Dec 2026 (December until yesterday). They never change, so each is worked out once. */
+/** The value of one asset at the end of every month. They never change, so each is worked out once. */
 function assetSeries(reference: string, asset: string): number[] {
   const key = `${asset}/${reference}`;
   if (!known.has(key)) known.set(key, monthsOf(reference, asset));
@@ -163,38 +185,52 @@ function monthsOf(reference: string, asset: string): number[] {
       ? assetMetrics(asset).occupancy
       : (story?.last ?? base + spread * vary(asset + reference));
   const slope = 0.4 * spread * vary(`${asset}${reference}slope`);
-  return months.map((month, i) => {
+  return Array.from({ length: HISTORY }, (_, index) => {
+    // Months of 2026 count from 0, the ones of 2025 are below it.
+    const i = index - 12;
     if (i === 11) return last;
-    const noise = spread * 0.08 * vary(asset + reference + month);
-    if (!story) return last - (slope * (11 - i)) / 11 + noise;
+    const noise = spread * 0.08 * vary(asset + reference + months[index % 12] + (i < 0 ? '2025' : ''));
+    // 2025 goes the same way back, so no value drifts away.
+    if (!story) return last - (slope * (11 - Math.abs(i))) / 11 + noise;
     const moved = Math.max(0, i - story.turn) / (11 - story.turn);
     return story.from + (last - story.from) * moved + noise;
   });
 }
 
-/** The months of an object. A fund or segment averages its assets, or adds them up for money and units. */
-export function seriesOf(reference: string, objects: string[]): number[] {
+/** An object at the end of every month. A fund or segment averages its assets, or adds them up for money and units. */
+function seriesOf(reference: string, objects: string[]): number[] {
   const all = assetsOf(objects).map((asset) => assetSeries(reference, asset));
   if (!all.length) return [];
-  return months.map((_, i) => {
+  return all[0].map((_, i) => {
     const sum = all.reduce((n, s) => n + s[i], 0);
     return shapes[reference]?.total ? sum : sum / all.length;
   });
 }
 
-/** Rows of a 12-month chart. */
-export const chartRows = (reference: string, objects: string[]) =>
-  seriesOf(reference, objects).map((value, i) => ({ month: months[i], value }));
-
-/** The value on a day: between the ends of the months around it. */
+/** The value of a series on a day: between the ends of the months around it. */
 function valueOn(series: number[], day: Date) {
-  if (day >= exampleYesterday) return series[11];
-  if (day.getFullYear() < 2026) return series[0];
-  const month = day.getMonth();
-  const length = month === 11 ? exampleYesterday.getDate() : new Date(2026, month + 1, 0).getDate();
-  const from = series[Math.max(0, month - 1)];
-  return from + ((series[month] - from) * day.getDate()) / length;
+  const index = monthIndex(day);
+  if (index < 1) return series[0];
+  if (day >= exampleYesterday) return series[HISTORY - 1];
+  const from = series[index - 1];
+  return from + ((series[index] - from) * day.getDate()) / monthEnd(index).getDate();
 }
+
+/** The last days of the 11 months before a day, then the day itself. */
+export const lastYear = (day: Date): Date[] =>
+  Array.from({ length: 12 }, (_, i) => (i === 11 ? day : new Date(day.getFullYear(), day.getMonth() - 10 + i, 0)));
+
+/** The value of the objects on each of those days, for a trend: the last one is the value on the day itself. */
+export function yearOf(reference: string, objects: string[], day = exampleYesterday): number[] {
+  const series = seriesOf(reference, objects);
+  return series.length ? lastYear(day).map((d) => valueOn(series, d)) : [];
+}
+
+/** The same as rows of a 12-month chart. */
+export const chartRows = (reference: string, objects: string[], day = exampleYesterday) => {
+  const days = lastYear(day);
+  return yearOf(reference, objects, day).map((value, i) => ({ month: months[days[i].getMonth()], value }));
+};
 
 // ---------------------------------------------------------------------------------------------------------------
 // Dashboards where an alert can be reviewed
@@ -259,7 +295,7 @@ export const colleagues: MultiSelectOption[] = [
   { value: 'tom', label: 'Tom Becker', description: 'Controller', person: true },
 ];
 
-/** People at the clients. They get alerts by email; they have no Inbox. */
+/** People at the clients. They get alerts by email, only about objects of their own fund; they have no Inbox. */
 export const clientContacts: MultiSelectOption[] = [
   { value: 'evelyn', label: 'Evelyn Hart', description: 'evelyn.hart@example.com', person: true, group: 'Sunbelt Growth Fund' },
   { value: 'marcus', label: 'Marcus Webb', description: 'marcus.webb@example.com', person: true, group: 'Sunbelt Growth Fund' },
@@ -300,6 +336,10 @@ export interface AlertRule extends AlertSettings {
   /** A paused alert keeps its settings, checks nothing and notifies nobody. */
   active: boolean;
 }
+
+export const alertFields: (keyof AlertSettings)[] = ['name', 'reference', 'objects', 'thresholds', 'dashboards', 'people', 'clients', 'repeat'];
+/** What people can change with Save, without the alert's id and whether it is on. */
+export const settingsOf = (r: AlertRule) => Object.fromEntries(alertFields.map((f) => [f, r[f]])) as unknown as AlertSettings;
 
 export const allAssets = portfolioAssets.map((a) => a.id);
 
@@ -434,22 +474,23 @@ export const emptyAlert = (): AlertSettings => ({
 /** What keeps an alert from being saved, by field. */
 export function alertProblems(alert: AlertSettings) {
   const entry = entryOf(alert.reference);
-  const thresholds = thresholdProblems(alert.thresholds, (v) => formatValue(entry, v));
+  const thresholds = thresholdProblems(alert.thresholds, (v) => formatLimit(entry, v));
   return {
     reference: entry ? undefined : 'Select a formula or variable',
     name: alert.name.trim() ? undefined : 'Enter a name',
+    objects: alert.objects.length ? undefined : 'Select at least one object',
     thresholds,
     people: alert.people.length || alert.clients.length ? undefined : 'Select at least one person or client contact',
   };
 }
 export const hasProblems = (p: ReturnType<typeof alertProblems>) =>
-  !!(p.reference || p.name || p.people || Object.keys(p.thresholds).length);
+  !!(p.reference || p.name || p.objects || p.people || Object.keys(p.thresholds).length);
 
 // ---------------------------------------------------------------------------------------------------------------
 // Triggered alerts
 
 export interface TriggeredAlert {
-  /** `alert id/object id`. */
+  /** `alert id/object id`: one object of one alert, whatever the day. */
   id: string;
   alert: AlertRule;
   entry: Entry;
@@ -457,13 +498,15 @@ export interface TriggeredAlert {
   value: number;
   threshold: Threshold;
   level: ThresholdLevel;
+  /** The day the value is from. */
+  day: Date;
   /** First day past this threshold, without a break since: when people were notified. */
   since: Date;
 }
 
 /** The first day of the current run past a threshold. */
 function sinceOf(series: number[], threshold: Threshold, day: Date) {
-  const start = new Date(2026, 0, 1);
+  const start = new Date(2025, 0, 1);
   const first = new Date(day);
   while (first > start) {
     const before = new Date(first.getFullYear(), first.getMonth(), first.getDate() - 1);
@@ -476,6 +519,14 @@ function sinceOf(series: number[], threshold: Threshold, day: Date) {
 /** The level an object reaches on a day, if any: for the counts in the setup. */
 export const levelOf = (alert: AlertSettings, object: string, day = exampleYesterday) =>
   crossedThreshold(valueOn(seriesOf(alert.reference, [object]), day), alert.thresholds)?.level;
+
+/** The client contacts who may know about a triggered alert: the ones whose fund holds the whole object. */
+export const clientsOf = ({ alert, object }: Pick<TriggeredAlert, 'alert' | 'object'>) =>
+  clientContacts.filter((c) => {
+    const fund = objectOptions.find((o) => o.kind === 'fund' && o.label === c.group);
+    const held = fund ? assetsOf([fund.id]) : [];
+    return alert.clients.includes(c.value) && assetsOf([object.id]).every((a) => held.includes(a));
+  });
 
 /** Everything past a threshold on a day: critical first, then the latest first. Paused alerts trigger nothing. */
 export function triggeredAlerts(rules: AlertRule[], day = exampleYesterday): TriggeredAlert[] {
@@ -497,6 +548,7 @@ export function triggeredAlerts(rules: AlertRule[], day = exampleYesterday): Tri
             value,
             threshold,
             level: threshold.level,
+            day,
             since: sinceOf(series, threshold, day),
           },
         ];
@@ -513,11 +565,11 @@ export const inScope = (selected: string[]) => {
   return (t: TriggeredAlert) => assetsOf([t.object.id]).every((a) => assets.has(a));
 };
 
-/** How many alerts of each level were triggered at the end of every month, for the chart. */
-export const triggeredByMonth = (rules: AlertRule[], objects: string[]) =>
+/** How many alerts of each level were triggered at the end of every month of 2026, the month of `upTo` on that day. */
+export const triggeredByMonth = (rules: AlertRule[], objects: string[], upTo = exampleYesterday) =>
   months.map((month, i) => {
-    const day = i === 11 ? exampleYesterday : new Date(2026, i + 1, 0);
-    const found = triggeredAlerts(rules, day).filter(inScope(objects));
+    const end = new Date(2026, i + 1, 0);
+    const found = triggeredAlerts(rules, end < upTo ? end : upTo).filter(inScope(objects));
     return {
       month,
       warning: found.filter((t) => t.level === 'warning').length,

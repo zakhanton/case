@@ -106,7 +106,7 @@ One card, a group per place, in this order: Formulas, Portfolio Dashboards, Obje
 
 - Fields and the expression are saved together. The `FloatingFooter` shows from the first change: the number of changed settings ("2 changes"), Save Changes, and Discard Changes as its close button.
 - Unsaved changes stay with their record while people look at another one; its item in the list shows an "Unsaved" `warning-muted` `xs` badge, before the number of places.
-- A problem shows at its field (no name, a reference that is taken or has no namespace) or in the expression editor. Save Changes is disabled until all are fixed.
+- A problem shows at its field (no name, a reference that is taken or has no namespace) or in the expression editor. Save Changes is disabled until all are fixed. In a longer record, where the field may be in a card out of view (an alert), Save stays enabled instead: it shows every problem and moves the focus to the first one.
 - A renamed reference is updated in every formula that uses it.
 - New Formula opens the same editor, empty, without Used In. The footer says "Not saved", with Save Formula and Discard Formula. Empty fields show no errors until people type.
 

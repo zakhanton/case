@@ -59,6 +59,6 @@ From the bottom up. Only these set a `z-index`; headers, widgets and boards have
 - One `AppShell` per page, with one `Navigation` and one `PageHeader`.
 - Content blocks fill the content area's width; space between them is `gap-xxl`.
 - Wide content (tables) scrolls horizontally inside its own widget, never the content area.
-- Escape closes one layer at a time: a popup opened from the menu drawer or its submenu first, then the submenu or drawer.
+- Escape closes one layer at a time: a popup first, then the menu's submenu, then its drawer, then the side panel (when its `Container` or `ThreadPanel` has `onClose`).
 - Never hide content or actions on narrow screens: rearrange them (stack, wrap, full width) instead.
 - Only library components in the content area.
