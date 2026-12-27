@@ -134,6 +134,6 @@ Undo works for typing, suggestions and Format JSON.
 ## Rules
 
 - Use it for formulas and JSON only; plain multi-line text is a `TextArea`.
-- Header title Title Case; label, placeholder, hint and messages sentence case.
+- Header title and label Title Case; placeholder, hint and messages sentence case.
 - Hints give the formula's result for a named period ("Q4 2026: $1.58M"), not an explanation.
 - Don't hide the status bar on editable editors: it is where problems are explained.

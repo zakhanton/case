@@ -25,7 +25,7 @@ export interface SelectInputProps {
   placeholder?: string;
   /** `s` 24px, `m` 32px (default), `l` 48px, like buttons. Padding does not change. */
   size?: InputSize;
-  /** Label above the input, sentence case. `l` inputs use the `m` label, others the `s` label. */
+  /** Label above the input, Title Case. `l` inputs use the `m` label, others the `s` label. */
   label?: ReactNode;
   /** Icon before the text, by name from the Icons tab. The trailing arrow is always there. */
   leadingIcon?: IconName;

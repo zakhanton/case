@@ -17,22 +17,22 @@ export const valueTypes: { value: ValueType; label: string; unit?: string }[] = 
 
 /** How a variable's values over several periods become one. */
 export const periodAggregations = {
-  sum: { label: 'Sum', description: 'Adds up the values of all periods' },
-  sumAnnualized: { label: 'Sum annualized', description: 'Adds up the values of all periods and scales them to 12 months' },
-  first: { label: 'First', description: 'The value of the first period' },
-  last: { label: 'Last', description: 'The value of the last period' },
-  avg: { label: 'Avg', description: 'The average of all periods' },
-  avgTimeWeighted: { label: 'Avg time weighted', description: 'The average of all periods, weighted by their length' },
-  min: { label: 'Min', description: 'The lowest value of all periods' },
-  max: { label: 'Max', description: 'The highest value of all periods' },
+  sum: { label: 'Sum' },
+  sumAnnualized: { label: 'Sum annualized' },
+  first: { label: 'First' },
+  last: { label: 'Last' },
+  avg: { label: 'Avg' },
+  avgTimeWeighted: { label: 'Avg time weighted' },
+  min: { label: 'Min' },
+  max: { label: 'Max' },
 } as const;
 
 /** How a variable's values for several legal entities become one. */
 export const entityAggregations = {
-  sum: { label: 'Sum', description: 'Adds up the values of all legal entities' },
-  avg: { label: 'Avg', description: 'The average of all legal entities' },
+  sum: { label: 'Sum' },
+  avg: { label: 'Avg' },
   // For dates (and text), which can't be added up or averaged.
-  sole: { label: 'Sole', description: 'Never combined: works only for assets with one legal entity' },
+  sole: { label: 'Sole' },
 } as const;
 
 /** Property management products the variables are read from. */

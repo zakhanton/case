@@ -34,7 +34,7 @@ Page template for a list whose records are edited right next to it: Settings > F
 | --- | --- |
 | `EditorFields` | The settings in a `WidgetBody`, `gap-xxl`. Two to a line while each keeps `width15` (240px), else one. |
 | `EditorField` | One setting people can change: an `Input`, `SelectInput` or `TextArea` with its label. `full` takes the whole line. |
-| `EditorValue` | One setting people can only read: the label (Body S medium, `on-surface-muted`) over the value as plain text (Body M), with an optional `description` under it. Never a disabled input: nothing turns it on. |
+| `EditorValue` | One setting people can only read: the label (Body S medium, `on-surface-muted`) over the value as plain text (Body M). No explanation under it. Never a disabled input: nothing turns it on. |
 
 ## Layout
 
@@ -83,15 +83,13 @@ The search matches names and references.
 | Name | `Input`; the card's title is the saved name ("New Formula" for a new one) | The card's title |
 | Reference | `Input`: `namespace.key`, unique | Text |
 | Description | `TextArea`, `full` | Text, `full` |
-| Default value type | `SelectInput`: Currency, Number, Percentage, Date, Sq ft, Text | Text |
+| Default Value Type | `SelectInput`: Currency, Number, Percentage, Date, Sq ft, Text | Text |
 | Tags | Badges with `close-round` (a click removes the tag), then Add Tag: a dropdown with a checkbox per tag | Static badges |
-| Period aggregation | No | Sum, Sum annualized, First, Last, Avg, Avg time weighted, Min, Max |
-| Legal entity aggregation | No | Sum, Avg, Sole |
+| Period Aggregation | No | Sum, Sum annualized, First, Last, Avg, Avg time weighted, Min, Max |
+| Legal Entity Aggregation | No | Sum, Avg, Sole |
 | Expression | Its own card with an `ExpressionEditor`; it suggests every other formula and every variable | No |
 | Sources | No | A card with a `single` `Item` per product the data comes from (Yardi, AppFolio, RealPage, Entrata, MRI Software, ResMan), one line like the items of Used In: a plain `link` icon, the product, then in `on-surface-muted` the report it is read from and the number of assets ("MRI Software · Loan schedule · 9 assets") |
 | Used In | Yes | Yes |
-
-Each aggregation has a `description` of what it does ("Adds up the values of all periods").
 
 Sole is the legal entity aggregation of date variables (Acquisition date): dates of several legal entities are never combined, so it works only for an asset with one legal entity.
 
@@ -117,6 +115,6 @@ One card, a group per place, in this order: Formulas, Portfolio Dashboards, Obje
 - One list and at most one open record. The page starts with one open; only a click on its pinned tab (or Back on a narrow screen) closes it.
 - Cards keep one order: what people edit, then where the data comes from, then where it is used.
 - Read-only settings are text, never disabled inputs.
-- Card titles, names of groups and buttons are Title Case; labels, values and placeholders are sentence case. References use the text style of their place, never a monospace font.
+- Card titles, names of groups, labels and buttons are Title Case; values and placeholders are sentence case. References use the text style of their place, never a monospace font.
 - While loading, show skeletons shaped like the list and the cards.
 - Only library components; no one-off markup.

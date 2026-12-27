@@ -21,5 +21,5 @@ Inputs pick the size themselves from their own `size` (`l` → `m`, others → `
 
 ## Rules
 
-- Sentence case: "Lease start date", not "Lease Start Date".
+- Title Case: "Lease Start Date", not "Lease start date".
 - No colon at the end.

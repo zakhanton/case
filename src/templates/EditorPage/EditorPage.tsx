@@ -43,10 +43,8 @@ export function EditorField({ full = false, className, children, ...rest }: Edit
 }
 
 export interface EditorValueProps extends HTMLAttributes<HTMLDListElement> {
-  /** Name of the setting, sentence case, as the label of its input would be. */
+  /** Name of the setting, Title Case, as the label of its input would be. */
   label: string;
-  /** What the value means, sentence case: how a strategy works out its number. */
-  description?: ReactNode;
   /** Takes the whole line. */
   full?: boolean;
   /** The value: text, or static `Badge`s. */
@@ -57,12 +55,11 @@ export interface EditorValueProps extends HTMLAttributes<HTMLDListElement> {
  * One setting people can read but not change, in `EditorFields`: the label over the value as plain text, in the place
  * its input would have. Not a disabled input: nothing they do turns it on.
  */
-export function EditorValue({ label, description, full = false, className, children, ...rest }: EditorValueProps) {
+export function EditorValue({ label, full = false, className, children, ...rest }: EditorValueProps) {
   return (
     <dl {...rest} data-slot="editor-value" className={clsx('flex flex-col gap-s', fieldWidth(full), className)}>
       <dt className="text-body-s font-medium text-on-surface-muted">{label}</dt>
       <dd className="text-body-m break-words text-on-surface">{children}</dd>
-      {description && <dd className="text-body-s text-on-surface-muted">{description}</dd>}
     </dl>
   );
 }

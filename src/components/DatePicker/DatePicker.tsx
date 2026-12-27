@@ -35,7 +35,7 @@ export interface DatePickerProps {
   max?: Date;
   /** `s` 24px, `m` 32px (default), `l` 48px, like Input. */
   size?: InputSize;
-  /** Label above the field, sentence case. */
+  /** Label above the field, Title Case. */
   label?: ReactNode;
   /** Shown while empty. Defaults to the format in lower case: `mm/dd/yyyy`, `mm/yyyy` for months. */
   placeholder?: string;

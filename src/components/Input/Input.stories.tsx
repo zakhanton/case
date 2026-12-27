@@ -9,7 +9,7 @@ const meta = {
   title: 'Components/Input',
   component: Input,
   parameters: { docs: { description: { component: specDescription(spec) } } },
-  args: { label: 'Property name', placeholder: 'Enter a name' },
+  args: { label: 'Property Name', placeholder: 'Enter a name' },
   argTypes: {
     size: { control: 'inline-radio', options: inputSizes },
     error: { control: 'text' },
@@ -37,9 +37,9 @@ export const States: Story = {
       <Input {...args} label="Placeholder" />
       <Input {...args} label="Filled" defaultValue="Harbor Point" />
       <Input {...args} label="Error" defaultValue="Harbor" error />
-      <Input {...args} label="Error with caption" defaultValue="Harbor" error="A property with this name already exists" />
+      <Input {...args} label="Error With Caption" defaultValue="Harbor" error="A property with this name already exists" />
       <Input {...args} label="Disabled" disabled />
-      <Input {...args} label="Disabled, filled" defaultValue="Harbor Point" disabled />
+      <Input {...args} label="Disabled, Filled" defaultValue="Harbor Point" disabled />
     </div>
   ),
 };
@@ -58,9 +58,9 @@ export const Sizes: Story = {
 export const WithIcons: Story = {
   render: (args) => (
     <div className="flex flex-col gap-xl">
-      <Input {...args} label="Leading icon" leadingIcon="search" placeholder="Search properties" />
-      <Input {...args} label="Trailing icon" trailingIcon="calendar" placeholder="Select a date" />
-      <Input {...args} label="Both icons" leadingIcon="user" trailingIcon="close-round" defaultValue="Anna Berg" />
+      <Input {...args} label="Leading Icon" leadingIcon="search" placeholder="Search properties" />
+      <Input {...args} label="Trailing Icon" trailingIcon="calendar" placeholder="Select a date" />
+      <Input {...args} label="Both Icons" leadingIcon="user" trailingIcon="close-round" defaultValue="Anna Berg" />
     </div>
   ),
 };
@@ -75,7 +75,7 @@ export const Select: Story = {
     <div className="flex flex-col gap-xl">
       <SelectInput label="Property" placeholder="Select a property" options={properties} />
       <SelectInput label="Selected" options={properties} defaultValue="elm" />
-      <SelectInput label="Leading icon" leadingIcon="pin" placeholder="Select a property" options={properties} />
+      <SelectInput label="Leading Icon" leadingIcon="pin" placeholder="Select a property" options={properties} />
       <SelectInput label="Error" placeholder="Select a property" options={properties} error="Select a property" />
       <SelectInput label="Disabled" placeholder="Select a property" options={properties} disabled />
     </div>
@@ -103,9 +103,9 @@ export const TextAreaStates: Story = {
         defaultValue="Roof repairs are scheduled for March. The tenant on the second floor has asked to extend the lease by two years and to add four parking spaces."
       />
       <TextArea label="Error" defaultValue="Too short" error />
-      <TextArea label="Error with caption" defaultValue="Too short" error="Enter at least 20 characters" />
+      <TextArea label="Error With Caption" defaultValue="Too short" error="Enter at least 20 characters" />
       <TextArea label="Disabled" placeholder="Add notes about this property" disabled />
-      <TextArea label="Disabled, filled" defaultValue="Roof repairs are scheduled for March." disabled />
+      <TextArea label="Disabled, Filled" defaultValue="Roof repairs are scheduled for March." disabled />
     </div>
   ),
 };
@@ -115,9 +115,9 @@ export const TextAreaRows: Story = {
   name: 'Text Area Rows',
   render: () => (
     <div className="flex flex-col gap-xl">
-      <TextArea label="3 lines (default)" placeholder="Add a comment" />
-      <TextArea label="5 lines" rows={5} placeholder="Describe the property" />
-      <TextArea label="8 lines" rows={8} placeholder="Describe the property" />
+      <TextArea label="3 Lines (Default)" placeholder="Add a comment" />
+      <TextArea label="5 Lines" rows={5} placeholder="Describe the property" />
+      <TextArea label="8 Lines" rows={8} placeholder="Describe the property" />
     </div>
   ),
 };

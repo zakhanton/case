@@ -29,7 +29,7 @@ export const Default: Story = {};
 
 /**
  * A variable open. Variables are predefined: their settings are plain text, with the period and legal entity
- * aggregation and what each one does. Instead of an expression they show their sources, the products the data comes
+ * aggregation. Instead of an expression they show their sources, the products the data comes
  * from.
  */
 export const Variable: Story = {

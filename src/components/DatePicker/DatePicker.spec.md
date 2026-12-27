@@ -72,7 +72,7 @@ The field has the `Input` sizes: `s` 24px, `m` 32px (default), `l` 48px. The cal
 
 ## Rules
 
-- Labels are sentence case ("Lease start date"); button labels (tooltips) are Title Case ("Previous Month", "Choose Date").
+- Labels are Title Case ("Lease Start Date"); so are button labels, shown as tooltips ("Previous Month", "Choose Date").
 - Dates are always US `MM/DD/YYYY`, in the field and anywhere else a date is shown.
 - Use `week` and `month` for reporting periods instead of asking for a start and end date.
 - Use regular icons only: `calendar`, `expand-left`, `expand-right`.

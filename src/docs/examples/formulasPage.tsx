@@ -316,7 +316,7 @@ function FormulaSettings({
           </EditorField>
           <EditorField>
             <SelectInput
-              label="Default value type"
+              label="Default Value Type"
               options={valueTypes}
               value={draft.valueType}
               onChange={(v) => onChange({ valueType: v as ValueType })}
@@ -344,14 +344,14 @@ function VariableSettings({ variable: v, badges }: { variable: Variable; badges:
       <WidgetBody>
         <EditorFields>
           <EditorValue label="Reference">{v.reference}</EditorValue>
-          <EditorValue label="Default value type">{valueTypes.find((t) => t.value === v.valueType)?.label}</EditorValue>
+          <EditorValue label="Default Value Type">{valueTypes.find((t) => t.value === v.valueType)?.label}</EditorValue>
           <EditorValue label="Description" full>
             {v.description}
           </EditorValue>
-          <EditorValue label="Period aggregation" description={period.description}>
+          <EditorValue label="Period Aggregation">
             {period.label}
           </EditorValue>
-          <EditorValue label="Legal entity aggregation" description={entity.description}>
+          <EditorValue label="Legal Entity Aggregation">
             {entity.label}
           </EditorValue>
           <EditorValue label="Tags" full>

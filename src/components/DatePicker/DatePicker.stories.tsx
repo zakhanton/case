@@ -25,7 +25,7 @@ const meta = {
   title: 'Components/DatePicker',
   component: DatePicker,
   parameters: { docs: { description: { component: specDescription(spec) } } },
-  args: { mode: 'day', label: 'Lease start date', today },
+  args: { mode: 'day', label: 'Lease Start Date', today },
   render: (args) => (
     <div className="w-width15 pb-96">
       <DatePicker {...args} />
@@ -40,17 +40,17 @@ export const Default: Story = {};
 
 /** Daily: pick one day. Type `12152026` or open the calendar. */
 export const Daily: Story = {
-  render: () => <Example mode="day" label="Lease start date" defaultValue={new Date(2026, 11, 15)} />,
+  render: () => <Example mode="day" label="Lease Start Date" defaultValue={new Date(2026, 11, 15)} />,
 };
 
 /** Weekly: the whole week is one row; the field shows its first and last day. Type any day of the week. */
 export const Weekly: Story = {
-  render: () => <Example mode="week" label="Reporting week" defaultValue={new Date(2026, 11, 7)} />,
+  render: () => <Example mode="week" label="Reporting Week" defaultValue={new Date(2026, 11, 7)} />,
 };
 
 /** Monthly: pick a month from the year grid. Typed as `MM/YYYY`. */
 export const Monthly: Story = {
-  render: () => <Example mode="month" label="Reporting month" defaultValue={new Date(2026, 10, 1)} />,
+  render: () => <Example mode="month" label="Reporting Month" defaultValue={new Date(2026, 10, 1)} />,
 };
 
 /** The calendar on its own, as it looks in the dropdown, in every mode. */
@@ -109,14 +109,14 @@ export const CalendarRange: Story = {
 export const MinMax: Story = {
   name: 'Min and Max',
   render: () => (
-    <Example mode="day" label="Inspection date" min={new Date(2026, 11, 3)} max={new Date(2026, 11, 22)} defaultValue={new Date(2026, 11, 10)} />
+    <Example mode="day" label="Inspection Date" min={new Date(2026, 11, 3)} max={new Date(2026, 11, 22)} defaultValue={new Date(2026, 11, 10)} />
   ),
 };
 
 /** Week starting on Sunday. */
 export const SundayStart: Story = {
   name: 'Sunday Start',
-  render: () => <Example mode="week" label="Reporting week" weekStartsOn={0} defaultValue={new Date(2026, 11, 6)} />,
+  render: () => <Example mode="week" label="Reporting Week" weekStartsOn={0} defaultValue={new Date(2026, 11, 6)} />,
 };
 
 /** Sizes `s`, `m` and `l`, like Input. */

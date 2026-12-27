@@ -6,7 +6,7 @@ import { boxState } from './inputStyles';
 export interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'rows'> {
   /** Text lines of reserved height. 3 by default; set more only when a field needs it. Longer text scrolls. */
   rows?: number;
-  /** Label above the text area, sentence case. Uses the `s` label, like an `m` input. */
+  /** Label above the text area, Title Case. Uses the `s` label, like an `m` input. */
   label?: ReactNode;
   /** `true` gives a `line-danger` stroke. A string also shows it as a caption under the text area. */
   error?: boolean | string;
