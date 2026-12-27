@@ -1,6 +1,6 @@
 # EditorPage
 
-Page template for a list whose records are edited right next to it: Settings > Formulas & Variables. An `AppShell` with the list on the left, under its search and Filter button, and the open record on the right as a column of cards. Both scroll on their own, so people go through the records without losing their place. A template, not a library component: it lives in `src/templates` and uses only library components.
+Page template for a list whose records are edited right next to it: Settings > Formulas & Variables. An `AppShell` with the list on the left, under its search and Filter button, and the open record on the right: its settings in a column as wide as the list, then what it is made of (the expression) in the rest of the width. List and record scroll on their own, so people go through the records without losing their place. A template, not a library component: it lives in `src/templates` and uses only library components.
 
 ## When to Use
 
@@ -21,9 +21,10 @@ Page template for a list whose records are edited right next to it: Settings > F
 | `listEmpty` | An `Empty` size `s` in place of the list: no records, or no search results with a Clear Search button. The open record stays. |
 | `listTitle` | Name of the list. On a narrow screen it is the page title next to the back button. |
 | `recordId` | Id of the open record, `''` while none is. When it changes, the editor starts at the top and the list scrolls to the record's item. |
-| `children` | What people edit or read first: a `Widget` per subject. The first has the record's name as its title, never "Settings", its kind as size `s` static badges in the header, and its fields in `EditorFields`. |
+| `settings` | The first `Widget`, next to the list and as wide: the record's name as its title, never "Settings", its kind as size `s` static badges in the header, and its fields in `EditorFields`. |
+| `children` | What the record is made of, in the wide column on the right: the Expression card of a formula, the Sources card of a variable. |
 | `recordEmpty` | An `Empty` in place of the cards while no record is open ("Nothing Selected"). |
-| `aside` | `Widget`s that inform about the record: Sources, Used In. Under `children`, or beside them on a wide page. |
+| `aside` | `Widget`s that inform about the record: Used In. Under the settings, in the same column. |
 | `footer` | A `FloatingFooter` with the unsaved changes (see Saving). Over the editor, not the list; `height5` stays free under the last card while it shows. |
 | `open`, `onBack` | Narrow screens only: show the record instead of the list, and go back. |
 | `loading` | `true`: skeletons for the list and the record. `"record"`: only for the record, after another one was picked. The page header and the toolbar stay. |
@@ -44,7 +45,9 @@ Page template for a list whose records are edited right next to it: Settings > F
 | List | `width23` (368px), full height, in a `Widget` frame with `p-l`; `gap-xl` under its toolbar |
 | List to editor | `gap-xxl` |
 | Editor | The rest of the width. The pinned row is `height3`; the list's toolbar takes the same height, so the list and the cards start on one line. Then `gap-xl`; cards are `gap-xxl` apart |
-| `aside` | Under the other cards. From `lg` (1024px editor width, about a 1920px screen) beside them, `width23` wide |
+| Settings and `aside` | One column, `width23` (368px) like the list |
+| `children` | The rest of the width, right of the settings |
+| Editor under `sm` (640px) | One column: settings, `children`, `aside` |
 | Scroll | The list and the editor each scroll under their own first row, with scroll shades |
 
 ## Pinned
@@ -115,7 +118,7 @@ One card, a group per place, in this order: Formulas, Portfolio Dashboards, Obje
 ## Rules
 
 - One list and at most one open record. The page starts with one open; only a click on its pinned tab (or Back on a narrow screen) closes it.
-- Cards keep one order: what people edit, then where the data comes from, then where it is used.
+- Every record keeps the same places: settings and Used In in the narrow column, what it is made of in the wide one. In one column the order is settings, expression or sources, Used In.
 - Read-only settings are text, never disabled inputs.
 - Card titles, names of groups and buttons are Title Case; labels, values and placeholders are sentence case. References use the text style of their place, never a monospace font.
 - While loading, show skeletons shaped like the list and the cards.
