@@ -295,7 +295,7 @@ export const colleagues: MultiSelectOption[] = [
   { value: 'tom', label: 'Tom Becker', description: 'Controller', person: true },
 ];
 
-/** People at the clients. They get alerts by email, only about objects of their own fund; they have no Inbox. */
+/** People at the clients. They get alerts in a summary email on a schedule, only about objects of their own fund; they have no Inbox. */
 export const clientContacts: MultiSelectOption[] = [
   { value: 'evelyn', label: 'Evelyn Hart', description: 'evelyn.hart@example.com', person: true, group: 'Sunbelt Growth Fund' },
   { value: 'marcus', label: 'Marcus Webb', description: 'marcus.webb@example.com', person: true, group: 'Sunbelt Growth Fund' },
@@ -326,7 +326,7 @@ export interface AlertSettings {
   dashboards: string[];
   /** Who gets it in the Inbox. */
   people: string[];
-  /** Client contacts who get it by email. */
+  /** Client contacts who get it in their summary email. */
   clients: string[];
   repeat: Repeat;
 }

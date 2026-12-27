@@ -365,7 +365,7 @@ function ReviewInCard({ draft, onChange }: CardProps) {
     <Widget>
       <WidgetHeader
         title="Review In"
-        info="Dashboards people can open the alert in, from the Inbox, the Alert Station and emails. The list has the dashboards that show this formula or variable."
+        info="Dashboards people can open the alert in, from the Inbox, the Alert Station and the summary email. The list has the dashboards that show this formula or variable."
       />
       <WidgetBody flush>
         {groups.length ? (
@@ -416,7 +416,7 @@ function NotificationsCard({ draft, onChange, problem }: CardProps & { problem?:
     <Widget>
       <WidgetHeader
         title="Notifications"
-        info="People get the alert in the Inbox. Clients get it by email, only for the objects of their own fund."
+        info="People get the alert in the Inbox. Clients get a summary email on a schedule, only about the objects of their own fund."
       />
       <WidgetBody>
         <EditorFields>
@@ -432,7 +432,7 @@ function NotificationsCard({ draft, onChange, problem }: CardProps & { problem?:
           </EditorField>
           <EditorField>
             <MultiSelect
-              label="Email to Clients"
+              label="Summary Email to Clients"
               addLabel="Add Contact"
               options={clientContacts}
               value={draft.clients}
@@ -440,7 +440,7 @@ function NotificationsCard({ draft, onChange, problem }: CardProps & { problem?:
             />
           </EditorField>
           <EditorField full>
-            <RadioGroup label="How Often" value={draft.repeat} onChange={(repeat) => onChange({ repeat: repeat as Repeat })}>
+            <RadioGroup label="How Often in the Inbox" value={draft.repeat} onChange={(repeat) => onChange({ repeat: repeat as Repeat })}>
               {repeats.map((r) => (
                 <RadioButton key={r.value} value={r.value} title={r.label} />
               ))}

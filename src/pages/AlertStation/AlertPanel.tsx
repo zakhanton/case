@@ -102,7 +102,7 @@ export function AlertPanel({
             </ItemGroup>
           </PanelSection>
         )}
-        <PanelSection title="Notified">
+        <PanelSection title="Recipients">
           <dl className="flex flex-col gap-s px-l text-body-m">
             {inbox && (
               <div className="flex gap-l">

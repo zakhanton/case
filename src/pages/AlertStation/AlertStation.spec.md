@@ -31,7 +31,7 @@ The Alert Station, from end to end: people set thresholds for formulas and varia
 
 1. **Set up.** New Alert opens an empty alert. Picking a formula or variable fills in its name, the unit of the values and the dashboards that show it. The page shows at once which objects are past the thresholds as they are typed.
 2. **Trigger.** Values are checked once a day, and once when an alert is saved. Each object past a threshold becomes a triggered alert.
-3. **Notify.** The people of the alert get it in the Inbox; client contacts get an email, only for the objects of their own fund. Every object reaches someone: an alert with only clients can't be saved while one of its objects is outside their funds. How Often sets whether they hear again while the value stays past the threshold.
+3. **Notify.** The people of the alert get it in the Inbox; client contacts get it in a summary email on a schedule, never one email per alert, and only for the objects of their own fund. Every object reaches someone: an alert with only clients can't be saved while one of its objects is outside their funds. How Often in the Inbox sets whether people hear again while the value stays past the threshold.
 4. **Choose where to review.** A click on the notification lists the dashboards picked for the alert, then the Alert Station, which is always there. An alert with no dashboard opens in the Alert Station right away.
 5. **Review.** The dashboard opens with the object selected, the alert above the rows, the KPI card marked and the thresholds in the chart. Mark as Reviewed takes the alert off the count; Next Alert goes on with the one that needs attention most.
 
@@ -49,7 +49,7 @@ The Alert Station, from end to end: people set thresholds for formulas and varia
 | The alert's name | Formula or Variable (`SelectInput` with `search`), Name, Objects (`MultiSelect`, whole groups as one pick). In the header: Active, Duplicate Alert, Delete Alert |
 | Thresholds | `ThresholdBuilder`, then the last 12 months of one object with the thresholds as lines |
 | Review In | A checkbox per dashboard that shows the formula or variable, grouped by type |
-| Notifications | Inbox (colleagues), Email to Clients (contacts), How Often |
+| Notifications | Inbox (colleagues), Summary Email to Clients (contacts), How Often in the Inbox |
 | Past a Threshold Now | The objects past a threshold with the settings on screen. A click shows the object in the chart |
 
 - Only formulas and variables whose value is a number can have an alert: no dates or text.
