@@ -134,7 +134,7 @@ function TriggeredTable({
   const all = triggeredAlerts(rules, day).filter(inScope(objects));
   // The panel can still show the alert of another day.
   const isOpen = (t: TriggeredAlert) => t.id === open?.id && t.day.getTime() === open.day.getTime();
-  const listed = all.filter((t) => withReviewed || !reviews[t.id] || isOpen(t));
+  const listed = all.filter((t) => withReviewed || !reviews[t.crossing] || isOpen(t));
 
   const by: Record<SortKey, (a: TriggeredAlert, b: TriggeredAlert) => number> = {
     alert: (a, b) => a.alert.name.localeCompare(b.alert.name),
@@ -143,7 +143,7 @@ function TriggeredTable({
     level: (a, b) => bySeverity(b, a),
     since: (a, b) => a.since.getTime() - b.since.getTime(),
     // Workflow order: new, then reviewed.
-    status: (a, b) => Number(!!reviews[a.id]) - Number(!!reviews[b.id]),
+    status: (a, b) => Number(!!reviews[a.crossing]) - Number(!!reviews[b.crossing]),
   };
   const sorted = sort ? [...listed].sort((a, b) => by[sort.key](a, b) * (sort.dir === 'asc' ? 1 : -1)) : listed;
   // While new values load after an empty table, a few rows of any alerts give the skeletons their shape.
@@ -226,7 +226,7 @@ function TriggeredTable({
                 <TableCell className="whitespace-nowrap">{value(cellDate(t.since))}</TableCell>
                 <TableCell>
                   {value(
-                    reviews[t.id] ? (
+                    reviews[t.crossing] ? (
                       <Badge size="xs" variant="success-muted" label="Reviewed" />
                     ) : (
                       <Badge size="xs" variant="accent-muted" label="New" />
@@ -356,6 +356,7 @@ function ObjectChart({ data }: { data: WidgetData }) {
 export interface AlertDashboardProps {
   navigation: ReactNode;
   rules: AlertRule[];
+  /** By crossing (`TriggeredAlert`). */
   reviews: Record<string, Review>;
   /** The triggered alert open in the side panel. */
   open?: TriggeredAlert;
@@ -365,8 +366,9 @@ export interface AlertDashboardProps {
   panel?: ReactNode;
   onOpen: (triggered: TriggeredAlert) => void;
   onReviewIn: (triggered: TriggeredAlert, dashboard: string) => void;
-  onManage: () => void;
-  onNew: () => void;
+  /** Called with the date in the header, to come back to. */
+  onManage: (day: Date) => void;
+  onNew: (day: Date) => void;
   /** First load. */
   loading?: boolean;
   /** The alerts could not be loaded. */
@@ -424,8 +426,8 @@ export function AlertDashboard({
         !none &&
         !failed && (
           <>
-            <Button onClick={onManage}>Manage Alerts</Button>
-            <Button variant="primary" leadingIcon="add-round" onClick={onNew}>
+            <Button onClick={() => onManage(day)}>Manage Alerts</Button>
+            <Button variant="primary" leadingIcon="add-round" onClick={() => onNew(day)}>
               New Alert
             </Button>
           </>
@@ -466,7 +468,7 @@ export function AlertDashboard({
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button variant="primary" leadingIcon="add-round" onClick={onNew}>
+            <Button variant="primary" leadingIcon="add-round" onClick={() => onNew(day)}>
               New Alert
             </Button>
           </EmptyContent>
@@ -490,7 +492,7 @@ export function AlertDashboard({
               label="Not reviewed"
               info="Triggered alerts nobody has marked as reviewed yet."
               data={data}
-              count={(t) => !reviews[t.id]}
+              count={(t) => !reviews[t.crossing]}
               reviewed
             />
           </DashboardRow>

@@ -28,12 +28,12 @@ const reviewedAtFirst: Record<string, Review> = {
   'days-on-market/oakwood': { by: 'David Chen', date: new Date(2026, 10, 16) },
   'occupancy/westbrook': { by: 'Maria Lopez', date: new Date(2026, 9, 26) },
 };
-const unreadAtFirst = ['mention', 'bad-debt/brookside', 'occupancy/kingsway', 'occupancy/harbor'];
+const unreadAtFirst = ['bad-debt/brookside', 'occupancy/kingsway', 'occupancy/harbor'];
 
 /** Which page of the flow is open. */
 export type AlertStationView =
   | { page: 'station'; /** Triggered alert in the side panel. */ alert?: string; /** Day it was triggered on. */ day?: Date }
-  | { page: 'setup'; /** Alert to open, default the first; `new` for a new one. */ alert?: string }
+  | { page: 'setup'; /** Alert to open, default the first; `new` for a new one. */ alert?: string; /** Day to go back to. */ day?: Date }
   | { page: 'review'; /** Triggered alert. */ alert: string; day?: Date; /** `portfolio/Summary`. */ dashboard: string };
 
 export interface AlertStationProps {
@@ -86,22 +86,30 @@ export function AlertStation({
   const newId = () => `added-${++created.current}`;
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [failed, setFailed] = useState(defaultFailed);
+  /** Who reviewed what, and what is unread, by crossing: past a threshold again is a new alert. */
   const [reviews, setReviews] = useState<Record<string, Review>>(() =>
-    allReviewed
-      ? Object.fromEntries(triggeredAlerts(defaultAlerts).map((t) => [t.id, reviewedAtFirst[t.id] ?? { by: me.label, date: exampleToday }]))
-      : reviewedAtFirst,
+    Object.fromEntries(
+      triggeredAlerts(defaultAlerts).flatMap((t) => {
+        const review = reviewedAtFirst[t.id] ?? (allReviewed && { by: me.label, date: exampleToday });
+        return review ? [[t.crossing, review]] : [];
+      }),
+    ),
   );
-  const [unread, setUnread] = useState(atFirst === 'unread' ? unreadAtFirst : []);
-  /** When people were notified, for alerts that were added or changed here. */
+  const [unread, setUnread] = useState<string[]>(() =>
+    atFirst === 'unread'
+      ? ['mention', ...triggeredAlerts(defaultAlerts).filter((t) => unreadAtFirst.includes(t.id)).map((t) => t.crossing)]
+      : [],
+  );
+  /** When people were notified, by crossing, for alerts that were added or changed here. */
   const [notified, setNotified] = useState<Record<string, Date>>({});
 
   const triggered = useMemo(() => triggeredAlerts(rules), [rules]);
-  const waiting = triggered.filter((t) => !reviews[t.id]);
+  const waiting = triggered.filter((t) => !reviews[t.crossing]);
   const notifications: Notification[] =
     atFirst === 'none'
       ? []
       : [
-          ...triggered.filter((t) => t.alert.people.includes(me.value)).map((t) => alertNotification(t, notified[t.id])),
+          ...triggered.filter((t) => t.alert.people.includes(me.value)).map((t) => alertNotification(t, notified[t.crossing])),
           ...otherNotifications,
         ];
   const unreadNow = unread.filter((id) => notifications.some((n) => n.id === id));
@@ -109,9 +117,9 @@ export function AlertStation({
   /** People opened an alert themselves, so the focus follows; not when the page starts with one. */
   const opened = useRef(false);
   const read = (id: string) => setUnread((u) => u.filter((x) => x !== id));
-  const review = (id: string, on: boolean) => {
-    setReviews(({ [id]: _, ...rest }) => (on ? { ...rest, [id]: { by: me.label, date: exampleToday } } : rest));
-    if (on) read(id);
+  const review = ({ crossing }: TriggeredAlert, on: boolean) => {
+    setReviews(({ [crossing]: _, ...rest }) => (on ? { ...rest, [crossing]: { by: me.label, date: exampleToday } } : rest));
+    if (on) read(crossing);
   };
   /** Another page of the flow. The control people used is gone with the old one, so the focus goes to the new page. */
   const go = (next: AlertStationView) => {
@@ -121,7 +129,7 @@ export function AlertStation({
   /** Opens a triggered alert in a dashboard, or in the Alert Station's side panel. Seeing it is reading it. */
   const openAlert = (t: TriggeredAlert, place: ReviewPlace) => {
     opened.current = true;
-    read(t.id);
+    read(t.crossing);
     const at = { alert: t.id, day: t.day };
     if (place) go({ page: 'review', ...at, dashboard: place });
     else setView({ page: 'station', ...at });
@@ -141,20 +149,21 @@ export function AlertStation({
 
   const save = (rule: AlertRule) => {
     const next = [...rules.filter((r) => r.id !== rule.id), rule].sort(byName);
-    const before = new Set(triggered.map((t) => t.id));
+    const before = new Set(triggered.map((t) => t.crossing));
     // Values already past a new threshold notify people right away.
-    const fresh = triggeredAlerts(next).filter((t) => t.alert.id === rule.id && !before.has(t.id));
+    const fresh = triggeredAlerts(next).filter((t) => t.alert.id === rule.id && !before.has(t.crossing) && !reviews[t.crossing]);
     setRules(next);
-    setNotified((n) => ({ ...n, ...Object.fromEntries(fresh.map((t) => [t.id, exampleToday])) }));
-    if (fresh.length) setUnread((u) => [...u, ...fresh.filter((t) => t.alert.people.includes(me.value)).map((t) => t.id)]);
+    setNotified((n) => ({ ...n, ...Object.fromEntries(fresh.map((t) => [t.crossing, exampleToday])) }));
+    if (fresh.length) setUnread((u) => [...u, ...fresh.filter((t) => t.alert.people.includes(me.value)).map((t) => t.crossing)]);
   };
   const remove = (id: string) => setRules((all) => all.filter((r) => r.id !== id));
 
-  const station = () => go({ page: 'station' });
+  /** Back to the Alert Station as people left it: on the same day. */
+  const back = () => go({ page: 'station', day: view.day });
   const navigation = (
     <PortalNavigation
       page="alerts"
-      onPageChange={(id) => id === 'alerts' && station()}
+      onPageChange={(id) => id === 'alerts' && go({ page: 'station' })}
       collapsed={collapsed}
       onCollapsedChange={setCollapsed}
       counts={{ inbox: unreadNow.length, alerts: failed || loading ? 0 : waiting.length }}
@@ -191,7 +200,7 @@ export function AlertStation({
         {...setup}
         onSave={save}
         onDelete={remove}
-        onBack={station}
+        onBack={back}
         loading={loading}
       />
     );
@@ -200,19 +209,19 @@ export function AlertStation({
   // On the day it was opened for: a widget can show an earlier date.
   const open = (view.day ? triggeredAlerts(rules, view.day) : triggered).find((t) => t.id === view.alert);
   if (view.page === 'review' && open) {
-    const next = waiting.find((t) => t.id !== open.id);
+    const next = waiting.find((t) => t.crossing !== open.crossing);
     return (
       <ReviewDashboard
         navigation={navigation}
         dashboard={view.dashboard}
         triggered={open}
-        review={reviews[open.id]}
+        review={reviews[open.crossing]}
         next={next}
-        onReviewed={(on) => review(open.id, on)}
+        onReviewed={(on) => review(open, on)}
         // An alert that no dashboard shows opens in the Alert Station.
         onNext={() => next && openAlert(next, next.alert.dashboards[0] ?? null)}
-        onEdit={() => go({ page: 'setup', alert: open.alert.id })}
-        onBack={station}
+        onEdit={() => go({ page: 'setup', alert: open.alert.id, day: open.day })}
+        onBack={back}
       />
     );
   }
@@ -229,19 +238,19 @@ export function AlertStation({
           <AlertPanel
             key={open.id}
             triggered={open}
-            review={reviews[open.id]}
+            review={reviews[open.crossing]}
             focus={opened.current}
-            onReviewed={(on) => review(open.id, on)}
+            onReviewed={(on) => review(open, on)}
             onReviewIn={(dashboard) => openAlert(open, dashboard)}
-            onEdit={() => go({ page: 'setup', alert: open.alert.id })}
+            onEdit={() => go({ page: 'setup', alert: open.alert.id, day: open.day })}
             onClose={() => closePanel(open.id)}
           />
         )
       }
       onOpen={(t) => openAlert(t, null)}
       onReviewIn={openAlert}
-      onManage={() => go({ page: 'setup' })}
-      onNew={() => go({ page: 'setup', alert: newId() })}
+      onManage={(day) => go({ page: 'setup', day })}
+      onNew={(day) => go({ page: 'setup', alert: newId(), day })}
       loading={loading}
       failed={failed}
       onRetry={() => setFailed(false)}

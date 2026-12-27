@@ -47,32 +47,34 @@ export const WithDate: Story = {
 export const WithAlert: Story = {
   argTypes: { alert: { control: false } },
   render: () => (
-    <div className="grid grid-cols-3 gap-xxl">
-      <KpiCard
-        label="Occupancy"
-        info={kpiInfo.occupancy}
-        value="92.1%"
-        alert={{ label: 'Warning below 93%', level: 'warning' }}
-        delta={{ value: '−0.8 pp', direction: 'down', good: false }}
-        comparison="vs Nov 2026"
-      />
-      <KpiCard
-        label="Occupancy"
-        info={kpiInfo.occupancy}
-        value="88.9%"
-        alert={{ label: 'Critical below 90%', level: 'critical' }}
-        delta={{ value: '−2.4 pp', direction: 'down', good: false }}
-        comparison="vs Nov 2026"
-      />
-      <KpiCard
-        label="Occupancy"
-        info={kpiInfo.occupancy}
-        value="88.9%"
-        alert={{ label: 'Critical below 90%', level: 'critical' }}
-        delta={{ value: '−2.4 pp', direction: 'down', good: false }}
-        comparison="vs Nov 2026"
-        loading
-      />
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-xxl cq-md:grid-cols-3">
+        <KpiCard
+          label="Occupancy"
+          info={kpiInfo.occupancy}
+          value="92.1%"
+          alert={{ label: 'Warning below 93%', level: 'warning' }}
+          delta={{ value: '−0.8 pp', direction: 'down', good: false }}
+          comparison="vs Nov 2026"
+        />
+        <KpiCard
+          label="Occupancy"
+          info={kpiInfo.occupancy}
+          value="88.9%"
+          alert={{ label: 'Critical below 90%', level: 'critical' }}
+          delta={{ value: '−2.4 pp', direction: 'down', good: false }}
+          comparison="vs Nov 2026"
+        />
+        <KpiCard
+          label="Occupancy"
+          info={kpiInfo.occupancy}
+          value="88.9%"
+          alert={{ label: 'Critical below 90%', level: 'critical' }}
+          delta={{ value: '−2.4 pp', direction: 'down', good: false }}
+          comparison="vs Nov 2026"
+          loading
+        />
+      </div>
     </div>
   ),
 };

@@ -9,6 +9,7 @@ export const layerIsOpen = () =>
   popupIsOpen() ||
   document.querySelector('[data-slot="navigation-submenu"], [data-slot="app-shell-backdrop"], [aria-modal="true"]') !== null;
 
-/** Whether people are typing: Escape is for the field then, not for the panel around it. */
+/** Whether people are typing: Escape is for the field then, not for the panel around it. Switches and checkboxes take no text. */
 export const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement && (target.matches('input, textarea') || target.isContentEditable);
+  target instanceof HTMLElement &&
+  (target.matches('textarea, input:not([type="checkbox"], [type="radio"])') || target.isContentEditable);

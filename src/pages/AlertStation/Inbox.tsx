@@ -45,7 +45,7 @@ export const otherNotifications: Notification[] = [
 ];
 
 export const alertNotification = (t: TriggeredAlert, date = t.since): Notification => ({
-  id: t.id,
+  id: t.crossing,
   title: `${t.alert.name}, ${t.object.label}`,
   text: valueText(t),
   date,
@@ -148,7 +148,7 @@ export function Inbox({
               <NotificationItem
                 key={n.id}
                 notification={n}
-                defaultOpen={n.id === defaultPicking}
+                defaultOpen={!!defaultPicking && n.triggered?.id === defaultPicking}
                 onOpen={(place) => onOpen(n, place)}
               />
             ))}

@@ -59,7 +59,9 @@ export function keepFocus(...selectors: string[]) {
   // Within this app: a page of examples can show several.
   const scope = document.activeElement?.closest('[data-slot="app-shell"]')?.parentElement ?? document;
   requestAnimationFrame(() => {
-    if (document.activeElement && document.activeElement !== document.body) return;
+    const focused = document.activeElement;
+    // A control on a part of the page that is hidden now still counts as focused for a moment.
+    if (focused && focused !== document.body && focused.getClientRects().length) return;
     const found = selectors.map((s) => scope.querySelector<HTMLElement>(s)).find(Boolean);
     found?.focus({ preventScroll: true });
   });

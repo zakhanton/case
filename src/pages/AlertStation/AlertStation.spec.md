@@ -15,7 +15,7 @@ The Alert Station, from end to end: people set thresholds for formulas and varia
 | Alert | What people set up: a formula or variable, the objects it is checked for, its thresholds, where to review it and who is notified. It is on or paused. |
 | Threshold | A limit with a condition and a level: "Below 90%, Critical" (`ThresholdBuilder`). |
 | Triggered alert | One object whose value is past a threshold of an active alert. An alert for 14 assets can be triggered 14 times. |
-| Reviewed | Someone has looked at a triggered alert. It stays past the threshold until the value is back to normal. |
+| Reviewed | Someone has looked at a triggered alert. It stays past the threshold until the value is back to normal. A review is for one crossing: when the value reaches the other level, or crosses again later, the alert is New again. |
 
 ## Screens
 
@@ -31,7 +31,7 @@ The Alert Station, from end to end: people set thresholds for formulas and varia
 
 1. **Set up.** New Alert opens an empty alert. Picking a formula or variable fills in its name, the unit of the values and the dashboards that show it. The page shows at once which objects are past the thresholds as they are typed.
 2. **Trigger.** Values are checked once a day, and once when an alert is saved. Each object past a threshold becomes a triggered alert.
-3. **Notify.** The people of the alert get it in the Inbox; client contacts get an email, only for the objects of their own fund. How Often sets whether they hear again while the value stays past the threshold.
+3. **Notify.** The people of the alert get it in the Inbox; client contacts get an email, only for the objects of their own fund. Every object reaches someone: an alert with only clients can't be saved while one of its objects is outside their funds. How Often sets whether they hear again while the value stays past the threshold.
 4. **Choose where to review.** A click on the notification lists the dashboards picked for the alert, then the Alert Station, which is always there. An alert with no dashboard opens in the Alert Station right away.
 5. **Review.** The dashboard opens with the object selected, the alert above the rows, the KPI card marked and the thresholds in the chart. Mark as Reviewed takes the alert off the count; Next Alert goes on with the one that needs attention most.
 
@@ -39,7 +39,7 @@ The Alert Station, from end to end: people set thresholds for formulas and varia
 
 - Header: Objects and the date, like the other dashboards; Manage Alerts (`outline`) and New Alert (`primary`).
 - KPI cards: Triggered alerts, Critical alerts, Not reviewed. More alerts is bad news, so an increase is red.
-- Triggered Alerts: critical first, then the latest. Reviewed ones are hidden until Show reviewed is on. The whole row opens the alert in the side panel; the Review In badge opens it in a dashboard. On an earlier date the row, the panel and the dashboard all show that day: "was 65.5% on 09/30/2026".
+- Triggered Alerts: critical first, then the latest. Reviewed ones are hidden until Show reviewed is on. The whole row opens the alert in the side panel; the Review In badge opens it in a dashboard. On an earlier date the row, the panel and the dashboard all show that day: "was 65.5% on 09/30/2026". Reviewing it there leaves a later crossing of the same object New. Back returns to the day people came from.
 - Alerts by Month and Alerts by Object: stacked by level.
 
 ## Alert Setup
@@ -92,6 +92,7 @@ The templates rearrange as in their specs. The setup shows the list or one alert
 ## Keyboard
 
 - Opening an alert moves the focus to the side panel, or to the alert at the top of the dashboard. Escape or Close goes back to the row; when the row is gone, to the one that took its place.
+- On a phone, opening an alert of the setup moves the focus to its settings.
 - Saving, discarding and deleting move the focus to the open alert or its item in the list, never to the top of the page.
 - Escape in the Inbox closes the Review In popup first, then the Inbox.
 

@@ -578,19 +578,24 @@ export function AlertEditor({
   // The chart starts with the object that needs attention most.
   const object = previewed && draft.objects.includes(previewed) ? previewed : (past[0]?.id ?? draft.objects[0]);
 
+  // On a phone the alert takes the place of the list, and the focus goes along.
+  const showRecord = () => {
+    keepFocus(...RECORD);
+    setRecord(true);
+  };
   const open = (id: string) => {
     if (id !== current) {
       setCurrent(id);
       setChecked(false);
       setPreviewed(undefined);
     }
-    setRecord(true);
+    showRecord();
   };
   const change = (part: Partial<AlertSettings>) => onDrafts((d) => ({ ...d, [current]: { ...draft, ...part } }));
   const drop = (id: string) => onDrafts(({ [id]: _, ...rest }) => rest);
   const add = () => {
     // An empty new alert is already open.
-    if (isNew && !drafts[current]) return setRecord(true);
+    if (isNew && !drafts[current]) return showRecord();
     open(newId());
   };
   /** The alert is gone: the next one in the list takes its place. On a phone people are back at the list. */
@@ -626,7 +631,6 @@ export function AlertEditor({
     setChecked(false);
   };
   const duplicate = () => {
-    keepFocus(...RECORD);
     const id = newId();
     onDrafts((d) => ({ ...d, [id]: { ...draft, name: `${draft.name} copy` } }));
     open(id);

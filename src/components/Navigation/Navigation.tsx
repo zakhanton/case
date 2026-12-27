@@ -461,13 +461,17 @@ export interface NavigationSubmenuProps extends Omit<HTMLAttributes<HTMLDivEleme
 export function NavigationSubmenu({ title, onClose, actions, className, children, ...rest }: NavigationSubmenuProps) {
   const { ref, shades, update } = useScrollShades();
   const { drawer } = useNavigation();
+  const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const latest = useRef(onClose);
   latest.current = onClose;
-  // Closed without opening a page: the focus goes back to the menu item.
+  // Closed without opening a page: the focus goes back to the menu item. That is the expanded one: a click on another
+  // type switches the panel, so it need not be the one that opened it.
   const close = () => {
+    const menu = panel.current?.closest('[data-slot="navigation"]');
+    const item = menu?.querySelector<HTMLElement>('[aria-haspopup="dialog"][aria-expanded="true"]') ?? opener.current;
     latest.current?.();
-    requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => item?.focus({ preventScroll: true }));
   };
   const closeOnEscape = useRef(close);
   closeOnEscape.current = close;
@@ -482,6 +486,7 @@ export function NavigationSubmenu({ title, onClose, actions, className, children
   }, []);
   return (
     <div
+      ref={panel}
       role="dialog"
       aria-label={title}
       data-slot="navigation-submenu"

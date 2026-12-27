@@ -471,6 +471,24 @@ export const emptyAlert = (): AlertSettings => ({
   repeat: 'once',
 });
 
+/** The client contacts of an alert who hear about one object: the ones whose fund holds all of it. */
+function clientsFor(alert: Pick<AlertSettings, 'clients'>, object: string) {
+  return clientContacts.filter((c) => {
+    const fund = objectOptions.find((o) => o.kind === 'fund' && o.label === c.group);
+    const held = fund ? assetsOf([fund.id]) : [];
+    return alert.clients.includes(c.value) && assetsOf([object]).every((a) => held.includes(a));
+  });
+}
+
+/** Every object must reach someone: a colleague hears about all of them, a client only about the ones in their fund. */
+function recipientProblem(alert: AlertSettings) {
+  if (alert.people.length) return undefined;
+  if (!alert.clients.length) return 'Select at least one person or client contact';
+  const unheard = alert.objects.filter((id) => !clientsFor(alert, id).length).length;
+  if (!unheard) return undefined;
+  return `Select at least one person: ${counted(unheard, 'object')} ${unheard === 1 ? 'is' : 'are'} not in the funds of these clients`;
+}
+
 /** What keeps an alert from being saved, by field. */
 export function alertProblems(alert: AlertSettings) {
   const entry = entryOf(alert.reference);
@@ -480,7 +498,7 @@ export function alertProblems(alert: AlertSettings) {
     name: alert.name.trim() ? undefined : 'Enter a name',
     objects: alert.objects.length ? undefined : 'Select at least one object',
     thresholds,
-    people: alert.people.length || alert.clients.length ? undefined : 'Select at least one person or client contact',
+    people: recipientProblem(alert),
   };
 }
 export const hasProblems = (p: ReturnType<typeof alertProblems>) =>
@@ -492,6 +510,11 @@ export const hasProblems = (p: ReturnType<typeof alertProblems>) =>
 export interface TriggeredAlert {
   /** `alert id/object id`: one object of one alert, whatever the day. */
   id: string;
+  /**
+   * This time past this threshold: the object, the level and the first day. Notifications and reviews are about one
+   * crossing, so a review of an earlier one never hides what is past a threshold now.
+   */
+  crossing: string;
   alert: AlertRule;
   entry: Entry;
   object: FilterOption;
@@ -520,13 +543,8 @@ function sinceOf(series: number[], threshold: Threshold, day: Date) {
 export const levelOf = (alert: AlertSettings, object: string, day = exampleYesterday) =>
   crossedThreshold(valueOn(seriesOf(alert.reference, [object]), day), alert.thresholds)?.level;
 
-/** The client contacts who may know about a triggered alert: the ones whose fund holds the whole object. */
-export const clientsOf = ({ alert, object }: Pick<TriggeredAlert, 'alert' | 'object'>) =>
-  clientContacts.filter((c) => {
-    const fund = objectOptions.find((o) => o.kind === 'fund' && o.label === c.group);
-    const held = fund ? assetsOf([fund.id]) : [];
-    return alert.clients.includes(c.value) && assetsOf([object.id]).every((a) => held.includes(a));
-  });
+/** The client contacts who may know about a triggered alert. */
+export const clientsOf = ({ alert, object }: Pick<TriggeredAlert, 'alert' | 'object'>) => clientsFor(alert, object.id);
 
 /** Everything past a threshold on a day: critical first, then the latest first. Paused alerts trigger nothing. */
 export function triggeredAlerts(rules: AlertRule[], day = exampleYesterday): TriggeredAlert[] {
@@ -539,9 +557,11 @@ export function triggeredAlerts(rules: AlertRule[], day = exampleYesterday): Tri
         const value = valueOn(series, day);
         const threshold = crossedThreshold(value, alert.thresholds);
         if (!object || !threshold) return [];
+        const since = sinceOf(series, threshold, day);
         return [
           {
             id: `${alert.id}/${id}`,
+            crossing: `${alert.id}/${id}/${threshold.level}/${textDate(since)}`,
             alert,
             entry: entryOf(alert.reference)!,
             object,
@@ -549,7 +569,7 @@ export function triggeredAlerts(rules: AlertRule[], day = exampleYesterday): Tri
             threshold,
             level: threshold.level,
             day,
-            since: sinceOf(series, threshold, day),
+            since,
           },
         ];
       }),
