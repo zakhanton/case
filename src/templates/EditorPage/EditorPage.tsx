@@ -140,12 +140,19 @@ function useOpenItemInView(scroller: { current: HTMLDivElement | null }, recordI
 }
 
 export interface EditorPageProps extends Omit<AppShellProps, 'children' | 'skeleton' | 'loading'> {
-  /** The `PageHeader` of the whole list: its name, and the button that adds a record as the `primary` action. */
+  /** The `PageHeader` of the whole list: its name. */
   header?: ReactNode;
   /** Search over the list: an `Input` with the `search` leading icon. Over the list, it takes the width the filters leave. */
   search?: ReactNode;
-  /** Filter controls right after the search: a "Filter" outline `Button` (`filter-alt-2`). */
+  /** Filter control right after the search: a "Filter" outline `IconButton` (`filter-alt-2`). */
   filters?: ReactNode;
+  /** The button that adds a record, `primary`, after the filters: "New Formula" with `add-round`. */
+  add?: ReactNode;
+  /**
+   * Pinned records, over the cards: one size `s` `Badge` button each, the open one `accent-muted`. They wrap when they
+   * don't fit. While nothing is pinned, a muted line that says how to pin. On a narrow screen they are over the list.
+   */
+  pinned?: ReactNode;
   /**
    * The records: one `ItemGroup` of button `Item`s. The open record's item is `selected` with `aria-current`; the
    * list scrolls to it when it opens from somewhere else.
@@ -153,17 +160,14 @@ export interface EditorPageProps extends Omit<AppShellProps, 'children' | 'skele
   list?: ReactNode;
   /** Nothing to list (no records, no search results): an `Empty` size `s` in place of the list. */
   listEmpty?: ReactNode;
-  /** Name of the list ("Formulas & Variables"): where the back button leads on a narrow screen. */
+  /** Name of the list ("Formulas & Variables"): the page title next to the back button on a narrow screen. */
   listTitle: string;
   /** Id of the open record. When it changes the editor starts at the top, and the list scrolls to its item. */
   recordId: string;
-  /** Name of the open record, as people wrote it. */
-  title: string;
-  /** Size `s` static `Badge`s after the name: what kind of record it is. */
-  badges?: ReactNode;
-  /** Up to 3 size `m` buttons for the open record, at the right end of its name's row. */
-  actions?: ReactNode;
-  /** The open record: a `Widget` per subject, top to bottom. The first holds its settings in `EditorFields`. */
+  /**
+   * The open record: a `Widget` per subject, top to bottom. The first has the record's name as its title and holds its
+   * settings in `EditorFields`.
+   */
   children?: ReactNode;
   /**
    * `Widget`s that inform about the record rather than edit it (where it is used). Under `children`; beside them,
@@ -172,7 +176,7 @@ export interface EditorPageProps extends Omit<AppShellProps, 'children' | 'skele
   aside?: ReactNode;
   /**
    * Narrow screens (content area under `md`, 768px) show one thing at a time: the list, or with `open` the record,
-   * whose name then moves to the page header with a back button. Wider pages show both and ignore it.
+   * with a back button in the page header. Wider pages show both and ignore it.
    */
   open?: boolean;
   /** Called by the back button on a narrow screen. Set `open` to `false`. */
@@ -195,20 +199,19 @@ export interface EditorPageProps extends Omit<AppShellProps, 'children' | 'skele
  * the open record on the right. The two scroll on their own, so people go through the records without losing their
  * place.
  *
- * Narrow (content area under `md`, 768px) the list takes the page; an open record replaces it, with its name and a
- * back button in the page header.
+ * Narrow (content area under `md`, 768px) the list takes the page; an open record replaces it, with a back button in
+ * the page header.
  */
 export function EditorPage({
   header,
   search,
   filters,
+  add,
+  pinned,
   list,
   listEmpty,
   listTitle,
   recordId,
-  title,
-  badges,
-  actions,
   children,
   aside,
   open = false,
@@ -228,12 +231,21 @@ export function EditorPage({
   const listLoading = loading === true;
   const recordLoading = Boolean(loading);
 
+  // Always at least as high as the toolbar, so the cards don't move when the first record is pinned.
+  const pinnedRow = pinned && (
+    <div data-slot="editor-page-pinned" className="flex min-h-height2 shrink-0 flex-wrap items-center gap-l">
+      {listLoading
+        ? ['w-32', 'w-24', 'w-40'].map((width) => <Skeleton key={width} className={clsx('h-height1-5 rounded-full', width)} />)
+        : pinned}
+    </div>
+  );
+
   return (
     <AppShell
       {...shell}
       header={
         narrow && open ? (
-          <PageHeader title={title} backTitle={listTitle} onBack={onBack} badges={badges} actions={actions} />
+          <PageHeader title={listTitle} onBack={onBack} />
         ) : (
           header
         )
@@ -245,12 +257,14 @@ export function EditorPage({
           data-slot="editor-page-list"
           className={clsx('min-w-0 flex-col gap-xl', showList ? 'flex' : 'hidden', narrow ? 'flex-1' : 'w-width23 shrink-0')}
         >
-          {(search || filters) && (
+          {(search || filters || add) && (
             <div className="flex shrink-0 items-center gap-l">
               {search && <div className="min-w-0 flex-1">{search}</div>}
               {filters}
+              {add}
             </div>
           )}
+          {narrow && pinnedRow}
           <Widget aria-label={listTitle} aria-busy={listLoading || undefined} className="relative min-h-0 flex-1">
             <div ref={listScroll.ref} onScroll={listScroll.update} className="min-h-0 flex-1 overflow-y-auto p-l">
               {listLoading ? <EditorListSkeleton /> : listEmpty || list}
@@ -262,20 +276,8 @@ export function EditorPage({
 
         {showRecord && (
           <div data-slot="editor-page-record" className="flex min-w-0 flex-1 flex-col gap-xl">
-            {/* In line with the list's toolbar; on a narrow screen this row is the page header. */}
-            {!narrow && (
-              <div className="flex h-height2 shrink-0 items-center gap-l">
-                {recordLoading ? (
-                  <SkeletonText textStyle="h4" className="w-1/3" />
-                ) : (
-                  <>
-                    <h2 className="truncate text-h4 text-on-surface">{title}</h2>
-                    {badges && <div className="flex shrink-0 items-center gap-l">{badges}</div>}
-                    {actions && <div className="ml-auto flex shrink-0 items-center gap-l">{actions}</div>}
-                  </>
-                )}
-              </div>
-            )}
+            {/* In line with the list's toolbar. */}
+            {!narrow && pinnedRow}
             <div key={recordId} className="relative flex min-h-0 flex-1 flex-col">
               <div
                 ref={recordScroll.ref}

@@ -15,6 +15,7 @@ import {
   ItemGroup,
   ItemGroupLabel,
   ItemMedia,
+  ItemPin,
   ItemSeparator,
   ItemTitle,
   ItemTrigger,
@@ -410,6 +411,37 @@ function PickRows() {
 
 /** Items to pick from that also have a favorite toggle: `ItemTrigger` makes the row one button under the actions. */
 export const PickWithActions: Story = { render: () => <PickRows /> };
+
+/** `ItemPin`: hover an item to see its pin, click to pin it. The pin of a pinned item always shows. */
+function PinRows() {
+  const names = ['Net operating income', 'Cap rate', 'Debt yield'];
+  const [picked, setPicked] = useState(names[0]);
+  const [pinned, setPinned] = useState([names[1]]);
+  return (
+    <ItemGroup variant="single" className="w-width23">
+      {names.map((name) => (
+        <Item key={name} selected={picked === name} onClick={() => setPicked(name)}>
+          <ItemTrigger aria-label={name} aria-pressed={picked === name} />
+          <ItemMedia>
+            <Icon name="database-1" />
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>{name}</ItemTitle>
+          </ItemContent>
+          <ItemActions>
+            <ItemPin
+              pinned={pinned.includes(name)}
+              onChange={(on) => setPinned((p) => (on ? [...p, name] : p.filter((n) => n !== name)))}
+            />
+          </ItemActions>
+        </Item>
+      ))}
+    </ItemGroup>
+  );
+}
+
+/** `ItemPin`: hover an item to see its pin, click to pin it. The pin of a pinned item always shows. */
+export const WithPin: Story = { render: () => <PinRows /> };
 
 const entityGroups = [
   { asset: 'Riverside Lofts', entities: ['Riverside Lofts Owner LLC', 'Riverside Retail LLC'] },

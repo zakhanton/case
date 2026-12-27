@@ -11,7 +11,7 @@ const meta = {
   component: EditorPage,
   decorators: [templateFrame],
   parameters: { layout: 'fullscreen', docs: { description: { component: specDescription(spec) } } },
-  args: { navigation: null, listTitle: 'Formulas & Variables', recordId: '', title: '' },
+  args: { navigation: null, listTitle: 'Formulas & Variables', recordId: '' },
   render: () => <FormulasPage />,
 } satisfies Meta<typeof EditorPage>;
 
@@ -19,10 +19,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * A formula open (Settings > Formulas & Variables): on the left every formula and variable by name, under the search
- * and the Filter button; on the right the settings of the open one, its expression, and where it is used. Edit
- * anything: the floating footer counts the changes, with Save Changes and Discard Changes. The sRE Library switch
- * applies right away.
+ * A formula open (Settings > Formulas & Variables): on the left every formula and variable by name, under the search,
+ * the Filter button and New Formula; on the right the settings of the open one under its name, its expression, and
+ * where it is used. Hover an item in the list to pin it: pinned ones are badges over the cards. Edit anything: the
+ * floating footer counts the changes, with Save Changes and Discard Changes.
  */
 export const Default: Story = {};
 
@@ -64,6 +64,11 @@ export const WithErrors: Story = {
   ),
 };
 
+/** Nothing pinned: a line in place of the badges says how to pin. */
+export const NothingPinned: Story = {
+  render: () => <FormulasPage defaultPinned={[]} />,
+};
+
 /** New Formula: the same editor, empty, without Used In. Save Formula turns on once it has a name, a reference and a valid expression. */
 export const NewFormula: Story = {
   render: () => <FormulasPage defaultOpen="new" />,
@@ -79,12 +84,12 @@ export const Loading: Story = {
   render: () => <FormulasPage loading />,
 };
 
-/** Phone (384px): the list takes the page, under the search and the Filter button. Open an item to see it in place of the list. */
+/** Phone (384px): the list takes the page, under the toolbar and the pinned badges. Open an item to see it in place of the list. */
 export const Mobile: Story = {
   decorators: [deviceFrame('phone')],
 };
 
-/** Phone, a formula open: its name in the page header with a back button to the list, one field to a line. */
+/** Phone, a formula open: a back button to the list in the page header, one field to a line. */
 export const MobileFormula: Story = {
   decorators: [deviceFrame('phone')],
   render: () => <FormulasPage defaultRecord />,

@@ -12,15 +12,16 @@ Page template for a list whose records are edited right next to it: Settings > F
 | Part | Use |
 | --- | --- |
 | `navigation` | The main menu: a `Navigation` (as in `AppShell`), in its Settings menu. |
-| `header` | A `PageHeader` for the whole list: the Settings section in `on-surface-disabled` ("Builders"), then the page ("Formulas & Variables"). The button that adds a record is its `primary` action (New Formula). |
-| `search` | An `Input` with the `search` leading icon ("Search by name or reference"). Over the list; takes the width the filters leave. |
-| `filters` | Right after the search: a "Filter" outline `Button` with the `filter-alt-2` (funnel) trailing icon. What it opens is not specified yet. |
-| `list` | One `ItemGroup` of `double` button `Item`s. The open record's item is `selected` with `aria-current="true"`. |
+| `header` | A `PageHeader` for the whole list: the Settings section in `on-surface-disabled` ("Builders"), then the page ("Formulas & Variables"). No actions: the button that adds a record is over the list. |
+| `search` | An `Input` with the `search` leading icon ("Search"; its accessible name says what it matches, "Search by name or reference"). Over the list; takes the width the buttons leave. |
+| `filters` | Right after the search: a "Filter" outline `IconButton` with `filter-alt-2` (funnel), no label so the search keeps its room. What it opens is not specified yet. |
+| `add` | After the filters, over the list: the `primary` button that adds a record (New Formula, `add-round`). |
+| `pinned` | Over the cards, in line with the list's toolbar: a size `s` `Badge` button per pinned record, in the order they were pinned (see Pinned). |
+| `list` | One `ItemGroup` of `double` `Item`s with an `ItemTrigger`, so the pin can sit in the item. The open record's item is `selected`, its trigger has `aria-current="true"`. |
 | `listEmpty` | An `Empty` size `s` in place of the list: no records, or no search results with a Clear Search button. The open record stays. |
-| `listTitle` | Name of the list. On a narrow screen the back button leads to it. |
+| `listTitle` | Name of the list. On a narrow screen it is the page title next to the back button. |
 | `recordId` | Id of the open record. When it changes, the editor starts at the top and the list scrolls to the record's item. |
-| `title`, `badges`, `actions` | The row over the cards, in line with the search: the record's name (Header 4, one line), size `s` static badges for its kind, up to 3 size `m` buttons at the right end. |
-| `children` | What people edit or read first: a `Widget` per subject. The first is Settings, its fields in `EditorFields`. |
+| `children` | What people edit or read first: a `Widget` per subject. The first has the record's name as its title, never "Settings", its kind as size `s` static badges in the header, and its fields in `EditorFields`. |
 | `aside` | `Widget`s that inform about the record: Sources, Used In. Under `children`, or beside them on a wide page. |
 | `footer` | A `FloatingFooter` with the unsaved changes (see Saving). Over the editor, not the list; `height5` stays free under the last card while it shows. |
 | `open`, `onBack` | Narrow screens only: show the record instead of the list, and go back. |
@@ -41,9 +42,15 @@ Page template for a list whose records are edited right next to it: Settings > F
 | Shell | `AppShell`: menu, page header, content area clipped `xxl` left and right, `pb-xxl`. The page itself never scrolls |
 | List | `width23` (368px), full height, in a `Widget` frame with `p-l`; `gap-xl` under its toolbar |
 | List to editor | `gap-xxl` |
-| Editor | The rest of the width. The name row is `height2`, like the toolbar, then `gap-xl`; cards are `gap-xxl` apart |
+| Editor | The rest of the width. The pinned row is at least `height2`, like the toolbar, then `gap-xl`; cards are `gap-xxl` apart |
 | `aside` | Under the other cards. From `lg` (1024px editor width, about a 1920px screen) beside them, `width23` wide |
 | Scroll | The list and the editor each scroll under their own first row, with scroll shades |
+
+## Pinned
+
+- Hovering an item shows its pin; a click pins the record and does not open it. The pin of a pinned item always shows, in `on-surface-accent`; a click unpins it.
+- Each pinned record is a badge over the cards: its kind's icon and its name, `secondary`, the open one `accent-muted`. A click opens it.
+- Badges wrap to a second line, none is hidden. Nothing pinned: a muted Body S line says how to pin, so the cards stay in place.
 
 ## Narrow Screens
 
@@ -52,9 +59,9 @@ The template measures its own content area, not the window.
 | Content area width | Page |
 | --- | --- |
 | From `md` (768px) | List and editor side by side |
-| Below `md` | One at a time. The list takes the page; opening an item shows the record in its place, with the back button, the record's name and its badges in the page header. The list keeps its scroll position |
+| Below `md` | One at a time. The list takes the page; opening an item shows the record in its place, with the back button and the name of the list in the page header. The pinned badges are between the toolbar and the list. The list keeps its scroll position |
 
-Fields go one to a line when two don't fit, and a card's header puts its switch under the title.
+Fields go one to a line when two don't fit, and a card's header puts its badges under the title.
 
 ## Formulas & Variables
 
@@ -63,19 +70,19 @@ The list holds both, sorted by name. Its items look like the objects in a `Filte
 - `ItemMedia` with a plain icon, no tile: `database-1` for a formula, `database` for a variable. Never `percent`, which reads as the Percentage value type.
 - The name, then the reference: the item's own text styles, Body M and Body S.
 - At the right end, in how many places it is used: an `in-use-muted` `xs` `Badge` with the number alone, no icon. Its `Tooltip` counts them by place ("Portfolio Dashboards: 3"). No badge while nothing uses it.
+- Last, the pin (`ItemPin`).
 
 The search matches names and references.
 
 | | Formula | Variable |
 | --- | --- | --- |
-| Badges | "Formula" | "Variable", "Predefined" with `lock` |
+| Badges, in the first card's header | "Formula" | "Variable", "Predefined" with `lock` |
 | Settings | Can be changed (`EditorField`) | Predefined, read only (`EditorValue`); the header's `info` says why, and that widgets use them |
-| Name | `Input` | In the name row |
+| Name | `Input`; the card's title is the saved name ("New Formula" for a new one) | The card's title |
 | Reference | `Input`: `namespace.key`, unique | Text |
 | Description | `TextArea`, `full` | Text, `full` |
 | Default value type | `SelectInput`: Currency, Number, Percentage, Date, Sq ft, Text | Text |
 | Tags | Badges with `close-round` (a click removes the tag), then Add Tag: a dropdown with a checkbox per tag | Static badges |
-| sRE Library | `Switch` in the header of the Settings card | The same `Switch`, disabled |
 | Period aggregation | No | Sum, Sum annualized, First, Last, Avg, Avg time weighted, Min, Max |
 | Legal entity aggregation | No | Sum, Avg, Sole |
 | Expression | Its own card with an `ExpressionEditor`; it suggests every other formula and every variable | No |
@@ -100,7 +107,6 @@ One card, a group per place, in this order: Formulas, Portfolio Dashboards, Obje
 - Fields and the expression are saved together. The `FloatingFooter` shows from the first change: the number of changed settings ("2 changes"), Save Changes, and Discard Changes as its close button.
 - Unsaved changes stay with their record while people look at another one; its item in the list shows an "Unsaved" `warning-muted` `xs` badge, before the number of places.
 - A problem shows at its field (no name, a reference that is taken or has no namespace) or in the expression editor. Save Changes is disabled until all are fixed.
-- A `Switch` applies right away, as everywhere (see the Switch spec), so sRE Library is not part of the unsaved changes.
 - A renamed reference is updated in every formula that uses it.
 - New Formula opens the same editor, empty, without Used In. The footer says "Not saved", with Save Formula and Discard Formula. Empty fields show no errors until people type.
 

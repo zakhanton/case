@@ -1,8 +1,8 @@
 // Example of the EditorPage template: the portal's Settings > Formulas & Variables page, working on the sample data in
 // formulasVariables.ts. Built from library components only.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '../../components/Badge';
-import { Button } from '../../components/Button';
+import { Button, IconButton } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
 import { Container } from '../../components/Container';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../../components/Empty';
@@ -19,10 +19,11 @@ import {
   ItemGroup,
   ItemGroupLabel,
   ItemMedia,
+  ItemPin,
   ItemTitle,
+  ItemTrigger,
 } from '../../components/Item';
 import { Label } from '../../components/Label';
-import { Switch } from '../../components/Switch';
 import { Tooltip } from '../../components/Tooltip';
 import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
 import { FloatingPopup } from '../../lib/floating';
@@ -46,7 +47,6 @@ import {
   type ValueType,
   type Variable,
 } from './formulasVariables';
-import { filterButton } from './lists';
 import { PortalNavigation } from './navigation';
 
 const LIST_TITLE = 'Formulas & Variables';
@@ -93,11 +93,54 @@ function UsedInBadge({ entry, all }: { entry: Entry; all: Entry[] }) {
   );
 }
 
+/** The pinned entries, over the open one: a click opens it. */
+function PinnedBadges({
+  ids,
+  entries,
+  current,
+  onOpen,
+}: {
+  ids: string[];
+  entries: Entry[];
+  current: string;
+  onOpen: (id: string) => void;
+}) {
+  if (!ids.length)
+    return <p className="text-body-s text-on-surface-muted">Pin formulas and variables in the list to open them from here.</p>;
+  return ids.map((id) => {
+    const entry = entries.find((e) => e.id === id);
+    if (!entry) return null;
+    return (
+      <Badge
+        key={id}
+        variant={id === current ? 'accent-muted' : 'secondary'}
+        interactive
+        leadingIcon={kinds[entry.kind].icon}
+        label={entry.name}
+        aria-current={id === current || undefined}
+        onClick={() => onOpen(id)}
+      />
+    );
+  });
+}
+
+/** What kind of entry it is, in the header of its first card. */
+function KindBadges({ entry }: { entry: Entry }) {
+  return (
+    <div className="flex items-center gap-l">
+      <Badge variant="secondary" interactive={false} leadingIcon={kinds[entry.kind].icon} label={kinds[entry.kind].label} />
+      {entry.kind === 'variable' && <Badge variant="secondary" interactive={false} leadingIcon="lock" label="Predefined" />}
+    </div>
+  );
+}
+
 function EntryList({
   entries,
   all,
   current,
   unsaved,
+  pinned,
+  onPin,
   onOpen,
 }: {
   entries: Entry[];
@@ -106,6 +149,9 @@ function EntryList({
   current?: string;
   /** Ids of the formulas with unsaved changes. */
   unsaved: string[];
+  /** Ids of the pinned entries. */
+  pinned: string[];
+  onPin: (id: string, on: boolean) => void;
   onOpen: (id: string) => void;
 }) {
   return (
@@ -113,11 +159,10 @@ function EntryList({
       {entries.map((e) => (
         <Item
           key={e.id}
-          as="button"
           selected={e.id === current}
-          aria-current={e.id === current || undefined}
           onClick={() => onOpen(e.id)}
         >
+          <ItemTrigger aria-label={e.name} aria-current={e.id === current || undefined} />
           <ItemMedia>
             <Icon name={kinds[e.kind].icon} label={kinds[e.kind].label} />
           </ItemMedia>
@@ -128,6 +173,7 @@ function EntryList({
           <ItemActions>
             {unsaved.includes(e.id) && <Badge variant="warning-muted" size="xs" label="Unsaved" />}
             <UsedInBadge entry={e} all={all} />
+            <ItemPin pinned={pinned.includes(e.id)} onChange={(on) => onPin(e.id, on)} />
           </ItemActions>
         </Item>
       ))}
@@ -207,24 +253,22 @@ function TagsField({ value, onChange }: { value: string[]; onChange: (tags: stri
 }
 
 function FormulaSettings({
+  title,
+  badges,
   draft,
   onChange,
   problems,
-  library,
-  onLibraryChange,
 }: {
+  /** Name of the formula as it is saved. */
+  title: string;
+  badges: ReactNode;
   draft: FormulaDraft;
   onChange: (change: Partial<FormulaDraft>) => void;
   problems: { name?: string; reference?: string };
-  library: boolean;
-  onLibraryChange: (on: boolean) => void;
 }) {
   return (
     <Widget>
-      <WidgetHeader
-        title="Settings"
-        controls={<Switch title="sRE Library" checked={library} onChange={(e) => onLibraryChange(e.target.checked)} />}
-      />
+      <WidgetHeader title={title} controls={badges} />
       <WidgetBody>
         <EditorFields>
           <EditorField>
@@ -272,15 +316,15 @@ function FormulaSettings({
   );
 }
 
-function VariableSettings({ variable: v }: { variable: Variable }) {
+function VariableSettings({ variable: v, badges }: { variable: Variable; badges: ReactNode }) {
   const period = periodAggregations[v.periodAggregation];
   const entity = entityAggregations[v.entityAggregation];
   return (
     <Widget>
       <WidgetHeader
-        title="Settings"
+        title={v.name}
         info="Variables are predefined, so their settings can't be changed. Widgets use them when you select the variable."
-        controls={<Switch title="sRE Library" checked={v.library} disabled />}
+        controls={badges}
       />
       <WidgetBody>
         <EditorFields>
@@ -417,6 +461,8 @@ export interface FormulasPageProps {
   defaultChanges?: Partial<FormulaDraft>;
   /** Search text at first. */
   defaultQuery?: string;
+  /** Ids of the entries pinned at first, in the order they were pinned. */
+  defaultPinned?: string[];
   /** Narrow screens: start with the record open instead of the list. */
   defaultRecord?: boolean;
   loading?: boolean | 'record';
@@ -430,6 +476,7 @@ export function FormulasPage({
   defaultOpen = 'operational.egi',
   defaultChanges,
   defaultQuery = '',
+  defaultPinned = ['operational.noi', 'operational.egi', 'rentroll.gross_potential_rent'],
   defaultRecord = false,
   loading = false,
 }: FormulasPageProps) {
@@ -442,7 +489,7 @@ export function FormulasPage({
     if (!defaultChanges) return {};
     return { [defaultOpen]: { ...(saved?.kind === 'formula' ? toDraft(saved) : emptyDraft), ...defaultChanges } };
   });
-  const [newInLibrary, setNewInLibrary] = useState(false);
+  const [pinned, setPinned] = useState(defaultPinned);
   /** The record to go back to when a new formula is discarded. */
   const [previous, setPrevious] = useState('operational.egi');
 
@@ -472,18 +519,16 @@ export function FormulasPage({
     const follow = <T extends { expression: string }>(f: T): T =>
       before && before !== draft.reference ? { ...f, expression: renameReference(f.expression, before, draft.reference) } : f;
     const next: Formula = isNew
-      ? { ...draft, kind: 'formula', id, library: newInLibrary, usage: {} }
+      ? { ...draft, kind: 'formula', id, usage: {} }
       : { ...formula!, ...draft, result: draft.expression === formula!.expression ? formula!.result : undefined };
     const others = entries.filter((e) => e.id !== id).map((e) => (e.kind === 'formula' ? follow(e) : e));
     setEntries([...others, next].sort(byName));
     setDrafts(({ [current]: _, ...rest }) => Object.fromEntries(Object.entries(rest).map(([k, d]) => [k, follow(d)])));
-    setNewInLibrary(false);
     setCurrent(id);
   };
   const discard = () => {
     dropDraft();
     if (isNew) {
-      setNewInLibrary(false);
       setCurrent(previous);
       setRecord(false);
     }
@@ -501,24 +546,36 @@ export function FormulasPage({
         <PageHeader
           backTitle="Builders"
           title={LIST_TITLE}
-          actions={
-            <Button variant="primary" leadingIcon="add-round" onClick={() => open(NEW)}>
-              New Formula
-            </Button>
-          }
         />
       }
       search={
         <Input
           leadingIcon="search"
-          placeholder="Search by name or reference"
+          placeholder="Search"
           aria-label="Search by name or reference"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       }
-      filters={filterButton}
-      list={<EntryList entries={listed} all={entries} current={current} unsaved={unsaved} onOpen={open} />}
+      // Icon only: next to New Formula the label would leave the search too little room.
+      filters={<IconButton icon="filter-alt-2" label="Filter" />}
+      add={
+        <Button variant="primary" leadingIcon="add-round" onClick={() => open(NEW)}>
+          New Formula
+        </Button>
+      }
+      pinned={<PinnedBadges ids={pinned} entries={entries} current={current} onOpen={open} />}
+      list={
+        <EntryList
+          entries={listed}
+          all={entries}
+          current={current}
+          unsaved={unsaved}
+          pinned={pinned}
+          onPin={(id, on) => setPinned((p) => (on ? [...p, id] : p.filter((x) => x !== id)))}
+          onOpen={open}
+        />
+      }
       listEmpty={
         listed.length === 0 && (
           <Empty size="s" role="status">
@@ -539,15 +596,6 @@ export function FormulasPage({
       }
       listTitle={LIST_TITLE}
       recordId={current}
-      title={isNew ? 'New Formula' : (entry?.name ?? '')}
-      badges={
-        entry && (
-          <>
-            <Badge variant="secondary" interactive={false} leadingIcon={kinds[entry.kind].icon} label={kinds[entry.kind].label} />
-            {entry.kind === 'variable' && <Badge variant="secondary" interactive={false} leadingIcon="lock" label="Predefined" />}
-          </>
-        )
-      }
       open={record}
       onBack={() => setRecord(false)}
       loading={loading}
@@ -571,14 +619,12 @@ export function FormulasPage({
       {editing && (
         <>
           <FormulaSettings
+            title={formula?.name ?? 'New Formula'}
+            badges={entry && <KindBadges entry={entry} />}
             draft={draft}
             onChange={change}
             // A new formula starts empty: its fields are not wrong yet, only not filled in.
             problems={{ name: isNew && !draft.name ? undefined : problems.name, reference: isNew && !draft.reference ? undefined : problems.reference }}
-            library={formula ? formula.library : newInLibrary}
-            onLibraryChange={(on) =>
-              formula ? setEntries(entries.map((e) => (e.id === current ? { ...e, library: on } : e))) : setNewInLibrary(on)
-            }
           />
           <Widget>
             <WidgetHeader title="Expression" />
@@ -596,7 +642,7 @@ export function FormulasPage({
           </Widget>
         </>
       )}
-      {entry?.kind === 'variable' && <VariableSettings variable={entry} />}
+      {entry?.kind === 'variable' && <VariableSettings variable={entry} badges={<KindBadges entry={entry} />} />}
     </EditorPage>
   );
 }

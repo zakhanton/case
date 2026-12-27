@@ -1,5 +1,6 @@
 import { useContext, type ButtonHTMLAttributes, type ElementType, type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
+import { IconButton } from '../Button';
 import { InsideItemLabel, ItemGroupVariant, ItemVariantContext } from './context';
 
 /**
@@ -201,6 +202,40 @@ export function ItemActions({ className, ...rest }: HTMLAttributes<HTMLDivElemen
       {...rest}
       // `relative`: above an `ItemTrigger`.
       className={clsx('relative flex shrink-0 items-center gap-l', multiline && 'h-height1-25', className)}
+    />
+  );
+}
+
+export interface ItemPinProps {
+  /** On: the item is pinned. */
+  pinned: boolean;
+  /** Called with the new state on click. The click does not reach the item. */
+  onChange: (pinned: boolean) => void;
+}
+
+/**
+ * Pin toggle in `ItemActions`: a size `s` `ghost` `IconButton` with `pin-1`. Off, it shows only while people hover the
+ * item or reach it with the keyboard (always on a touch screen, which has no hover) and keeps its room. On, it always
+ * shows, in `on-surface-accent`.
+ */
+export function ItemPin({ pinned, onChange }: ItemPinProps) {
+  return (
+    <IconButton
+      data-slot="item-pin"
+      icon="pin-1"
+      label={pinned ? 'Unpin' : 'Pin'}
+      variant="ghost"
+      size="s"
+      className={
+        pinned
+          ? // On the icon itself, so it stays while the button's hover and pressed colors apply.
+            '*:text-on-surface-accent'
+          : 'pointer-fine:opacity-0 pointer-fine:group-hover/item:opacity-100 pointer-fine:group-has-focus-visible/item:opacity-100'
+      }
+      onClick={(e) => {
+        e.stopPropagation();
+        onChange(!pinned);
+      }}
     />
   );
 }
