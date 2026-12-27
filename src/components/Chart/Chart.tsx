@@ -112,11 +112,16 @@ export interface ChartSeries {
   dashed?: boolean;
 }
 
+/** Color of a reference line: `muted` for a target or average, `warning` and `danger` for the thresholds of an alert. */
+export type ChartReferenceTone = 'muted' | 'warning' | 'danger';
+
 export interface ChartReference {
   /** Value of the dashed reference line (target, limit, average). */
   value: number;
   /** Its name and number, sentence case: "Target 95%". */
   label: string;
+  /** Line color. Default `muted`. `warning` and `danger` only for an alert's thresholds, never for a target. */
+  tone?: ChartReferenceTone;
 }
 
 export interface ChartProps extends HTMLAttributes<HTMLDivElement> {
@@ -135,8 +140,8 @@ export interface ChartProps extends HTMLAttributes<HTMLDivElement> {
   size?: ChartSize;
   /** Legend above the plot. Default: shown for two or more series (or slices), hidden for one. */
   legend?: boolean;
-  /** Optional dashed reference line on the value axis. */
-  reference?: ChartReference;
+  /** Optional dashed reference line on the value axis, or several (the thresholds of an alert). */
+  reference?: ChartReference | ChartReference[];
   /** Donut only: text under the total in the middle ("Total rent"). */
   totalLabel?: string;
   /** New values are loading: a skeleton in place of the plot (a circle for `donut`) and of each legend item. */
@@ -189,6 +194,7 @@ function readTheme(host: HTMLElement) {
     muted: color('text-on-surface-muted'),
     line: color('text-line'),
     lineStrong: color('text-line-strong'),
+    reference: { muted: color('text-on-surface-muted'), warning: color('text-warning'), danger: color('text-danger') },
     surface: color('text-surface'),
     tooltipBg: color('text-primary'),
     tooltipText: color('text-on-primary'),
@@ -253,10 +259,10 @@ function build(
   root: am5.Root,
   t: Theme,
   props: Required<Pick<ChartProps, 'type' | 'data' | 'category' | 'series' | 'format' | 'look'>> &
-    Pick<ChartProps, 'reference' | 'totalLabel'>,
+    Pick<ChartProps, 'totalLabel'> & { references: ChartReference[] },
   colors: ChartColor[],
 ): (index: number, visible: boolean) => void {
-  const { type, category, series, format, look, reference, totalLabel } = props;
+  const { type, category, series, format, look, references, totalLabel } = props;
   const minimal = look === 'minimal';
   const font = { fontFamily: t.fontFamily, fontSize: t.fontS, fill: t.muted };
 
@@ -370,14 +376,20 @@ function build(
     valRenderer.grid.template.set('forceHidden', true);
     valRenderer.labels.template.set('forceHidden', true);
   }
+  const allValues = series.flatMap((x) => props.data.map((r) => Number(r[x.key] ?? 0)));
   const valAxis = horizontal
     ? chart.xAxes.push(am5xy.ValueAxis.new(root, { renderer: valRenderer as am5xy.AxisRendererX, min: 0, extraMax: minimal ? 0.12 : 0.05 }))
     : chart.yAxes.push(
         am5xy.ValueAxis.new(root, {
           renderer: valRenderer as am5xy.AxisRendererY,
           ...(columns ? { min: 0 } : {}),
-          // Keep the reference line inside the plot.
-          ...(reference ? { max: Math.max(reference.value, ...series.flatMap((x) => props.data.map((r) => Number(r[x.key] ?? 0)))) } : {}),
+          // Keep the reference lines inside the plot, also under a line or area that stays above them.
+          ...(references.length
+            ? {
+                max: Math.max(...references.map((r) => r.value), ...allValues),
+                ...(columns ? {} : { min: Math.min(...references.map((r) => r.value), ...allValues) }),
+              }
+            : {}),
           extraMax: minimal ? 0.08 : 0.05,
           extraMin: columns ? 0 : 0.05,
         }),
@@ -391,12 +403,21 @@ function build(
     zero.get('label')?.set('forceHidden', true);
   }
 
-  // Reference line: dashed, secondary text color, with its name and number at the far end.
-  if (reference) {
-    const ref = valAxis.makeDataItem({ value: reference.value });
+  // Reference lines: dashed, secondary text color (or a threshold's status color), with their name and number at the
+  // far end. The label is always in the text color; it sits above its line, or under it for the lower of two close
+  // lines, so the labels never lie over each other. Over a line or area it moves to the near end when the values come
+  // closer to it at the far one.
+  const quarter = Math.max(1, Math.round(props.data.length / 4));
+  const distance = (rows: ChartProps['data'], value: number) =>
+    Math.min(...rows.flatMap((r) => series.map((x) => Math.abs(Number(r[x.key] ?? 0) - value))));
+  const labels = references.map((reference) => {
+    const near =
+      !columns && distance(props.data.slice(0, quarter), reference.value) > distance(props.data.slice(-quarter), reference.value);
+    // `above`: over the gridlines and the area wash, so a line on a gridline's value stays readable.
+    const ref = valAxis.makeDataItem({ value: reference.value, above: true });
     valAxis.createAxisRange(ref);
     ref.get('grid')?.setAll({
-      stroke: t.muted,
+      stroke: t.reference[reference.tone ?? 'muted'],
       strokeOpacity: 1,
       strokeWidth: REF_WIDTH,
       strokeDasharray: DASH,
@@ -410,15 +431,30 @@ function build(
         ...font,
         ...(horizontal
           ? { centerX: am5.p0, y: 0, paddingLeft: t.padS }
-          : { x: am5.p100, centerX: am5.p100, centerY: am5.p100, paddingBottom: t.padS }),
+          : {
+              x: near ? am5.p0 : am5.p100,
+              centerX: near ? am5.p0 : am5.p100,
+              centerY: am5.p100,
+              paddingBottom: t.padS,
+              paddingTop: t.padS,
+            }),
       }),
     );
-    // Follow the line as the axis settles or resizes.
+    return { value: reference.value, label };
+  });
+  if (labels.length) {
+    const byValue = [...labels].sort((a, b) => b.value - a.value);
+    // Follow the lines as the axis settles or resizes.
     root.events.on('frameended', () => {
-      const position = valAxis.valueToPosition(reference.value);
       const renderer = valAxis.get('renderer');
-      if (horizontal) label.set('x', renderer.positionToCoordinate(position));
-      else label.set('y', renderer.positionToCoordinate(position));
+      const at = (value: number) => renderer.positionToCoordinate(valAxis.valueToPosition(value));
+      byValue.forEach(({ value, label }, i) => {
+        const position = at(value);
+        if (horizontal) return label.set('x', position);
+        const above = byValue[i - 1];
+        const close = above !== undefined && position - at(above.value) < label.height();
+        label.setAll({ y: position, centerY: close ? am5.p0 : am5.p100 });
+      });
     });
   }
 
@@ -580,8 +616,9 @@ export function Chart({
     ? data.map((row, i) => ({ name: String(row[category]), color: colors[i] }))
     : series.map((s, i) => ({ name: s.name, color: colors[i], dashed: s.dashed }));
   const showLegend = legend ?? items.length > 1;
+  const references = reference ? (Array.isArray(reference) ? reference : [reference]) : [];
 
-  const deps = JSON.stringify({ type, data, category, series, look, reference, totalLabel });
+  const deps = JSON.stringify({ type, data, category, series, look, references, totalLabel });
   useLayoutEffect(() => {
     const el = plotRef.current;
     if (!el || loading) return;
@@ -589,7 +626,7 @@ export function Chart({
     const theme = readTheme(el);
     root.interfaceColors.set('grid', theme.line);
     root.interfaceColors.set('text', theme.muted);
-    toggleRef.current = build(root, theme, { type, data, category, series, format, look, reference, totalLabel }, colors);
+    toggleRef.current = build(root, theme, { type, data, category, series, format, look, references, totalLabel }, colors);
     setHidden(new Set());
     return () => root.dispose();
     // `deps` stands for the data props; `format` is usually an inline function.

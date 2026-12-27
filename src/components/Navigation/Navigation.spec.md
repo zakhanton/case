@@ -22,8 +22,8 @@ The main navigation of the portal: a full-height menu on the left of every page.
 | `NavigationFooter` | The fixed bottom part of the main menu. Never scrolls; 1px `line` top stroke. Not shown in the Settings menu. |
 | `NavigationUser` | Signed-in person: `Avatar` `s`, name and role (a `double` `Item`, `height3`). Collapsed: the same item with the avatar only, name as a tooltip. The avatar is centered where item icons are. |
 | `NavigationCollapse` | Last footer item: "Collapse Menu" (`arrow-left-long`) / "Expand Menu" (`arrow-right-long`). |
-| `NavigationSubmenu` | Panel beside the menu for one dashboard type: no header; a top row with the action buttons and the close button, then groups. In a drawer it covers the menu instead, with "Back to Menu" (`NavigationBack`) on the left of the top row and the actions on the right. |
-| `NavigationSubmenuGroup` | Muted heading (icon, name), then its items. |
+| `NavigationSubmenu` | Panel beside the menu for one dashboard type or the Inbox: no header; a top row with the action buttons and the close button, then groups. In a drawer it covers the menu instead, with "Back to Menu" (`NavigationBack`) on the left of the top row and the actions on the right. |
+| `NavigationSubmenuGroup` | Muted heading (optional icon, name), then its items. |
 | `NavigationSubmenuItem` | A dashboard: a `single` `Item` with text only. |
 
 ## Structure
@@ -83,12 +83,20 @@ In an `AppShell` narrower than `lg` (1024px: phones and tablets in portrait) the
 ## Dashboards Submenu
 
 - A click on a dashboard type (`submenu` item) opens its `NavigationSubmenu` in the `Navigation` `submenu` slot: beside the menu, full height, `width20` (320px), over the page. No shadow: a 1px `line` vertical divider separates menu and submenu, and another closes the submenu's right edge. Long titles truncate. The item shows `expanded` (selected background, `aria-expanded`).
-- A click on the same type, the close button or Escape closes it. A click on another type switches it.
+- A click on the same type, the close button or Escape closes it. A click on another type switches it. While a popup opened from the panel is open, Escape closes the popup first.
 - No header. A top row, `height4` (64px) like the menu header, holds the actions on the left and a ghost `m` close button (`close-round`) on the right. Only the groups below it scroll.
 - Actions: primary `IconButton` `add-round` ("Add Dashboard") and outline `Button` "Show All", size `m`.
 - `title` ("<Type> Dashboards") is not shown; it names the panel for screen readers.
 - Groups: icon and muted name, then dashboards. Standard dashboards use the `logo` icon (brand colors), custom dashboards `darhboard` (`on-surface-muted`). Choosing a dashboard opens it and closes the submenu.
 - Favorite dashboards (a "Favorite" type) come in a later iteration.
+
+## Inbox Submenu
+
+- The Inbox item in the bottom part opens its notifications in the same panel, instead of a page. The item keeps its counter: the unread ones (`count`, `accent`).
+- Action: outline `Button` "Mark All as Read", size `m`; disabled while nothing is unread.
+- Groups without an icon: New (unread), then Earlier, each with the latest first. An empty group is left out; with no notifications at all the panel shows a small `Empty`.
+- A notification is a `multiline` `Item`: the icon of its subject (`bell` for an alert), what happened, then the detail and its date (`MM/DD/YYYY`). An alert has its level at the right end.
+- A click reads it and opens the page it is about. When it can be opened in several places, a "Review In" popup next to it lists them first (see the `AlertStation` page).
 
 ## Settings Menu
 

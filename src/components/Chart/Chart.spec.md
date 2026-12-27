@@ -50,7 +50,7 @@ Both: category labels `text-body-s` `on-surface-muted`; column charts have a 1px
 | Area | Series color at 10% under the line |
 | Column, bar | At most `height1-5` (24px) thick; `rounded-sm` (4px) data end, square at the baseline; 2px `surface` gap between touching marks |
 | Donut | 72% inner radius, 2px `surface` gap between slices; total (`text-h5`) and `totalLabel` in the middle |
-| Reference line (`reference`) | 1.5px dashed (6 on, 4 off), `on-surface-muted`, labeled with its name and number |
+| Reference line (`reference`) | 1.5px dashed (6 on, 4 off), `on-surface-muted`, labeled with its name and number in `on-surface-muted`. Several lines (a list) for the thresholds of an alert: `tone` `warning` or `danger` colors the line, never the label. The plot always keeps every line in view; when two are close, the lower one's label goes under its line. The label is at the right end of the line, or at the left one when a line or area runs closer to it at the right |
 
 ## Legend and Tooltip
 
@@ -79,6 +79,7 @@ Colors, font, text sizes, radius and spacing are read at runtime from the token 
 
 - One value axis; two measures of a different scale are two charts.
 - Series colors come from `chart-*` in their fixed order; status colors are not series colors.
+- `tone` `warning` and `danger` reference lines are only for an alert's thresholds; a target, limit or average is `muted`.
 - A donut has 2 to 6 slices; use `bar` for more.
 - Always in a `WidgetBody`, with the title in the `WidgetHeader`.
 

@@ -60,6 +60,17 @@ export const Line: Story = { args: { ...sampleCharts.noi } };
 /** Area: one series over time, with a dashed target reference line. */
 export const Area: Story = { args: { ...sampleCharts.occupancy } };
 
+/** Several reference lines: the thresholds of an alert, in their status color. */
+export const Thresholds: Story = {
+  args: {
+    ...sampleCharts.occupancy,
+    reference: [
+      { value: 93, label: 'Warning below 93%', tone: 'warning' },
+      { value: 90, label: 'Critical below 90%', tone: 'danger' },
+    ],
+  },
+};
+
 /** Column: compare a few categories. Budget in `chart-comparison`, actual in `chart-1`. */
 export const Column: Story = { args: { ...sampleCharts.opex } };
 

@@ -84,7 +84,7 @@ The search matches names and references.
 | Reference | `Input`: `namespace.key`, unique | Text |
 | Description | `TextArea`, `full` | Text, `full` |
 | Default Value Type | `SelectInput`: Currency, Number, Percentage, Date, Sq ft, Text | Text |
-| Tags | Badges with `close-round` (a click removes the tag), then Add Tag: a dropdown with a checkbox per tag | Static badges |
+| Tags | A `MultiSelect`: a badge per tag, then Add Tag | Static badges |
 | Period Aggregation | No | Sum, Sum annualized, First, Last, Avg, Avg time weighted, Min, Max |
 | Legal Entity Aggregation | No | Sum, Avg, Sole |
 | Expression | Its own card with an `ExpressionEditor`; it suggests every other formula and every variable | No |

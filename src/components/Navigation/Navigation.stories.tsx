@@ -2,7 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
 import { LogoFull, LogoMark, MainNavigation, PRODUCT_NAME, PortalNavigation } from '../../docs/examples/navigation';
 import { AppShell } from '../../templates/AppShell';
+import { Badge } from '../Badge';
 import { PageHeader } from '../Header';
+import { Icon } from '../Icon';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '../Item';
 import { IconButton, Button } from '../Button';
 import {
   Navigation,
@@ -48,6 +51,49 @@ export const DashboardsSubmenu: Story = {
 /** The submenu also opens from the collapsed rail. */
 export const DashboardsSubmenuCollapsed: Story = {
   render: () => <MainNavigation defaultCollapsed defaultSubmenu="financial" />,
+};
+
+/** The Inbox opens its notifications in the same panel: unread first, without group icons. */
+export const InboxSubmenu: Story = {
+  render: () => (
+    <MainNavigation
+      defaultSubmenu="inbox"
+      counts={{ inbox: 1, alerts: 15 }}
+      inbox={(close) => (
+        <NavigationSubmenu title="Inbox" onClose={close} actions={<Button>Mark All as Read</Button>}>
+          <NavigationSubmenuGroup label="New">
+            <ItemGroup variant="multiline" aria-label="New">
+              <Item as="button" onClick={close}>
+                <ItemMedia>
+                  <Icon name="bell" />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle>Low occupancy, Oakwood Gardens</ItemTitle>
+                  <ItemDescription>88.9%, below 90% · 12/04/2026</ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <Badge size="xs" variant="danger-muted" label="Critical" />
+                </ItemActions>
+              </Item>
+            </ItemGroup>
+          </NavigationSubmenuGroup>
+          <NavigationSubmenuGroup label="Earlier">
+            <ItemGroup variant="multiline" aria-label="Earlier">
+              <Item as="button" onClick={close}>
+                <ItemMedia>
+                  <Icon name="wallet-alt" />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle>Budget ready for review</ItemTitle>
+                  <ItemDescription>Elm Park Apartments, version 2 · 12/08/2026</ItemDescription>
+                </ItemContent>
+              </Item>
+            </ItemGroup>
+          </NavigationSubmenuGroup>
+        </NavigationSubmenu>
+      )}
+    />
+  ),
 };
 
 /** Settings replaces the main menu with its own, without the bottom part; "Back to Menu" returns. */

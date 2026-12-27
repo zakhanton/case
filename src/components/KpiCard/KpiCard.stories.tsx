@@ -43,6 +43,40 @@ export const WithDate: Story = {
   argTypes: { date: { control: false } },
 };
 
+/** The value crosses a threshold of an alert: a badge names it, and the stroke takes the level's color. */
+export const WithAlert: Story = {
+  argTypes: { alert: { control: false } },
+  render: () => (
+    <div className="grid grid-cols-3 gap-xxl">
+      <KpiCard
+        label="Occupancy"
+        info={kpiInfo.occupancy}
+        value="92.1%"
+        alert={{ label: 'Below 93%', level: 'warning' }}
+        delta={{ value: '−0.8 pp', direction: 'down', good: false }}
+        comparison="vs Nov 2026"
+      />
+      <KpiCard
+        label="Occupancy"
+        info={kpiInfo.occupancy}
+        value="88.9%"
+        alert={{ label: 'Below 90%', level: 'critical' }}
+        delta={{ value: '−2.4 pp', direction: 'down', good: false }}
+        comparison="vs Nov 2026"
+      />
+      <KpiCard
+        label="Occupancy"
+        info={kpiInfo.occupancy}
+        value="88.9%"
+        alert={{ label: 'Below 90%', level: 'critical' }}
+        delta={{ value: '−2.4 pp', direction: 'down', good: false }}
+        comparison="vs Nov 2026"
+        loading
+      />
+    </div>
+  ),
+};
+
 const noiTrend = [1.38, 1.41, 1.36, 1.44, 1.47, 1.45, 1.5, 1.52, 1.49, 1.55, 1.53, 1.58];
 
 function Setting({ name, note, children }: { name: string; note: string; children: ReactNode }) {

@@ -111,7 +111,10 @@ export function AppShell({
   useEffect(() => {
     if (!menuOpen) return;
     opener.current = document.activeElement as HTMLElement | null;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      // A popup opened from the drawer closes first.
+      if (e.key === 'Escape' && !document.querySelector('[data-slot="floating-popup"]')) setOpen(false);
+    };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);

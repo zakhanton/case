@@ -23,6 +23,13 @@ export interface KpiTarget {
   progress: number;
 }
 
+export interface KpiAlert {
+  /** The threshold the value crosses, sentence case: "Below 90%". */
+  label: string;
+  /** `warning` or `critical`: the alert's level. */
+  level: 'warning' | 'critical';
+}
+
 export interface KpiCardProps extends HTMLAttributes<HTMLElement> {
   /** Metric name, sentence case: "Net operating income". */
   label: string;
@@ -48,6 +55,11 @@ export interface KpiCardProps extends HTMLAttributes<HTMLElement> {
   trend?: number[];
   /** Setting "With target": progress towards a target, drawn as a meter. */
   target?: KpiTarget;
+  /**
+   * The value crosses a threshold of an alert (Alert Station): a status badge with the `bell` icon after the value,
+   * and the card's stroke in the level's color.
+   */
+  alert?: KpiAlert;
   /**
    * The card's own date: a `dropdown` `PeriodPicker` with `selection="single"` and `align="end"`, at the right of the
    * label row. No period: a KPI's comparison period is a widget setting.
@@ -147,14 +159,32 @@ function Label({ label, info, onMoreInfo }: { label: string; info: ReactNode; on
   );
 }
 
-function Value({ value, unit }: { value: string; unit?: string }) {
-  return (
+function Value({ value, unit, alert }: { value: string; unit?: string; alert?: KpiAlert }) {
+  const number = (
     <div className="flex min-w-0 items-baseline gap-s">
       <span className="truncate text-h2 text-on-surface">{value}</span>
       {unit && <span className="shrink-0 text-body-m text-on-surface-muted">{unit}</span>}
     </div>
   );
+  if (!alert) return number;
+  return (
+    // The badge goes under the value where the card is too narrow for both.
+    <div className="flex min-w-0 flex-wrap items-center gap-x-l gap-y-s">
+      {number}
+      <Badge
+        size="xs"
+        variant={alert.level === 'critical' ? 'danger-muted' : 'warning-muted'}
+        leadingIcon="bell"
+        label={alert.label}
+      />
+    </div>
+  );
 }
+
+const alertStroke: Record<KpiAlert['level'], string> = {
+  warning: 'border-line-warning',
+  critical: 'border-line-danger',
+};
 
 /**
  * One headline metric in a widget frame: label with info, big value, change, and the optional settings
@@ -170,6 +200,7 @@ export function KpiCard({
   comparison,
   trend,
   target,
+  alert,
   date,
   loading = false,
   className,
@@ -177,7 +208,7 @@ export function KpiCard({
 }: KpiCardProps) {
   const labelRow = <Label label={label} info={info} onMoreInfo={onMoreInfo} />;
   return (
-    <Widget {...rest} aria-busy={loading || undefined} className={clsx('gap-l p-xxl', className)}>
+    <Widget {...rest} aria-busy={loading || undefined} className={clsx('gap-l p-xxl', alert && !loading && alertStroke[alert.level], className)}>
       {date ? (
         <div className="flex min-w-0 items-center justify-between gap-l">
           {labelRow}
@@ -186,7 +217,7 @@ export function KpiCard({
       ) : (
         labelRow
       )}
-      {loading ? <SkeletonText textStyle="h2" className="w-1/2" /> : <Value value={value} unit={unit} />}
+      {loading ? <SkeletonText textStyle="h2" className="w-1/2" /> : <Value value={value} unit={unit} alert={alert} />}
       {(delta || comparison) && (
         <div className="flex min-w-0 items-center gap-l">
           {delta &&

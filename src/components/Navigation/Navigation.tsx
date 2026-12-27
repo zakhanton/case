@@ -461,7 +461,10 @@ export function NavigationSubmenu({ title, onClose, actions, className, children
   const { drawer } = useNavigation();
   useEffect(() => {
     if (!onClose) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      // A popup opened from the panel closes first.
+      if (e.key === 'Escape' && !document.querySelector('[data-slot="floating-popup"]')) onClose();
+    };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);

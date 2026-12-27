@@ -65,6 +65,18 @@ export const WithIcons: Story = {
   ),
 };
 
+/** A number's unit stays in the box, in `on-surface-muted`. */
+export const WithUnits: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-xl">
+      <Input {...args} label="Rent per Unit" unitBefore="$" placeholder="0" defaultValue="1,850" inputMode="decimal" />
+      <Input {...args} label="Occupancy" unitAfter="%" placeholder="0" defaultValue="93" inputMode="decimal" />
+      <Input {...args} label="Rentable Area" unitAfter="sq ft" placeholder="0" inputMode="decimal" />
+      <Input {...args} label="Disabled" unitAfter="%" defaultValue="93" disabled />
+    </div>
+  ),
+};
+
 export const WithoutLabel: Story = {
   args: { label: undefined, 'aria-label': 'Search properties', leadingIcon: 'search', placeholder: 'Search properties' },
 };
@@ -79,6 +91,42 @@ export const Select: Story = {
       <SelectInput label="Error" placeholder="Select a property" options={properties} error="Select a property" />
       <SelectInput label="Disabled" placeholder="Select a property" options={properties} disabled />
     </div>
+  ),
+};
+
+/** For more than 8 options, `search` puts a search field over the list. Options of different kinds have an icon. */
+export const SelectWithSearch: Story = {
+  render: () => (
+    <SelectInput
+      label="Formula or Variable"
+      placeholder="Select a formula or variable"
+      search="Search formulas and variables"
+      options={[
+        { value: 'cap', label: 'Cap rate', icon: 'database-1' },
+        { value: 'dscr', label: 'DSCR', icon: 'database-1' },
+        { value: 'expenses', label: 'Expense ratio', icon: 'database-1' },
+        { value: 'loan', label: 'Loan balance', icon: 'database' },
+        { value: 'ltv', label: 'Loan to value', icon: 'database-1' },
+        { value: 'noi', label: 'Net operating income', icon: 'database-1' },
+        { value: 'occupancy', label: 'Occupancy', icon: 'database-1' },
+        { value: 'rent', label: 'Rent per unit', icon: 'database-1' },
+        { value: 'units', label: 'Total units', icon: 'database' },
+      ]}
+    />
+  ),
+};
+
+/** Options with a second line. */
+export const SelectWithDescriptions: Story = {
+  render: () => (
+    <SelectInput
+      label="Notification"
+      defaultValue="once"
+      options={[
+        { value: 'once', label: 'Once', description: 'When the value crosses the threshold' },
+        { value: 'daily', label: 'Every day', description: 'Until the value is back to normal' },
+      ]}
+    />
   ),
 };
 

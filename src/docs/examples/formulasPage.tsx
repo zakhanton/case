@@ -1,15 +1,13 @@
 // Example of the EditorPage template: the portal's Settings > Formulas & Variables page, working on the sample data in
 // formulasVariables.ts. Built from library components only.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Badge } from '../../components/Badge';
 import { Button, IconButton } from '../../components/Button';
-import { Checkbox } from '../../components/Checkbox';
-import { Container } from '../../components/Container';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../../components/Empty';
 import { ExpressionEditor } from '../../components/ExpressionEditor';
 import { ContentsBadge } from '../../components/FilterBadge';
 import { FloatingFooter, type FloatingFooterProps } from '../../components/Footer';
-import { PageHeader, PopupHeader } from '../../components/Header';
+import { PageHeader } from '../../components/Header';
 import { Icon, type IconName } from '../../components/Icon';
 import { Input, SelectInput, TextArea } from '../../components/Input';
 import {
@@ -24,11 +22,10 @@ import {
   ItemTitle,
   ItemTrigger,
 } from '../../components/Item';
-import { Label } from '../../components/Label';
+import { MultiSelect } from '../../components/MultiSelect';
 import { Tabs, TabsList, TabsTrigger } from '../../components/Tabs';
 import { Tooltip } from '../../components/Tooltip';
 import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
-import { FloatingPopup } from '../../lib/floating';
 import { EditorField, EditorFields, EditorPage, EditorValue } from '../../templates/EditorPage';
 import { portfolioAssets } from './dashboard';
 import {
@@ -201,74 +198,6 @@ function EntryList({
 // ---------------------------------------------------------------------------------------------------------------
 // Settings
 
-/** The tags of a formula: a click on a tag removes it, Add Tag opens the list of all tags. */
-function TagsField({ value, onChange }: { value: string[]; onChange: (tags: string[]) => void }) {
-  const [open, setOpen] = useState(false);
-  // The list opens under the whole row, so it stays in place while tags come and go.
-  const row = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-  // On open, focus goes to the first tag.
-  useEffect(() => {
-    if (open) list.current?.querySelector('input')?.focus();
-  }, [open]);
-  const close = (refocus: boolean) => {
-    setOpen(false);
-    if (refocus) button.current?.querySelector('button')?.focus();
-  };
-  return (
-    <fieldset className="min-w-0">
-      <Label as="legend" className="mb-s">
-        Tags
-      </Label>
-      <div ref={row} className="flex min-h-height2 flex-wrap items-center gap-s">
-        {value.map((tag) => (
-          <Badge
-            key={tag}
-            variant="secondary"
-            label={tag}
-            trailingIcon="close-round"
-            aria-label={`Remove tag ${tag}`}
-            onClick={() => onChange(value.filter((t) => t !== tag))}
-          />
-        ))}
-        <div ref={button} className="inline-flex">
-          <Button
-            size="s"
-            leadingIcon="add-round"
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            onClick={() => (open ? close(false) : setOpen(true))}
-          >
-            Add Tag
-          </Button>
-        </div>
-        {open && (
-          <FloatingPopup anchor={row} popupRef={list} flip onDismiss={(reason) => close(reason === 'escape')}>
-            <Container variant="dropdown" size="s" role="dialog" aria-label="Tags" header={<PopupHeader title="Tags" />} className="max-w-full">
-              <ItemGroup>
-                {allTags.map((tag) => (
-                  <Item key={tag} as="label" selected={value.includes(tag)}>
-                    <ItemMedia>
-                      <Checkbox
-                        checked={value.includes(tag)}
-                        onChange={(e) => onChange(e.target.checked ? [...value, tag] : value.filter((t) => t !== tag))}
-                      />
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle>{tag}</ItemTitle>
-                    </ItemContent>
-                  </Item>
-                ))}
-              </ItemGroup>
-            </Container>
-          </FloatingPopup>
-        )}
-      </div>
-    </fieldset>
-  );
-}
-
 function FormulaSettings({
   title,
   badges,
@@ -325,7 +254,13 @@ function FormulaSettings({
             />
           </EditorField>
           <EditorField>
-            <TagsField value={draft.tags} onChange={(tags) => onChange({ tags })} />
+            <MultiSelect
+              label="Tags"
+              addLabel="Add Tag"
+              options={allTags.map((tag) => ({ value: tag, label: tag }))}
+              value={draft.tags}
+              onChange={(tags) => onChange({ tags })}
+            />
           </EditorField>
         </EditorFields>
       </WidgetBody>
