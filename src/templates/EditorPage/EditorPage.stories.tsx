@@ -20,8 +20,8 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * A formula open (Settings > Formulas & Variables): on the left every formula and variable by name, under the search,
- * the Filter button and New Formula; on the right the settings of the open one under its name with
- * where it is used, in a column as wide as the list, then its expression in the rest of the width. Hover an item in the list to pin it: pinned ones are tabs over the cards, a click on the
+ * the Filter button and New Formula; on the right the settings of the open one under its name, its expression, and
+ * where it is used. Hover an item in the list to pin it: pinned ones are tabs over the cards, a click on the
  * selected tab closes the formula. Edit anything: the
  * floating footer counts the changes, with Save Changes and Discard Changes.
  */
@@ -29,7 +29,7 @@ export const Default: Story = {};
 
 /**
  * A variable open. Variables are predefined: their settings are plain text, with the period and legal entity
- * aggregation and what each one does. In place of the expression they show their sources, the products the data comes
+ * aggregation and what each one does. Instead of an expression they show their sources, the products the data comes
  * from.
  */
 export const Variable: Story = {

@@ -642,21 +642,14 @@ export function FormulasPage({
       open={record}
       onBack={close}
       loading={loading}
-      settings={
-        entry?.kind === 'variable' ? (
-          <VariableSettings variable={entry} badges={<KindBadges entry={entry} />} />
-        ) : (
-          <FormulaSettings
-            title={formula?.name ?? 'New Formula'}
-            badges={entry && <KindBadges entry={entry} />}
-            draft={draft}
-            onChange={change}
-            // A new formula starts empty: its fields are not wrong yet, only not filled in.
-            problems={{ name: isNew && !draft.name ? undefined : problems.name, reference: isNew && !draft.reference ? undefined : problems.reference }}
-          />
+      aside={
+        entry && (
+          <>
+            {entry.kind === 'variable' && <Sources variable={entry} />}
+            <UsedIn entry={entry} entries={entries} onOpen={open} />
+          </>
         )
       }
-      aside={entry && <UsedIn entry={entry} entries={entries} onOpen={open} />}
       footer={saveFooter({
         shown: editing && !loading && (isNew || changes > 0),
         isNew,
@@ -667,22 +660,32 @@ export function FormulasPage({
       })}
     >
       {editing && (
-        <Widget>
-          <WidgetHeader title="Expression" />
-          <WidgetBody>
-            <ExpressionEditor
-              value={draft.expression}
-              onValueChange={(expression) => change({ expression })}
-              variables={expressionVariables(entries, formula?.id)}
-              placeholder="operational.egi - operational.opex"
-              hint={formula?.result && draft.expression === formula.expression ? `${RESULT_PERIOD}: ${formula.result}` : undefined}
-              rows={10}
-              maxRows={20}
-            />
-          </WidgetBody>
-        </Widget>
+        <>
+          <FormulaSettings
+            title={formula?.name ?? 'New Formula'}
+            badges={entry && <KindBadges entry={entry} />}
+            draft={draft}
+            onChange={change}
+            // A new formula starts empty: its fields are not wrong yet, only not filled in.
+            problems={{ name: isNew && !draft.name ? undefined : problems.name, reference: isNew && !draft.reference ? undefined : problems.reference }}
+          />
+          <Widget>
+            <WidgetHeader title="Expression" />
+            <WidgetBody>
+              <ExpressionEditor
+                value={draft.expression}
+                onValueChange={(expression) => change({ expression })}
+                variables={expressionVariables(entries, formula?.id)}
+                placeholder="operational.egi - operational.opex"
+                hint={formula?.result && draft.expression === formula.expression ? `${RESULT_PERIOD}: ${formula.result}` : undefined}
+                rows={6}
+                maxRows={10}
+              />
+            </WidgetBody>
+          </Widget>
+        </>
       )}
-      {entry?.kind === 'variable' && <Sources variable={entry} />}
+      {entry?.kind === 'variable' && <VariableSettings variable={entry} badges={<KindBadges entry={entry} />} />}
     </EditorPage>
   );
 }

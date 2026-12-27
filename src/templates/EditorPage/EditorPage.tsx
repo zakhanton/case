@@ -86,38 +86,34 @@ export function EditorListSkeleton({ rows = 12 }: { rows?: number }) {
   );
 }
 
-/** The loading shape of the record's settings: a card of fields in a real `Widget` frame. */
-export function EditorSettingsSkeleton() {
-  return (
-    <Widget>
-      <div className="flex h-height3 items-center px-xxl">
-        <SkeletonText textStyle="h5" className="w-1/3" />
-      </div>
-      <WidgetBody>
-        <EditorFields>
-          {[false, false, true, false, false].map((full, i) => (
-            <EditorField key={i} full={full} className="flex flex-col gap-s">
-              <SkeletonText textStyle="body-s" className="w-1/4" />
-              <Skeleton className={full ? 'h-18' : 'h-height2'} />
-            </EditorField>
-          ))}
-        </EditorFields>
-      </WidgetBody>
-    </Widget>
-  );
-}
-
-/** The loading shape of the record's main card: one large block in a real `Widget` frame. */
+/** The record's loading shape: a card of fields and a card with one large block, in real `Widget` frames. */
 export function EditorRecordSkeleton() {
   return (
-    <Widget>
-      <div className="flex h-height3 items-center px-xxl">
-        <SkeletonText textStyle="h5" className="w-1/4" />
-      </div>
-      <WidgetBody>
-        <Skeleton className="h-48 w-full" />
-      </WidgetBody>
-    </Widget>
+    <>
+      <Widget>
+        <div className="flex h-height3 items-center px-xxl">
+          <SkeletonText textStyle="h5" className="w-1/4" />
+        </div>
+        <WidgetBody>
+          <EditorFields>
+            {[false, false, true, false, false].map((full, i) => (
+              <EditorField key={i} full={full} className="flex flex-col gap-s">
+                <SkeletonText textStyle="body-s" className="w-1/4" />
+                <Skeleton className={full ? 'h-18' : 'h-height2'} />
+              </EditorField>
+            ))}
+          </EditorFields>
+        </WidgetBody>
+      </Widget>
+      <Widget>
+        <div className="flex h-height3 items-center px-xxl">
+          <SkeletonText textStyle="h5" className="w-1/4" />
+        </div>
+        <WidgetBody>
+          <Skeleton className="h-48 w-full" />
+        </WidgetBody>
+      </Widget>
+    </>
   );
 }
 
@@ -170,17 +166,15 @@ export interface EditorPageProps extends Omit<AppShellProps, 'children' | 'skele
   /** Id of the open record, `''` while none is. When it changes the editor starts at the top, and the list scrolls to its item. */
   recordId: string;
   /**
-   * The open record's settings: a `Widget` with the record's name as its title and its fields in `EditorFields`. As
-   * wide as the list (`width23`), next to it.
+   * The open record: a `Widget` per subject, top to bottom. The first has the record's name as its title and holds its
+   * settings in `EditorFields`.
    */
-  settings?: ReactNode;
-  /** What the record is made of (the expression of a formula): `Widget`s in the wide column, right of the settings. */
   children?: ReactNode;
   /** No record is open: an `Empty` that says to pick one, in place of the cards. */
   recordEmpty?: ReactNode;
   /**
-   * `Widget`s that inform about the record rather than edit it (where it is used). Under the settings, in the same
-   * column. When the editor is under `sm` (640px) all cards are one column: settings, `children`, `aside`.
+   * `Widget`s that inform about the record rather than edit it (where it is used). Under `children`; beside them,
+   * `width23` wide, once the editor is at least `lg` (1024px).
    */
   aside?: ReactNode;
   /**
@@ -205,8 +199,7 @@ export interface EditorPageProps extends Omit<AppShellProps, 'children' | 'skele
 /**
  * Page template for a list whose records are edited right next to it (formulas and variables, later widget
  * configurations and report templates): an `AppShell` with the list on the left, under its search and filters, and
- * the open record on the right: its settings in a column as wide as the list, then what it is made of. List and record
- * scroll on their own, so people go through the records without losing their
+ * the open record on the right. The two scroll on their own, so people go through the records without losing their
  * place.
  *
  * Narrow (content area under `md`, 768px) the list takes the page; an open record replaces it, with a back button in
@@ -222,7 +215,6 @@ export function EditorPage({
   listEmpty,
   listTitle,
   recordId,
-  settings,
   children,
   recordEmpty,
   aside,
@@ -298,22 +290,14 @@ export function EditorPage({
                 aria-busy={recordLoading || undefined}
                 className="@container min-h-0 flex-1 overflow-y-auto"
               >
-                {recordEmpty && !recordLoading ? (
-                  recordEmpty
-                ) : (
-                  <div className={clsx('flex flex-col gap-xxl cq-sm:flex-row cq-sm:items-start', footerShown && 'pb-height5')}>
-                    {/* One column on a narrow editor: the wrapper dissolves, and `children` go between its two parts. */}
-                    <div className="contents cq-sm:flex cq-sm:w-width23 cq-sm:shrink-0 cq-sm:flex-col cq-sm:gap-xxl">
-                      <div className="order-1 flex min-w-0 flex-col gap-xxl">
-                        {recordLoading ? <EditorSettingsSkeleton /> : settings}
-                      </div>
-                      {aside && !recordLoading && <div className="order-3 flex min-w-0 flex-col gap-xxl">{aside}</div>}
-                    </div>
-                    <div className="order-2 flex min-w-0 flex-col gap-xxl cq-sm:flex-1">
-                      {recordLoading ? <EditorRecordSkeleton /> : children}
-                    </div>
+                <div className={clsx('flex flex-col gap-xxl cq-lg:flex-row cq-lg:items-start', footerShown && 'pb-height5')}>
+                  <div className="flex min-w-0 flex-col gap-xxl cq-lg:flex-1">
+                    {recordLoading ? <EditorRecordSkeleton /> : recordEmpty || children}
                   </div>
-                )}
+                  {aside && !recordLoading && (
+                    <div className="flex min-w-0 flex-col gap-xxl cq-lg:w-width23 cq-lg:shrink-0">{aside}</div>
+                  )}
+                </div>
               </div>
               <ScrollShade edge="top" show={recordScroll.shades.start} className="from-surface" />
               <ScrollShade edge="bottom" show={recordScroll.shades.end} className="from-surface" />
