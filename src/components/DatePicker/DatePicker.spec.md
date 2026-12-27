@@ -2,6 +2,11 @@
 
 A date field with a calendar dropdown. Based on [shadcn/ui Date Picker](https://ui.shadcn.com/docs/components/base/date-picker) (an input with a popover calendar), with sRE tokens. It is built from library parts: the `Input` field styles and `Label`, a `dropdown` `Container` for the calendar, ghost `IconButton`s, and Button colors for the cells. No date library is used.
 
+## When to Use
+
+- A date, week or month in a form.
+- Use `PeriodPicker` instead for the date or period that widgets and dashboards show data for.
+
 ## Modes
 
 | Mode | Picks | Calendar | Field shows | Typed as | `value` |
@@ -73,6 +78,6 @@ The field has the `Input` sizes: `s` 24px, `m` 32px (default), `l` 48px. The cal
 ## Rules
 
 - Labels are Title Case ("Lease Start Date"); so are button labels, shown as tooltips ("Previous Month", "Choose Date").
-- Dates are always US `MM/DD/YYYY`, in the field and anywhere else a date is shown.
+- Dates are always US `MM/DD/YYYY` in the field. Dates elsewhere: `src/docs/guidelines/dates.md`.
 - Use `week` and `month` for reporting periods instead of asking for a start and end date.
 - Use regular icons only: `calendar`, `expand-left`, `expand-right`.

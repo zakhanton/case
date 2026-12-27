@@ -6,6 +6,11 @@ A text field. Three parts:
 - **`SelectInput`**: an input with a trailing arrow (`expand-down`). Clicking it opens a list of options to pick one.
 - **`TextArea`**: a multi-line text input, like an `m` input with a height reserved for 3 lines of text (more when set).
 
+## When to Use
+
+- `Input`: one line of text or a number. `TextArea`: longer text. `SelectInput`: one option from a list that is long or needs little space.
+- Use `RadioButton` instead for 2 to 5 options worth comparing side by side, `DatePicker` for dates, and `ExpressionEditor` for formulas.
+
 ## Structure
 
 1. Label (`label`, optional): the `Label` component, above the input

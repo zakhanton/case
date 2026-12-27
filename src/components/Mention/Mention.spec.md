@@ -2,6 +2,11 @@
 
 A person mentioned in a message with `@`: an inline chip in sent text, and the suggestions list that opens while typing `@` in a `MessageInput`. Mentioning someone notifies them.
 
+## When to Use
+
+- To name and notify a person in a message.
+- Use an `Avatar` and a name instead to show who owns or wrote something.
+
 ## Parts
 
 | Part | Use |
@@ -35,6 +40,11 @@ A person mentioned in a message with `@`: an inline chip in sent text, and the s
 - Arrow Up and Down move the highlight, Enter or Tab picks, Escape closes; a click picks.
 - Picking replaces `@query` with `@Full Name ` and puts the caret after it.
 - The mention button in the `MessageInput` toolbar (`user` icon) starts a mention at the caret.
+
+## Rules
+
+- Show the full name, never a nickname or an email.
+- Render mentions with `withMentions`; never style a name by hand.
 
 ## Accessibility
 

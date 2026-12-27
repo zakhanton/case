@@ -136,10 +136,10 @@ export const Deselectable: Story = {
       <Tabs variant="line" defaultValue="noi" deselectable>
         <TabsList aria-label="Pinned">
           <TabsTrigger value="noi" icon="database-1">
-            Net operating income
+            Net Operating Income
           </TabsTrigger>
           <TabsTrigger value="cap-rate" icon="database-1">
-            Cap rate
+            Cap Rate
           </TabsTrigger>
         </TabsList>
       </Tabs>

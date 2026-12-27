@@ -8,6 +8,11 @@ Three parts:
 - **`WidgetHeader`**: title row and optional controls row.
 - **`WidgetBody`**: the content area.
 
+## When to Use
+
+- Every KPI, chart and table on a dashboard, and the table board of a `DetailPage`.
+- Not around the main table of a `ListPage`, and never a widget inside a widget.
+
 ## Frame
 
 | | |

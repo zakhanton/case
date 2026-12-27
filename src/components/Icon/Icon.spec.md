@@ -2,6 +2,11 @@
 
 Shows one icon from the sRE icon set (1,900+ icons, 24px grid). Icons take the text color of their parent, so color them with text tokens.
 
+## When to Use
+
+- Next to text to make it faster to recognize, or inside a component that has an icon slot.
+- Use an `IconButton` instead when it can be clicked. Not as decoration without a meaning.
+
 ## Usage
 
 ```tsx

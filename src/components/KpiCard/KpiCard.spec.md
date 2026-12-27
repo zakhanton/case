@@ -2,6 +2,11 @@
 
 One headline metric in a widget frame: its name, the current value and how it changed. Used in a row at the top of a dashboard.
 
+## When to Use
+
+- One number people check first, with its change over time.
+- Use a `Chart` instead when the trend matters more than the value, and a `Table` for many numbers of the same kind.
+
 ## Anatomy
 
 1. Label (`label`): metric name, `text-body-m`, `on-surface-muted`, sentence case ("Net operating income").

@@ -410,19 +410,28 @@ export function BudgetThreadsPanel({
 // ---------------------------------------------------------------------------------------------------------------
 // Page header and board bar
 
-/** Closes an open popup on a pointer down outside `root` or on Escape. */
+/**
+ * Closes an open popup on a pointer down outside `root` or on Escape. Escape returns the focus to the button that
+ * opened it (the one with `aria-expanded` in `root`), so keyboard users go on from where they were.
+ * Returns that function, for a pick that closes the popup too.
+ */
 export function useDismiss(open: boolean, root: RefObject<HTMLElement | null>, close: () => void) {
+  const closeAndFocus = useCallback(() => {
+    close();
+    root.current?.querySelector<HTMLElement>('[aria-expanded]')?.focus();
+  }, [root, close]);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => !root.current?.contains(e.target as Node) && close();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeAndFocus();
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('keydown', onKey);
     };
-  }, [open, root, close]);
+  }, [open, root, close, closeAndFocus]);
+  return closeAndFocus;
 }
 
 export type BudgetStatus = 'Draft' | 'Review';
@@ -460,7 +469,7 @@ export function StatusMenu({
   const [open, setOpen] = useState(defaultOpen);
   const root = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
-  useDismiss(open, root, close);
+  const closeAndFocus = useDismiss(open, root, close);
   const current = budgetStatuses.find((s) => s.id === status)!;
   return (
     <div ref={root} className="relative">
@@ -486,7 +495,7 @@ export function StatusMenu({
                   aria-current={s.id === status || undefined}
                   onClick={() => {
                     onChange?.(s.id);
-                    setOpen(false);
+                    closeAndFocus();
                   }}
                 >
                   <ItemContent>
@@ -559,7 +568,7 @@ export const boardActions = <IconButton icon="setting-line" label="Board Setting
 export const reviewInfo = (
   <>
     <Avatar size="xs" name="Maria Ortiz" title="Maria Ortiz" />
-    <span>Review started Nov 4, 2026</span>
+    <span>Review started 11/04/2026</span>
   </>
 );
 
@@ -858,7 +867,7 @@ const checks: { check: string; line: string; result: CheckResult; details: strin
   { check: 'Change from the previous version is under 25%', line: '41170.000 · Parking/garage income', result: 'Warning', details: '+445% vs V2' },
   { check: 'Payroll matches the staffing plan', line: '50100.000 · Salaries and wages', result: 'Passed', details: '9 positions' },
   { check: 'Real estate taxes match the assessment', line: '54100.000 · Real estate taxes', result: 'Failed', details: 'Assessment $425,300' },
-  { check: 'Insurance renewal quote is attached', line: '55100.000 · Property insurance', result: 'Passed', details: 'Quote of Oct 2, 2026' },
+  { check: 'Insurance renewal quote is attached', line: '55100.000 · Property insurance', result: 'Passed', details: 'Quote of Oct 02, 2026' },
   { check: 'Management fee is 3% of total income', line: '56100.000 · Management fees', result: 'Passed', details: '3.0%' },
 ];
 

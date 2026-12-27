@@ -10,6 +10,7 @@ import {
   type RefObject,
   type HTMLAttributes,
   type ReactNode,
+  type ButtonHTMLAttributes,
   type TdHTMLAttributes,
   type ThHTMLAttributes,
 } from 'react';
@@ -487,7 +488,7 @@ export function TableHead({
   const sortButton = onSort && (
     <TableAction
       icon={sortIcons[sort || 'none']}
-      label={sort === 'asc' ? 'Sorted ascending' : sort === 'desc' ? 'Sorted descending' : 'Sort'}
+      label={sort === 'asc' ? 'Sorted Ascending' : sort === 'desc' ? 'Sorted Descending' : 'Sort'}
       className={clsx(sort && 'text-on-surface')}
       onClick={onSort}
     />
@@ -638,6 +639,30 @@ export function TableCell({
       </div>
       {pinned && <PinnedStroke end={end} />}
     </td>
+  );
+}
+
+export type TableRowTriggerProps = ButtonHTMLAttributes<HTMLButtonElement>;
+
+/**
+ * The name of the record in the first cell of a clickable row, as a button that looks like text: it brings the row's
+ * action to the keyboard. The click goes on to the `TableRow`, so set `onClick` there. On keyboard focus the whole
+ * cell gets the focus outline.
+ */
+export function TableRowTrigger({ className, ...rest }: TableRowTriggerProps) {
+  return (
+    <button
+      type="button"
+      data-slot="table-row-trigger"
+      {...rest}
+      className={clsx(
+        // The outline is drawn on the cell (`relative` or sticky), so clipped text never cuts it off.
+        'block max-w-full cursor-pointer overflow-hidden text-left text-ellipsis outline-none',
+        'focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-1',
+        'focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-line-accent',
+        className,
+      )}
+    />
   );
 }
 

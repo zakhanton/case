@@ -20,7 +20,7 @@ export function FavoriteButton({ favorite, onChange, size = 's', onClick, ...res
     <IconButton
       {...rest}
       icon={favorite ? 'star-fill' : 'star'}
-      label={favorite ? 'Remove from Favorites' : 'Add to Favorites'}
+      label={favorite ? 'Remove From Favorites' : 'Add to Favorites'}
       variant="ghost"
       size={size}
       // The color goes on the icon itself, so it stays while the button's hover and pressed colors apply.

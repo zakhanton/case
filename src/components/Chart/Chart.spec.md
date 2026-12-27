@@ -4,6 +4,11 @@ A chart drawn with amCharts 5 and themed from the design tokens. Goes in a `Widg
 
 > **Draft options.** The axis look (`look`) is shown as options A and B on the Look Options story. Anton picks one; the other is removed. The `chart-*` colors are proposed tokens: they are in `colors.additions.json` until they exist in Figma.
 
+## When to Use
+
+- A trend, a comparison or a share that is easier to see than to read.
+- Use a `KpiCard` instead for one number, and a `Table` when people need exact values or more than a few series.
+
 ## Types
 
 | `type` | Use for | Example |
@@ -69,6 +74,13 @@ The plot takes the full width of its widget.
 ## Theming
 
 Colors, font, text sizes, radius and spacing are read at runtime from the token classes (`text-chart-1`, `text-body-s`, `rounded-lg`, `p-l`, …), so a token change restyles every chart. Only the mark specs above (line widths, dash pattern, gaps) are fixed in code.
+
+## Rules
+
+- One value axis; two measures of a different scale are two charts.
+- Series colors come from `chart-*` in their fixed order; status colors are not series colors.
+- A donut has 2 to 6 slices; use `bar` for more.
+- Always in a `WidgetBody`, with the title in the `WidgetHeader`.
 
 ## License
 

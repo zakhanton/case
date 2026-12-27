@@ -2,6 +2,11 @@
 
 The scrolling list of messages in a thread, newest at the bottom. It keeps the reader at the newest message while new ones arrive, and leaves them where they are when they scrolled back to read. Based on [shadcn/ui Message Scroller](https://ui.shadcn.com/docs/components/base/message-scroller), without the AI parts (no streaming or turn anchors).
 
+## When to Use
+
+- Around the messages of a thread, in a `ThreadPanel` or a page section.
+- Not for other scrolling content: `Container` and `Table` scroll by themselves.
+
 ## Structure
 
 - Fills its parent (`flex-1`): put it in a box with a height, such as a `ThreadPanel` or a flex column in a page.
@@ -26,6 +31,11 @@ While content is hidden above or below, a `height1-5` (24px) shade fades from `s
 ## Handle
 
 `ref` gives `scrollToEnd(behavior?)` and `scrollToStart(behavior?)`.
+
+## Rules
+
+- One per thread; it is the only part that scrolls.
+- Never move the reader while they read older messages: new ones are announced by the floating button.
 
 ## Accessibility
 

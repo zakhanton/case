@@ -2,6 +2,11 @@
 
 A filter in the page header: a badge that shows what is selected and opens a dropdown of the options, for one or several of them. Dashboards filter by objects (assets, funds, segments) and legal entities with it. Built from library parts: `Badge`, a `dropdown` `Container` with a `PopupHeader`, `Item`s (with `Checkbox`es for several), `Switch`, `Input`, `Tabs`, `FavoriteButton`, `Tooltip` and `FloatingFooter`.
 
+## When to Use
+
+- The objects or legal entities a whole page shows, in the page header.
+- Use `ObjectFilters` instead to narrow the objects by their properties, `PeriodPicker` for dates, and a `SelectInput` or a Filter button in the toolbar for the rows of one table.
+
 ## Badge
 
 A size `s` `outline` `Badge` (interactive): leading icon, the selection, `expand-down`. In the `PageHeader` `badges` it sits `gap-xl` from its neighbors.

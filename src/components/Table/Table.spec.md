@@ -2,6 +2,11 @@
 
 Shows records in rows and columns: assets, leases, tenants. Based on the shadcn/ui Table parts, with sRE tokens. It reuses `IconButton` (cell and header actions), `Badge` (interactive content), `Avatar` and `Pagination`.
 
+## When to Use
+
+- Records with several values that people compare, sort or look up by column.
+- Use `Item`s instead for a short list with one or two lines per row, and a `Chart` when the pattern matters more than the values.
+
 ## Parts
 
 | Part | Element | Use |
@@ -12,6 +17,7 @@ Shows records in rows and columns: assets, leases, tenants. Based on the shadcn/
 | `TableRow` | `tr` | One row. `selected`, `interactive` (on by default with `onClick`), `excluded`. |
 | `TableHead` | `th` | Column header: title, sort button (`sort`, `onSort`), up to 3 `actions`, `pinned` (`true` first column, `'end'` last columns), `colSpan` / `rowSpan` for column groups, or a `control` in place of the title. |
 | `TableCell` | `td` | Data cell. `align`, `actions`, `actionsVisible`, `pinned`, tree props (`level`, `expanded`, `onExpandedChange`). |
+| `TableRowTrigger` | `button` | Makes a clickable row reachable with the keyboard: wraps the name of the record in its first cell. |
 | `TableCellContent` | `div` | Complex content: `media` + `title` + `subtitle`. |
 | `TableImage` | `Image` | A photo in a cell, sized by the row height. Without a photo, the `Image` placeholder (`placeholder="asset"` for asset and unit photos). |
 | `TableAction` | `IconButton` | xs `ghost` icon button, `on-surface-muted` icon, for header and cell actions. |
@@ -43,6 +49,7 @@ All cells use `px-xl`.
 - Background `surface-muted`, 1px `line` stroke under the row (inside its height).
 - Actions follow the title, `gap-xs`, always visible: sort first (`onSort`), then filter, a column menu and so on, **3 at most** including sort. Each is a `TableAction` (xs ghost `IconButton`).
 - Sort icon: `sort` while unsorted, `sort-up` ascending, `sort-down` descending (icon `on-surface` while sorted). `sort` sets `aria-sort`. Clicking cycles ascending → descending → unsorted.
+- Sort by meaning, not by the text shown: numbers by value, dates by time, statuses in the order of their workflow (first step first), never alphabetically.
 - Search in the header (`control`): a table that is searched by its first column (a widget's raw data, a long GL list) puts a size `m` search `Input` (`search` leading icon) in the first column's header cell, in place of the title, filling the cell. In a table with column groups it is the pinned header cell spanning both header rows. The input keeps its own text style (Body M, sentence case placeholder: "Search GL or value").
 
 ## No rows
@@ -53,6 +60,7 @@ While a search or filter leaves no rows, pass an `Empty` in `empty`: it shows un
 
 - Default data: Body M regular (`text-body-m`), `on-surface`. Text wraps; numbers align right (`align="right"`) with tabular figures.
 - Rows are separated by a 1px `line` stroke, drawn inside the row so the row keeps its exact height; the last row has none.
+- Dates: "Sep 22, 2026", with a time "Sep 22, 2026 1:18 PM" (see `src/docs/guidelines/dates.md`).
 - Badges: interactive content (a lease, a document, a count that opens a list) is a size `s` `ghost` `Badge` with `onClick` (never `ghost-action` in a table). Every other badge in a table (status values: `-muted` status badges) is size `xs`.
 - Actions: `TableAction`s at the end of the cell, `gap-xs`. Hidden until the cell is hovered or focused; `actionsVisible` shows them always, only where specified.
 - Complex content (`TableCellContent`): media, then title (Body M, `on-surface`) over subtitle (Body S, `on-surface-muted`), `gap-l`. Media is a `TableImage`, an `Avatar` or an `Icon`.
@@ -80,12 +88,19 @@ Rows nest in the first column only. Pass `level` (0 = top) to the first cell of 
 - Each level indents the content by one toggle width (20px) plus `gap-l`.
 - The table renders only the rows you pass: show children right after their parent while it is expanded.
 
+## Clickable rows
+
+A row with `onClick` (it opens a record, or selects it) also has one `TableRowTrigger`, around the record's name in the first cell. It is a button that looks like the text around it. Tab reaches it, Enter and Space click it, and the click goes on to the row, so `onClick` stays on the `TableRow` only. While it has keyboard focus, its whole cell has a 2px `line-accent` outline inside its edges. For rows that switch something On or Off, set `aria-pressed` on it.
+
+Other controls in the row (badges, a row menu) stop their clicks (`stopPropagation`), so they don't open the row too.
+
 ## States
 
 | State | Look |
 | --- | --- |
 | Row | transparent over `surface` |
 | Hover / pressed (clickable row) | `ghost-hover` / `ghost-pressed` |
+| Keyboard focus (clickable row) | 2px `line-accent` outline inside the first cell |
 | Selected row | `surface-accent`, no hover |
 | Excluded row (`excluded`) | Text `on-surface-disabled` with a line through, badge text included: the row doesn't count (left out of totals). Badges, checkboxes and buttons keep their colors, and the row stays selectable so it can be included again |
 | Cell hover / focus | its hidden actions show |
@@ -94,6 +109,7 @@ Rows nest in the first column only. Pass `level` (0 = top) to the first cell of 
 
 - Header titles and body text are sentence case; button tooltips (`label`) and badge actions follow the capitalization rules.
 - One table uses one row height.
+- Every row with `onClick` has a `TableRowTrigger`; a row that opens only with a mouse is a bug.
 - No more than 3 header actions per column.
 - Use regular icons only (`sort`, `sort-up`, `sort-down`, `filter-alt-2` (funnel), `meatballs-menu`, `copy`, `external`, `expand-right`, `expand-down`).
 - Pagination always sits under the container, never inside it.

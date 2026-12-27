@@ -2,7 +2,7 @@
 
 A short notice at the top center of the page about something that happened elsewhere or in the background: settings updated, an entity created by another user, an import finished, an export failed. It sits on the contrasting `primary` background and closes itself after a few seconds.
 
-## When to Show a Toast
+## When to Use
 
 Only where the spec of a page or flow explicitly calls for one. Actions do not show a toast by default.
 

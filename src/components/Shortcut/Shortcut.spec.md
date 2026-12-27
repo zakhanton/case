@@ -7,6 +7,11 @@ Two parts:
 - **`Shortcut`**: one key, rendered as `<kbd>`. Its label is a letter, a word (`Ctrl`, `Enter`) or a symbol (`⌘`, `⇧`, `⌥`, `⌃`), with an optional icon (for example `arrow-top` or `return`).
 - **`ShortcutGroup`**: a key combination. Puts several `Shortcut` keys in a row, `gap-s` (4px) apart. Separators between keys (`+`, `then`) are plain text and take the group's `text-body-s`, `text-on-surface-muted`.
 
+## When to Use
+
+- To show the keys of an action, in its button, menu item or tooltip.
+- Use a `Badge` instead for any other short label.
+
 ## Colors
 
 Surface tokens, since the shortcut is non-interactive: background `bg-surface-muted`, label and icon `text-on-surface-muted`. No border.

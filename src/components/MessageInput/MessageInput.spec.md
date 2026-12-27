@@ -2,6 +2,11 @@
 
 The box for writing a message in a thread: attachments being added, a text field that grows with the text, and a toolbar to attach files, mention people and send. Its stroke and states match `Input`.
 
+## When to Use
+
+- To write a message in a `ThreadPanel` or another thread.
+- Use `TextArea` instead for notes and descriptions that are saved with a form.
+
 ## Structure
 
 1. Attachments (`attachments`, optional): an `AttachmentGroup` (row, scrolls sideways) of `Attachment`s with a remove action.
@@ -37,6 +42,11 @@ The box for writing a message in a thread: attachments being added, a text field
 | `actions` | More ghost `s` icon buttons in the toolbar |
 | `maxRows` | 3, 6 (default) or 10 lines before scrolling |
 | `disabled`, `placeholder`, `label` | |
+
+## Rules
+
+- One per thread, always under the messages.
+- Keep the send button visible and disabled while there is nothing to send; never hide it.
 
 ## Accessibility
 

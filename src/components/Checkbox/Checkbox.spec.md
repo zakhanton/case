@@ -5,6 +5,11 @@ Turns an option On or Off, usually as one of a set where any number can be On. T
 - **`Checkbox`**: a 16px box with an optional title after it.
 - **`CheckboxGroup`**: checkboxes under one `Label` (a `fieldset` with the label as its `legend`).
 
+## When to Use
+
+- Any number of options from a set, rows to select, or one yes or no choice in a form that is saved.
+- Use `RadioButton` instead for exactly one option, `Switch` for a setting that applies right away, and `SelectInput` for one option from a long list.
+
 ## Structure
 
 1. Box: `size-height1` (16px), `rounded-sm`, 1px stroke

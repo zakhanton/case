@@ -2,6 +2,11 @@
 
 Moves between pages of a long list or table. Based on [shadcn/ui Pagination](https://ui.shadcn.com/docs/components/base/pagination), with sRE tokens. It reuses `Button` and `IconButton` variants and sizes; it has no colors of its own.
 
+## When to Use
+
+- Under a table or list with more records than fit one page.
+- Not for a few steps or views: use `Tabs`.
+
 ## Parts
 
 | Part | Element | Use |

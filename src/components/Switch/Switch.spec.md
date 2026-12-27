@@ -2,6 +2,11 @@
 
 Turns a setting On or Off right away, with no Save step.
 
+## When to Use
+
+- One setting that turns On or Off right away.
+- Use a `Checkbox` instead when the change waits for Save, or to pick several options from a set.
+
 ## Structure
 
 1. Track: 28×16 (`w-7`, `h-height1`), `rounded-full`, 1px stroke, with a 10px knob

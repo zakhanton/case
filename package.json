@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
+    "lint:ui": "node scripts/lint-ui.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "artifact": "node scripts/build-artifact.mjs"

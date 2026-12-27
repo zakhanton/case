@@ -5,7 +5,7 @@ Page template for lists of records: units, budgets, members, legal entities. An 
 ## When to Use
 
 - A page whose main content is one list of records the user searches, filters, sorts and opens.
-- Not for dashboards (widgets in a grid: `AppShell`) or a table inside a widget (`Table` with `framed={false}`).
+- Not for dashboards (widgets in a grid: `DashboardPage`) or a table inside a widget (`Table` with `framed={false}`).
 
 ## Parts
 
@@ -19,9 +19,9 @@ Page template for lists of records: units, budgets, members, legal entities. An 
 | `actions` | Actions for the whole list at the right end of the toolbar: size `m` buttons (up to 3), or a ghost `IconButton` with a hint next to it in Body S `on-surface-muted` (import: `upload`, "Import xlsx or xlsm files up to 25 MB each"). |
 | `children` | One `Table`, with its `pagination`. |
 | `footer` | A `FloatingFooter` for selected rows. While it shows (`count` above 0) the page keeps `height5` free under the table, so the footer never covers the last row or the pagination. |
-| `empty` | An `Empty` (`outline`) shown in place of the table: no records yet, or no search results. The toolbar stays. |
+| `empty` | Shown in place of the table; the toolbar stays. See Nothing to Show. |
 | `loading` | Records are loading: the toolbar stays, the table area shows `skeleton` and gets `aria-busy`. |
-| `skeleton` | Placeholder while `loading`. Default `ListPageSkeleton`: a real `Table` frame (empty header row) with `Skeleton` text in the rows. Set its `columns`, `rows`, `size` and `media` to match the real table. |
+| `skeleton` | Placeholder while `loading`. Default `ListPageSkeleton`: a real `Table` frame (empty header row) with `Skeleton` text in the rows. Set its `columns`, `rows`, `size`, `media` and `pinned` to match the real table. |
 
 ## Layout
 
@@ -43,7 +43,17 @@ Pick the table by the content of the rows (see the Table spec for every part).
 | Variant | Example | Table |
 | --- | --- | --- |
 | Simple | Settings > Mapping > Units | Size `m` (32px rows), text only. A checkbox column first (`Checkbox`, header checkbox selects all, `indeterminate` while some are selected). Records grouped in tree rows: the group row (asset) has the toggle, the name in medium weight and a `counter` `Badge` (xs) with its record count, and spans the other columns; its checkbox selects the group. Status values are xs `-muted` badges, empty values show "–". |
-| Complex | Operational budgets | Size `xl` (64px rows). First column pinned, with `TableCellContent`: `TableImage` (64 × 48 photo; an asset without a photo shows the image's empty `surface-muted` frame), name, and a subtitle joining two values with " · " ("Legal entity · PMC"). Interactive values are size `s` `ghost` badges, never `ghost-action` in a table (version picker with `expand-down`, thread and mention counts with `chat` and `e-mail` (the "@" icon)); status is a static xs badge followed by the assignee's xs `Avatar`: Draft `secondary`, Review `accent-muted`, Review overdue `danger-muted` with `time`, Published `success-muted`. The row menu is an always visible `TableAction` (`meatballs-menu`) in the last column. |
+| Complex | Operational budgets | Size `xl` (64px rows). First column pinned, with `TableCellContent`: `TableImage` (64 × 48 photo; an asset without a photo shows the image's empty `surface-muted` frame), name, and a subtitle joining two values with " · " ("Legal entity · PMC"). Interactive values are size `s` `ghost` badges, never `ghost-action` in a table (version picker with `expand-down`, thread and mention counts with `chat` and `e-mail` (the "@" icon)); status is a static xs badge followed by the assignee's xs `Avatar`: Draft `secondary`, Review `accent-muted`, Review overdue `danger-muted` with `time`, Published `success-muted`. The Status column sorts in this order. The row menu is an always visible `TableAction` (`meatballs-menu`) in the last column. |
+
+## Nothing to Show
+
+Three cases, each in `empty`, where the table would be. The no results `Empty` has `role="status"`, so it is announced:
+
+| Case | Shows | Header badges |
+| --- | --- | --- |
+| No search or filter results | `Empty` (`outline`), `search` icon, "No Budgets Found", what was searched, Clear Search | The count shows 0 of all ("0 of 14") |
+| No records yet | `Empty` (`outline`), the list's icon, "No Budgets Yet", how to add the first one, and the button that does it | None |
+| Records could not be loaded | `danger` `Alert`: "Budgets could not be loaded", what to do, and an outline "Try Again" button | None |
 
 ## Analysis Alert
 
@@ -66,6 +76,8 @@ Picking a budget opens it. When the alert is narrower than `sm` (640px, a phone)
 
 - At most one alert, about the whole list. Alerts about one record belong in that record's page.
 
+- A row that opens a record can be opened with the keyboard: `TableRowTrigger` around the record's name (Table spec, Clickable rows).
+- Header badges count the same records as the table. While the records load, each badge is a `Skeleton`.
 - One list per page; one `Table` in `children`.
 - Search and filters change the rows of the table; actions act on the whole list. Actions for selected rows go in the `FloatingFooter`, actions for one row in its row menu.
 - Column titles are sentence case (the CAPS style capitalizes them); button labels and tooltips are Title Case.

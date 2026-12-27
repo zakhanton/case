@@ -110,7 +110,7 @@ export const Submenu: Story = {
           <NavigationSubmenuItem label="Occupancy" />
           <NavigationSubmenuItem label="Lease Expirations" />
         </NavigationSubmenuGroup>
-        <NavigationSubmenuGroup label="Operations (custom)" icon="darhboard">
+        <NavigationSubmenuGroup label="Operations (Custom)" icon="darhboard">
           <NavigationSubmenuItem label="Work Orders" />
           <NavigationSubmenuItem label="Capital Projects" />
         </NavigationSubmenuGroup>

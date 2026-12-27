@@ -8,6 +8,11 @@ Three parts:
 - **`PanelHeader`**: the header of a modal or a drawer (`Container` `header` slot).
 - **`PopupHeader`**: the header of a popup or a dropdown (`Container` `header` slot).
 
+## When to Use
+
+- `PageHeader`: once at the top of every page. `PanelHeader`: every modal and drawer. `PopupHeader`: a popup or dropdown that needs a title or its own actions.
+- Use `WidgetHeader` instead inside a dashboard widget.
+
 ## Page Header
 
 Structure, left to right, `gap-xxl` between the parts:

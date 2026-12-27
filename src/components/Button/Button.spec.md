@@ -9,6 +9,11 @@ Four parts:
 - **`ButtonGroup`**: segmented outline buttons.
 - **`FavoriteButton`**: the favorite (star) toggle.
 
+## When to Use
+
+- An action in the place where people are: save, add, export, open a popup.
+- Use a link to go to another page, `Tabs` to switch views, a `Switch` for a setting that is On or Off, and a `ghost` `Badge` for an action inside a table cell.
+
 ## Structure
 
 `Button` slots, in this order:
@@ -60,7 +65,7 @@ A `ghost` `IconButton`, size `s` by default, that marks a page as a favorite. A 
 | State | Icon | Icon color | Label |
 | --- | --- | --- | --- |
 | Off (`favorite={false}`) | `star` | `on-ghost` | Add to Favorites |
-| On (`favorite`) | `star-fill` | `on-surface-warning` | Remove from Favorites |
+| On (`favorite`) | `star-fill` | `on-surface-warning` | Remove From Favorites |
 
 Hover and pressed backgrounds are the `ghost` ones in both states. The filled star is an exception to regular-only icons. Every favorite toggle uses this component.
 

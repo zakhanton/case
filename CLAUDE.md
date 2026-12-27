@@ -14,6 +14,13 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 6. **Templates are page layouts.** `src/templates/<Name>/` (same files as a component: code, stories, spec, index) composes library components into a page layout (`AppShell`). Templates use only library components, have their own Storybook section (`Templates/<Name>`) and sidebar section in the artifact, and are exported from `src/templates/index.ts`. While content loads, templates show `Skeleton`s shaped like it.
 7. **Narrow screens rearrange, never hide.** Layouts measure their own width (container queries, `cq-*` variants, or `useNarrowerThan` in `src/lib/shellLayout.ts`), not the window, against the breakpoint tokens. Below `lg` the `AppShell` menu becomes a drawer behind a menu button in the page header; below `sm` headers and toolbars stack. Templates get `Mobile` stories in a `deviceFrame('phone')` (`src/docs/deviceFrame.tsx`).
 
+## Guidelines and review
+
+- `src/docs/guidelines/` has the rules that span components: `choosing-components.md`, `error-messages.md`, `dates.md`, `dos-and-donts.md`, `capitalization.md` and `ui-review.md` (review checklist). Read `choosing-components.md` before building a page. They are shown on the homepage (Guidelines tab; capitalization on the Text Styles tab).
+- `npm run lint:ui` checks the rules a script can decide (`scripts/lint-ui.mjs`); it runs on every pull request. Fix the code rather than the check. A deliberate exception gets a comment on the line above: `// lint-ui-ignore <rule>: <reason>`.
+- The `ui-review` agent (`.claude/agents/ui-review.md`) reviews a screen, branch or pull request against the guidelines and specs. Run it on new screens and flows before publishing.
+- When a review question gets an answer, write it into the guideline or spec in the same change. Specs hold the rules of one component, guidelines the rules between components; never state a rule in both.
+
 ## Colors pipeline
 
 - `src/tokens/colors.tokens.json` is the Figma variables export and the source of truth for color.
@@ -48,6 +55,8 @@ src/components/Button/
   index.ts            # re-export
 ```
 
+Every spec has a `## When to Use` section (what it is for, and what to use instead) and a `## Rules` section.
+
 Each component gets its own Storybook page (`Components/<Name>/Docs`) showing the playground, props, the spec and every story. To put the spec on that page, the stories file imports it:
 
 ```ts
@@ -57,7 +66,7 @@ import spec from './Button.spec.md?raw';
 parameters: { docs: { description: { component: specDescription(spec) } } },
 ```
 
-The Storybook homepage (`src/docs/Home.mdx`, the Home page) has tabs for colors, sizes, text styles (with the capitalization rules from `src/docs/guidelines/`), components (search), templates (search) and icons (search, click to copy a name). It reads tokens from `src/tokens` and components and templates from their `*.spec.md` files, so it updates itself; edit `src/docs/home/` only to change its layout or add a token category.
+The Storybook homepage (`src/docs/Home.mdx`, the Home page) has tabs for colors, sizes, text styles (with the capitalization rules from `src/docs/guidelines/`), components (search), templates (search), guidelines and icons (search, click to copy a name). It reads tokens from `src/tokens` and components and templates from their `*.spec.md` files, so it updates itself; edit `src/docs/home/` only to change its layout or add a token category.
 
 Export every component from `src/components/index.ts`.
 
@@ -74,6 +83,7 @@ Export every component from `src/components/index.ts`.
 - `npm run build-storybook`: static Storybook in `storybook-static/`
 - `npm run dev`: portal app
 - `npm run typecheck`: TypeScript check
+- `npm run lint:ui`: check the code against the design rules (add `-- <path>` for some files only)
 - `npm run artifact`: build the homepage and a page per component as one HTML file (`artifact/homepage.html`, not committed) for the Claude artifact
 
 ## Homepage artifact (for comments)

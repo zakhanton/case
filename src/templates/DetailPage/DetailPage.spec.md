@@ -16,7 +16,7 @@ Page template for one record: a budget in review, an asset, a fund. An `AppShell
 | `boards` | A `TabsTrigger` per board, Title Case text labels ("Validator", "Versions Comparison"). They form the board bar: `line` tabs, flush under the page header. Leave out for a page with one board: no board bar. |
 | `value`, `defaultValue`, `onBoardChange` | The selected board, as on `Tabs`. |
 | `boardActions` | Ghost size `s` `IconButton`s right after the last tab: Board Settings (`setting-line`). They stay next to the tabs when the tabs scroll. |
-| `boardInfo` | Information about the record at the right end of the board bar: an xs `Avatar` and Body S `on-surface-muted` text ("Review started Nov 4, 2026"). |
+| `boardInfo` | Information about the record at the right end of the board bar: an xs `Avatar` and Body S `on-surface-muted` text ("Review started 11/04/2026"). |
 | `children` | A `DetailBoard` per tab (its `value` matches the tab's), or one `DetailBoard` without `boards`. |
 | `DetailBoard` | One board. `layout="widget"` (default): one `Widget` that fills the board, usually a table widget (`Table` `framed={false}` in a `flush` `WidgetBody`) that scrolls inside the widget. `layout="dashboard"`: `DashboardRow`s of `KpiCard`s and `Widget`s on the dashboard grid (see `DashboardPage`); the board scrolls under the board bar. |
 | `panel` | A side panel at the right of the page while it is open: an `inline` `ThreadPanel` (one thread) or an `inline` drawer `Container` (every thread). See `AppShell`. |

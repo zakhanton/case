@@ -2,6 +2,11 @@
 
 Text above a form control: above an `Input` or `SelectInput`, or above a group of checkboxes or radio buttons. Always placed above, never beside.
 
+## When to Use
+
+- Above a control or value that has no label of its own. `Input`, `SelectInput`, `TextArea`, `DatePicker`, `CheckboxGroup` and `RadioGroup` already show one.
+- Not as a heading of a section or card: use a text style.
+
 ## Sizes
 
 Named after the text style they use. Both are medium weight (500), `on-surface` color.

@@ -37,6 +37,7 @@ import {
   TableHeader,
   TableImage,
   TableRow,
+  TableRowTrigger,
   tableSizes,
   type TableSize,
 } from './Table';
@@ -410,7 +411,7 @@ function ComplexTable() {
               >
                 <TableCellContent
                   media={<TableImage src={a.photo} placeholder="asset" />}
-                  title={a.name}
+                  title={<TableRowTrigger>{a.name}</TableRowTrigger>}
                   subtitle={`${a.address}, ${a.city}`}
                 />
               </TableCell>
@@ -470,7 +471,7 @@ function PinnedTable() {
             {assets.slice(0, 12).map((a) => (
               <TableRow key={a.id} onClick={() => {}}>
                 <TableCell pinned>
-                  <TableCellContent media={<TableImage src={a.photo} placeholder="asset" />} title={a.name} subtitle={a.address} />
+                  <TableCellContent media={<TableImage src={a.photo} placeholder="asset" />} title={<TableRowTrigger>{a.name}</TableRowTrigger>} subtitle={a.address} />
                 </TableCell>
                 <TableCell className="whitespace-nowrap">{a.city}</TableCell>
                 <TableCell className="whitespace-nowrap">{a.manager}</TableCell>
@@ -700,7 +701,9 @@ function ClickableTable() {
       <TableBody>
         {assets.slice(0, 5).map((a) => (
           <TableRow key={a.id} selected={a.id === selected} onClick={() => setSelected(a.id)}>
-            <TableCell>{a.name}</TableCell>
+            <TableCell>
+              <TableRowTrigger>{a.name}</TableRowTrigger>
+            </TableCell>
             <TableCell>{a.city}</TableCell>
             <TableCell align="right">{a.units}</TableCell>
           </TableRow>
@@ -749,7 +752,9 @@ function ExcludedTable() {
           <TableRow key={l.account} excluded={excluded.has(l.account)} onClick={() => toggle(l.account)}>
             <TableCell>
               <span className="flex items-center gap-s">
-                {l.account} · {l.name}
+                <TableRowTrigger aria-pressed={excluded.has(l.account)} aria-label={`Exclude ${l.name}`}>
+                  {l.account} · {l.name}
+                </TableRowTrigger>
                 {l.mark && <Badge size="xs" variant="discovery-muted" label={l.mark} />}
               </span>
             </TableCell>

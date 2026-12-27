@@ -2,6 +2,11 @@
 
 A short label for a status, category or count, with optional leading and trailing icons. Also used as a counter.
 
+## When to Use
+
+- A status or category (Leased, Overdue), a count, or a small value people can click to change or open.
+- Use a `Button` instead for an action on the page or a form, `FilterBadge` for a filter in the page header, and an `Alert` when the status needs an explanation.
+
 ## Variants
 
 Each variant is a semantic color set: background `X`, text and icons `on-X`. Surface colors (`surface`, `on-surface`) are not used, since they are for non-interactive components.
@@ -17,7 +22,7 @@ There are two kinds of badges:
 | `secondary` | `secondary-*`, `on-secondary-*` (also every counter) |
 | `outline` | `outline-*`, `on-outline-*`, border `line` (`line-disabled` when disabled) |
 | `ghost` | `ghost-*`, `on-ghost-*` |
-| `ghost-action` | `ghost-action-*`, `on-ghost-action-*`: the ghost background with link-colored text (`cs-blue-050`, `cs-blue-060` on hover and pressed). For table cells whose text is a link or an action. |
+| `ghost-action` | `ghost-action-*`, `on-ghost-action-*`: the ghost background with link-colored text (`cs-blue-050`, `cs-blue-060` on hover and pressed). For links and actions outside tables. |
 | `accent`, `accent-muted` | `accent-*`, `on-accent-*`, `accent-muted-*`, `on-accent-muted-*` |
 | `success`, `success-muted` | `success-*`, `on-success-*`, `success-muted-*`, `on-success-muted-*` |
 | `warning`, `warning-muted` | `warning-*`, `on-warning-*`, `warning-muted-*`, `on-warning-muted-*` |
@@ -53,6 +58,6 @@ Use `xxs` inside size `s` buttons (counters) and other tight 24px rows, where `x
 ## Rules
 
 - Keep labels to one or two words. Counters show a number; cap long ones as `99+`.
-- In table cells, use `ghost-action` when the cell text is a link or an action (open a tenant, view a lease).
+- In table cells, a badge that does something (open a tenant, view a lease) is a size `s` `ghost`, never `ghost-action`. Outside tables, use `ghost-action` when the text should read as a link.
 - Status badges (success, warning, danger and the like) use only `-muted` sets. Contrasting sets are only for action badges.
 - Color icons only through the variant; never set their color separately.

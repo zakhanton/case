@@ -16,7 +16,7 @@ const meta = {
   component: Tooltip,
   parameters: { docs: { description: { component: specDescription(spec) } } },
   args: {
-    content: 'Edit asset',
+    content: 'Edit Asset',
     placement: 'top',
     delay: 300,
     children: <IconButton icon="edit-alt" label="Edit Asset" />,
@@ -68,7 +68,7 @@ export const IconButtons: Story = {
   render: () => (
     <Stage>
       <div className="flex gap-l">
-        <Tooltip content="Edit asset">
+        <Tooltip content="Edit Asset">
           <IconButton icon="edit-alt" label="Edit Asset" />
         </Tooltip>
         <Tooltip content="Refresh data">

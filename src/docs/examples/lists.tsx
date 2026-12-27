@@ -1,6 +1,6 @@
 // Example lists of the portal for the ListPage template stories: a simple grouped table (Settings > Mapping >
 // Units) and a complex one (Operational budgets) with its analysis alert. Built from library components only.
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import asset01 from '../../assets/photos/asset-01.jpg';
 import asset02 from '../../assets/photos/asset-02.jpg';
 import asset03 from '../../assets/photos/asset-03.jpg';
@@ -33,6 +33,7 @@ import {
   PaginationPrevious,
   paginationRange,
 } from '../../components/Pagination';
+import { Skeleton } from '../../components/Skeleton';
 import {
   Table,
   TableAction,
@@ -43,6 +44,7 @@ import {
   TableHeader,
   TableImage,
   TableRow,
+  TableRowTrigger,
 } from '../../components/Table';
 import { useDismiss } from './budgetReview';
 
@@ -508,8 +510,15 @@ export const budgets: Budget[] = [
 
 type BudgetSortKey = 'asset' | 'assetClass' | 'status' | 'threads' | 'updated';
 
-const budgetSortValue = (b: Budget, key: BudgetSortKey) =>
-  key === 'threads' ? (b.threads?.open ?? 0) : key === 'updated' ? Date.parse(b.updated) : b[key];
+/** Statuses in workflow order, the order they sort in. */
+const budgetStatusOrder: BudgetStatus[] = ['Draft', 'Review', 'Review overdue', 'Published'];
+
+const budgetSortValue = (b: Budget, key: BudgetSortKey) => {
+  if (key === 'status') return budgetStatusOrder.indexOf(b.status);
+  if (key === 'threads') return b.threads?.open ?? 0;
+  if (key === 'updated') return Date.parse(b.updated);
+  return b[key];
+};
 
 /**
  * The budgets table: the first column holds the asset photo (or its empty frame), the asset name and
@@ -548,7 +557,7 @@ export function BudgetsTable({ rows = budgets }: { rows?: Budget[] }) {
               <TableCell pinned className="whitespace-nowrap">
                 <TableCellContent
                   media={<TableImage src={b.photo} placeholder="asset" />}
-                  title={b.asset}
+                  title={<TableRowTrigger>{b.asset}</TableRowTrigger>}
                   subtitle={`${b.entity} · ${b.pmc}`}
                 />
               </TableCell>
@@ -624,20 +633,38 @@ export function PublishedBadge({ percent }: { percent: number }) {
  * arrow button to pick another stage and year (its menu is specified with the Operational budget pages), the
  * budget count with the menu's Operational icon, the published share, and More.
  */
-export const budgetsHeader = (
+const budgetsHeaderWith = (badges?: ReactNode) => (
   <PageHeader
     backTitle="Operational Budgets"
     title="Internal · 2027"
     titleAction={<IconButton icon="expand-down" label="Change Stage and Year" variant="ghost" size="s" />}
-    badges={
-      <>
-        <Badge variant="outline" interactive={false} leadingIcon="wallet-alt" label="22 of 22" />
-        <PublishedBadge percent={27} />
-      </>
-    }
+    badges={badges}
     actions={<IconButton icon="meatballs-menu" label="More Actions" variant="outline" size="m" />}
   />
 );
+
+const publishedPercent = Math.round((100 * budgets.filter((b) => b.status === 'Published').length) / budgets.length);
+
+/** `shown`: how many budgets match the search and filters; all of them by default. */
+const budgetsBadges = (shown = budgets.length) => (
+  <>
+    <Badge variant="outline" interactive={false} leadingIcon="wallet-alt" label={`${shown} of ${budgets.length}`} />
+    <PublishedBadge percent={publishedPercent} />
+  </>
+);
+
+export const budgetsHeader = budgetsHeaderWith(budgetsBadges());
+/** A search with no matches: none of the budgets show. */
+export const budgetsHeaderNoResults = budgetsHeaderWith(budgetsBadges(0));
+/** Budgets are loading: a skeleton in place of each badge. */
+export const budgetsHeaderLoading = budgetsHeaderWith(
+  <>
+    <Skeleton shape="circle" className="h-height1-5 w-20" />
+    <Skeleton shape="circle" className="h-height1-5 w-24" />
+  </>,
+);
+/** No budgets yet, or they could not be loaded: nothing to count. */
+export const budgetsHeaderEmpty = budgetsHeaderWith();
 
 export const budgetsSearch = (
   <Input
@@ -703,7 +730,7 @@ function AnalysisMenu({
   const [open, setOpen] = useState(defaultOpen);
   const root = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
-  useDismiss(open, root, close);
+  const closeAndFocus = useDismiss(open, root, close);
   return (
     // Narrower than `sm` the buttons stack and each takes the full row, so its popup can span the row under it.
     <div ref={root} className="relative w-full cq-sm:w-auto">
@@ -723,7 +750,7 @@ function AnalysisMenu({
           <Container variant="popup" size="l" className="max-w-full" aria-label={label}>
             <ItemGroup variant="double">
               {items.map(({ budget: b, analyzed: date }) => (
-                <Item key={b.id} as="button" onClick={close}>
+                <Item key={b.id} as="button" onClick={closeAndFocus}>
                   <ItemMedia variant="image">
                     <Image src={b.photo} placeholder="asset" />
                   </ItemMedia>
