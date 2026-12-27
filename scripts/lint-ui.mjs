@@ -137,7 +137,7 @@ const COLOR = /(^|[\s[:,(])#([0-9a-f]{8}|[0-9a-f]{6})\b|^#[0-9a-f]{3,4}$|\[#[0-9
 const VISUAL =
   /^(color|background|border|outline|font|lineHeight|letterSpacing|padding|margin|gap|rowGap|columnGap|width|height|min(Width|Height)|max(Width|Height)|boxShadow|opacity|top|left|right|bottom|inset|zIndex)/;
 
-/** The utility of a Tailwind class, without its variants: `hover:has-[a:b]:bg-primary` -> `bg-primary`. */
+/** The utility of a Tailwind class, without its variants: everything after the last colon outside brackets. */
 function utility(cls) {
   let depth = 0;
   let start = 0;
