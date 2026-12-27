@@ -510,8 +510,15 @@ export const budgets: Budget[] = [
 
 type BudgetSortKey = 'asset' | 'assetClass' | 'status' | 'threads' | 'updated';
 
-const budgetSortValue = (b: Budget, key: BudgetSortKey) =>
-  key === 'threads' ? (b.threads?.open ?? 0) : key === 'updated' ? Date.parse(b.updated) : b[key];
+/** Statuses in workflow order, the order they sort in. */
+const budgetStatusOrder: BudgetStatus[] = ['Draft', 'Review', 'Review overdue', 'Published'];
+
+const budgetSortValue = (b: Budget, key: BudgetSortKey) => {
+  if (key === 'status') return budgetStatusOrder.indexOf(b.status);
+  if (key === 'threads') return b.threads?.open ?? 0;
+  if (key === 'updated') return Date.parse(b.updated);
+  return b[key];
+};
 
 /**
  * The budgets table: the first column holds the asset photo (or its empty frame), the asset name and

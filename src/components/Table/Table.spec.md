@@ -49,6 +49,7 @@ All cells use `px-xl`.
 - Background `surface-muted`, 1px `line` stroke under the row (inside its height).
 - Actions follow the title, `gap-xs`, always visible: sort first (`onSort`), then filter, a column menu and so on, **3 at most** including sort. Each is a `TableAction` (xs ghost `IconButton`).
 - Sort icon: `sort` while unsorted, `sort-up` ascending, `sort-down` descending (icon `on-surface` while sorted). `sort` sets `aria-sort`. Clicking cycles ascending → descending → unsorted.
+- Sort by meaning, not by the text shown: numbers by value, dates by time, statuses in the order of their workflow (first step first), never alphabetically.
 - Search in the header (`control`): a table that is searched by its first column (a widget's raw data, a long GL list) puts a size `m` search `Input` (`search` leading icon) in the first column's header cell, in place of the title, filling the cell. In a table with column groups it is the pinned header cell spanning both header rows. The input keeps its own text style (Body M, sentence case placeholder: "Search GL or value").
 
 ## No rows
