@@ -18,7 +18,7 @@ One message in a thread of comments between people: who wrote it, when, the text
 | `Bubble` | The message surface, see Bubble. |
 | `MessageQuote` | The message this one replies to, first in the bubble: author and one truncated line, 2px `line-strong` bar on the left. |
 | `MessageFooter` | Body S, `on-surface-muted` line under the bubble: "Seen by …", or a send error. |
-| `MessageActions` | Hover toolbar beside your own message (`end`) only: one ghost `xs` `IconButton`, delete (`trash`, "Delete message"), in a `surface` pill with a `line` stroke and `shadow-sm`. Shows on hover or keyboard focus. Others' messages have no actions. |
+| `MessageActions` | Hover toolbar beside your own message (`end`) only: one ghost `xs` `IconButton`, delete (`trash`, "Delete Message"), in a `surface` pill with a `line` stroke and `shadow-sm`. Shows on hover or keyboard focus. Others' messages have no actions. |
 | `MessageGroup` | Consecutive messages from one sender, `gap-s` apart. |
 | `MessageSeparator` | A centered Body S label between two lines: a day, or `variant="unread"` where new messages start. |
 
@@ -67,5 +67,5 @@ One message in a thread of comments between people: who wrote it, when, the text
 ## Accessibility
 
 - `MessageActions` is a `toolbar`; it becomes visible when a button in it gets focus.
-- The delete button has a `label` ("Delete message").
+- The delete button has a `label` ("Delete Message").
 - Status is never told by color alone: a failed message says why in the footer.

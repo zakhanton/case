@@ -2,6 +2,11 @@
 
 A row in a list: optional media, one or two lines of text, optional actions. Use it for rows in containers (popup, dropdown, modal, drawer), menus and settings lists. Based on [shadcn/ui Item](https://ui.shadcn.com/docs/components/base/item), with sRE tokens. One size.
 
+## When to Use
+
+- Rows of a list in a popup, dropdown, modal or drawer, in menus and in settings.
+- Use a `Table` instead when records have several values to compare by column, and `NavigationItem` in the main menu.
+
 ## Parts
 
 | Part | Use |

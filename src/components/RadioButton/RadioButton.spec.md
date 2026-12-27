@@ -5,6 +5,11 @@ Picks exactly one option from a set. Two parts:
 - **`RadioButton`**: a 16px circle with an optional title after it. Has a `value`.
 - **`RadioGroup`**: radio buttons under one `Label`. Holds the selected value (`value` + `onChange`, or `defaultValue`) and the shared `name`.
 
+## When to Use
+
+- Exactly one option from 2 to 5 that are worth comparing side by side.
+- Use `SelectInput` instead for more options or little space, `Checkbox` for any number of options, and `Switch` for On or Off.
+
 ## Structure
 
 1. Circle: `size-height1` (16px), `rounded-full`, 1px stroke

@@ -2,6 +2,11 @@
 
 A picture in a fixed frame: an asset or unit photo, an uploaded image, a preview. The picture is cropped to fill the frame. While there is no picture (no `src`, or it fails to load) the frame shows a placeholder, so rows and cards keep their layout.
 
+## When to Use
+
+- An asset or unit photo, an uploaded picture or a preview.
+- Use `Avatar` instead for people, and `Attachment` for files in a message.
+
 ## Variants
 
 | `placeholder` | Placeholder icon | Use |

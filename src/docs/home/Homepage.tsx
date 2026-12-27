@@ -6,6 +6,7 @@ import { IconGallery } from './IconGallery';
 import { components, templates } from './registry';
 import { Code, Section } from './Section';
 import { SizeTokens } from './SizeTokens';
+import { Guidelines } from './Guidelines';
 import { TextStyles } from './TextStyles';
 import { Markdown } from '../artifact/Markdown';
 import capitalization from '../guidelines/capitalization.md?raw';
@@ -16,6 +17,7 @@ const TABS = [
   { id: 'text', label: 'Text Styles' },
   { id: 'components', label: 'Components' },
   { id: 'templates', label: 'Templates' },
+  { id: 'guidelines', label: 'Guidelines' },
   { id: 'icons', label: 'Icons' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
@@ -112,6 +114,15 @@ export function Homepage() {
         intro="Page layouts that compose library components: every portal page starts from one. Search by name or by anything in a template's spec. Each result opens the template's own page with every example; open an example fullscreen from there."
       >
         <ComponentSearch entries={templates} noun="template" />
+      </Section>
+    ),
+    guidelines: (
+      <Section
+        id="guidelines"
+        title="Guidelines"
+        intro="Rules that span components: which one to use, how to write error messages, common mistakes, and what to check in a UI review. Rules of one component are in its spec."
+      >
+        <Guidelines />
       </Section>
     ),
     icons: (

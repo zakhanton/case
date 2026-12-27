@@ -2,6 +2,11 @@
 
 A date field with a calendar dropdown. Based on [shadcn/ui Date Picker](https://ui.shadcn.com/docs/components/base/date-picker) (an input with a popover calendar), with sRE tokens. It is built from library parts: the `Input` field styles and `Label`, a `dropdown` `Container` for the calendar, ghost `IconButton`s, and Button colors for the cells. No date library is used.
 
+## When to Use
+
+- A date, week or month in a form.
+- Use `PeriodPicker` instead for the date or period that widgets and dashboards show data for.
+
 ## Modes
 
 | Mode | Picks | Calendar | Field shows | Typed as | `value` |

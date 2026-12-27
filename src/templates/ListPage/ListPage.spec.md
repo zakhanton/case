@@ -5,7 +5,7 @@ Page template for lists of records: units, budgets, members, legal entities. An 
 ## When to Use
 
 - A page whose main content is one list of records the user searches, filters, sorts and opens.
-- Not for dashboards (widgets in a grid: `AppShell`) or a table inside a widget (`Table` with `framed={false}`).
+- Not for dashboards (widgets in a grid: `DashboardPage`) or a table inside a widget (`Table` with `framed={false}`).
 
 ## Parts
 

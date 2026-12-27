@@ -2,6 +2,14 @@
 
 The surface every floating piece of UI sits on: popups, dropdowns, modals and drawer panels. Each has an optional header, a body and an optional footer.
 
+## When to Use
+
+- Any content that floats over the page. Pick the variant by what opens it and how long people stay in it:
+- `popup`: a menu or small panel opened from a button. `dropdown`: options opened from a field or a filter.
+- `modal`: a decision or a short form that must be finished or cancelled before going on.
+- `drawer`: details, comments or a longer task next to the page, which stays visible and usable.
+- Not for content that is part of the page (use a `Widget` or place it in the page), and not for something that needs a page of its own (use a template).
+
 ## Variants
 
 | `variant` | Use | Position |

@@ -2,6 +2,11 @@
 
 The "Filter" button of a dashboard's page header: opens the filters for the dashboard's objects in two groups, the saved filters and the quick filters, with a "More Filters" button for all the others. Built from library parts: `Button`, a `popup` `Container` with a `PopupHeader` and a `PopupFooter`, `Item`s and `Empty`.
 
+## When to Use
+
+- The Filter button of a dashboard's page header, to narrow the objects by saved or quick filters.
+- Use `FilterBadge` instead to pick the objects themselves, and a Filter button in the toolbar for the rows of a list.
+
 ## Saved Filters
 
 A saved filter selects objects (assets, funds, segments) and legal entities in one click. It has a name and any number of conditions:

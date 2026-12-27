@@ -32,7 +32,7 @@ const GROUP_NOTES: Record<string, string> = {
   primary: 'Navy. Main actions.',
   secondary: 'Secondary actions.',
   ghost: 'Low-emphasis actions.',
-  'ghost-action': 'Ghost with link-colored text: links and actions in table cells.',
+  'ghost-action': 'Ghost with link-colored text: links and actions outside tables.',
   outline: 'Bordered neutral actions.',
   accent: 'Blue accent for links, focus and selection.',
   'accent-muted': 'Light blue for selected rows, highlights and badges.',

@@ -8,6 +8,13 @@ Three parts:
 - **`ModalFooter`**: modals. Always visible.
 - **`PopupFooter`**: popups and dropdowns with one action for the whole list. Always visible.
 
+## When to Use
+
+- `FloatingFooter`: actions for the items selected on a page or in a popup, dropdown or drawer.
+- `ModalFooter`: Cancel and the main action of a modal.
+- `PopupFooter`: one action for the whole list in a popup or dropdown.
+- Not for actions of the page itself: they go in the `PageHeader`.
+
 ## Floating Footer (Page, Popup, Dropdown, Drawer)
 
 Appears over the body only while some items are selected (`count` above 0), `xxl` above the bottom edge of its parent and centered. It is as wide as its content and never wider than the parent minus `xxl` on each side. Its parent (the `Container`, or the page body) is `relative`. In a `Container`, the body gets `height5` bottom padding while the footer shows, so the last items can scroll out from under it; a page body adds the same itself.

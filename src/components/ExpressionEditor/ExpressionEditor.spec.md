@@ -7,6 +7,11 @@ A code editor for two jobs:
 
 Based on shadcn/ui Code Block (header, title, copy button, line numbers, wrapping, highlighted lines), made editable, with suggestions and checks.
 
+## When to Use
+
+- Formulas, and JSON configurations of widgets.
+- Use `TextArea` instead for any other text.
+
 ## Anatomy
 
 1. **Header** (always): title (optional), language badge, actions.

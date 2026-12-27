@@ -2,6 +2,11 @@
 
 Sets the period a widget shows: one of its predefined periods, or a custom period picked in a calendar. Every widget whose data depends on time has one in its header, and a dashboard has a date picker in its page header that sets the date its widgets show data for (see Dashboard Date). Built from library parts: `Button` / `ButtonGroup`, `Badge`, a `dropdown` `Container`, `Item`s and a range `Calendar` (from `DatePicker`).
 
+## When to Use
+
+- The date or period a widget or dashboard shows data for.
+- Use `DatePicker` instead for a date in a form.
+
 ## Value
 
 `value` is a preset's `id` (`'quarter'`, `'ytd'`) or a custom range `{ start, end }` (both included). `onChange` gets the same. A preset can carry its own `range`: while that preset is selected, the calendar shows it, so people see which dates it covers.

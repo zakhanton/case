@@ -487,7 +487,7 @@ export function TableHead({
   const sortButton = onSort && (
     <TableAction
       icon={sortIcons[sort || 'none']}
-      label={sort === 'asc' ? 'Sorted ascending' : sort === 'desc' ? 'Sorted descending' : 'Sort'}
+      label={sort === 'asc' ? 'Sorted Ascending' : sort === 'desc' ? 'Sorted Descending' : 'Sort'}
       className={clsx(sort && 'text-on-surface')}
       onClick={onSort}
     />

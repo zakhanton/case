@@ -2,6 +2,11 @@
 
 Switches between views of the same subject inside a page or a container: a tab bar (`TabsList`) and one panel per tab. Based on [shadcn/ui Tabs](https://ui.shadcn.com/docs/components/base/tabs), with sRE tokens. Horizontal only (no vertical tabs), one size per variant.
 
+## When to Use
+
+- Two or more views of the same subject, one visible at a time.
+- Use a `ButtonGroup` instead to change how the same content is shown (month or quarter, table or chart), and `Navigation` or links to go to another page.
+
 ## Parts
 
 | Part | Use |

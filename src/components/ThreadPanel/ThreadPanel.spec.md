@@ -2,6 +2,11 @@
 
 A thread of comments between people in a drawer: discussing an asset, a report, a lease or a task without leaving the page. It puts together a `Container` drawer, a `PanelHeader`, a `MessageScroller` with the `Message`s and a `MessageInput`. Not for AI assistant chats.
 
+## When to Use
+
+- Comments about one record, next to the page it belongs to.
+- Use a `Container` drawer instead for details or a form, and an `Alert` for a message from the system.
+
 ## Structure
 
 1. `PanelHeader`: `title` (Title Case: "Comments", "Discussion"), optional `subtitle` with what the thread is about ("Harbor Point Plaza · Lease renewal"), optional ghost `s` `action`, close button.

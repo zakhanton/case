@@ -2,6 +2,11 @@
 
 A person: their photo, their initials when there is no photo, or a person icon when there is no name either. Use it for tenants, owners, property managers and other users in items, headers and tables.
 
+## When to Use
+
+- Next to a person's name, or alone where space is tight and the name is in a tooltip or label.
+- Use `Image` instead for assets, units and any picture that is not a person.
+
 ## Sizes
 
 | `size` | Box | Initials | Icon | Use |

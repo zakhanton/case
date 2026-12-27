@@ -2,6 +2,11 @@
 
 Shows records in rows and columns: assets, leases, tenants. Based on the shadcn/ui Table parts, with sRE tokens. It reuses `IconButton` (cell and header actions), `Badge` (interactive content), `Avatar` and `Pagination`.
 
+## When to Use
+
+- Records with several values that people compare, sort or look up by column.
+- Use `Item`s instead for a short list with one or two lines per row, and a `Chart` when the pattern matters more than the values.
+
 ## Parts
 
 | Part | Element | Use |

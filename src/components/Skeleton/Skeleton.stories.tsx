@@ -46,10 +46,10 @@ const styles: SkeletonTextStyle[] = ['h1', 'h2', 'h3', 'h4', 'h5', 'body-l', 'bo
 /** `SkeletonText` per text style: each line is as tall as the style's line height, so nothing moves when the text arrives. */
 export const TextStyles: Story = {
   render: () => (
-    <div className="grid max-w-width40 grid-cols-[auto_1fr] items-center gap-x-xxl gap-y-l">
+    <div className="flex max-w-width40 flex-col gap-l">
       {styles.map((style) => (
-        <div key={style} className="contents">
-          <span className="text-body-s text-on-surface-muted">{style}</span>
+        <div key={style} className="flex items-center gap-xxl">
+          <span className="w-16 shrink-0 text-body-s text-on-surface-muted">{style}</span>
           <SkeletonText textStyle={style} className="w-1/2" />
         </div>
       ))}
