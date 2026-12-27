@@ -70,7 +70,7 @@ The list holds both, sorted by name. Its items look like the objects in a `Filte
 - `ItemMedia` with a plain icon, no tile: `database-1` for a formula, `database` for a variable. Never `percent`, which reads as the Percentage value type.
 - The name, then the reference: the item's own text styles, Body M and Body S.
 - At the right end, in how many places it is used: an `in-use-muted` `xs` `Badge` with the number alone, no icon. Its `Tooltip` counts them by place ("Portfolio Dashboards: 3"). No badge while nothing uses it.
-- Last, the pin (`ItemPin`).
+- Before that badge, the pin (`ItemPin`).
 
 The search matches names and references.
 

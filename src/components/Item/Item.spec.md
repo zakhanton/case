@@ -14,7 +14,7 @@ A row in a list: optional media, one or two lines of text, optional actions. Use
 | `ItemTrigger` | Makes a whole `div` item one button while its `ItemActions` hold controls of their own: an invisible button over the item, under the actions. First in the item, named with `aria-label`; `onClick` goes on the `Item`. |
 | `ItemActions` | Trailing controls: icon buttons, badges, a switch, a chevron. |
 | `ItemGroup` | A list of items (`role="list"`). Its `variant` applies to every item in it. |
-| `ItemPin` | Pin toggle in `ItemActions`, last: a size `s` `ghost` icon button with `pin-1`. Not pinned: it shows while people hover the item or focus it with the keyboard, and keeps its room; on a touch screen it always shows. Pinned: always visible, icon in `on-surface-accent`. Label: Pin, Unpin. |
+| `ItemPin` | Pin toggle in `ItemActions`, before a count badge, so the counts stay in line at the right end: a size `s` `ghost` icon button with `pin-1`. Not pinned: it shows while people hover the item or focus it with the keyboard, and keeps its room; on a touch screen it always shows. Pinned: always visible, icon in `on-surface-accent`. Label: Pin, Unpin. |
 | `ItemGroupLabel` | Heading of one group when a list is split into groups (Periods and Values; legal entities by asset): `text-body-s` medium, `on-surface-muted`, `px-l pt-s pb-xs`, one line (truncates). Title Case, like the section titles of the menu. Never `text-caps`: that style is for table column headers. |
 | `ItemSeparator` | 1px `line` divider between items. |
 

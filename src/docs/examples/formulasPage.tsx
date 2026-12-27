@@ -172,8 +172,8 @@ function EntryList({
           </ItemContent>
           <ItemActions>
             {unsaved.includes(e.id) && <Badge variant="warning-muted" size="xs" label="Unsaved" />}
-            <UsedInBadge entry={e} all={all} />
             <ItemPin pinned={pinned.includes(e.id)} onChange={(on) => onPin(e.id, on)} />
+            <UsedInBadge entry={e} all={all} />
           </ItemActions>
         </Item>
       ))}
