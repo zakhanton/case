@@ -41,10 +41,10 @@ interface Story {
 }
 type StoriesModule = { default: StoryMeta } & Record<string, unknown>;
 
-const storyModules = import.meta.glob(["../../components/*/*.stories.tsx", "../../templates/*/*.stories.tsx"], {
+const storyModules = import.meta.glob(["../../components/*/*.stories.tsx", "../../templates/*/*.stories.tsx", "../../pages/*/*.stories.tsx"], {
   eager: true,
 }) as Record<string, StoriesModule>;
-const specs = import.meta.glob(["../../components/*/*.spec.md", "../../templates/*/*.spec.md"], {
+const specs = import.meta.glob(["../../components/*/*.spec.md", "../../templates/*/*.spec.md", "../../pages/*/*.spec.md"], {
   query: "?raw",
   import: "default",
   eager: true,
@@ -52,7 +52,7 @@ const specs = import.meta.glob(["../../components/*/*.spec.md", "../../templates
 
 // Story export names in source order, as Storybook lists them (module
 // namespace objects are sorted alphabetically).
-const storySources = import.meta.glob(["../../components/*/*.stories.tsx", "../../templates/*/*.stories.tsx"], {
+const storySources = import.meta.glob(["../../components/*/*.stories.tsx", "../../templates/*/*.stories.tsx", "../../pages/*/*.stories.tsx"], {
   query: "?raw",
   import: "default",
   eager: true,
@@ -65,11 +65,11 @@ const exportOrder = (path: string) =>
 /** Folder name of a component file path. */
 const folder = (path: string) => path.split("/").at(-2) ?? path;
 
-/** Sidebar section of a file path: library components or page templates. */
+/** Sidebar section of a file path: library components, page templates or portal pages. */
 const sectionOf = (path: string): DocSection =>
-  path.includes("/templates/") ? "Templates" : "Components";
+  path.includes("/pages/") ? "Pages" : path.includes("/templates/") ? "Templates" : "Components";
 
-export type DocSection = "Components" | "Templates";
+export type DocSection = "Components" | "Templates" | "Pages";
 
 export interface ComponentDoc {
   name: string;
@@ -142,7 +142,7 @@ const toolClass =
   "inline-flex h-height1-5 items-center gap-s rounded-md border border-line bg-surface px-m text-body-s font-medium text-on-surface no-underline hover:bg-surface-muted";
 
 /**
- * Template stories only: open the story fullscreen, in a new tab (the
+ * Template and page stories only: open the story fullscreen, in a new tab (the
  * artifact's link with the story's hash, like Storybook's "Open canvas in new
  * tab") or on this page (browser fullscreen).
  */
@@ -155,7 +155,7 @@ function FullscreenTools({
   id: string;
   onFullscreen: () => void;
 }) {
-  if (doc.section !== "Templates") return null;
+  if (doc.section === "Components") return null;
   return (
     <div className="mb-s flex justify-end gap-s">
       <a

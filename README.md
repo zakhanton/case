@@ -20,8 +20,9 @@ src/
   tokens/               # tokens.css entry; colors.tokens.json (Figma export) -> colors.css, COLOR-NAMES.md
   styles/index.css      # global CSS entry
   components/<Name>/    # code, stories, spec per component
+  templates/<Name>/     # page layouts built from components
+  pages/<Name>/         # portal pages and flows built from templates and components
   docs/                 # Storybook docs pages; guidelines/ has the design guidelines
-  pages/                # portal pages (coming)
 ```
 
 See [CLAUDE.md](./CLAUDE.md) for the rules every change follows.

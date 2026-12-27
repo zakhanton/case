@@ -181,6 +181,11 @@ export interface DashboardPageProps extends Omit<AppShellProps, 'children' | 'sk
    * selection="single"`).
    */
   header?: ReactNode;
+  /**
+   * An `Alert` above the rows, full width, about what people came to review: a triggered alert opened from the Inbox
+   * or the Alert Station.
+   */
+  alert?: ReactNode;
   /** `DashboardRow`s of `KpiCard`s and `Widget`s, top to bottom. */
   children?: ReactNode;
   /** Placeholder while `loading`. Default `DashboardPageSkeleton`. */
@@ -200,10 +205,15 @@ export interface DashboardPageProps extends Omit<AppShellProps, 'children' | 'sk
  * menu can add a column. The header filters what every widget shows; its date is the date the widgets show data
  * for (`date`).
  */
-export function DashboardPage({ skeleton, date, children, ...shell }: DashboardPageProps) {
+export function DashboardPage({ skeleton, date, alert, children, ...shell }: DashboardPageProps) {
   return (
     <AppShell {...shell} skeleton={skeleton ?? <DashboardPageSkeleton />}>
       <DashboardDateProvider date={date}>
+        {alert && (
+          <div data-slot="dashboard-page-alert" className="pb-xxl">
+            {alert}
+          </div>
+        )}
         <DashboardGrid>{children}</DashboardGrid>
       </DashboardDateProvider>
     </AppShell>

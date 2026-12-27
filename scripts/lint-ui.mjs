@@ -81,7 +81,7 @@ function looksTitleCase(text) {
   return major.length >= 3 && major.every((w) => /^\p{Lu}\p{Ll}/u.test(w));
 }
 
-const FIELDS = ['Input', 'SelectInput', 'TextArea', 'DatePicker', 'RadioGroup', 'CheckboxGroup'];
+const FIELDS = ['Input', 'SelectInput', 'MultiSelect', 'TextArea', 'DatePicker', 'RadioGroup', 'CheckboxGroup'];
 /** component -> props shown in Title Case. */
 const TITLE_PROPS = {
   PageHeader: ['title', 'backTitle'],
@@ -96,6 +96,7 @@ const TITLE_PROPS = {
   NavigationSubmenuGroup: ['title', 'label'],
   NavigationSubmenuItem: ['label'],
   ...Object.fromEntries(FIELDS.map((f) => [f, ['label']])),
+  MultiSelect: ['label', 'addLabel'],
 };
 /** Components whose text children are in Title Case. */
 const TITLE_CHILDREN = new Set(['Button', 'TabsTrigger', 'EmptyTitle', 'Label', 'NavigationItem', 'NavigationSubmenuItem']);
@@ -281,7 +282,7 @@ function checkFile(path) {
 
 /* ---------- Folders ---------- */
 
-/** Every component and template has code, stories, a spec with the shared sections, and an index. */
+/** Every component, template and page has code, stories, a spec with the shared sections, and an index. */
 function checkFolder(section, name) {
   const dir = join(ROOT, 'src', section, name);
   if (!roots.some((r) => dir.startsWith(r) || r.startsWith(`${dir}/`))) return;
@@ -298,7 +299,7 @@ function checkFolder(section, name) {
 }
 
 files.forEach(checkFile);
-for (const section of ['components', 'templates'])
+for (const section of ['components', 'templates', 'pages'])
   for (const d of readdirSync(join(ROOT, 'src', section), { withFileTypes: true })) if (d.isDirectory()) checkFolder(section, d.name);
 
 for (const p of problems) console.log(`${p.file}:${p.line}:${p.column}  ${p.rule}  ${p.message}`);

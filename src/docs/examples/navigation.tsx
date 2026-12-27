@@ -144,6 +144,20 @@ export interface PortalNavigationProps {
   defaultSettings?: boolean;
   /** Id of the page open at first. Default `operational`, in the Settings menu `units`. */
   defaultPage?: string;
+  /** Id of the open page (controlled): a flow of pages that share the menu. */
+  page?: string;
+  /** Called with the id of a menu item, for a flow: "alerts", "inbox" without its submenu. */
+  onPageChange?: (id: string) => void;
+  /** Collapsed or not (controlled), so the menu stays as it is from page to page. */
+  collapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
+  /** Counters of the Inbox and the Alert Station. 0: no counter. */
+  counts?: { inbox: number; alerts: number };
+  /**
+   * The notifications: a `NavigationSubmenu` that opens from the Inbox item. Gets a function that closes it, also the
+   * drawer on a narrow screen. `defaultSubmenu="inbox"` starts with it open.
+   */
+  inbox?: (close: () => void) => ReactNode;
 }
 
 export interface MainNavigationProps extends PortalNavigationProps {
@@ -170,16 +184,28 @@ export function PortalNavigation({
   defaultSubmenu,
   defaultSettings = false,
   defaultPage = defaultSettings ? 'units' : 'operational',
+  page,
+  onPageChange,
+  collapsed,
+  onCollapsedChange,
+  counts = { inbox: 4, alerts: 15 },
+  inbox,
 }: PortalNavigationProps) {
   const [settings, setSettings] = useState(defaultSettings);
   const [submenu, setSubmenu] = useState<string | undefined>(defaultSubmenu);
-  const [current, setCurrent] = useState(defaultPage);
+  const [own, setCurrent] = useState(defaultPage);
+  const current = page ?? own;
   const [dashboard, setDashboard] = useState<string>();
   // In drawer mode (narrow AppShell), opening a page closes the drawer.
   const { setMenuOpen } = useShellLayout();
 
+  const closeSubmenu = () => {
+    setSubmenu(undefined);
+    setMenuOpen(false);
+  };
   const go = (id: string) => {
     setCurrent(id);
+    onPageChange?.(id);
     setDashboard(undefined);
     setSubmenu(undefined);
     setMenuOpen(false);
@@ -227,7 +253,13 @@ export function PortalNavigation({
   const groups = settings ? settingsGroups : mainGroups;
 
   return (
-    <Navigation collapsible={!settings} defaultCollapsed={defaultCollapsed} submenu={!settings && panel}>
+    <Navigation
+      collapsible={!settings}
+      defaultCollapsed={defaultCollapsed}
+      collapsed={collapsed}
+      onCollapsedChange={onCollapsedChange}
+      submenu={!settings && (submenu === 'inbox' && inbox ? inbox(closeSubmenu) : panel)}
+    >
       <NavigationHeader>
         {settings ? (
           <NavigationBack
@@ -279,12 +311,21 @@ export function PortalNavigation({
       {/* The bottom part belongs to the main menu only; "Back to Menu" brings it back. */}
       {!settings && (
         <NavigationFooter>
-          <NavigationItem icon="message" label="Inbox" count={4} countVariant="accent" selected={current === 'inbox'} onClick={() => go('inbox')} />
+          <NavigationItem
+            icon="message"
+            label="Inbox"
+            count={counts.inbox || undefined}
+            countVariant="accent"
+            submenu={!!inbox}
+            expanded={inbox ? submenu === 'inbox' : undefined}
+            selected={current === 'inbox'}
+            onClick={() => (inbox ? setSubmenu(submenu === 'inbox' ? undefined : 'inbox') : go('inbox'))}
+          />
           <NavigationItem icon="done-round" label="Reviews" selected={current === 'reviews'} onClick={() => go('reviews')} />
           <NavigationItem
             icon="bell"
             label="Alert Station"
-            count={15}
+            count={counts.alerts || undefined}
             countVariant="warning"
             selected={current === 'alerts'}
             onClick={() => go('alerts')}

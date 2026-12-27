@@ -32,6 +32,7 @@ Never open a modal from a modal.
 | --- | --- |
 | A field has a wrong or missing value | The `error` of that field |
 | Something about this page or section needs attention and stays true until it is fixed | `Alert` |
+| A value crossed a threshold people set | The `alert` of its `KpiCard`, and a notification in the Inbox (see the `AlertStation` page) |
 | Something happened elsewhere or in the background, and the spec of the flow asks for a notice | `Toast` |
 | People must decide before going on | Confirmation modal |
 | There is nothing to show yet, or no results | `Empty` |
@@ -46,7 +47,9 @@ People's own action needs no message when the result is already on screen.
 | --- | --- |
 | One of 2 to 5 options worth comparing | `RadioGroup` |
 | One option from a longer list | `SelectInput` |
-| Any number of options | `CheckboxGroup` |
+| Any number of a few fixed options | `CheckboxGroup` |
+| Any number of options from a longer list: tags, people | `MultiSelect` |
+| Limits that trigger an alert | `ThresholdBuilder` |
 | On or Off, applied right away | `Switch` |
 | Yes or no, applied with Save | `Checkbox` |
 | How the same content is shown (month or quarter, table or chart) | `ButtonGroup` |
@@ -61,7 +64,7 @@ People's own action needs no message when the result is already on screen.
 | What it is | Use |
 | --- | --- |
 | One headline number and its change | `KpiCard` |
-| A trend, a comparison or a share | `Chart` in a `Widget` |
+| A trend, a comparison or a share | `Chart` in a `Widget`; targets and limits as its `reference` lines |
 | Exact values in several columns | `Table` |
 | Rows with one or two lines of text | `Item`s in an `ItemGroup` |
 | A person | `Avatar` |

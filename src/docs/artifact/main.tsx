@@ -1,5 +1,5 @@
 // Entry for the Claude artifact copy of Storybook: the homepage plus a page
-// per component (ComponentPage), with a Storybook-like sidebar.
+// per component, template and portal page (ComponentPage), with a Storybook-like sidebar.
 // Built by `npm run artifact` (scripts/build-artifact.mjs). Do not edit the
 // generated HTML: change the repo and rebuild.
 import { StrictMode, useEffect, useState } from "react";
@@ -18,10 +18,10 @@ import {
 
 const source = __ARTIFACT_SOURCE__;
 
-/** Hash route of a page: #/components/badge, #/templates/app-shell. */
+/** Hash route of a page: #/components/badge, #/templates/app-shell, #/pages/alert-station. */
 const docHref = (d: ComponentDoc) =>
-  artifactHref(d.name, d.section === "Templates" ? "templates" : "components");
-const sections: DocSection[] = ["Components", "Templates"];
+  artifactHref(d.name, d.section.toLowerCase() as Lowercase<DocSection>);
+const sections: DocSection[] = ["Components", "Templates", "Pages"];
 
 /** A story opened fullscreen in its own tab (#templates-app-shell--default). */
 const fullscreenStory = (h: string) => {

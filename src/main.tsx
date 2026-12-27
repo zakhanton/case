@@ -1,14 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/index.css';
-import { Button } from './components';
+import { AlertStation } from './pages';
 
-// App shell. The 10 portal pages will live under src/pages.
+// The portal. Its first page; routing between pages comes with the next ones.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <main className="p-8 flex flex-col gap-4 items-start">
-      <h1 className="text-h3 text-on-surface">sRE Portal</h1>
-      <Button>Get Started</Button>
-    </main>
+    <div className="h-screen w-full">
+      <AlertStation />
+    </div>
   </StrictMode>,
 );

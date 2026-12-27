@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { components, docsHref, type ComponentEntry } from './registry';
 
-/** Full-text search over specs: library components by default, or the `entries` given (templates). */
+/** Full-text search over specs: library components by default, or the `entries` given (templates, pages). */
 export function ComponentSearch({
   entries = components,
   noun = 'component',
 }: {
   entries?: ComponentEntry[];
-  /** Singular, for the placeholder and empty text: "component", "template". */
+  /** Singular, for the placeholder and empty text: "component", "template", "page". */
   noun?: string;
 }) {
   const [query, setQuery] = useState('');
@@ -32,7 +32,7 @@ export function ComponentSearch({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Search ${entries.length} ${noun}${entries.length === 1 ? '' : 's'} by name, ${noun === 'component' ? 'variant, prop' : 'part, layout'} or rule`}
+          placeholder={`Search ${entries.length} ${noun}${entries.length === 1 ? '' : 's'} by name, ${noun === 'component' ? 'variant, prop' : noun === 'page' ? 'screen, state' : 'part, layout'} or rule`}
           className="h-12 w-full rounded-lg border border-line bg-surface px-4 text-body-l text-on-surface placeholder:text-on-surface-muted focus:border-line-accent focus:outline-2 focus:outline-line-accent"
         />
       </label>

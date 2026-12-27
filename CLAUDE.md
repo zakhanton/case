@@ -10,7 +10,7 @@ Rules for anyone (human or Claude) working in this repository. This repo is the 
 2. **Never hardcode colors or sizes.** No hex/rgb values, no arbitrary Tailwind values like `bg-[#123456]`, `p-[13px]` or `w-[250px]`, no inline `style` for visual values. If a value is missing, add a token first.
 3. **Use semantic sizes.** `src/tokens/sizes.json` defines spacing (`xs` … `xxxl`, shared by padding, margin and gap: `p-m`, `gap-xl`), heights (`h-height2`, `size-height1`) and widths (`w-width23`). Use them in components. The primitive 4px scale (`--spacing: 0.25rem`, `p-4` = 16px) stays underneath for layout the semantic sizes don't cover; never arbitrary values. Breakpoints, radius and shadow are primitives in `src/tokens/tokens.css`.
 4. **Capitalization: Title Case for button text, titles and field labels, sentence case for everything else** ("Save Changes", "Portfolio Overview", "Lease Start Date", but "Changes saved"), in components, stories, specs and pages. Full rules: `src/docs/guidelines/capitalization.md` (shown on the homepage, Text Styles tab).
-5. **Only library components in pages.** Pages under `src/pages` compose components from `src/components` and templates from `src/templates`. If a page needs something new, add it to the library (code, story, spec) first, then use it.
+5. **Only library components in pages.** Pages under `src/pages/<Name>/` (same files as a component: code, stories, spec, index; one folder per flow) compose components from `src/components` and templates from `src/templates`, and have their own Storybook section (`Pages/<Name>`) and sidebar section in the artifact. If a page needs something new, add it to the library (code, story, spec) first, then use it.
 6. **Templates are page layouts.** `src/templates/<Name>/` (same files as a component: code, stories, spec, index) composes library components into a page layout (`AppShell`). Templates use only library components, have their own Storybook section (`Templates/<Name>`) and sidebar section in the artifact, and are exported from `src/templates/index.ts`. While content loads, templates show `Skeleton`s shaped like it.
 7. **Narrow screens rearrange, never hide.** Layouts measure their own width (container queries, `cq-*` variants, or `useNarrowerThan` in `src/lib/shellLayout.ts`), not the window, against the breakpoint tokens. Below `lg` the `AppShell` menu becomes a drawer behind a menu button in the page header; below `sm` headers and toolbars stack. Templates get `Mobile` stories in a `deviceFrame('phone')` (`src/docs/deviceFrame.tsx`).
 
@@ -66,7 +66,7 @@ import spec from './Button.spec.md?raw';
 parameters: { docs: { description: { component: specDescription(spec) } } },
 ```
 
-The Storybook homepage (`src/docs/Home.mdx`, the Home page) has tabs for colors, sizes, text styles (with the capitalization rules from `src/docs/guidelines/`), components (search), templates (search), guidelines and icons (search, click to copy a name). It reads tokens from `src/tokens` and components and templates from their `*.spec.md` files, so it updates itself; edit `src/docs/home/` only to change its layout or add a token category.
+The Storybook homepage (`src/docs/Home.mdx`, the Home page) has tabs for colors, sizes, text styles (with the capitalization rules from `src/docs/guidelines/`), components (search), templates (search), pages (search), guidelines and icons (search, click to copy a name). It reads tokens from `src/tokens` and components, templates and pages from their `*.spec.md` files, so it updates itself; edit `src/docs/home/` only to change its layout or add a token category.
 
 Export every component from `src/components/index.ts`.
 
@@ -88,6 +88,6 @@ Export every component from `src/components/index.ts`.
 
 ## Homepage artifact (for comments)
 
-The homepage is also published as a Claude artifact so Anton can review drafts and leave comments before they reach Storybook. Besides the homepage it has a page per component, laid out like its Storybook docs page (playground with controls, props, spec, every story) and built from the same `*.stories.tsx` and `*.spec.md` files (`src/docs/artifact/`), so a new component needs no extra work to appear there. It is generated output, never edited directly: turn each comment into a change in the repo (PR), then run `npm run artifact` on the updated `main` and republish `artifact/homepage.html` to the same artifact URL.
+The homepage is also published as a Claude artifact so Anton can review drafts and leave comments before they reach Storybook. Besides the homepage it has a page per component, template and portal page, laid out like its Storybook docs page (playground with controls, props, spec, every story) and built from the same `*.stories.tsx` and `*.spec.md` files (`src/docs/artifact/`), so a new one needs no extra work to appear there. It is generated output, never edited directly: turn each comment into a change in the repo (PR), then run `npm run artifact` on the updated `main` and republish `artifact/homepage.html` to the same artifact URL.
 
 Storybook deploys to GitHub Pages on every push to `main` (`.github/workflows/storybook.yml`).

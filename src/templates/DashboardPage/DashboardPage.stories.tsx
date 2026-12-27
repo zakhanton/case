@@ -5,6 +5,10 @@ import { templateFrame } from '../../docs/templateFrame';
 import { deviceFrame } from '../../docs/deviceFrame';
 import { PortfolioDashboard } from '../../docs/examples/dashboard';
 import { DashboardChart, DashboardKpi, DashboardStatement } from '../../docs/examples/dashboardData';
+import { AsOfDate } from '../../docs/examples/realEstate';
+import { Alert } from '../../components/Alert';
+import { Button } from '../../components/Button';
+import { KpiCard } from '../../components/KpiCard';
 import { DashboardGrid, DashboardItem, DashboardPage, DashboardRow } from './DashboardPage';
 import spec from './DashboardPage.spec.md?raw';
 
@@ -119,6 +123,54 @@ export const ObjectFilters: Story = {
 export const DateFilter: Story = {
   name: 'Date Filter',
   render: () => <PortfolioDashboard open="date">{rows}</PortfolioDashboard>,
+};
+
+/** Opened to review a triggered alert: it is above the rows, and the KPI card of the same formula is marked. */
+export const WithAlert: Story = {
+  render: () => (
+    <PortfolioDashboard
+      backTitle="Alert Station"
+      initialObjects={['oakwood']}
+      alert={
+        <Alert
+          variant="danger"
+          title="Low occupancy, Oakwood Gardens"
+          description="Current physical occupancy is 88.9%, below 90% since 12/04/2026."
+          actions={
+            <>
+              <Button size="s" variant="primary">
+                Mark as Reviewed
+              </Button>
+              <Button size="s">Edit Alert</Button>
+            </>
+          }
+        />
+      }
+    >
+      <DashboardRow>
+        <KpiCard
+          label="Current physical occupancy"
+          info="Occupied units as a share of all units."
+          date={<AsOfDate align="end" />}
+          value="88.9%"
+          alert={{ label: 'Below 90%', level: 'critical' }}
+          delta={{ value: '−1.4 pp', direction: 'down', good: false }}
+          comparison="vs last month"
+        />
+        <DashboardKpi metric="noi" />
+        <DashboardKpi metric="arrears" />
+      </DashboardRow>
+      <DashboardRow>
+        <DashboardItem width="two-thirds">
+          <DashboardChart metric="noi" title="Net Operating Income" date="yesterday" period="segmented" />
+        </DashboardItem>
+        <DashboardChart metric="leaseExpiry" title="Lease Expiry Profile" date="yesterday" />
+      </DashboardRow>
+      <DashboardRow>
+        <DashboardStatement />
+      </DashboardRow>
+    </PortfolioDashboard>
+  ),
 };
 
 /** The grid alone in a box you can resize (drag its bottom-right corner): the label shows its width and column count. */

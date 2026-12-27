@@ -1,7 +1,7 @@
-// Component and template registry for the Storybook homepage.
-// Built from every src/components/*/*.spec.md and src/templates/*/*.spec.md
-// file, so a new component or template shows up in search as soon as its
-// folder and spec exist.
+// Component, template and page registry for the Storybook homepage.
+// Built from every *.spec.md file in src/components/*, src/templates/* and
+// src/pages/*, so a new one shows up in search as soon as its folder and spec
+// exist.
 
 const componentSpecs = import.meta.glob('../../components/*/*.spec.md', {
   query: '?raw',
@@ -13,8 +13,13 @@ const templateSpecs = import.meta.glob('../../templates/*/*.spec.md', {
   import: 'default',
   eager: true,
 }) as Record<string, string>;
+const pageSpecs = import.meta.glob('../../pages/*/*.spec.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
 
-export type DocSection = 'components' | 'templates';
+export type DocSection = 'components' | 'templates' | 'pages';
 
 export interface ComponentEntry {
   name: string;
@@ -51,13 +56,14 @@ const entries = (specs: Record<string, string>, section: DocSection): ComponentE
 
 export const components = entries(componentSpecs, 'components');
 export const templates = entries(templateSpecs, 'templates');
+export const pages = entries(pageSpecs, 'pages');
 
-/** Hash route of a component's or template's page in the artifact, e.g. #/components/badge, #/templates/app-shell. */
+/** Hash route of a component's, template's or portal page's own page in the artifact, e.g. #/components/badge, #/pages/alert-station. */
 export const artifactHref = (name: string, section: DocSection = 'components') =>
   `#/${section}/${kebab(name)}`;
 
 /**
- * Link to a component or template page. Inside Storybook it is the Storybook
+ * Link to the page of a component, template or portal page. Inside Storybook it is the Storybook
  * docs page; the artifact build (VITE_COMPONENT_PAGES) has its own page for each.
  */
 export const docsHref = (c: ComponentEntry) =>

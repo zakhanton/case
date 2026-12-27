@@ -3,12 +3,12 @@ import { Controls, Description, Primary, Stories, Title } from '@storybook/addon
 import '../src/styles/index.css';
 
 const preview: Preview = {
-  // Every component gets its own docs page (Components/<Name>/Docs).
+  // Every component, template and page gets its own docs page (Components/<Name>/Docs).
   tags: ['autodocs'],
   parameters: {
     controls: { matchers: { color: /(background|color)$/i } },
     options: {
-      storySort: { order: ['Home', 'Components', 'Templates'] },
+      storySort: { order: ['Home', 'Components', 'Templates', 'Pages'] },
     },
     docs: {
       // Component page: title, live playground, the spec (*.spec.md), then every story.

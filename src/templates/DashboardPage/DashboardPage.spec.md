@@ -14,6 +14,7 @@ Page template for dashboards: an `AppShell` whose content area holds a grid of r
 | `navigation` | As in `AppShell`: a `Navigation`. |
 | `header` | A `PageHeader` with the dashboard's title, favorite toggle and filters (see Header). |
 | `date` | The dashboard date picked in the header. KPI cards, table widgets and snapshot charts show data as of it; widget date pickers that use `useWidgetDate` follow it (see Dashboard Date). |
+| `alert` | An `Alert` above the rows, full width (`pb-xxl`): the triggered alert people came to review, from the Inbox or the Alert Station. It names the value and the threshold, and its buttons act on the alert (Mark as Reviewed, Edit Alert). The KPI card of the same formula or variable is marked too (`KpiCard` `alert`). |
 | `children` | `DashboardRow`s, top to bottom. |
 | `DashboardRow` | One row: up to 3 `KpiCard`s or `Widget`s. They share a line and stretch to the height of the tallest one. |
 | `DashboardItem` | Wraps an item to set its `width`: `third`, `half`, `two-thirds` or `full`. Items without a `width` share what the others leave, evenly: 1 item full, 2 halves, 3 thirds, and next to a `two-thirds` item a third. |
@@ -125,6 +126,7 @@ Allowed rows: three thirds, two halves, two-thirds + third (either order), one f
 
 ## Rules
 
+- At most one alert, and only when people opened the dashboard to review it. A crossed threshold by itself marks the KPI card, nothing more.
 - At most 3 items per row; widths add up to one row at most. A 4th KPI goes in the next row.
 - Items wrap inside their row, never into the next one, so a KPI card never stretches to a chart's height.
 - Put items of the same kind and similar height in a row: KPI cards together, charts together (same chart size), so stretching adds little empty space.

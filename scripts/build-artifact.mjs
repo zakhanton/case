@@ -1,5 +1,5 @@
-// Builds the Storybook homepage (src/docs/home) and a page per component
-// (src/docs/artifact: playground, props, spec, every story) as one
+// Builds the Storybook homepage (src/docs/home) and a page per component,
+// template and portal page (src/docs/artifact: playground, props, spec, every story) as one
 // self-contained HTML file for publishing as a Claude artifact, where Anton
 // reviews draft changes and leaves comments before they reach Storybook.
 //
@@ -36,8 +36,8 @@ const source = {
 
 // Props of every library component, for the props table on its page (what
 // Storybook's Controls block shows). Only props declared in src, like Storybook.
-// Page templates (src/templates) get the same pages, in their own sidebar section.
-const componentFiles = ['components', 'templates'].flatMap((dir) => {
+// Page templates (src/templates) and portal pages (src/pages) get the same pages, in their own sidebar sections.
+const componentFiles = ['components', 'templates', 'pages'].flatMap((dir) => {
   const root = new URL(`../src/${dir}/`, import.meta.url).pathname;
   return readdirSync(root, { withFileTypes: true })
     .filter((d) => d.isDirectory())

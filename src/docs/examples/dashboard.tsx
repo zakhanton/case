@@ -124,7 +124,7 @@ export const objectOptions: FilterOption[] = [
 ];
 
 /** The assets of a selection of objects, each once, in portfolio order. */
-function assetsOf(objects: string[]) {
+export function assetsOf(objects: string[]) {
   const ids = new Set(objects);
   for (const s of portfolioSegments) if (ids.has(s.id)) [...s.assets, ...(s.funds ?? [])].forEach((id) => ids.add(id));
   for (const f of portfolioFunds) if (ids.has(f.id)) f.assets.forEach((id) => ids.add(id));
@@ -308,7 +308,7 @@ function selectedAssets(assets: string[], entities: string[]) {
 
 export interface PortfolioDashboardProps {
   /** `DashboardRow`s. Widget date pickers in them follow the date in the header. */
-  children?: ReactNode;
+  children?: ReactNode | ((selection: { objects: string[]; loading: boolean }) => ReactNode);
   /** Objects selected at the start. Default one asset, Riverside Lofts. */
   initialObjects?: string[];
   /** Start with one header dropdown open. For previews. */
@@ -318,6 +318,15 @@ export interface PortfolioDashboardProps {
   loading?: boolean;
   /** Start with the menu collapsed. */
   collapsed?: boolean;
+  /** Name of the dashboard. Default "Portfolio Overview". */
+  title?: string;
+  /** Opened from another page: its name, and where its back button goes. */
+  backTitle?: string;
+  onBack?: () => void;
+  /** The menu. Default: the portal's menu on its own. */
+  navigation?: ReactNode;
+  /** An `Alert` above the rows (`DashboardPage` `alert`). */
+  alert?: ReactNode;
 }
 
 /**
@@ -326,14 +335,28 @@ export interface PortfolioDashboardProps {
  * picker, until people pick another date for it; charts over a period also have their own period. A new selection in the
  * header loads new figures for a couple of seconds; until then every widget shows a skeleton in place of its values.
  */
-export function PortfolioDashboard({ children, initialObjects, initialSavedFilter, open, loading, collapsed }: PortfolioDashboardProps) {
+export function PortfolioDashboard({
+  children,
+  initialObjects,
+  initialSavedFilter,
+  open,
+  loading,
+  collapsed,
+  title = 'Portfolio Overview',
+  backTitle,
+  onBack,
+  navigation,
+  alert,
+}: PortfolioDashboardProps) {
   const [favorite, setFavorite] = useState(false);
   const [favoriteObjects, setFavoriteObjects] = useState(['riverside', 'harbor', 'elm', 'fund-sunbelt', 'segment-texas']);
   const filters = useDashboardFilters(initialObjects, initialSavedFilter);
   const figures = useDashboardData(selectedAssets(filters.assets, filters.entities), filters.day);
   const header = (
     <PageHeader
-      title="Portfolio Overview"
+      title={title}
+      backTitle={backTitle}
+      onBack={onBack}
       badges={
         <>
           <FavoriteButton favorite={favorite} onChange={setFavorite} />
@@ -382,18 +405,21 @@ export function PortfolioDashboard({ children, initialObjects, initialSavedFilte
   );
   return (
     <DashboardPage
-      navigation={<PortalNavigation defaultCollapsed={collapsed} />}
+      navigation={navigation ?? <PortalNavigation defaultCollapsed={collapsed} />}
       header={header}
+      alert={alert}
       date={resolvePeriod(filters.date, asOfPresets)?.end}
       loading={loading}
     >
-      <DashboardDataContext.Provider value={figures}>{children}</DashboardDataContext.Provider>
+      <DashboardDataContext.Provider value={figures}>
+        {typeof children === 'function' ? children({ objects: filters.objects, loading: figures.loading }) : children}
+      </DashboardDataContext.Provider>
     </DashboardPage>
   );
 }
 
 /** The dashboard date in the header: yesterday by default (the latest complete data), other "as of" presets or a custom day, shown as MM/DD/YYYY. */
-function DateBadge({
+export function DateBadge({
   value,
   onChange,
   defaultOpen,

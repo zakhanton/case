@@ -12,7 +12,7 @@ import { Skeleton } from '../../components/Skeleton';
 import { Table, TableAction, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/Table';
 import { Tooltip } from '../../components/Tooltip';
 import { Chart, formatDollar, formatPercent, type ChartProps } from '../../components/Chart';
-import { PeriodPicker, useWidgetDate, type PeriodPreset, type PeriodValue } from '../../components/PeriodPicker';
+import { PeriodPicker, resolvePeriod, useWidgetDate, type PeriodPreset, type PeriodValue } from '../../components/PeriodPicker';
 import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -287,12 +287,15 @@ function WidgetDatePicker({
 /**
  * A widget's date for `WidgetHeader` `date`/`dateChanged`: a ghost calendar icon button in the actions while it shows
  * the dashboard date (`useWidgetDate`), a date button in the toolbar row once people pick another date for the widget,
- * to explore values on other dates.
+ * to explore values on other dates. `align`: for a picker that stays in its place (a `KpiCard`, a table widget).
+ * `day` is the date itself, for the widget's data.
  */
-export function useAsOfDate(defaultValue: PeriodValue = 'yesterday') {
+export function useAsOfDate(defaultValue: PeriodValue = 'yesterday', align?: 'start' | 'end') {
   const [date, setDate, changed] = useWidgetDate({ presets: asOfPresets, defaultValue });
-  const picker = <WidgetDatePicker value={date} onChange={setDate} changed={changed} align={changed ? 'start' : 'end'} />;
-  return { picker, changed };
+  const picker = (
+    <WidgetDatePicker value={date} onChange={setDate} changed={changed} align={align ?? (changed ? 'start' : 'end')} />
+  );
+  return { picker, changed, day: resolvePeriod(date, asOfPresets)?.end ?? exampleYesterday };
 }
 
 /**
