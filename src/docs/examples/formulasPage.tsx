@@ -7,6 +7,7 @@ import { Checkbox } from '../../components/Checkbox';
 import { Container } from '../../components/Container';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../../components/Empty';
 import { ExpressionEditor } from '../../components/ExpressionEditor';
+import { ContentsBadge } from '../../components/FilterBadge';
 import { FloatingFooter, type FloatingFooterProps } from '../../components/Footer';
 import { PageHeader, PopupHeader } from '../../components/Header';
 import { Icon, type IconName } from '../../components/Icon';
@@ -29,6 +30,7 @@ import { Tooltip } from '../../components/Tooltip';
 import { Widget, WidgetBody, WidgetHeader } from '../../components/Widget';
 import { FloatingPopup } from '../../lib/floating';
 import { EditorField, EditorFields, EditorPage, EditorValue } from '../../templates/EditorPage';
+import { portfolioAssets } from './dashboard';
 import {
   allTags,
   byName,
@@ -387,14 +389,15 @@ function Sources({ variable }: { variable: Variable }) {
                   <Icon name="link" />
                 </ItemMedia>
                 <ItemContent>
-                  <ItemTitle>
-                    {s.product}
-                    <span className="text-on-surface-muted">
-                      {' '}
-                      · {s.report} · {s.assets} {s.assets === 1 ? 'asset' : 'assets'}
-                    </span>
-                  </ItemTitle>
+                  <ItemTitle>{s.product}</ItemTitle>
                 </ItemContent>
+                <ItemActions>
+                  <ContentsBadge
+                    icon="group-share"
+                    label="Legal entities"
+                    names={portfolioAssets.filter((a) => s.assets.includes(a.id)).flatMap((a) => a.entities)}
+                  />
+                </ItemActions>
               </Item>
             ))}
           </ItemGroup>

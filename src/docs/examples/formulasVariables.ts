@@ -75,8 +75,8 @@ export interface Variable extends EntryBase {
   kind: 'variable';
   periodAggregation: keyof typeof periodAggregations;
   entityAggregation: keyof typeof entityAggregations;
-  /** Products it is read from: the report there, and how many assets use that product. */
-  sources: { product: SourceProduct; report: string; assets: number }[];
+  /** Products it is read from, and the ids of the assets that use that product. */
+  sources: { product: SourceProduct; assets: string[] }[];
 }
 
 export type Entry = Formula | Variable;
@@ -84,26 +84,18 @@ export type Entry = Formula | Variable;
 /** Tags people can give a formula (Settings > Tags). */
 export const allTags = ['Debt', 'Expenses', 'Income', 'Leasing', 'Lender reporting', 'Occupancy', 'Valuation'];
 
-const rentRoll: Variable['sources'] = [
-  { product: 'Yardi', report: 'Rent roll', assets: 5 },
-  { product: 'AppFolio', report: 'Rent roll', assets: 3 },
-  { product: 'RealPage', report: 'Lease details', assets: 2 },
-  { product: 'Entrata', report: 'Rent roll', assets: 2 },
-  { product: 'MRI Software', report: 'Lease ledger', assets: 1 },
-  { product: 'ResMan', report: 'Rent roll', assets: 1 },
+/** Every asset is in one property management product; the loans are in two. Ids as in the dashboard example. */
+const properties: Variable['sources'] = [
+  { product: 'Yardi', assets: ['riverside', 'station', 'westbrook', 'maple', 'linden'] },
+  { product: 'AppFolio', assets: ['northgate', 'harbor', 'elm'] },
+  { product: 'RealPage', assets: ['kingsway', 'canal'] },
+  { product: 'Entrata', assets: ['southfield', 'oakwood'] },
+  { product: 'MRI Software', assets: ['market'] },
+  { product: 'ResMan', assets: ['brookside'] },
 ];
-const ledger: Variable['sources'] = [
-  { product: 'Yardi', report: 'Income statement', assets: 5 },
-  { product: 'AppFolio', report: 'Income statement', assets: 3 },
-  { product: 'RealPage', report: 'General ledger', assets: 2 },
-  { product: 'Entrata', report: 'Income statement', assets: 2 },
-  { product: 'MRI Software', report: 'General ledger', assets: 1 },
-  { product: 'ResMan', report: 'General ledger', assets: 1 },
-];
-const loans: Variable['sources'] = [
-  { product: 'MRI Software', report: 'Loan schedule', assets: 9 },
-  { product: 'Yardi', report: 'Debt management', assets: 5 },
-];
+const [yardi, ...others] = properties;
+const loans: Variable['sources'] = [{ product: 'MRI Software', assets: others.flatMap((s) => s.assets) }, yardi];
+const allAssets: Variable['sources'] = [{ product: 'MRI Software', assets: properties.flatMap((s) => s.assets) }];
 
 const formula = (f: Omit<Formula, 'kind' | 'id'>): Formula => ({ ...f, kind: 'formula', id: f.reference });
 const variable = (v: Omit<Variable, 'kind' | 'id'>): Variable => ({ ...v, kind: 'variable', id: v.reference });
@@ -314,7 +306,7 @@ const variables: Variable[] = [
     tags: ['Valuation'],
     periodAggregation: 'first',
     entityAggregation: 'sole',
-    sources: [{ product: 'MRI Software', report: 'Asset register', assets: 14 }],
+    sources: allAssets,
     usage: { object: ['Summary'], pdf: ['Quarterly Investor Report'] },
   }),
   variable({
@@ -325,7 +317,7 @@ const variables: Variable[] = [
     tags: ['Income'],
     periodAggregation: 'sum',
     entityAggregation: 'sum',
-    sources: ledger,
+    sources: properties,
     usage: { financial: ['Income Statement'], excel: ['T12 Operating Statement'] },
   }),
   variable({
@@ -336,7 +328,7 @@ const variables: Variable[] = [
     tags: ['Income', 'Leasing'],
     periodAggregation: 'sum',
     entityAggregation: 'sum',
-    sources: rentRoll,
+    sources: properties,
     usage: { financial: ['Income Statement'], excel: ['T12 Operating Statement'] },
   }),
   variable({
@@ -347,7 +339,7 @@ const variables: Variable[] = [
     tags: ['Leasing'],
     periodAggregation: 'avg',
     entityAggregation: 'avg',
-    sources: rentRoll.slice(0, 4),
+    sources: properties.slice(0, 4),
     usage: { object: ['Detailed'], pdf: ['Monthly Owner Report'] },
   }),
   variable({
@@ -369,7 +361,7 @@ const variables: Variable[] = [
     tags: ['Income', 'Leasing'],
     periodAggregation: 'sum',
     entityAggregation: 'sum',
-    sources: rentRoll,
+    sources: properties,
     usage: {
       portfolio: ['Op Budget', 'Detailed'],
       object: ['Op Budget', 'Detailed'],
@@ -397,7 +389,7 @@ const variables: Variable[] = [
     tags: ['Leasing'],
     periodAggregation: 'max',
     entityAggregation: 'sole',
-    sources: rentRoll,
+    sources: properties,
     usage: { object: ['Detailed'] },
   }),
   variable({
@@ -419,7 +411,7 @@ const variables: Variable[] = [
     tags: ['Leasing'],
     periodAggregation: 'min',
     entityAggregation: 'avg',
-    sources: rentRoll.slice(0, 3),
+    sources: properties.slice(0, 3),
     usage: { object: ['Detailed'] },
   }),
   variable({
@@ -430,7 +422,7 @@ const variables: Variable[] = [
     tags: ['Valuation'],
     periodAggregation: 'last',
     entityAggregation: 'sum',
-    sources: [{ product: 'MRI Software', report: 'Appraisals', assets: 14 }],
+    sources: allAssets,
     usage: { portfolio: ['Summary'], pdf: ['Quarterly Investor Report'] },
   }),
   variable({
@@ -441,7 +433,7 @@ const variables: Variable[] = [
     tags: ['Occupancy'],
     periodAggregation: 'last',
     entityAggregation: 'sum',
-    sources: rentRoll,
+    sources: properties,
     usage: { portfolio: ['Detailed'], object: ['Detailed'], excel: ['Rent Roll Summary'] },
   }),
   variable({
@@ -452,7 +444,7 @@ const variables: Variable[] = [
     tags: ['Expenses'],
     periodAggregation: 'sum',
     entityAggregation: 'sum',
-    sources: ledger,
+    sources: properties,
     usage: {
       portfolio: ['Op Budget', 'Detailed'],
       object: ['Op Budget'],
@@ -469,7 +461,7 @@ const variables: Variable[] = [
     tags: ['Income'],
     periodAggregation: 'sum',
     entityAggregation: 'sum',
-    sources: ledger,
+    sources: properties,
     usage: { financial: ['Income Statement'] },
   }),
   variable({
@@ -480,7 +472,7 @@ const variables: Variable[] = [
     tags: [],
     periodAggregation: 'last',
     entityAggregation: 'sole',
-    sources: ledger,
+    sources: properties,
     usage: { object: ['Summary'], pdf: ['Monthly Owner Report'] },
   }),
   variable({
@@ -491,7 +483,7 @@ const variables: Variable[] = [
     tags: ['Expenses'],
     periodAggregation: 'sumAnnualized',
     entityAggregation: 'sum',
-    sources: ledger,
+    sources: properties,
     usage: { financial: ['Income Statement'], excel: ['Budget Variance Workbook'] },
   }),
   variable({
@@ -502,7 +494,7 @@ const variables: Variable[] = [
     tags: ['Leasing'],
     periodAggregation: 'last',
     entityAggregation: 'sum',
-    sources: rentRoll,
+    sources: properties,
     usage: { object: ['Summary'], excel: ['Rent Roll Summary'] },
   }),
   variable({
@@ -513,7 +505,7 @@ const variables: Variable[] = [
     tags: ['Occupancy'],
     periodAggregation: 'last',
     entityAggregation: 'sum',
-    sources: rentRoll,
+    sources: properties,
     usage: { portfolio: ['Summary'], object: ['Summary'], excel: ['Rent Roll Summary'] },
   }),
   variable({
@@ -524,7 +516,7 @@ const variables: Variable[] = [
     tags: ['Income', 'Occupancy'],
     periodAggregation: 'sum',
     entityAggregation: 'sum',
-    sources: rentRoll,
+    sources: properties,
     usage: { portfolio: ['Detailed'], financial: ['Income Statement'], excel: ['T12 Operating Statement'] },
   }),
 ];

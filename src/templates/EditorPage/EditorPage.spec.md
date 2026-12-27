@@ -88,7 +88,7 @@ The search matches names and references.
 | Period Aggregation | No | Sum, Sum annualized, First, Last, Avg, Avg time weighted, Min, Max |
 | Legal Entity Aggregation | No | Sum, Avg, Sole |
 | Expression | Its own card with an `ExpressionEditor`; it suggests every other formula and every variable | No |
-| Sources | No | A card with a `single` `Item` per product the data comes from (Yardi, AppFolio, RealPage, Entrata, MRI Software, ResMan), one line like the items of Used In: a plain `link` icon, the product, then in `on-surface-muted` the report it is read from and the number of assets ("MRI Software · Loan schedule · 9 assets") |
+| Sources | No | A card with a `single` `Item` per product the data comes from (Yardi, AppFolio, RealPage, Entrata, MRI Software, ResMan), one line like the items of Used In: a plain `link` icon, the product, and at the right end a `ContentsBadge` (as in the Objects dropdown) with the number of legal entities it is read for; its `Tooltip` lists them |
 | Used In | Yes | Yes |
 
 Sole is the legal entity aggregation of date variables (Acquisition date): dates of several legal entities are never combined, so it works only for an asset with one legal entity.
