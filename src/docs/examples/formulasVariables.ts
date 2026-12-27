@@ -17,22 +17,22 @@ export const valueTypes: { value: ValueType; label: string; unit?: string }[] = 
 
 /** How a variable's values over several periods become one. */
 export const periodAggregations = {
-  sum: { label: 'Sum', description: 'Adds up the values of all periods' },
-  sumAnnualized: { label: 'Sum annualized', description: 'Adds up the values of all periods and scales them to 12 months' },
-  first: { label: 'First', description: 'The value of the first period' },
-  last: { label: 'Last', description: 'The value of the last period' },
-  avg: { label: 'Avg', description: 'The average of all periods' },
-  avgTimeWeighted: { label: 'Avg time weighted', description: 'The average of all periods, weighted by their length' },
-  min: { label: 'Min', description: 'The lowest value of all periods' },
-  max: { label: 'Max', description: 'The highest value of all periods' },
+  sum: { label: 'Sum' },
+  sumAnnualized: { label: 'Sum annualized' },
+  first: { label: 'First' },
+  last: { label: 'Last' },
+  avg: { label: 'Avg' },
+  avgTimeWeighted: { label: 'Avg time weighted' },
+  min: { label: 'Min' },
+  max: { label: 'Max' },
 } as const;
 
 /** How a variable's values for several legal entities become one. */
 export const entityAggregations = {
-  sum: { label: 'Sum', description: 'Adds up the values of all legal entities' },
-  avg: { label: 'Avg', description: 'The average of all legal entities' },
+  sum: { label: 'Sum' },
+  avg: { label: 'Avg' },
   // For dates (and text), which can't be added up or averaged.
-  sole: { label: 'Sole', description: 'Never combined: works only for assets with one legal entity' },
+  sole: { label: 'Sole' },
 } as const;
 
 /** Property management products the variables are read from. */
@@ -60,8 +60,6 @@ interface EntryBase {
   description: string;
   valueType: ValueType;
   tags: string[];
-  /** In the sRE Library. */
-  library: boolean;
   usage: Usage;
 }
 
@@ -77,8 +75,8 @@ export interface Variable extends EntryBase {
   kind: 'variable';
   periodAggregation: keyof typeof periodAggregations;
   entityAggregation: keyof typeof entityAggregations;
-  /** Products it is read from: the report there, and how many assets use that product. */
-  sources: { product: SourceProduct; report: string; assets: number }[];
+  /** Products it is read from, and the ids of the assets that use that product. */
+  sources: { product: SourceProduct; assets: string[] }[];
 }
 
 export type Entry = Formula | Variable;
@@ -86,26 +84,18 @@ export type Entry = Formula | Variable;
 /** Tags people can give a formula (Settings > Tags). */
 export const allTags = ['Debt', 'Expenses', 'Income', 'Leasing', 'Lender reporting', 'Occupancy', 'Valuation'];
 
-const rentRoll: Variable['sources'] = [
-  { product: 'Yardi', report: 'Rent roll', assets: 5 },
-  { product: 'AppFolio', report: 'Rent roll', assets: 3 },
-  { product: 'RealPage', report: 'Lease details', assets: 2 },
-  { product: 'Entrata', report: 'Rent roll', assets: 2 },
-  { product: 'MRI Software', report: 'Lease ledger', assets: 1 },
-  { product: 'ResMan', report: 'Rent roll', assets: 1 },
+/** Every asset is in one property management product; the loans are in two. Ids as in the dashboard example. */
+const properties: Variable['sources'] = [
+  { product: 'Yardi', assets: ['riverside', 'station', 'westbrook', 'maple', 'linden'] },
+  { product: 'AppFolio', assets: ['northgate', 'harbor', 'elm'] },
+  { product: 'RealPage', assets: ['kingsway', 'canal'] },
+  { product: 'Entrata', assets: ['southfield', 'oakwood'] },
+  { product: 'MRI Software', assets: ['market'] },
+  { product: 'ResMan', assets: ['brookside'] },
 ];
-const ledger: Variable['sources'] = [
-  { product: 'Yardi', report: 'Income statement', assets: 5 },
-  { product: 'AppFolio', report: 'Income statement, 12 months', assets: 3 },
-  { product: 'RealPage', report: 'General ledger', assets: 2 },
-  { product: 'Entrata', report: 'Income statement', assets: 2 },
-  { product: 'MRI Software', report: 'General ledger', assets: 1 },
-  { product: 'ResMan', report: 'General ledger', assets: 1 },
-];
-const loans: Variable['sources'] = [
-  { product: 'MRI Software', report: 'Loan schedule', assets: 9 },
-  { product: 'Yardi', report: 'Debt management', assets: 5 },
-];
+const [yardi, ...others] = properties;
+const loans: Variable['sources'] = [{ product: 'MRI Software', assets: others.flatMap((s) => s.assets) }, yardi];
+const allAssets: Variable['sources'] = [{ product: 'MRI Software', assets: properties.flatMap((s) => s.assets) }];
 
 const formula = (f: Omit<Formula, 'kind' | 'id'>): Formula => ({ ...f, kind: 'formula', id: f.reference });
 const variable = (v: Omit<Variable, 'kind' | 'id'>): Variable => ({ ...v, kind: 'variable', id: v.reference });
@@ -117,7 +107,6 @@ const formulas: Formula[] = [
     description: 'Gross potential rent divided by all units, occupied or not.',
     valueType: 'currency',
     tags: ['Income', 'Leasing'],
-    library: true,
     expression: 'ROUND(rentroll.gross_potential_rent / rentroll.total_units, 0)',
     result: '$1,726',
     usage: { portfolio: ['Summary'], object: ['Summary', 'Detailed'], compare: ['Op Budget'], excel: ['Rent Roll Summary'] },
@@ -128,7 +117,6 @@ const formulas: Formula[] = [
     description: 'Share of the gross potential rent needed to pay operating expenses and debt service.',
     valueType: 'percentage',
     tags: ['Occupancy', 'Debt'],
-    library: false,
     expression: 'ROUND((operational.opex + loan.debt_service) / rentroll.gross_potential_rent * 100, 1)',
     result: '74.3%',
     usage: { financial: ['Financial Covenant'], pdf: ['Lender Compliance Package'] },
@@ -139,7 +127,6 @@ const formulas: Formula[] = [
     description: 'Net operating income of a year as a share of the market value.',
     valueType: 'percentage',
     tags: ['Valuation'],
-    library: true,
     expression: 'ROUND(operational.noi * 12 / valuation.market_value * 100, 2)',
     result: '6.08%',
     usage: { portfolio: ['Summary', 'Detailed'], compare: ['Summary'], pdf: ['Quarterly Investor Report'] },
@@ -150,7 +137,6 @@ const formulas: Formula[] = [
     description: 'Occupied units as a share of all units on the selected date.',
     valueType: 'percentage',
     tags: ['Occupancy', 'Leasing'],
-    library: true,
     expression: 'ROUND(rentroll.occupied_units / rentroll.total_units * 100, 1)',
     result: '94.6%',
     usage: {
@@ -167,7 +153,6 @@ const formulas: Formula[] = [
     description: 'How many times net operating income covers debt service.',
     valueType: 'number',
     tags: ['Debt', 'Lender reporting'],
-    library: true,
     expression: 'ROUND(operational.noi / loan.debt_service, 2)',
     result: '1.72',
     usage: { financial: ['Financial Covenant'], pdf: ['Lender Compliance Package'], excel: ['T12 Operating Statement'] },
@@ -178,7 +163,6 @@ const formulas: Formula[] = [
     description: 'Net operating income of a year as a share of the loan balance.',
     valueType: 'percentage',
     tags: ['Debt', 'Lender reporting'],
-    library: false,
     expression: 'ROUND(operational.noi * 12 / loan.balance * 100, 1)',
     result: '10.3%',
     usage: { financial: ['Financial Covenant'], pdf: ['Lender Compliance Package'] },
@@ -189,7 +173,6 @@ const formulas: Formula[] = [
     description: 'Income collected as a share of the gross potential rent.',
     valueType: 'percentage',
     tags: ['Occupancy', 'Income'],
-    library: true,
     expression: 'ROUND(operational.egi / rentroll.gross_potential_rent * 100, 1)',
     result: '97.4%',
     usage: { portfolio: ['Detailed'], object: ['Detailed'], excel: ['Rent Roll Summary'] },
@@ -200,7 +183,6 @@ const formulas: Formula[] = [
     description: 'Income actually collected: gross potential rent less vacancy, concessions and bad debt, plus other income.',
     valueType: 'currency',
     tags: ['Income'],
-    library: true,
     expression: `rentroll.gross_potential_rent
   - rentroll.vacancy_loss
   - rentroll.concessions
@@ -222,7 +204,6 @@ const formulas: Formula[] = [
     description: 'Operating expenses as a share of effective gross income.',
     valueType: 'percentage',
     tags: ['Expenses'],
-    library: true,
     expression: 'ROUND(operational.opex / operational.egi * 100, 1)',
     result: '43.2%',
     usage: { portfolio: ['Detailed'], object: ['Op Budget'], compare: ['Summary'] },
@@ -233,7 +214,6 @@ const formulas: Formula[] = [
     description: 'Loan balance as a share of the market value.',
     valueType: 'percentage',
     tags: ['Debt', 'Valuation'],
-    library: true,
     expression: 'ROUND(loan.balance / valuation.market_value * 100, 1)',
     result: '59.0%',
     usage: { financial: ['Financial Covenant'], pdf: ['Lender Compliance Package', 'Quarterly Investor Report'] },
@@ -244,7 +224,6 @@ const formulas: Formula[] = [
     description: 'Net operating income left after debt service.',
     valueType: 'currency',
     tags: ['Debt', 'Income'],
-    library: true,
     expression: 'operational.noi - loan.debt_service',
     result: '$990K',
     usage: { financial: ['FCF (Detailed)'], pdf: ['Quarterly Investor Report'] },
@@ -255,7 +234,6 @@ const formulas: Formula[] = [
     description: 'Effective gross income less operating expenses, before debt service and capital expenses.',
     valueType: 'currency',
     tags: ['Income', 'Lender reporting'],
-    library: true,
     expression: 'operational.egi - operational.opex',
     result: '$2.37M',
     usage: {
@@ -273,7 +251,6 @@ const formulas: Formula[] = [
     description: 'Change of net operating income against the same month of the previous year.',
     valueType: 'percentage',
     tags: ['Income'],
-    library: false,
     expression: 'ROUND((operational.noi - PREV(operational.noi, 12)) / PREV(operational.noi, 12) * 100, 1)',
     result: '4.4%',
     usage: { portfolio: ['Proxy Variance'], compare: ['Summary'] },
@@ -284,7 +261,6 @@ const formulas: Formula[] = [
     description: 'Net operating income as a share of effective gross income.',
     valueType: 'percentage',
     tags: ['Income'],
-    library: true,
     expression: 'ROUND(operational.noi / operational.egi * 100, 1)',
     result: '56.8%',
     usage: { portfolio: ['Summary'], financial: ['Income Statement'], pdf: ['Monthly Owner Report'] },
@@ -295,7 +271,6 @@ const formulas: Formula[] = [
     description: 'Net operating income divided by all units.',
     valueType: 'currency',
     tags: ['Income'],
-    library: false,
     expression: 'ROUND(operational.noi / rentroll.total_units, 0)',
     result: '$956',
     usage: { compare: ['Summary'] },
@@ -306,7 +281,6 @@ const formulas: Formula[] = [
     description: 'Operating expenses divided by all units.',
     valueType: 'currency',
     tags: ['Expenses'],
-    library: false,
     expression: 'ROUND(operational.opex / rentroll.total_units, 0)',
     result: '$726',
     usage: {},
@@ -317,7 +291,6 @@ const formulas: Formula[] = [
     description: 'Gross potential rent divided by the rentable area.',
     valueType: 'currency',
     tags: ['Income', 'Leasing'],
-    library: true,
     expression: 'ROUND(rentroll.gross_potential_rent / rentroll.rentable_area, 2)',
     result: '$1.99',
     usage: { object: ['Detailed'], compare: ['Op Budget'], excel: ['Rent Roll Summary'] },
@@ -331,10 +304,9 @@ const variables: Variable[] = [
     description: 'Date the asset was bought.',
     valueType: 'date',
     tags: ['Valuation'],
-    library: true,
     periodAggregation: 'first',
     entityAggregation: 'sole',
-    sources: [{ product: 'MRI Software', report: 'Asset register', assets: 14 }],
+    sources: allAssets,
     usage: { object: ['Summary'], pdf: ['Quarterly Investor Report'] },
   }),
   variable({
@@ -343,10 +315,9 @@ const variables: Variable[] = [
     description: 'Rent written off as uncollectable.',
     valueType: 'currency',
     tags: ['Income'],
-    library: true,
     periodAggregation: 'sum',
     entityAggregation: 'sum',
-    sources: ledger,
+    sources: properties,
     usage: { financial: ['Income Statement'], excel: ['T12 Operating Statement'] },
   }),
   variable({
@@ -355,10 +326,9 @@ const variables: Variable[] = [
     description: 'Discounts given to residents, such as a free month.',
     valueType: 'currency',
     tags: ['Income', 'Leasing'],
-    library: true,
     periodAggregation: 'sum',
     entityAggregation: 'sum',
-    sources: rentRoll,
+    sources: properties,
     usage: { financial: ['Income Statement'], excel: ['T12 Operating Statement'] },
   }),
   variable({
@@ -367,10 +337,9 @@ const variables: Variable[] = [
     description: 'Days from the listing of a unit to its signed lease.',
     valueType: 'number',
     tags: ['Leasing'],
-    library: true,
     periodAggregation: 'avg',
     entityAggregation: 'avg',
-    sources: rentRoll.slice(0, 4),
+    sources: properties.slice(0, 4),
     usage: { object: ['Detailed'], pdf: ['Monthly Owner Report'] },
   }),
   variable({
@@ -379,7 +348,6 @@ const variables: Variable[] = [
     description: 'Interest and principal paid on the loans.',
     valueType: 'currency',
     tags: ['Debt', 'Lender reporting'],
-    library: true,
     periodAggregation: 'sum',
     entityAggregation: 'sum',
     sources: loans,
@@ -391,10 +359,9 @@ const variables: Variable[] = [
     description: 'Rent if every unit were leased at its market or contract rent.',
     valueType: 'currency',
     tags: ['Income', 'Leasing'],
-    library: true,
     periodAggregation: 'sum',
     entityAggregation: 'sum',
-    sources: rentRoll,
+    sources: properties,
     usage: {
       portfolio: ['Op Budget', 'Detailed'],
       object: ['Op Budget', 'Detailed'],
@@ -409,7 +376,6 @@ const variables: Variable[] = [
     description: 'Current rate of the loan, fixed or floating.',
     valueType: 'percentage',
     tags: ['Debt'],
-    library: true,
     periodAggregation: 'avgTimeWeighted',
     entityAggregation: 'avg',
     sources: loans,
@@ -421,10 +387,9 @@ const variables: Variable[] = [
     description: 'End date of the lease that runs longest.',
     valueType: 'date',
     tags: ['Leasing'],
-    library: true,
     periodAggregation: 'max',
     entityAggregation: 'sole',
-    sources: rentRoll,
+    sources: properties,
     usage: { object: ['Detailed'] },
   }),
   variable({
@@ -433,7 +398,6 @@ const variables: Variable[] = [
     description: 'Principal still owed on the loans.',
     valueType: 'currency',
     tags: ['Debt', 'Lender reporting'],
-    library: true,
     periodAggregation: 'last',
     entityAggregation: 'sum',
     sources: loans,
@@ -445,10 +409,9 @@ const variables: Variable[] = [
     description: 'Lowest rent a vacant unit was listed at.',
     valueType: 'currency',
     tags: ['Leasing'],
-    library: true,
     periodAggregation: 'min',
     entityAggregation: 'avg',
-    sources: rentRoll.slice(0, 3),
+    sources: properties.slice(0, 3),
     usage: { object: ['Detailed'] },
   }),
   variable({
@@ -457,10 +420,9 @@ const variables: Variable[] = [
     description: 'Value from the latest appraisal.',
     valueType: 'currency',
     tags: ['Valuation'],
-    library: true,
     periodAggregation: 'last',
     entityAggregation: 'sum',
-    sources: [{ product: 'MRI Software', report: 'Appraisals', assets: 14 }],
+    sources: allAssets,
     usage: { portfolio: ['Summary'], pdf: ['Quarterly Investor Report'] },
   }),
   variable({
@@ -469,10 +431,9 @@ const variables: Variable[] = [
     description: 'Units with a resident on the selected date.',
     valueType: 'number',
     tags: ['Occupancy'],
-    library: true,
     periodAggregation: 'last',
     entityAggregation: 'sum',
-    sources: rentRoll,
+    sources: properties,
     usage: { portfolio: ['Detailed'], object: ['Detailed'], excel: ['Rent Roll Summary'] },
   }),
   variable({
@@ -481,10 +442,9 @@ const variables: Variable[] = [
     description: 'Cost of running the assets: payroll, repairs, utilities, insurance, taxes and management fees.',
     valueType: 'currency',
     tags: ['Expenses'],
-    library: true,
     periodAggregation: 'sum',
     entityAggregation: 'sum',
-    sources: ledger,
+    sources: properties,
     usage: {
       portfolio: ['Op Budget', 'Detailed'],
       object: ['Op Budget'],
@@ -499,10 +459,9 @@ const variables: Variable[] = [
     description: 'Income besides rent: parking, storage, laundry, fees.',
     valueType: 'currency',
     tags: ['Income'],
-    library: true,
     periodAggregation: 'sum',
     entityAggregation: 'sum',
-    sources: ledger,
+    sources: properties,
     usage: { financial: ['Income Statement'] },
   }),
   variable({
@@ -511,10 +470,9 @@ const variables: Variable[] = [
     description: 'Company that manages the asset.',
     valueType: 'text',
     tags: [],
-    library: true,
     periodAggregation: 'last',
     entityAggregation: 'sole',
-    sources: ledger,
+    sources: properties,
     usage: { object: ['Summary'], pdf: ['Monthly Owner Report'] },
   }),
   variable({
@@ -523,10 +481,9 @@ const variables: Variable[] = [
     description: 'Property taxes, shown for a full year.',
     valueType: 'currency',
     tags: ['Expenses'],
-    library: true,
     periodAggregation: 'sumAnnualized',
     entityAggregation: 'sum',
-    sources: ledger,
+    sources: properties,
     usage: { financial: ['Income Statement'], excel: ['Budget Variance Workbook'] },
   }),
   variable({
@@ -535,10 +492,9 @@ const variables: Variable[] = [
     description: 'Area of all units that can be leased.',
     valueType: 'sqft',
     tags: ['Leasing'],
-    library: true,
     periodAggregation: 'last',
     entityAggregation: 'sum',
-    sources: rentRoll,
+    sources: properties,
     usage: { object: ['Summary'], excel: ['Rent Roll Summary'] },
   }),
   variable({
@@ -547,10 +503,9 @@ const variables: Variable[] = [
     description: 'All units of the assets, occupied or not.',
     valueType: 'number',
     tags: ['Occupancy'],
-    library: true,
     periodAggregation: 'last',
     entityAggregation: 'sum',
-    sources: rentRoll,
+    sources: properties,
     usage: { portfolio: ['Summary'], object: ['Summary'], excel: ['Rent Roll Summary'] },
   }),
   variable({
@@ -559,10 +514,9 @@ const variables: Variable[] = [
     description: 'Rent missed on vacant units.',
     valueType: 'currency',
     tags: ['Income', 'Occupancy'],
-    library: true,
     periodAggregation: 'sum',
     entityAggregation: 'sum',
-    sources: rentRoll,
+    sources: properties,
     usage: { portfolio: ['Detailed'], financial: ['Income Statement'], excel: ['T12 Operating Statement'] },
   }),
 ];
@@ -605,7 +559,7 @@ export const expressionVariables = (all: Entry[], except?: string): ExpressionVa
       formula: e.kind === 'formula',
     }));
 
-/** The settings of a formula people edit, saved together. (The sRE Library switch applies right away.) */
+/** The settings of a formula people edit, saved together. */
 export type FormulaDraft = Pick<Formula, 'name' | 'reference' | 'description' | 'valueType' | 'tags' | 'expression'>;
 
 export const emptyDraft: FormulaDraft = {

@@ -136,7 +136,7 @@ const ALL_TAB = 'all';
 const FAVORITES_TAB = 'favorites';
 
 /** What an option contains: a count badge whose tooltip lists the names. */
-function Contents({ icon, label, names }: FilterContents) {
+export function ContentsBadge({ icon, label, names }: FilterContents) {
   return (
     <Tooltip
       portal
@@ -334,7 +334,7 @@ export function FilterBadge({
             {o.contents && (
               <div className="flex gap-s">
                 {o.contents.map((c) => (
-                  <Contents key={c.label} {...c} />
+                  <ContentsBadge key={c.label} {...c} />
                 ))}
               </div>
             )}

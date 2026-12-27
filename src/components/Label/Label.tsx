@@ -4,7 +4,7 @@ import clsx from 'clsx';
 export type LabelSize = 's' | 'm';
 
 export interface LabelProps extends LabelHTMLAttributes<HTMLElement> {
-  /** Label text, sentence case. */
+  /** Label text, Title Case. */
   children: ReactNode;
   /** `s` uses Body S, `m` uses Body M, both medium weight. Defaults to `s`. */
   size?: LabelSize;

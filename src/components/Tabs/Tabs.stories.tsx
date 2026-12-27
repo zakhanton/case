@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { specDescription } from '../../docs/spec';
+import { IconButton } from '../Button';
 import { Container } from '../Container';
 import { PanelHeader } from '../Header';
 import type { IconName } from '../Icon';
@@ -126,6 +128,57 @@ export const Disabled: Story = {
     </div>
   ),
 };
+
+/** `deselectable`: a click on the selected tab unselects it. For shortcuts to records, where nothing has to be open. */
+export const Deselectable: Story = {
+  render: () => (
+    <div className="w-width40">
+      <Tabs variant="line" defaultValue="noi" deselectable>
+        <TabsList aria-label="Pinned">
+          <TabsTrigger value="noi" icon="database-1">
+            Net operating income
+          </TabsTrigger>
+          <TabsTrigger value="cap-rate" icon="database-1">
+            Cap rate
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </div>
+  ),
+};
+
+function PinnedTabs() {
+  const [pinned, setPinned] = useState(['Net operating income', 'Cap rate', 'Debt yield']);
+  return (
+    <div className="w-width40">
+      <Tabs variant="line" defaultValue="Net operating income" deselectable>
+        <TabsList aria-label="Pinned">
+          {pinned.map((name) => (
+            <TabsTrigger
+              key={name}
+              value={name}
+              icon="database-1"
+              trailing={
+                <IconButton
+                  icon="close-round"
+                  label={`Close ${name}`}
+                  variant="ghost"
+                  size="s"
+                  onClick={() => setPinned((p) => p.filter((n) => n !== name))}
+                />
+              }
+            >
+              {name}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </div>
+  );
+}
+
+/** `trailing`: an icon button of its own in the tab. Close removes the tab. */
+export const WithTrailingButton: Story = { render: () => <PinnedTabs /> };
 
 /** More tabs than fit: the bar scrolls inside itself, with a shade on the side that has hidden tabs. */
 export const Scrolling: Story = {

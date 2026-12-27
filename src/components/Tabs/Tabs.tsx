@@ -21,6 +21,7 @@ export const tabsVariants: TabsVariant[] = ['default', 'line'];
 interface TabsContextValue {
   value: string | undefined;
   select: (value: string) => void;
+  deselectable: boolean;
   idFor: (kind: 'tab' | 'panel', value: string) => string;
   variant: TabsVariant;
 }
@@ -37,14 +38,16 @@ export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'default
   value?: string;
   /** Uncontrolled: `value` of the tab selected at first. */
   defaultValue?: string;
-  /** Called with the `value` of the tab the user selects. */
+  /** Called with the `value` of the tab the user selects, or `''` when they unselect it (`deselectable`). */
   onValueChange?: (value: string) => void;
+  /** A click on the selected tab unselects it. For shortcuts to records (pinned formulas), not for views of a page. `''` is no tab. */
+  deselectable?: boolean;
   /** Tab bar look. `default`: segmented pill bar filling the width, for containers. `line`: underline bar, for pages. One size each. */
   variant?: TabsVariant;
 }
 
 /** Root: holds the selected tab and the variant. Contains one `TabsList` and a `TabsContent` per tab, `gap-xxl` apart. */
-export function Tabs({ variant = 'default', value: valueProp, defaultValue, onValueChange, className, children, ...rest }: TabsProps) {
+export function Tabs({ variant = 'default', value: valueProp, defaultValue, onValueChange, deselectable = false, className, children, ...rest }: TabsProps) {
   const [inner, setInner] = useState(defaultValue);
   const value = valueProp ?? inner;
   const base = useId();
@@ -60,7 +63,7 @@ export function Tabs({ variant = 'default', value: valueProp, defaultValue, onVa
     [base],
   );
   return (
-    <TabsContext.Provider value={{ value, select, idFor, variant }}>
+    <TabsContext.Provider value={{ value, select, deselectable, idFor, variant }}>
       <div {...rest} className={clsx('flex min-w-0 flex-col gap-xxl', className)}>
         {children}
       </div>
@@ -113,7 +116,8 @@ export function TabsList({ className, children, ...rest }: TabsListProps) {
     if (!next) return;
     e.preventDefault();
     next.focus();
-    next.click();
+    // The only tab: a click would unselect it.
+    if (next !== tabs[i]) next.click();
   };
 
   return (
@@ -146,6 +150,11 @@ interface TabsTriggerBase extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   value: string;
   /** Icon before the label (16px), by name from the Icons tab. Regular icons only. */
   icon?: IconName;
+  /**
+   * One size `s` icon button at the right end of the tab, for the record it stands for (Close, `close-round`), its icon in the color of the tab's own icon. A button of its
+   * own next to the tab: a click on it does not select the tab.
+   */
+  trailing?: ReactNode;
 }
 /** Text tab, optionally with an icon: `children` is the Title Case label. */
 interface TabsTriggerWithText extends TabsTriggerBase {
@@ -179,8 +188,8 @@ const triggers: Record<TabsVariant, { base: string; text: string; iconOnly: stri
 };
 
 /** One tab in the bar: text, icon + text, or icon only. */
-export function TabsTrigger({ value, icon, label, disabled, className, children, onClick, ...rest }: TabsTriggerProps) {
-  const { value: selectedValue, select, idFor, variant } = useTabs('TabsTrigger');
+export function TabsTrigger({ value, icon, trailing, label, disabled, className, children, onClick, ...rest }: TabsTriggerProps) {
+  const { value: selectedValue, select, deselectable, idFor, variant } = useTabs('TabsTrigger');
   const selected = selectedValue === value;
   const iconOnly = children === undefined || children === null;
   const ref = useRef<HTMLButtonElement>(null);
@@ -189,15 +198,15 @@ export function TabsTrigger({ value, icon, label, disabled, className, children,
   // Keep the selected tab inside the visible part of a scrolling bar, without scrolling the page.
   useLayoutEffect(() => {
     const el = ref.current;
-    const scroller = el?.parentElement;
+    const scroller = el?.closest('[role="tablist"]');
     if (!selected || !el || !scroller) return;
-    const start = el.offsetLeft - scroller.offsetLeft;
+    const start = el.getBoundingClientRect().left - scroller.getBoundingClientRect().left + scroller.scrollLeft;
     const end = start + el.offsetWidth;
     if (start < scroller.scrollLeft) scroller.scrollLeft = start;
     else if (end > scroller.scrollLeft + scroller.clientWidth) scroller.scrollLeft = end - scroller.clientWidth;
   }, [selected]);
 
-  return (
+  const tab = (
     <button
       ref={ref}
       type="button"
@@ -207,11 +216,12 @@ export function TabsTrigger({ value, icon, label, disabled, className, children,
       aria-controls={idFor('panel', value)}
       aria-label={iconOnly ? label : undefined}
       title={iconOnly ? label : undefined}
-      tabIndex={selected ? 0 : -1}
+      // Nothing selected: every tab takes focus, so the keyboard still reaches the bar.
+      tabIndex={selected || !selectedValue ? 0 : -1}
       disabled={disabled}
       onClick={(e) => {
         onClick?.(e);
-        if (!e.defaultPrevented) select(value);
+        if (!e.defaultPrevented) select(selected && deselectable ? '' : value);
       }}
       {...rest}
       className={clsx(
@@ -220,6 +230,8 @@ export function TabsTrigger({ value, icon, label, disabled, className, children,
         'disabled:cursor-not-allowed disabled:text-on-surface-disabled',
         t.base,
         iconOnly ? t.iconOnly : t.text,
+        // Room for the trailing button, `right-l` from the edge.
+        trailing && 'pr-9',
         selected ? t.on : t.off,
         variant === 'line' && 'disabled:hover:border-transparent',
         className,
@@ -228,6 +240,21 @@ export function TabsTrigger({ value, icon, label, disabled, className, children,
       {icon && <Icon name={icon} />}
       {children}
     </button>
+  );
+  if (!trailing) return tab;
+  return (
+    <div role="presentation" className={clsx('group/tab relative flex shrink-0 items-stretch', variant === 'default' && 'flex-1')}>
+      {tab}
+      <span
+        className={clsx(
+          'absolute inset-y-0 right-l flex items-center',
+          // The color of the tab's own icon, instead of the button's.
+          selected ? '[&_svg]:text-on-surface' : '[&_svg]:text-on-surface-muted group-hover/tab:[&_svg]:text-on-surface',
+        )}
+      >
+        {trailing}
+      </span>
+    </div>
   );
 }
 

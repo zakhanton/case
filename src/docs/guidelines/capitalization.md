@@ -1,6 +1,6 @@
 # Capitalization
 
-Two cases cover all interface text: **Title Case** for buttons and titles, **sentence case** for everything else. The rule applies to components, stories, specs and pages.
+Two cases cover all interface text: **Title Case** for buttons, titles and field labels, **sentence case** for everything else. The rule applies to components, stories, specs and pages.
 
 ## Title Case
 
@@ -8,6 +8,7 @@ Use for:
 
 - **Button text**: `Button`, `IconButton` labels, segmented and toggle buttons: "Save Changes", "Add to Portfolio".
 - **Titles**: page, section, card, table, modal, side panel and popover titles, and tab labels: "Portfolio Overview", "Net Operating Income by Property".
+- **Field labels**: the label over an input, a dropdown, a date picker, an editor or a group of checkboxes or radio buttons, and over a value people can only read: "Lease Start Date", "Period Aggregation". The text of one checkbox, radio button or switch is not a field label.
 - **Navigation**: section titles and items of the main navigation, and group titles in its submenus, because they name sections and pages: "Budgets & Forecasts", "Partner Portal", "Move Out Reasons".
 
 How to write it:
@@ -19,7 +20,7 @@ How to write it:
 
 ## Sentence Case
 
-Use for all other text: body and descriptions, form labels, placeholders, helper and error messages, badges, tooltips, items of popup menus and lists, table cells, captions and notifications. Capitalize only the first word and proper nouns: "Last updated 2 hours ago", "Select a property".
+Use for all other text: body and descriptions, the text of checkboxes, radio buttons and switches, KPI names, placeholders, helper and error messages, badges, tooltips, items of popup menus and lists, table cells, captions and notifications. Capitalize only the first word and proper nouns: "Last updated 2 hours ago", "Select a property".
 
 ## Always
 
@@ -36,6 +37,6 @@ Use for all other text: body and descriptions, form labels, placeholders, helper
 | Modal title | Title | Edit Lease Terms | Edit lease terms |
 | Tab | Title | Rent Roll | Rent roll |
 | Navigation section | Title | Partner Portal | Partner portal |
-| Form label | Sentence | Lease start date | Lease Start Date |
+| Field label | Title | Lease Start Date | Lease start date |
 | Badge | Sentence | In review | In Review |
 | Message | Sentence | Changes saved | Changes Saved |

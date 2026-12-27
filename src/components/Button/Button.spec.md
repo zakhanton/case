@@ -62,7 +62,7 @@ A `ghost` `IconButton`, size `s` by default, that marks a page as a favorite. A 
 | Off (`favorite={false}`) | `star` | `on-ghost` | Add to Favorites |
 | On (`favorite`) | `star-fill` | `on-surface-warning` | Remove from Favorites |
 
-Hover and pressed backgrounds are the `ghost` ones in both states. The filled star is the one exception to regular-only icons. Every favorite toggle uses this component.
+Hover and pressed backgrounds are the `ghost` ones in both states. The filled star is an exception to regular-only icons. Every favorite toggle uses this component.
 
 ## Sizes
 
@@ -99,7 +99,7 @@ Each variant uses its own background token (`bg-primary`) and text token (`text-
 - `FavoriteButton`: `favorite`, `onChange` (gets the new state), `size`, plus native `<button>` attributes.
 - `ButtonGroup`: `children`, `size`, `label` (accessible name of the group).
 
-Icons are names from the Icons tab (`leadingIcon="add-round"`). Use the regular style (2px stroke); never mix icon styles. The only exception is the filled star of an On `FavoriteButton`.
+Icons are names from the Icons tab (`leadingIcon="add-round"`). Use the regular style (2px stroke); never mix icon styles. The only exceptions are the filled star of an On `FavoriteButton` and the filled pin of a pinned `ItemPin`.
 
 ## Rules
 

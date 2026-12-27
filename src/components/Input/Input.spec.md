@@ -59,7 +59,7 @@ Inputs fill their container (`w-full`). Set the width on the container (`max-w-w
 
 ## Rules
 
-- Labels and placeholders are sentence case: "Search properties", "Lease start date".
+- Labels are Title Case: "Lease Start Date". Placeholders are sentence case: "Search properties".
 - Use `TextArea` for text that can take more than one line (notes, descriptions, comments), `Input` for everything else.
 - An input with a trailing arrow that opens options is always `SelectInput`, never `Input` with `trailingIcon="expand-down"`.
 - Use regular icons only (no suffix, 2px stroke), e.g. `search`, `calendar`, `user`.

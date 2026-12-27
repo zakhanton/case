@@ -7,7 +7,7 @@ const meta = {
   title: 'Components/Label',
   component: Label,
   parameters: { docs: { description: { component: specDescription(spec) } } },
-  args: { children: 'Lease start date' },
+  args: { children: 'Lease Start Date' },
   argTypes: {
     size: { control: 'inline-radio', options: ['s', 'm'] },
     as: { control: 'inline-radio', options: ['label', 'legend'] },
@@ -23,8 +23,8 @@ export const Default: Story = {};
 export const Sizes: Story = {
   render: (args) => (
     <div className="flex flex-col gap-xl">
-      <Label {...args} size="s">Small label (Body S)</Label>
-      <Label {...args} size="m">Medium label (Body M)</Label>
+      <Label {...args} size="s">Small Label (Body S)</Label>
+      <Label {...args} size="m">Medium Label (Body M)</Label>
     </div>
   ),
 };

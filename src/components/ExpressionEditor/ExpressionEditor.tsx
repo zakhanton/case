@@ -46,7 +46,7 @@ export interface ExpressionEditorProps {
   onValueChange?: (value: string) => void;
   /** Title in the editor header, Title Case ("Net Operating Income", "Widget Configuration"). */
   title?: string;
-  /** Label above the editor, sentence case, like `Input`. Also its accessible name. */
+  /** Label above the editor, Title Case, like `Input`. Also its accessible name. */
   label?: ReactNode;
   /**
    * Variables and formulas a formula can use, by reference (`rentroll.noi`). They are suggested while typing (by

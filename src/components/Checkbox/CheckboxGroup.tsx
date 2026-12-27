@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { Label, type LabelSize } from '../Label';
 
 export interface CheckboxGroupProps extends FieldsetHTMLAttributes<HTMLFieldSetElement> {
-  /** Label above the group, sentence case. */
+  /** Label above the group, Title Case. */
   label?: ReactNode;
   /** Label size. Defaults to `s`. */
   labelSize?: LabelSize;

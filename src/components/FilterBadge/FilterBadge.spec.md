@@ -33,7 +33,7 @@ With `count` the icon says what is counted, and the accessible name spells it ou
 - Order, in every tab: all favorites together at the top, then the rest; both by kind (assets, funds, segments) and alphabetically inside a kind. One list with no group headings or separators: the leading icon tells the kind. Adding or removing a favorite does not move the item while people look at the list; it moves the next time the dropdown or a tab opens.
 - The search looks in the open tab, and its placeholder says so ("Search funds").
 - Every item starts with its kind's icon (after the checkbox in `multiple`).
-- Contents (`contents`): a `secondary` size `xs` `Badge` with an icon and the count for each type of thing the option includes, `gap-s` apart: legal entities (`group-share`), assets (`building`), funds (`bubble`). Its `Tooltip` lists the names, one per line.
+- Contents (`contents`): a `secondary` size `xs` `Badge` with an icon and the count for each type of thing the option includes, `gap-s` apart: legal entities (`group-share`), assets (`building`), funds (`bubble`). Its `Tooltip` lists the names, one per line. Other lists use the same badge, `ContentsBadge` (`icon`, `label`, `names`), at the right end of an item (the sources of a variable).
 - Favorites: a `FavoriteButton` at the right end of every item. It only changes the favorite, it never selects the item. The Favorites tab lists only them; without any it shows an `Empty` "No Favorites Yet".
 - Selected options can be of any kinds together. The page works out what they include.
 

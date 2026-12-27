@@ -43,7 +43,7 @@ export const TextSizes: Story = {
 export const Group: Story = {
   render: () => (
     <div className="flex flex-col gap-xxxl">
-      <RadioGroup label="Report frequency" defaultValue="monthly">
+      <RadioGroup label="Report Frequency" defaultValue="monthly">
         <RadioButton value="weekly" title="Weekly" />
         <RadioButton value="monthly" title="Monthly" />
         <RadioButton value="quarterly" title="Quarterly" />
@@ -54,7 +54,7 @@ export const Group: Story = {
         <RadioButton value="eur" title="EUR" />
         <RadioButton value="gbp" title="GBP" />
       </RadioGroup>
-      <RadioGroup label="Disabled group" defaultValue="usd" disabled>
+      <RadioGroup label="Disabled Group" defaultValue="usd" disabled>
         <RadioButton value="usd" title="USD" />
         <RadioButton value="eur" title="EUR" />
       </RadioGroup>

@@ -50,7 +50,7 @@ export const WithoutTitle: Story = {
 export const Group: Story = {
   render: () => (
     <div className="flex flex-col gap-xxxl">
-      <CheckboxGroup label="Property types">
+      <CheckboxGroup label="Property Types">
         <Checkbox title="Office" defaultChecked />
         <Checkbox title="Retail" />
         <Checkbox title="Industrial" defaultChecked />
@@ -84,7 +84,7 @@ function OrderedColumns() {
   const toggle = (column: string) =>
     setPicked((p) => (p.includes(column) ? p.filter((c) => c !== column) : [...p, column]));
   return (
-    <CheckboxGroup label="Export columns, in order">
+    <CheckboxGroup label="Export Columns, in Order">
       {columns.map((column) => {
         const i = picked.indexOf(column);
         return (
