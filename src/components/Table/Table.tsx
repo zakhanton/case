@@ -658,7 +658,7 @@ export function TableRowTrigger({ className, ...rest }: TableRowTriggerProps) {
       className={clsx(
         // The outline is drawn on the cell (`relative` or sticky), so clipped text never cuts it off.
         'block max-w-full cursor-pointer overflow-hidden text-left text-ellipsis outline-none',
-        'focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0',
+        'focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-1',
         'focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-line-accent',
         className,
       )}

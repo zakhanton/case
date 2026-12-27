@@ -10,7 +10,7 @@ import { Alert, alertVariants, type AlertVariant } from './Alert';
 import spec from './Alert.spec.md?raw';
 
 const examples: Record<AlertVariant, { title: string; description: string }> = {
-  info: { title: 'Reports use data as of June 30', description: 'Figures entered after that date appear in the next quarterly report.' },
+  info: { title: 'Reports use data as of 06/30/2026', description: 'Figures entered after that date appear in the next quarterly report.' },
   warning: { title: 'Lease expires in 30 days', description: 'Renew the lease for Harbor View, unit 204, or mark it as vacant.' },
   danger: { title: 'Rent roll import failed', description: 'Rows 12 and 48 have no unit number. Fix the file and upload it again.' },
   success: { title: 'All properties are up to date', description: 'Every rent roll for March has been received and checked.' },

@@ -413,23 +413,25 @@ export function BudgetThreadsPanel({
 /**
  * Closes an open popup on a pointer down outside `root` or on Escape. Escape returns the focus to the button that
  * opened it (the one with `aria-expanded` in `root`), so keyboard users go on from where they were.
+ * Returns that function, for a pick that closes the popup too.
  */
 export function useDismiss(open: boolean, root: RefObject<HTMLElement | null>, close: () => void) {
+  const closeAndFocus = useCallback(() => {
+    close();
+    root.current?.querySelector<HTMLElement>('[aria-expanded]')?.focus();
+  }, [root, close]);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => !root.current?.contains(e.target as Node) && close();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      close();
-      root.current?.querySelector<HTMLElement>('[aria-expanded]')?.focus();
-    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeAndFocus();
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('keydown', onKey);
     };
-  }, [open, root, close]);
+  }, [open, root, close, closeAndFocus]);
+  return closeAndFocus;
 }
 
 export type BudgetStatus = 'Draft' | 'Review';
@@ -467,7 +469,7 @@ export function StatusMenu({
   const [open, setOpen] = useState(defaultOpen);
   const root = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
-  useDismiss(open, root, close);
+  const closeAndFocus = useDismiss(open, root, close);
   const current = budgetStatuses.find((s) => s.id === status)!;
   return (
     <div ref={root} className="relative">
@@ -493,7 +495,7 @@ export function StatusMenu({
                   aria-current={s.id === status || undefined}
                   onClick={() => {
                     onChange?.(s.id);
-                    setOpen(false);
+                    closeAndFocus();
                   }}
                 >
                   <ItemContent>

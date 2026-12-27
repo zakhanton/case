@@ -11,6 +11,7 @@ import {
   budgetsActions,
   budgetsHeader,
   budgetsHeaderEmpty,
+  budgetsHeaderLoading,
   budgetsHeaderNoResults,
   budgetsSearch,
   filterButton,
@@ -113,14 +114,14 @@ export const AnalysisAlert: Story = {
 };
 
 /**
- * Loading: the page header, alert and toolbar are there, the table area shows a `ListPageSkeleton` shaped like the
+ * Loading: the page header, alert and toolbar are there with skeletons for the header badges, the table area shows a `ListPageSkeleton` shaped like the
  * budgets table.
  */
 export const Loading: Story = {
   render: () => (
     <ListPage
       navigation={<PortalNavigation defaultCollapsed />}
-      header={budgetsHeader}
+      header={budgetsHeaderLoading}
       alert={<BudgetAnalysisAlert />}
       search={budgetsSearch}
       filters={filterButton}
@@ -140,7 +141,7 @@ export const NoResults: Story = {
       search={<Input leadingIcon="search" defaultValue="Bayside" aria-label="Search by asset" />}
       filters={filterButton}
       empty={
-        <Empty outline>
+        <Empty outline role="status">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <Icon name="search" size={24} />
@@ -167,7 +168,7 @@ export const BudgetsNoResults: Story = {
       filters={filterButton}
       actions={budgetsActions}
       empty={
-        <Empty outline>
+        <Empty outline role="status">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <Icon name="search" size={24} />

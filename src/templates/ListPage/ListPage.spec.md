@@ -47,7 +47,7 @@ Pick the table by the content of the rows (see the Table spec for every part).
 
 ## Nothing to Show
 
-Three cases, each in `empty`, where the table would be:
+Three cases, each in `empty`, where the table would be. The no results `Empty` has `role="status"`, so it is announced:
 
 | Case | Shows | Header badges |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ Picking a budget opens it. When the alert is narrower than `sm` (640px, a phone)
 - At most one alert, about the whole list. Alerts about one record belong in that record's page.
 
 - A row that opens a record can be opened with the keyboard: `TableRowTrigger` around the record's name (Table spec, Clickable rows).
-- Header badges count the same records as the table.
+- Header badges count the same records as the table. While the records load, each badge is a `Skeleton`.
 - One list per page; one `Table` in `children`.
 - Search and filters change the rows of the table; actions act on the whole list. Actions for selected rows go in the `FloatingFooter`, actions for one row in its row menu.
 - Column titles are sentence case (the CAPS style capitalizes them); button labels and tooltips are Title Case.

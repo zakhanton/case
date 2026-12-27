@@ -33,6 +33,7 @@ import {
   PaginationPrevious,
   paginationRange,
 } from '../../components/Pagination';
+import { Skeleton } from '../../components/Skeleton';
 import {
   Table,
   TableAction,
@@ -648,6 +649,13 @@ const budgetsBadges = (shown = budgets.length) => (
 export const budgetsHeader = budgetsHeaderWith(budgetsBadges());
 /** A search with no matches: none of the budgets show. */
 export const budgetsHeaderNoResults = budgetsHeaderWith(budgetsBadges(0));
+/** Budgets are loading: a skeleton in place of each badge. */
+export const budgetsHeaderLoading = budgetsHeaderWith(
+  <>
+    <Skeleton shape="circle" className="h-height1-5 w-20" />
+    <Skeleton shape="circle" className="h-height1-5 w-24" />
+  </>,
+);
 /** No budgets yet, or they could not be loaded: nothing to count. */
 export const budgetsHeaderEmpty = budgetsHeaderWith();
 
@@ -715,7 +723,7 @@ function AnalysisMenu({
   const [open, setOpen] = useState(defaultOpen);
   const root = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
-  useDismiss(open, root, close);
+  const closeAndFocus = useDismiss(open, root, close);
   return (
     // Narrower than `sm` the buttons stack and each takes the full row, so its popup can span the row under it.
     <div ref={root} className="relative w-full cq-sm:w-auto">
@@ -735,7 +743,7 @@ function AnalysisMenu({
           <Container variant="popup" size="l" className="max-w-full" aria-label={label}>
             <ItemGroup variant="double">
               {items.map(({ budget: b, analyzed: date }) => (
-                <Item key={b.id} as="button" onClick={close}>
+                <Item key={b.id} as="button" onClick={closeAndFocus}>
                   <ItemMedia variant="image">
                     <Image src={b.photo} placeholder="asset" />
                   </ItemMedia>
